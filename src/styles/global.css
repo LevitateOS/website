@@ -581,7 +581,8 @@
 	@container (min-width: 760px) {
 		.code-specimen[data-annotated] .code-specimen__grid {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr) clamp(15rem, 30cqi, 20rem);
+			/* The code column is as wide as its code, capped at 62%; the notes start right after it. */
+			grid-template-columns: fit-content(62%) minmax(15rem, 1fr);
 		}
 
 		/* The bar's rule runs across the whole panel, notes column included. */
@@ -598,8 +599,20 @@
 			border-bottom: 0;
 		}
 
-		.code-specimen[data-annotated] .code-marks {
+		/* The mark stays as the anchor that pairs a note with its line; its number is for narrow only. */
+		.code-mark span {
 			display: none;
+		}
+
+		.code-specimen[data-annotated] .code-head {
+			padding-right: 6rem;
+		}
+
+		/* The panel's top-right corner (the grid is the nearest positioned ancestor). */
+		.code-specimen[data-annotated] .copy-button {
+			position: absolute;
+			top: 10px;
+			right: var(--fn-space-2);
 		}
 
 		.code-specimen[data-annotated] .code-head__label {
@@ -628,7 +641,7 @@
 			gap: 0;
 			align-content: start;
 			/* head (56px) + the code's top padding */
-			padding: calc(56px + var(--code-pad)) var(--fn-space-5) var(--code-pad) 24px;
+			padding: calc(56px + var(--code-pad)) var(--fn-space-5) var(--code-pad) 32px;
 			border-top: 0;
 		}
 
@@ -637,6 +650,7 @@
 			position: relative;
 			display: block;
 			grid-row: var(--line) / span var(--span);
+			max-width: 36rem;
 			line-height: var(--code-lh);
 		}
 
@@ -650,7 +664,7 @@
 			content: "";
 			position: absolute;
 			top: calc(var(--code-lh) / 2);
-			left: -16px;
+			left: -24px;
 			width: 8px;
 			border-top: var(--fn-rule-width) solid var(--fn-code-accent);
 			opacity: 0.6;
