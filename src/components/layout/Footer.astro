@@ -11,7 +11,7 @@ const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
 const other = otherFlavor(distro)
 const release = releaseOf(distro)
-const tagline = distro === "acorn" ? "The fewest parts that do the job." : "Know what you run."
+const tagline = distro === "acorn" ? "Minimal base, real walls." : "Let your agent build. Keep your system intact."
 
 const columns = [
 	{
@@ -35,7 +35,7 @@ const columns = [
 		title: "Project",
 		links: [
 			{ href: "https://github.com/LevitateOS/LevitateOS", label: "Source on GitHub" },
-			{ href: href("/licenses/", distro), label: "Licences" },
+			{ href: href("/licenses/", distro), label: "Licenses" },
 			{ href: href("/privacy/", distro), label: "Privacy" },
 		],
 	},
@@ -67,7 +67,7 @@ const columns = [
 				<a href="https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md">Security</a>
 				<a href="https://github.com/LevitateOS/LevitateOS/issues">Report an issue</a>
 			</p>
-			<div class="appearance" role="group" aria-label="Colour theme">
+			<div class="appearance" role="group" aria-label="Color theme">
 				<button type="button" data-theme-choice="light">Light</button>
 				<button type="button" data-theme-choice="dark">Dark</button>
 				<button type="button" data-theme-choice="system">System</button>
@@ -142,7 +142,7 @@ const columns = [
 	}
 	.foot-brand .foot-brand__name {
 		font-family: var(--fn-font-display);
-		font-weight: 700;
+		font-weight: 500;
 		font-size: 34px;
 		line-height: 1.1;
 		letter-spacing: -0.02em;
@@ -154,11 +154,9 @@ const columns = [
 	.foot-grid h2 {
 		margin: 0 0 8px;
 		font-family: var(--fn-font-ui);
-		font-size: var(--fn-text-label);
-		font-weight: 600;
-		letter-spacing: 0.14em;
+		font-size: var(--fn-text-small);
+		font-weight: 500;
 		line-height: 1.4;
-		text-transform: uppercase;
 		color: var(--fn-text-muted);
 	}
 	.foot-grid ul {
@@ -206,13 +204,13 @@ const columns = [
 		gap: 2px;
 		padding: 3px;
 		border: var(--fn-rule-width) solid var(--fn-rule);
-		border-radius: var(--fn-radius-pill);
+		border-radius: var(--fn-radius-control);
 	}
 	.appearance button {
 		min-height: 38px;
-		padding: 0 16px;
+		padding: 0 14px;
 		border: 0;
-		border-radius: var(--fn-radius-pill);
+		border-radius: 4px;
 		background: transparent;
 		color: var(--fn-text-secondary);
 		font: 500 var(--fn-text-small) var(--fn-font-ui);

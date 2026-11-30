@@ -24,8 +24,8 @@ interface Props {
 const {
 	distro = DEFAULT_DISTRO,
 	canonicalPath,
-	title = `${distroName(distro)}: know what you run`,
-	description = "A Linux distribution built around readable package recipes and explicit control, with two A/B roots by default.",
+	title = distro === "acorn" ? `${distroName(distro)}, minimal base with real walls` : `${distroName(distro)}, let your agent build and keep your system intact`,
+	description = "An independent x86_64 Linux system built for maintaining your own software with your own coding agent, inside Ginux domains and two A/B roots.",
 	preloadDisplay = true,
 	noindex = false,
 	ogImage = ogCardOf("home", distro),

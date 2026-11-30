@@ -17,8 +17,8 @@ export interface Variant {
 	mark: { light: string; dark: string }
 	/** The homepage's meta tags. */
 	meta: { title: string; description: string }
-	/** The homepage's opening: eyebrow, the headline in two spans (the second ends in an emphasised phrase) and the deck. */
-	hero: { eyebrow: string; title: { first: string; second: string; emphasis: string }; deck: string }
+	/** The homepage's opening: the headline in two spans (the second ends in an emphasised phrase) and the deck. */
+	hero: { title: { first: string; second: string; emphasis: string }; deck: string }
 	desktopStory: { title: string; text: string }
 	role: string
 	description: string
@@ -67,30 +67,34 @@ export const variants: Variant[] = [
 		lockup: { light: "/brand/levitate-lockup-ink.svg", dark: "/brand/levitate-lockup-paper.svg", width: 213.026 },
 		mark: { light: "/brand/levitate-ink.svg", dark: "/brand/levitate-paper.svg" },
 		meta: {
-			title: "LevitateOS: know what you run",
+			title: "LevitateOS, let your agent build and keep your system intact",
 			description:
-				"A Linux distribution built around readable package recipes and explicit control: recipes that start programs run in isolated Ginux domains, and two A/B roots by default.",
+				"An independent x86_64 Linux system built from signed Fedora 45 packages, designed for maintaining your own software with your own coding agent inside Ginux domains and two A/B roots.",
 		},
 		hero: {
-			eyebrow: "Be your own package maintainer",
-			title: { first: "Know what", second: "you", emphasis: "run." },
-			deck: "Choose your software in Recipe. Read what it will do, review what it may use, and make system changes in a second root beside the system you are running.",
+			title: { first: "Let your agent build.", second: "Keep your system", emphasis: "intact." },
+			deck: "Your own coding agent (Claude Code, Codex, Antigravity, OpenCode, or whatever you run) can now maintain your personal package manager. It will also break things. LevitateOS isolates agent-written builds in Ginux domains and keeps your booted root locked while system changes land in the other root.",
 		},
 		desktopStory: {
-			title: "A familiar place to make it yours.",
-			text: "KDE Plasma gives you the desktop. Recipe gives you a clear view of the software you put on it. The leaf in the panel opens your applications.",
+			title: "A standard KDE Plasma desktop that is not burned into the image.",
+			text: "KDE Plasma, Firefox, audio, networking, printing, and fonts are installed as Recipe packages rather than baked permanently into the base image. The minimal base only needs enough to boot and run Recipe and Recab. If you or your agent want to strip out the desktop, swap it for another session, or replace individual pieces, Recipe tracks every receipt cleanly.",
 		},
-		role: "The broad-compatibility choice: glibc and systemd, userland built from signed Fedora RPM packages.",
+		role: "Broad Linux compatibility on glibc, systemd, GNU tools, and KDE Plasma, with a userland built from signed Fedora 45 RPM packages.",
 		description:
-			"An independent system with glibc, systemd and GNU tools, with KDE Plasma on the desktop. Its userland is built from signed Fedora 45 RPM packages. The installer, the rec* tools, the kernel, A/B booting and Recipe are our own. Choose it for broad software compatibility. Recipe installs the desktop and its apps and manages the software you add.",
+			"An independent x86_64 Linux system pairing glibc, systemd, GNU tools, and KDE Plasma. Its userland is built from signed Fedora 45 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick LevitateOS when you want broad binary compatibility across upstream Linux software and 32-bit glibc workloads like Steam.",
 		stack: stack("levitate", "GNU"),
 		base: "Fedora 45 RPM packages, signed and locked",
 		...derived("levitate"),
 		...releaseStatus("levitate"),
 		architectures: "x86_64",
 		format: "Live UEFI ISO",
-		strengths: ["Broad Linux software compatibility", "Userland built from signed Fedora 45 RPM packages", "systemd service management", "Familiar GNU tools"],
-		tradeoffs: ["Larger binaries", "Slower boot", "Higher memory use"],
+		strengths: [
+			"Full glibc and 32-bit compatibility for upstream Linux binaries",
+			"Userland built from signed Fedora 45 RPM packages",
+			"Standard systemd service management",
+			"GNU userland and KDE Plasma installed as swappable Recipe groups",
+		],
+		tradeoffs: ["Larger rootfs footprint", "Higher idle memory use than musl", "Slower cold boot than OpenRC"],
 	},
 	{
 		id: "acorn",
@@ -98,30 +102,38 @@ export const variants: Variant[] = [
 		lockup: { light: "/brand/acorn-lockup-ink.svg", dark: "/brand/acorn-lockup-paper.svg", width: 180.947 },
 		mark: { light: "/brand/acorn-ink.svg", dark: "/brand/acorn-paper.svg" },
 		meta: {
-			title: "AcornOS: the fewest parts that do the job",
+			title: "AcornOS, minimal base with real walls",
 			description:
-				"The small, strict sibling of LevitateOS: musl, OpenRC and busybox, with the same readable package recipes, isolation for programs a recipe starts, and two A/B roots.",
+				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine 3.24 packages, running the same Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
 		},
 		hero: {
-			eyebrow: "The small, strict sibling of LevitateOS",
-			title: { first: "The fewest parts", second: "", emphasis: "that do the job." },
-			deck: "A smaller Linux system, with the same Recipe tools. Find what you want to run, inspect it before installing, and make system changes in the other root.",
+			title: { first: "Minimal base,", second: "real", emphasis: "walls." },
+			deck: "A lean musl, OpenRC, and busybox system with the same containment model as LevitateOS. Point your own coding agent (Claude Code, Codex, Antigravity, OpenCode) at your Recipe folder, isolate its builds inside Ginux, and let system changes land in the unlocked other root while your running system stays locked.",
 		},
 		desktopStory: {
-			title: "A small base. Your own desktop.",
-			text: "LXQt sits on AcornOS's musl, OpenRC and busybox system. The acorn in the panel opens your applications; Recipe is where you choose what to add.",
+			title: "LXQt over musl, OpenRC, and busybox, removable like any other package.",
+			text: "AcornOS keeps the base image minimal: kernel, OpenRC, busybox, Recipe, and Recab. LXQt, Firefox, audio, networking, and fonts are installed through Recipe with full receipts. You keep a small memory and disk footprint, and you or your agent can replace the desktop or drop to a bare text login without fighting baked-in image layers.",
 		},
-		role: "The musl and OpenRC sibling in the LevitateOS family.",
+		role: "A lean system on musl, OpenRC, busybox, and LXQt, with a userland built from Alpine 3.24 APK packages.",
 		description:
-			"An independent system with musl, OpenRC and busybox, with LXQt on the desktop. Its userland is built from Alpine Linux 3.24 APK packages. The installer, the rec* tools, the kernel, A/B booting and Recipe are our own. Choose it if you prefer a smaller system and are willing to adapt software that expects glibc.",
+			"An independent x86_64 Linux system pairing musl, OpenRC, busybox, and LXQt. Its userland is built from Alpine Linux 3.24 APK packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick AcornOS if you prefer a smaller, simpler userland and do not depend on glibc-only binaries.",
 		stack: stack("acorn", "busybox"),
 		base: "Alpine Linux 3.24 APK packages",
 		...derived("acorn"),
 		...releaseStatus("acorn"),
 		architectures: "x86_64",
 		format: "Live UEFI ISO",
-		strengths: ["Faster boot", "Lower memory use", "Smaller disk footprint", "Simpler init system"],
-		tradeoffs: ["Some software needs patching", "Fewer pre-built packages", "Less documentation online"],
+		strengths: [
+			"Fast boot and low idle memory under musl and OpenRC",
+			"Small rootfs footprint on disk",
+			"Simple, readable OpenRC init scripts",
+			"Userland built from Alpine 3.24 APK packages",
+		],
+		tradeoffs: [
+			"Upstream glibc-only binaries (such as Steam) do not run natively",
+			"Some source builds require musl compatibility patches",
+			"Smaller compatible prebuilt catalog than glibc",
+		],
 	},
 ]
 

@@ -13,19 +13,19 @@ export type OgCard =
 
 export const OG_ALT: Record<OgCard, string> = {
 	levitate:
-		"LevitateOS over a full-width dark green photograph: Know what you run. A Linux distribution built around readable recipes, with two A/B roots.",
+		"LevitateOS over a full-width dark green photograph: Let your agent build. Keep your system intact. Independent Linux with Recipe, Ginux build isolation, and two A/B roots.",
 	acorn:
-		"AcornOS over a full-width dark brown photograph: The fewest parts that do the job. The small, strict sibling of LevitateOS.",
+		"AcornOS over a full-width dark brown photograph: Minimal base, real walls. Independent musl, OpenRC, and busybox Linux with Recipe, Ginux build isolation, and two A/B roots.",
 	recipe:
-		"Recipe over a full-width dark green photograph: Read it, then trust it. The software manager of LevitateOS and AcornOS.",
+		"Recipe over a full-width dark green photograph: Read the recipe. Isolate the build. Personal package manager for you and your coding agent.",
 	"recipe-acorn":
-		"Recipe over a full-width dark brown photograph: Read it, then trust it. The software manager of LevitateOS and AcornOS.",
+		"Recipe over a full-width dark brown photograph: Read the recipe. Isolate the build. Personal package manager for you and your coding agent.",
 	download:
-		"Download LevitateOS over a full-width dark green photograph: the current release number and the word preview, with its release date.",
+		"Download LevitateOS over a full-width dark green photograph: the current preview release number and publication date.",
 	"download-acorn":
-		"Download AcornOS over a full-width dark brown photograph: the current release number and the word preview, with its release date.",
-	docs: "The LevitateOS docs over a full-width dark green photograph: install it, use Recipe, and change your system in the other root.",
-	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install it, use Recipe, and change your system in the other root.",
+		"Download AcornOS over a full-width dark brown photograph: the current preview release number and publication date.",
+	docs: "The LevitateOS docs over a full-width dark green photograph: install the system, manage software with Recipe, and work across two A/B roots.",
+	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install the system, manage software with Recipe, and work across two A/B roots.",
 }
 
 /** The card of a kind of page in a flavour. Pages without a card of their own use "home". */

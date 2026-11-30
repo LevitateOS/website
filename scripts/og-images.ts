@@ -75,8 +75,10 @@ for (const distro of ["levitate", "acorn"] as const) {
 		brand: "distro",
 		photo: photo("home-hero"),
 		headline: [heroTitle(distro)[0], heroTitle(distro)[1]],
-		size: acorn ? 84 : 112,
-		line: acorn ? "The small, strict sibling of LevitateOS." : "A Linux distribution built around readable recipes, with two A/B roots.",
+		size: acorn ? 100 : 62,
+		line: acorn
+			? "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots."
+			: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
 		url: domain,
 	})
 	cards.push({
@@ -84,9 +86,9 @@ for (const distro of ["levitate", "acorn"] as const) {
 		distro,
 		brand: "recipe",
 		photo: photo("recipe-hero"),
-		headline: ["Read it,", "then trust it."],
-		size: 100,
-		line: "The software manager of LevitateOS and AcornOS.",
+		headline: ["Read the recipe.", "Isolate the build."],
+		size: 80,
+		line: "Personal package manager for you and your coding agent.",
 		url: `${domain}/recipe`,
 	})
 	cards.push({
@@ -96,7 +98,7 @@ for (const distro of ["levitate", "acorn"] as const) {
 		photo: photo("download-hero"),
 		headline: [release ? `${name} ${release.version}` : name, `${RELEASE_LABEL}.`],
 		size: 92,
-		line: release ? `Live ISO for x86_64 UEFI computers. Released ${longDate(release.date)}.` : "Live ISO for x86_64 UEFI computers.",
+		line: release ? `Live x86_64 UEFI ISO. Published ${longDate(release.date)}.` : "Live x86_64 UEFI ISO.",
 		url: `${domain}/download`,
 	})
 	cards.push({
@@ -106,7 +108,7 @@ for (const distro of ["levitate", "acorn"] as const) {
 		photo: photo("quiet"),
 		headline: ["The", "docs."],
 		size: 112,
-		line: "Install it, use Recipe, and change your system in the other root.",
+		line: "Install the system, manage software with Recipe, and work across two A/B roots.",
 		url: `${domain}/docs`,
 	})
 }

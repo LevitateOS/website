@@ -6,6 +6,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import PhotoHero from "../PhotoHero.astro"
+import PhotoBand from "../PhotoBand.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { HARDWARE } from "@levitate/docs-content/pages"
 import { docLink } from "../../lib/docs"
@@ -60,8 +61,8 @@ const requirements = [
 ]
 
 const description = release
-	? `Download ${osName} ${release.version} (${RELEASE_LABEL}): the x86_64 UEFI ISO, its SHA-512 and signature, the system requirements, the known limits and how to install it.`
-	: `${osName} is not released yet. Its system requirements, and how to build the ISO from the public source.`
+	? `Download ${osName} ${release.version} (${RELEASE_LABEL}): live x86_64 UEFI ISO, SHA-512 checksum and signature verification, system requirements, and install steps.`
+	: `${osName} is not released yet. View system requirements and learn how to build the ISO from source.`
 ---
 
 <BaseLayout title={`Download ${osName}`} distro={distro} description={description} ogImage={ogCardOf("download", distro)}>
@@ -71,37 +72,36 @@ const description = release
 			<PhotoHero src={photo("download-hero")} labelledby="download-title">
 				<div class="hero-row">
 					<div class="hero-copy">
-						<p class="eyebrow">Download</p>
 						{release ? (
 							<>
 								<h1 id="download-title"><span>{osName} {release.version}</span><span class="accent">{RELEASE_LABEL}.</span></h1>
-								<p class="hero-lead">Released {longDate(release.date)}. A live ISO for x86_64 computers with UEFI. It boots into the install screen: a shell beside the full installation guide.</p>
+								<p class="hero-lead">Published {longDate(release.date)}. Live x86_64 UEFI ISO booting straight into the split install screen: a root shell beside the complete installation guide. Currently verified in libvirt VMs only.</p>
 								<div class="actions">
 									<a class="button button--large" href={release.iso.url}>Download the ISO<span class="button__size">{formatSize(release.iso.size)}</span></a>
 									<a class="text-action text-action--large" href={notesPath(osKey(distro), release.version)}>Release notes</a>
 								</div>
-								<p class="dl-file"><span>{isoFileName(release)}</span> <a href="#verify">SHA-512 and signature</a></p>
+								<p class="dl-file"><span>{isoFileName(release)}</span> <a href="#verify">SHA-512 &amp; signature</a></p>
 							</>
 						) : (
 							<>
-								<h1 id="download-title"><span>{osName}</span><span class="accent">not released yet.</span></h1>
-								<p class="hero-lead">It will ship as a live UEFI ISO for x86_64 that installs an A/B system by default. Until then, build the ISO from the public source with <code class="inline-code">cargo xtask build release {distro}</code>.</p>
+								<h1 id="download-title"><span>{osName}</span><span class="accent">coming soon.</span></h1>
+								<p class="hero-lead">Ships as a live x86_64 UEFI ISO with two A/B roots by default. Until the first release is posted, build it from the public source with <code class="inline-code">cargo xtask build release {distro}</code>.</p>
 								<div class="actions">
-									<a class="button button--large" href={docLink("getting-started", distro)}>Build it yourself</a>
-									<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">The public source</a>
+									<a class="button button--large" href={docLink("getting-started", distro)}>Build from source</a>
+									<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">Browse the source</a>
 								</div>
 							</>
 						)}
 					</div>
 					<div class="sheet">
-						<p class="sheet__label">In this system</p>
+						<p class="sheet__label">At a glance</p>
 						<dl class="sheet__list">
 							{[
 								["Desktop", variant.desktop],
 								["Userland", variant.stack],
 								["Built from", variant.base],
 								["Kernel", variant.kernel],
-								["Installs as", "Two A/B roots"],
+								["Default layout", "Two A/B roots"],
 							].map(([name, value]) => (
 								<div><dt>{name}</dt><dd>{value}</dd></div>
 							))}
@@ -115,21 +115,20 @@ const description = release
 			{release && (
 				<section class="block verify" id="verify" aria-labelledby="verify-title">
 					<div class="verify__copy">
-						<p class="eyebrow eyebrow--muted">Verify</p>
-						<h2 class="h2" id="verify-title">Check it before <span class="accent">you write it.</span></h2>
-						<p class="body-2">Run the command in the folder that holds the download. It compares the file with the SHA-512 we published.</p>
+						<h2 class="h2" id="verify-title">Check the hash <span class="accent">before you flash.</span></h2>
+						<p class="body-2">Run this command in your downloads folder to confirm the ISO matches our published SHA-512 checksum.</p>
 					</div>
 					<div class="verify__main">
 						<div class="hash-panel">
-							<p class="hash-panel__label">SHA-512 of {isoFileName(release)}</p>
+							<p class="hash-panel__label">SHA-512 for {isoFileName(release)}</p>
 							<p class="hash-panel__hash"><code>{release.iso.sha512}</code></p>
 						</div>
-						<CodeBlock language="bash" code={verifyCommand(release)} label="Check the ISO" output={`${isoFileName(release)}: OK`} />
+						<CodeBlock language="bash" code={verifyCommand(release)} label="Verify SHA-512" output={`${isoFileName(release)}: OK`} />
 						<details class="more">
-							<summary>Check the release signature as well</summary>
+							<summary>Also verify the cryptographic release signature</summary>
 							<div class="more__body">
-								<p>Each release has a manifest, <code class="inline-code">release.json</code>, signed with the release key. It lists the ISO's SHA-256, so a good signature and a matching hash mean the file is the one we signed. The key is in the <a href={RELEASE_KEYS_TREE}>source repository</a>; the commands need curl and OpenSSL 3.</p>
-								<CodeBlock language="bash" code={signatureCommand(release)} label="Check the signature" />
+								<p>Every release ships a signed manifest (<code class="inline-code">release.json</code>) containing the ISO's SHA-256 hash. Checking the signature against our <a href={RELEASE_KEYS_TREE}>public release key</a> proves the image came from us. Requires <code class="inline-code">curl</code> and OpenSSL 3.</p>
+								<CodeBlock language="bash" code={signatureCommand(release)} label="Verify release signature" />
 							</div>
 						</details>
 					</div>
@@ -138,8 +137,7 @@ const description = release
 
 			<section class:list={["block", "stack", { "block--first": !release }]} id="requirements" aria-labelledby="requirements-title">
 				<div class="intro-block">
-					<p class="eyebrow eyebrow--muted">Before you install</p>
-					<h2 class="h2 h2--large" id="requirements-title">What it needs, <span class="accent">{notes ? "what it lacks." : "and on what."}</span></h2>
+					<h2 class="h2 h2--large" id="requirements-title">What it needs, <span class="accent">{notes ? "and current limits." : "and where it runs."}</span></h2>
 				</div>
 				<div class="pair">
 					<div class="pair__item">
@@ -149,61 +147,64 @@ const description = release
 								<div><dt>{row.name}</dt><dd>{row.value}</dd></div>
 							))}
 						</dl>
-						<a class="text-action" href={`${docLink("getting-started", distro)}#requirements`}>Requirements in the guide</a>
+						<a class="text-action" href={`${docLink("getting-started", distro)}#requirements`}>Full requirements in the docs</a>
 					</div>
 					{release && notes && (
 						<div class="pair__item">
-							<h3>Known limits of {release.version}</h3>
+							<h3>Current limits in {release.version}</h3>
 							<ul class="rows rows--list">
 								{notes.limits.map((item) => <li>{inline(item).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</li>)}
 							</ul>
-							<a class="text-action" href={notesPath(osKey(distro), release.version)}>All release notes for {release.version}</a>
+							<a class="text-action" href={notesPath(osKey(distro), release.version)}>Read the {release.version} release notes</a>
 						</div>
 					)}
 				</div>
 			</section>
+		</div>
 
-			<section class="block stack" id="install" aria-labelledby="install-title">
-				<div class="intro-block">
-					<p class="eyebrow eyebrow--muted">Install</p>
-					<h2 class="h2 h2--large" id="install-title">From the download <span class="accent">to your desktop.</span></h2>
-				</div>
+		<section class="block block--band" id="install" aria-labelledby="install-title">
+			<PhotoBand src={photo("quiet")} position="60% 50%">
+				<h2 class="h2 h2--large" id="install-title">From live ISO <span class="accent">to two A/B roots.</span></h2>
+				<p class="body-2">Write the ISO with dd, boot UEFI with Secure Boot disabled, bring up networking (or pass pre-downloaded signed parts with --parts-from), and run the guided install beside the root shell.</p>
+			</PhotoBand>
+			<div class="wrap stack stack--after-band">
 				<ol class="steps">
 					<li class="step">
 						<span class="step__n">1</span>
-						<h3>Write a USB stick</h3>
-						<p>Write the ISO to a USB stick with <code class="inline-code">dd</code> on Linux or macOS, or Rufus in DD mode on Windows. This erases the stick.</p>
-						<a class="text-action" href={`${docLink("getting-started", distro)}#usb-drive-linuxmacos`}>How to write the stick</a>
+						<h3>Flash a USB drive</h3>
+						<p>Write the ISO with <code class="inline-code">dd</code> on Linux or macOS, or Rufus in DD mode on Windows. This erases the drive.</p>
+						<a class="text-action" href={`${docLink("getting-started", distro)}#usb-drive-linuxmacos`}>How to write the drive</a>
 					</li>
 					<li class="step">
 						<span class="step__n">2</span>
-						<h3>Boot from it</h3>
-						<p>Start the computer from the stick in UEFI mode, with Secure Boot disabled. <kbd class="inline-code">Ctrl-]</kbd> switches between the shell and the guide, <kbd class="inline-code">j</kbd>/<kbd class="inline-code">k</kbd> scroll the guide, <kbd class="inline-code">Ctrl-q</kbd> leaves the install screen.</p>
+						<h3>Boot in UEFI mode</h3>
+						<p>Start from the USB drive with Secure Boot disabled. Use <kbd class="inline-code">Ctrl-]</kbd> to switch between the shell and guide, <kbd class="inline-code">j</kbd>/<kbd class="inline-code">k</kbd> to scroll, and <kbd class="inline-code">Ctrl-q</kbd> to leave the split screen.</p>
 					</li>
 					<li class="step">
 						<span class="step__n">3</span>
 						<h3>Connect to a network</h3>
 						{release && release.parts.length > 0 ? (
-							<p>The default software, {formatSize(partsSize(release))} in {release.parts.length} signed parts, downloads during installation. Offline, download the parts beforehand and give their folder to the installer with <code class="inline-code">--parts-from DIR</code>.</p>
+							<p>Default software ({formatSize(partsSize(release))} across {release.parts.length} signed parts) downloads during setup. Installing offline? Download the parts ahead of time and pass their folder with <code class="inline-code">--parts-from DIR</code>.</p>
 						) : (
-							<p>The default software downloads during installation, from the release's own signed parts.</p>
+							<p>Default software downloads during setup from the release's own signed parts.</p>
 						)}
 					</li>
 					<li class="step">
 						<span class="step__n">4</span>
-						<h3>Install</h3>
-						<p>Installing overwrites the target disk, so back up anything you need first. The A/B layout is the default. {osName} collects no telemetry.</p>
+						<h3>Run the guided install</h3>
+						<p>Back up important data first, because installation overwrites the target disk. Two A/B roots are the default, and {osName} includes zero telemetry.</p>
 						<a class="text-action" href={docLink("installation", distro)}>Installation guide</a>
 					</li>
 				</ol>
-			</section>
+			</div>
+		</section>
 
+		<div class="wrap">
 			<section class="block block--last" id={other.id} data-product={other.id} aria-labelledby="other-title">
 				<a class="other" href={href("/download/", other.id)}>
 					<img src={photo("home-hero", other.id)} width="1920" height="1088" alt="" loading="lazy" decoding="async" />
 					<span class="other__scrim" aria-hidden="true"></span>
 					<span class="other__text">
-						<span class="eyebrow">The other system</span>
 						<span class="other__name" id="other-title">{other.name}</span>
 						<span class="other__role">{other.role}</span>
 						<span class="other__status">
@@ -214,7 +215,7 @@ const description = release
 						<span class="other__go">{otherRelease ? `Download ${other.name}` : `${other.name} status`} &rarr;</span>
 					</span>
 				</a>
-				<p class="other__compare"><a class="text-action" href={docLink("variants", distro)}>Compare the two</a></p>
+				<p class="other__compare"><a class="text-action" href={docLink("variants", distro)}>Compare LevitateOS and AcornOS</a></p>
 			</section>
 		</div>
 	</main>
@@ -276,7 +277,7 @@ const description = release
 		color: var(--c-text2);
 	}
 
-	/* The facts sit on a translucent dark panel over the photograph. */
+	/* The facts sit on a solid dark panel over the photograph. */
 	.sheet {
 		flex: 1 1 320px;
 		max-width: 400px;
@@ -284,15 +285,12 @@ const description = release
 		padding: 8px 28px;
 		border: var(--fn-rule-width) solid var(--fn-photo-rule);
 		border-radius: var(--fn-radius-card);
-		background: var(--fn-photo-scrim-soft);
-		backdrop-filter: blur(10px);
+		background: var(--fn-photo-surface);
 	}
 	.sheet__label {
 		margin: 18px 0 6px;
-		font-size: var(--fn-text-label);
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		font-size: var(--fn-text-small);
+		font-weight: 500;
 		color: var(--c-muted);
 	}
 	.sheet__list {
@@ -327,6 +325,12 @@ const description = release
 	}
 	.block--last {
 		padding-top: 0;
+	}
+	.block--band {
+		padding-top: 0;
+	}
+	.stack--after-band {
+		padding-top: 48px;
 	}
 	.stack {
 		display: flex;
@@ -389,10 +393,8 @@ const description = release
 	.hash-panel__label {
 		padding: 16px 24px;
 		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
-		font-size: var(--fn-text-eyebrow);
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		font-size: var(--fn-text-small);
+		font-weight: 500;
 		color: var(--fn-text-muted);
 		overflow-wrap: anywhere;
 	}
@@ -424,16 +426,15 @@ const description = release
 		display: none;
 	}
 	.more summary::before {
-		content: "";
+		content: "+";
 		flex: none;
-		width: 11px;
-		height: 11px;
-		background:
-			linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
-			linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+		width: 14px;
+		font-family: var(--fn-font-code);
+		text-align: center;
+		color: var(--fn-brand);
 	}
 	.more[open] summary::before {
-		background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+		content: "−";
 	}
 	.more summary:hover {
 		text-decoration: underline;
@@ -478,7 +479,7 @@ const description = release
 	}
 	.rows dt {
 		flex: 0 0 120px;
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.rows dd {
 		flex: 1 1 220px;
@@ -513,10 +514,10 @@ const description = release
 	}
 	.step__n {
 		font-family: var(--fn-font-display, inherit);
-		font-weight: 700;
-		font-size: 64px;
+		font-weight: 400;
+		font-size: 56px;
 		line-height: 1;
-		letter-spacing: -0.04em;
+		letter-spacing: -0.03em;
 		color: var(--fn-brand);
 	}
 	.step p {
@@ -538,7 +539,7 @@ const description = release
 		align-items: flex-end;
 		min-height: 420px;
 		overflow: hidden;
-		border-radius: 22px;
+		border-radius: var(--fn-radius-card);
 		background: var(--fn-photo-surface);
 		color: var(--fn-photo-text);
 		text-decoration: none;
@@ -567,10 +568,10 @@ const description = release
 	}
 	.other__name {
 		font-family: var(--fn-font-display, inherit);
-		font-weight: 700;
+		font-weight: 500;
 		font-size: 48px;
 		line-height: 1;
-		letter-spacing: -0.03em;
+		letter-spacing: -0.025em;
 		overflow-wrap: anywhere;
 	}
 	.other__role {
@@ -582,7 +583,7 @@ const description = release
 	}
 	.other__go {
 		margin-top: 8px;
-		font-weight: 600;
+		font-weight: 500;
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
 		text-underline-offset: 7px;

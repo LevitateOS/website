@@ -55,12 +55,10 @@ static = {
     "--fn-text-support": f"{t['support_px']}px",
     "--fn-text-small": f"{t['small_px']}px",
     "--fn-text-label": f"{t['label_px']}px",
-    "--fn-text-eyebrow": f"{t['eyebrow_px']}px",
-    "--fn-tracking-eyebrow": f"{t['eyebrow_tracking_em']}em",
+    "--fn-radius-control": f"{shape['radius_control_px']}px",
     "--fn-radius-panel": f"{shape['radius_panel_px']}px",
     "--fn-radius-card": f"{shape['radius_card_px']}px",
     "--fn-radius-code": f"{shape['radius_code_px']}px",
-    "--fn-radius-pill": f"{shape['radius_pill_px']}px",
     "--fn-rule-width": f"{shape['rule_width_px']}px",
     "--fn-control-min": f"{shape['control_min_px']}px",
     **{f"--fn-space-{i + 1}": f"{px}px" for i, px in enumerate(data["spacing_px"])},
@@ -73,7 +71,6 @@ static = {
     "--fn-docs-nav": f"{layout['docs_nav_px']}px",
     "--fn-duration-control": f"{data['motion']['control_ms']}ms",
     "--fn-ease": data["motion"]["easing"],
-    "--fn-shadow-panel": data["shadow"]["panel"],
 }
 
 out = [

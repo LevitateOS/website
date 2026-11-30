@@ -1,0 +1,97 @@
+---
+// Full-bleed photograph closing band: fades in from the page surface at the top and carries
+// a left-to-right dark scrim so the closing copy and actions stay legible in both themes.
+interface Props {
+	src: string
+	id?: string
+	labelledby: string
+	position?: string
+	width?: number
+	height?: number
+}
+
+const { src, id, labelledby, position = "65% 50%", width = 1920, height = 1088 } = Astro.props
+---
+
+<section class="photo-ending" id={id} aria-labelledby={labelledby}>
+	<img src={src} width={width} height={height} alt="" loading="lazy" decoding="async" style={`object-position: ${position}`} />
+	<div class="photo-ending__scrim" aria-hidden="true"></div>
+	<div class="photo-ending__fade" aria-hidden="true"></div>
+	<div class="photo-ending__row">
+		<slot />
+	</div>
+</section>
+
+<style>
+	.photo-ending {
+		--c-text: var(--fn-photo-text);
+		--c-text2: var(--fn-photo-text-secondary);
+		--c-muted: var(--fn-photo-muted);
+		--c-accent: var(--fn-photo-accent);
+		--c-on-accent: var(--fn-photo-on-accent);
+		position: relative;
+		overflow: hidden;
+		background: var(--fn-photo-surface);
+		color: var(--fn-photo-text);
+	}
+	.photo-ending > img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		object-fit: cover;
+	}
+	.photo-ending__scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 48%, transparent 82%);
+	}
+	.photo-ending__fade {
+		position: absolute;
+		inset: 0 0 auto;
+		height: min(160px, var(--fn-photo-fade));
+		background: linear-gradient(180deg, var(--fn-surface) 0%, transparent 100%);
+		pointer-events: none;
+	}
+	.photo-ending__row {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--fn-space-6) 64px;
+		max-width: var(--fn-page-max);
+		margin: 0 auto;
+		padding: 136px var(--fn-page-padding) 96px;
+	}
+	.photo-ending :global(.ending__copy) {
+		flex: 1 1 520px;
+		display: flex;
+		flex-direction: column;
+		gap: var(--fn-space-4);
+	}
+	.photo-ending :global(h2) {
+		font-size: clamp(36px, 4.4vw, 60px);
+		font-weight: 500;
+		line-height: 1.04;
+		letter-spacing: -0.025em;
+		color: var(--c-text);
+	}
+	.photo-ending :global(p) {
+		max-width: 620px;
+		color: var(--c-text2);
+	}
+	.photo-ending :global(.actions) {
+		margin-top: 0;
+	}
+	@media (max-width: 760px) {
+		.photo-ending__scrim {
+			background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 100%);
+		}
+		.photo-ending__row {
+			padding-block: 112px 72px;
+		}
+	}
+</style>

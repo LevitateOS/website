@@ -2,6 +2,7 @@
 
 These rules apply to this repository, every nested directory, and nested submodules. Inside a LevitateOS checkout, the workspace root `AGENTS.md` also applies across Git boundaries. Local guides may add domain details but must preserve these rules.
 
+- Read `DESIGN_RULES.md` before touching UI.
 - Unit testing is prohibited. Do not add, retain, run, or require unit tests, including assertion-based unit doctests and renamed or mock-only equivalents. Remove them instead of ignoring them.
 - Keep development direct. Do authorized work without mandatory paperwork, decision matrices, repeated approvals, coverage targets, or process-only blockers.
 - Choose compilation, typechecking, or focused integration/CLI/boot/runtime checks when useful. No mandatory build, lint, test, or policy-audit pipeline on local commits.

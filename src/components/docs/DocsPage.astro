@@ -6,8 +6,8 @@ import RenderBlock from "./RenderBlock.astro"
 import Screenshot from "../Screenshot.astro"
 import { docsScreenshots, type ScreenshotId } from "../../lib/screenshots"
 import { toAnchor } from "../../lib/anchor"
-import { docsHref, isDistroPage } from "../../lib/docs"
-import { DEFAULT_DISTRO, distroName, type DistroId } from "../../lib/flavor"
+import { docsHref } from "../../lib/docs"
+import { DEFAULT_DISTRO, type DistroId } from "../../lib/flavor"
 
 interface Props {
 	content: DocsContent
@@ -31,12 +31,10 @@ const pages = docsNav.flatMap((section) => section.items)
 const at = pages.findIndex((page) => page.slug === slug)
 const previous = at > 0 ? pages[at - 1] : undefined
 const next = at >= 0 ? pages[at + 1] : undefined
-const eyebrow = isDistroPage(slug) ? `${distroName(distro)} documentation` : "Documentation"
 const illustrations: Record<string, readonly ScreenshotId[]> = docsScreenshots[slug as keyof typeof docsScreenshots] ?? {}
 ---
 
 <DocsLayout title={content.title} currentSlug={slug} distro={distro} description={description}>
-	<p class="eyebrow">{eyebrow}</p>
 	<h1>{content.title}</h1>
 	{content.intro && <p class="docs-intro"><InlineContent content={content.intro} /></p>}
 	{slug === "getting-started" && <Screenshot id="desktop-recipe" distro={distro} />}
@@ -77,9 +75,9 @@ const illustrations: Record<string, readonly ScreenshotId[]> = docsScreenshots[s
 	/* The new look inside the existing docs structure: Bricolage headings, quiet hairlines. */
 	h1 {
 		font-size: clamp(40px, 4.6vw, 60px);
-		font-weight: 700;
-		line-height: 1;
-		letter-spacing: -0.04em;
+		font-weight: 500;
+		line-height: 1.02;
+		letter-spacing: -0.03em;
 	}
 	.docs-intro {
 		font-size: clamp(18px, 1.5vw, 21px);
@@ -88,12 +86,12 @@ const illustrations: Record<string, readonly ScreenshotId[]> = docsScreenshots[s
 	}
 	.docs-section > :global(h2) {
 		font-size: clamp(26px, 2.6vw, 32px);
-		font-weight: 650;
-		letter-spacing: -0.025em;
+		font-weight: 500;
+		letter-spacing: -0.02em;
 	}
 	.docs-section > :global(h3) {
 		font-size: 22px;
-		font-weight: 650;
+		font-weight: 500;
 	}
 	:global(.docs-article > .screenshot) {
 		margin-block: var(--fn-space-6) var(--fn-space-7);

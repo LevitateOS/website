@@ -11,7 +11,7 @@ function header(): string {
 	return [
 		"# LevitateOS",
 		"",
-		"> LevitateOS and AcornOS are independent operating systems; their userlands are built from Fedora 45 RPM packages and Alpine 3.24 APK packages. You maintain your own packages with Recipe: Rhai scripts called \"recipes\" that declare how to acquire, build and install each piece of software. A recipe that starts programs runs inside an isolated Ginux domain; one that starts none runs on the host, confined by Recipe. The installed system keeps two roots, A and B, by default: the booted root is locked and changes are made in the other root. Mutable mode, one root, is an explicit opt-in.",
+		"> LevitateOS (\"Let your agent build. Keep your system intact.\") and AcornOS (\"Minimal base, real walls.\") are independent x86_64 Linux operating systems whose userlands are built from signed Fedora 45 RPM packages and Alpine 3.24 APK packages respectively. Software is managed through Recipe: short, readable Rhai files with pinned checksums and static NEEDS grants that you and your own coding agent (Claude Code, Codex, Antigravity, OpenCode) can maintain in a local folder or Git repo. Recipes that launch programs run inside isolated Ginux domains; recipes that do not are host-confined by Recipe. Installed systems default to two A/B roots where the booted root is locked read-only and system changes land in the unlocked other root; mutable single-root mode (without Recab) is an explicit opt-in.",
 		"",
 		"Siblings (built by the same pipeline, installed the same way):",
 		...DISTROS.map((d) => `- **${d.osName}**: ${d.profile.libc}, ${d.profile.init}, ${d.profile.privilege}, kernel ${d.kernel.version}.`),

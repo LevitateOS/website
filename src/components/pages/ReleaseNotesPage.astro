@@ -25,7 +25,7 @@ const title = `${osName} ${notes.version} (${RELEASE_LABEL}) release notes`
 const issues = "https://github.com/LevitateOS/LevitateOS/issues"
 
 const sections = [
-	{ id: "what", title: "What it is", items: notes.what, list: false },
+	{ id: "what", title: "Overview", items: notes.what, list: false },
 	{ id: "contents", title: "What is in the ISO", items: notes.contents, list: true },
 	{ id: "install", title: "Installing", items: notes.install, list: true, ordered: true },
 	{ id: "tested", title: "What was tested", items: notes.tested, list: true },
@@ -33,24 +33,23 @@ const sections = [
 ]
 const toc = [
 	...sections.map(({ id, title }) => ({ id, title })),
-	{ id: "verify", title: "Checking the ISO" },
-	{ id: "problems", title: "Reporting problems" },
-	{ id: "licenses", title: "Licences and source" },
+	{ id: "verify", title: "Verifying the ISO" },
+	{ id: "problems", title: "Reporting issues" },
+	{ id: "licenses", title: "Licenses and source" },
 ]
 ---
 
-<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={`What ${osName} ${notes.version} is, what is in its ISO, how it was tested and its known limits.`} preloadDisplay={false} ogImage={ogCardOf("download", distro)}>
+<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={`Release notes for ${osName} ${notes.version} (${RELEASE_LABEL}): what is included, what was tested, and current limits.`} preloadDisplay={false} ogImage={ogCardOf("download", distro)}>
 	<Header distro={distro} overlay />
 	<main id="main" class="notes">
 		<div class="notes-hero">
 			<PhotoHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" labelledby="notes-title">
 				<div class="hero-copy">
-					<p class="eyebrow">Release notes</p>
 					<h1 id="notes-title">{osName} {notes.version} <span class="accent">{RELEASE_LABEL}</span></h1>
 					{published ? (
-						<p class="hero-lead">Released {longDate(published.date)}. <a href={href("/download/", distro) + "#" + distro}>Download it</a>.</p>
+						<p class="hero-lead">Release notes, published {longDate(published.date)}. <a href={href("/download/", distro) + "#" + distro}>Download the ISO</a>.</p>
 					) : (
-						<p class="hero-lead hero-lead--flag"><strong>Not published yet.</strong> These notes describe a release that is not published. The <a href={href("/download/", distro)}>download page</a> lists what is available.</p>
+						<p class="hero-lead hero-lead--flag"><strong>Not published yet.</strong> These notes cover an unreleased build. Check the <a href={href("/download/", distro)}>download page</a> for available releases.</p>
 					)}
 				</div>
 			</PhotoHero>
@@ -78,29 +77,29 @@ const toc = [
 				))}
 
 				<section class="part">
-					<h2 id="verify">Checking the ISO</h2>
+					<h2 id="verify">Verifying the ISO</h2>
 					{published ? (
 						<>
-							<p>The ISO is <code class="inline-code">{isoFileName(published)}</code>, {formatSize(published.iso.size)}. Its SHA-512 is:</p>
+							<p>The image is <code class="inline-code">{isoFileName(published)}</code> ({formatSize(published.iso.size)}). Published SHA-512:</p>
 							<p class="hash"><code>{published.iso.sha512}</code></p>
-							<p>Check the download in the folder that holds it:</p>
-							<CodeBlock language="bash" code={verifyCommand(published)} label="Check the ISO" />
-							<p>It prints <code class="inline-code">{isoFileName(published)}: OK</code> when the file is the one we published.</p>
+							<p>Verify the file in your downloads folder:</p>
+							<CodeBlock language="bash" code={verifyCommand(published)} label="Verify SHA-512" />
+							<p>The command prints <code class="inline-code">{isoFileName(published)}: OK</code> when the download matches.</p>
 						</>
 					) : (
-						<p>Each release publishes a SHA-512 checksum for its ISO, and the download page shows it. Check the file with <code class="inline-code">sha512sum -c</code> before writing it to a stick.</p>
+						<p>Each release publishes a SHA-512 checksum on the download page. Verify the download with <code class="inline-code">sha512sum -c</code> before writing it to a USB drive.</p>
 					)}
-					<p>The release's own files are signed. The installer checks the signature of <code class="inline-code">release.json</code> against the public key it carries, <code class="inline-code">distro/keys/release/2026-11.pub</code> in the <a href="https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release">source repository</a>, and then each part's hash.</p>
+					<p>Every release asset is cryptographically signed. The installer verifies <code class="inline-code">release.json</code> against its bundled public key (<code class="inline-code">distro/keys/release/2026-11.pub</code> in the <a href="https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release">source repository</a>) and checks each part's hash before installing.</p>
 				</section>
 
 				<section class="part">
-					<h2 id="problems">Reporting problems</h2>
-					<p>Open an issue at <a href={issues}>github.com/LevitateOS/LevitateOS/issues</a> and say which release you ran, on what machine or virtual machine, and what happened. Security problems go through private reporting; <a href="https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md">SECURITY.md</a> says how.</p>
+					<h2 id="problems">Reporting issues</h2>
+					<p>Open an issue at <a href={issues}>github.com/LevitateOS/LevitateOS/issues</a> with the release version, your machine or VM setup, and what happened. For security vulnerabilities, follow private reporting in <a href="https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md">SECURITY.md</a>.</p>
 				</section>
 
 				<section class="part">
-					<h2 id="licenses">Licences and source</h2>
-					<p>Our own code is MIT or Apache-2.0. The ISO also contains other people's software under its own licences, and the source of the GPL and LGPL programs is available. The <a href={href("/licenses/", distro)}>licences page</a> has the details and the source offer.</p>
+					<h2 id="licenses">Licenses and source</h2>
+					<p>Our own code is dual-licensed MIT or Apache-2.0. The ISO also ships third-party software under its own licenses, with full source available for GPL and LGPL components. See the <a href={href("/licenses/", distro)}>licenses page</a> for details and our source code offer.</p>
 				</section>
 			</article>
 		</div>
@@ -170,10 +169,8 @@ const toc = [
 	}
 	.toc__label {
 		margin-bottom: 10px;
-		font-size: var(--fn-text-label);
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		font-size: var(--fn-text-small);
+		font-weight: 500;
 		color: var(--fn-text-muted);
 	}
 	.toc a {
@@ -213,9 +210,9 @@ const toc = [
 	}
 	.part h2 {
 		font-size: 34px;
-		font-weight: 650;
+		font-weight: 500;
 		line-height: 1.15;
-		letter-spacing: -0.025em;
+		letter-spacing: -0.02em;
 		scroll-margin-top: 24px;
 	}
 	.part > p {

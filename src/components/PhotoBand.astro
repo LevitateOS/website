@@ -14,7 +14,8 @@ const { src, width = 1920, height = 1088, position = "60% 50%" } = Astro.props
 <div class="photo-band">
 	<img src={src} width={width} height={height} alt="" loading="lazy" decoding="async" style={`object-position: ${position}`} />
 	<div class="photo-band__scrim" aria-hidden="true"></div>
-	<div class="photo-band__fade" aria-hidden="true"></div>
+	<div class="photo-band__fade photo-band__fade--top" aria-hidden="true"></div>
+	<div class="photo-band__fade photo-band__fade--bottom" aria-hidden="true"></div>
 	<div class="photo-band__inner">
 		<div class="photo-band__text">
 			<slot />
@@ -46,16 +47,26 @@ const { src, width = 1920, height = 1088, position = "60% 50%" } = Astro.props
 	.photo-band__scrim {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 30%, transparent 58%);
+		background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim) 28%, var(--fn-photo-scrim-soft) 56%, transparent 82%);
 	}
 	.photo-band__fade {
 		position: absolute;
-		inset: auto 0 0;
-		height: min(200px, var(--fn-photo-fade));
+		left: 0;
+		right: 0;
+		height: min(180px, var(--fn-photo-fade));
+		pointer-events: none;
+	}
+	.photo-band__fade--top {
+		top: 0;
+		background: linear-gradient(180deg, var(--fn-surface) 0%, transparent 100%);
+	}
+	.photo-band__fade--bottom {
+		bottom: 0;
 		background: linear-gradient(0deg, var(--fn-surface) 0%, transparent 100%);
 	}
 	.photo-band__inner {
 		position: relative;
+		z-index: 1;
 		height: 100%;
 		max-width: var(--fn-page-max);
 		margin: 0 auto;
@@ -64,7 +75,7 @@ const { src, width = 1920, height = 1088, position = "60% 50%" } = Astro.props
 		align-items: center;
 	}
 	.photo-band__text {
-		max-width: 520px;
+		max-width: 560px;
 		display: flex;
 		flex-direction: column;
 		gap: 20px;

@@ -6,6 +6,7 @@ import CodeBlock from "../CodeBlock.astro"
 import ProductEntry from "../ProductEntry.astro"
 import PhotoHero from "../PhotoHero.astro"
 import PhotoBand from "../PhotoBand.astro"
+import PhotoEnding from "../PhotoEnding.astro"
 import Screenshot from "../Screenshot.astro"
 import { variantOf } from "../../lib/variants"
 import { releaseOf, released } from "../../lib/releases"
@@ -28,8 +29,7 @@ const photo = (name: string) => `/photos/${distro}/${name}.webp`
 // The hero headline: its first line, then the rest in the accent colour.
 const { title } = variant.hero
 const titleRest = [title.second, title.emphasis].filter(Boolean).join(" ")
-// LevitateOS puts the photo band on the A/B section, AcornOS on the storage section.
-const bandAtUpdates = distro === "levitate"
+const release = releaseOf(distro)
 const releasedNames = released().map((id) => `${variantOf(id).name} ${releaseOf(id)!.version}`)
 
 /** An annotated example: groups of lines with blank lines between them; each group's note points at one of its lines. */
@@ -56,19 +56,19 @@ const update = annotate([
 	{
 		lines: [`# as administrator, with ${profile.privilege}`, "recab status"],
 		at: 1,
-		note: "A is booted and locked. B is the other root, unlocked.",
+		note: "Root A is booted and locked read-only. Root B is mounted read-write at /run/recab/other.",
 	},
-	{ lines: ["recipe --system install ripgrep"], gap: 3, note: "Written into B. The booted root is never touched." },
-	{ lines: ["recab boot-other", "reboot"], note: "B starts once, at the next boot." },
-	{ lines: ["recab status"], note: "B is booted and locked. A is now the unlocked one." },
+	{ lines: ["recipe --system install ripgrep"], gap: 3, note: "Writes into root B. Root A is never remounted or modified." },
+	{ lines: ["recab boot-other", "reboot"], note: "Sets root B as a one-shot next boot entry and restarts." },
+	{ lines: ["recab status"], note: "Once B finishes starting, B becomes locked and default; A becomes the unlocked root." },
 ])
 
 // The install commands, from the install procedure the guide and the install screen use.
 // Each group gets a margin note on its first line.
 const example = EXAMPLE_DISK.target
 const install = annotate([
-	{ lines: [commands.partition(EXAMPLE_DISK.disk)], gap: 3, note: "Nothing is wiped until you type the word yourself." },
-	{ lines: [commands.extract(example), commands.fstab(example)], note: "The whole system, laid down from the live ISO." },
+	{ lines: [commands.partition(EXAMPLE_DISK.disk)], gap: 3, note: "Dry-runs the GPT A/B layout first; nothing is written until you pass the confirmation word." },
+	{ lines: [commands.extract(example), commands.fstab(example)], note: "Extracts the base rootfs from the live ISO and generates fstab from the active mounts." },
 	{
 		lines: [
 			commands.inspect(example, true),
@@ -76,29 +76,29 @@ const install = annotate([
 				.configure(example, { timezone: EXAMPLE_SETUP.timezone, locale: EXAMPLE_SETUP.locale })
 				.replace(/ --(timezone|locale)/g, " \\\n    --$1"),
 		],
-		note: "See what it will configure before it does.",
+		note: "Prints the exact plan before writing timezone, locale, hostname, and UEFI boot entries.",
 	},
-	{ lines: [commands.password(example)], note: "Inside your new system, before its first boot." },
+	{ lines: [commands.password(example)], note: "Enters the target root to set passwords before first boot." },
 ])
 
 const updatePoints = [
-	"The booted root is locked. The other root is unlocked.",
-	"Changes are written into the other root.",
-	"Boot the other root and the roles swap.",
-	"If it does not finish starting, the machine starts the previous root again.",
-	"Signed releases (1.0, 1.1, ...) are designed to update the other root the same way, and a daily check only shows a notice. This is written, not built or run yet.",
+	"The booted root and its block device stay locked read-only. The other root is mounted read-write and completely unlocked.",
+	"System changes from you, your coding agent, or Recipe --system land only in the unlocked other root.",
+	"Boot into the other root and the roles swap: the root you just started locks, and the root you came from opens for change.",
+	"If the other root fails to finish starting, the machine boots the previous working root again. Keep in mind that once a changed root does boot cleanly and you overwrite the other root, that older copy is gone.",
+	"Signed OS releases (1.0, 1.1, ...) update the unlocked other root the same way. A daily check only notifies you and never updates automatically.",
 ]
 
 const acknowledgments = [
-	{ name: "Arch Linux", href: "https://archlinux.org", text: "For the blueprint of a user-controlled distribution and a manual installation." },
-	{ name: "Fedora", href: "https://fedoraproject.org", text: "For the signed, maintained RPM packages the LevitateOS userland is built from." },
-	{ name: "Alpine Linux", href: "https://alpinelinux.org", text: "For the signed APK packages, musl and busybox the AcornOS userland is built from." },
-	{ name: "Nix", href: "https://nixos.org", text: "For pioneering declarative dependency management and reproducible builds." },
-	{ name: "Gentoo", href: "https://gentoo.org", text: "For USE flags and the philosophy of compile-time customization." },
-	{ name: "Universal Blue", href: "https://universal-blue.org", text: "For demonstrating image-based updates on the desktop." },
-	{ name: "Ginux", href: "https://github.com/gmkurtzer/ginux", text: "Greg Kurtzer's userspace kernel, which Recipe uses to isolate the programs a recipe starts." },
-	{ name: "Claude Code", href: "https://claude.com/claude-code", text: "For AI-assisted development that accelerated this project." },
-	{ name: "Rust", href: "https://rust-lang.org", text: "For the language the rec* tools and recipe are written in." },
+	{ name: "Arch Linux", href: "https://archlinux.org", text: "For establishing the manual, transparent installation model and user-owned packaging culture." },
+	{ name: "Fedora", href: "https://fedoraproject.org", text: "For the signed, maintained RPM packages that supply the LevitateOS userland." },
+	{ name: "Alpine Linux", href: "https://alpinelinux.org", text: "For the signed APK packages, musl, and busybox that supply the AcornOS userland." },
+	{ name: "Nix", href: "https://nixos.org", text: "For pushing declarative dependency graphs and build reproducibility into everyday Linux tooling." },
+	{ name: "Gentoo", href: "https://gentoo.org", text: "For proving that source-driven customization and readable package definitions belong in users' hands." },
+	{ name: "Universal Blue", href: "https://universal-blue.org", text: "For proving image-level atomic delivery works on real desktop hardware." },
+	{ name: "Ginux", href: "https://github.com/gmkurtzer/ginux", text: "Greg Kurtzer's userspace kernel, which Recipe uses to isolate build commands." },
+	{ name: "Claude Code", href: "https://claude.com/claude-code", text: "For AI-assisted development that helped build this project." },
+	{ name: "Rust", href: "https://rust-lang.org", text: "For the implementation language behind Recipe, Recab, and the rec* tools." },
 ]
 ---
 
@@ -107,135 +107,120 @@ const acknowledgments = [
 	<main id="main" class="home">
 		<PhotoHero src={photo("home-hero")} labelledby="hero-title">
 			<div class="hero-copy">
-				<p class="eyebrow">{variant.hero.eyebrow}</p>
 				<h1 id="hero-title"><span>{title.first}</span><span class="accent">{titleRest}</span></h1>
 				<p class="hero-lead">{variant.hero.deck}</p>
 				<div class="actions">
-					<a class="button button--large" href="#desktop">Explore the desktop</a>
+					<a class="button button--large" href={release ? href("/download/", distro) : "#desktop"}>{release ? `Download ${osName}` : "Explore the desktop"}</a>
 					<a class="text-action text-action--large" href={docLink("getting-started", distro)}>Read the docs</a>
 				</div>
 			</div>
 		</PhotoHero>
 
 		<div class="wrap">
-			<section class="block block--tight row" id="desktop" aria-labelledby="desktop-title">
-				<div class="row__copy">
-					<p class="eyebrow eyebrow--muted">On the desktop</p>
+			<section class="block block--tight stack stack--head" id="desktop" aria-labelledby="desktop-title">
+				<div class="intro-block intro-block--wide">
 					<h2 class="h2" id="desktop-title">{variant.desktopStory.title}</h2>
-					<p class="body-2">{variant.desktopStory.text}</p>
-					<p class="small">Development previews throughout this page; application content uses sample data.</p>
 				</div>
-				<div class="row__media">
-					<Screenshot id="desktop-recipe" distro={distro} bare />
+				<div class="row">
+					<div class="row__copy">
+						<p class="body-2">{variant.desktopStory.text}</p>
+						<p class="small">Preview screenshots shown with sample data.</p>
+					</div>
+					<div class="row__media">
+						<Screenshot id="desktop-recipe" distro={distro} bare />
+					</div>
 				</div>
 			</section>
 
 			<section class="block stack" id="software" aria-labelledby="software-title">
 				<div class="head-row">
 					<div class="head-row__title">
-						<p class="eyebrow eyebrow--muted">Software</p>
-						<h2 class="h2 h2--large" id="software-title">Software comes through <span class="accent">Recipe.</span></h2>
+						<h2 class="h2 h2--large" id="software-title">A personal package manager built for <span class="accent">you and your agent.</span></h2>
 					</div>
-					<p class="head-row__text body-2">Search by name, read the recipe behind each program, and see what it may use before you install. Recipe has its own page.</p>
+					<p class="head-row__text body-2">Maintaining your own PKGBUILDs or ebuilds used to eat your weekends. With Recipe, you point your own coding agent (Claude Code, Codex, Antigravity, OpenCode) at a local recipe folder, read the short Rhai file and static NEEDS grants it wrote, and let Ginux isolate the build. Recipe never embeds an AI; you bring your own.</p>
 				</div>
 				<Screenshot id="recipe-browse" distro={distro} bare />
 				<div class="actions actions--flush">
-					<a class="button" href={href("/recipe/", distro)}>About Recipe</a>
-					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Read the software guide</a>
+					<a class="button" href={href("/recipe/", distro)}>How Recipe works</a>
+					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Software guide</a>
 				</div>
 			</section>
 		</div>
 
 		<section class="block" id="updates" aria-labelledby="updates-title">
-			{bandAtUpdates && (
-				<PhotoBand src={photo("home-band")} position="60% 55%">
-					<p class="eyebrow">When the system changes</p>
-					<h2 class="h2 h2--large" id="updates-title">Keep using this system. <span class="accent">Change the other one.</span></h2>
-					<p class="body-2">Recab keeps two roots, A and B. The one you are using is locked. The other is open for change. You can see which is which at any time.</p>
-				</PhotoBand>
-			)}
+			<PhotoBand src={photo("home-band")} position="60% 55%">
+				<h2 class="h2 h2--large" id="updates-title">Your agent will break things. <span class="accent">That is why the booted root is locked.</span></h2>
+				<p class="body-2">Recab maintains two roots, A and B. Whichever root you booted is locked read-only. The other root stays completely unlocked so you and your agent can make system changes without touching the running OS.</p>
+			</PhotoBand>
 			<div class="wrap stack stack--wide">
-				{!bandAtUpdates && (
-					<div class="intro-block">
-						<p class="eyebrow eyebrow--muted">When the system changes</p>
-						<h2 class="h2 h2--large" id="updates-title">Keep using this system. <span class="accent">Change the other one.</span></h2>
-						<p class="body-2">Recab keeps two roots, A and B. The one you are using is locked. The other is open for change. You can see which is which at any time.</p>
-					</div>
-				)}
 				<div class="row row--top">
 					<div class="row__copy row__copy--gap">
-						<p class="body-2">Software changes for the whole computer go into the other root. The running system stays as it is. To start over, make the other root a copy of the booted root.</p>
-						<ol class="numbered">
-							{updatePoints.map((point, index) => (
-								<li><span class="numbered__n">{String(index + 1).padStart(2, "0")}</span><span>{point}</span></li>
-							))}
-						</ol>
-						<a class="text-action" href={docLink("atomic-updates", distro)}>Read about A/B roots</a>
+						<p class="body-2">When a system install or agent edit goes sideways, your running root was never touched. Rebooting into a broken other root falls back to the last root that actually finished starting. To discard a bad state in the unlocked root, run one command to make the other root a clean copy of the booted root.</p>
+						<a class="text-action" href={docLink("atomic-updates", distro)}>Read the A/B root contract</a>
 					</div>
 					<div class="row__media">
 						<Screenshot id="recab-ready" distro={distro} bare />
 					</div>
 				</div>
-				<CodeBlock code={update.code} language="bash" label="A system change" source="tools/recab/README.md" notes={update.notes} />
+				<ol class="numbered numbered--grid">
+					{updatePoints.map((point, index) => (
+						<li><span class="numbered__n">{String(index + 1).padStart(2, "0")}</span><span>{point}</span></li>
+					))}
+				</ol>
+				<CodeBlock code={update.code} language="bash" label="Changing the other root" source="tools/recab/README.md" notes={update.notes} />
 			</div>
 		</section>
 
-		<section class="block" id="storage" aria-labelledby="storage-title">
-			{!bandAtUpdates && (
-				<div class="band-gap">
-					<PhotoBand src={photo("home-band")} position="60% 50%">
-						<p class="eyebrow">Once you have made it yours</p>
-						<h2 class="h2 h2--large" id="storage-title">See where the <span class="accent">space goes.</span></h2>
-					</PhotoBand>
+		<div class="wrap">
+			<section class="block stack stack--head" id="storage" aria-labelledby="storage-title">
+				<div class="intro-block intro-block--wide">
+					<h2 class="h2" id="storage-title">Compare both roots and see <span class="accent">where disk space goes.</span></h2>
 				</div>
-			)}
-			<div class="wrap row">
+				<div class="row">
 				<div class="row__copy">
-					{bandAtUpdates && (
-						<>
-							<p class="eyebrow eyebrow--muted">Once you have made it yours</p>
-							<h2 class="h2" id="storage-title">See where the <span class="accent">space goes.</span></h2>
-						</>
-					)}
-					<p class="body-2">Your files and the software you installed take room. After an install Recipe keeps only the installed program, not the download or the build. Recdirstat puts the sizes of everything on a map, so you can see the large places and inspect what is inside before deciding what to keep.</p>
-					<a class="text-action" href={`${docLink("post-installation", distro)}#disk-usage`}>Read the disk usage guide</a>
+					<p class="body-2">Recipe deletes source archives and build directories as soon as an install finishes, leaving only the installed package and its receipt. Recdirstat maps the rest of your storage by size and lets you compare roots A and B directly, so you can see exactly what a system change added before you boot into it.</p>
+					<a class="text-action" href={`${docLink("post-installation", distro)}#disk-usage`}>Disk usage guide</a>
 				</div>
 				<div class="row__media">
 					<Screenshot id="disk-browse" distro={distro} bare />
+				</div>
+				</div>
+			</section>
+
+			<section class="block stack stack--head" id="install" aria-labelledby="install-title">
+				<div class="intro-block intro-block--wide">
+					<h2 class="h2" id="install-title">No black-box wizard: <span class="accent">a root shell beside the guide.</span></h2>
+				</div>
+				<div class="install-body">
+					<div class="install-copy">
+						<div class="install-copy__text">
+							<p class="body-2">Booting the live ISO opens a split screen with a root terminal on the left and the complete installation guide on the right. Press <kbd class="kbd">Ctrl-]</kbd> to switch panes. There is no install hub hiding what happens to your disk.</p>
+							<p class="body-2">Use the three interactive helpers (<code class="inline-code">disk-plan</code>, <code class="inline-code">base-system</code>, <code class="inline-code">system-setup</code>) or run <code class="inline-code">recpart</code>, <code class="inline-code">recstrap</code>, <code class="inline-code">recfstab</code>, and <code class="inline-code">recsetup</code> directly. Two A/B roots are the default; a single mutable root with no Recab is an explicit opt-in.</p>
+						</div>
+						<a class="text-action" href={docLink("installation", distro)}>Read the {osName} installation guide</a>
+					</div>
+					<CodeBlock code={install.code} language="bash" label="Manual install commands" source="docs/content/src/install.ts" notes={install.notes} />
+				</div>
+			</section>
+		</div>
+
+		<section class="block" id="variants" aria-labelledby="variants-title">
+			<PhotoBand src={photo("quiet")} position="60% 50%">
+				<h2 class="h2 h2--large" id="variants-title">Two independent systems. <span class="accent">Two C libraries.</span></h2>
+				<p class="body-2">LevitateOS and AcornOS are independent operating systems, not Fedora or Alpine respins. We pull signed Fedora 45 RPMs and Alpine 3.24 APKs strictly as upstream userland parts; dnf and apk never run here. The kernel, installer, rec* tools, A/B booting, and Recipe are all ours.</p>
+			</PhotoBand>
+			<div class="wrap stack stack--after-band">
+				<div class="entries">
+					<ProductEntry variant={variant} distro={distro} />
+					<ProductEntry variant={other} distro={distro} />
 				</div>
 			</div>
 		</section>
 
 		<div class="wrap">
-			<section class="block row row--top" id="install" aria-labelledby="install-title">
-				<div class="row__copy">
-					<p class="eyebrow eyebrow--muted">Installation</p>
-					<h2 class="h2" id="install-title">Start with the guide <span class="accent">beside you.</span></h2>
-					<p class="body-2">To reach that desktop, boot the live ISO and install one step at a time. A shell sits beside the full installation guide; <kbd class="kbd">Ctrl-]</kbd> switches between them.</p>
-					<p class="body-2">Read the same guide here before you boot. It takes you from the disk layout to your first login, with each command explained.</p>
-					<a class="text-action" href={docLink("installation", distro)}>Read the {osName} installation guide</a>
-				</div>
-				<div class="row__media">
-					<CodeBlock code={install.code} language="bash" label="Installing" source="docs/content/src/install.ts" notes={install.notes} />
-				</div>
-			</section>
-
-			<section class="block stack" id="variants" aria-labelledby="variants-title">
-				<div class="intro-block intro-block--wide">
-					<p class="eyebrow eyebrow--muted">Two variants, one pipeline</p>
-					<h2 class="h2 h2--large" id="variants-title">The same tools. <span class="accent">Two userlands.</span></h2>
-					<p class="body-2">LevitateOS and AcornOS are independent operating systems. Their userlands are built from Fedora 45 RPM packages and Alpine 3.24 APK packages. Both use the same Recipe, alongside Recab and Recdirstat. Choose the userland and desktop that suit you; both install as A/B systems by default.</p>
-				</div>
-				<div class="entries">
-					<ProductEntry variant={variant} distro={distro} />
-					<ProductEntry variant={other} distro={distro} />
-				</div>
-			</section>
-
 			<section class="block stack" id="thanks" aria-labelledby="thanks-title">
 				<div class="intro-block">
-					<p class="eyebrow eyebrow--muted">Acknowledgments</p>
-					<h2 class="h2" id="thanks-title">Standing on the shoulders <span class="accent">of giants.</span></h2>
+					<h2 class="h2" id="thanks-title">Acknowledgments</h2>
 				</div>
 				<ul class="ack-list">
 					{acknowledgments.map((item) => (
@@ -248,35 +233,33 @@ const acknowledgments = [
 			</section>
 		</div>
 
-		<section class="ending" id="releases" aria-labelledby="releases-title">
-			<div class="ending__row">
-				<div class="ending__copy">
-					{releasedNames.length > 0 ? (
-						<>
-							<h2 id="releases-title">{releasedNames.join(" and ")} <span class="accent">preview.</span></h2>
-							<p>The first releases are UEFI ISOs for x86_64, tested in virtual machines only. The download page has the checksums, the requirements and the known limits.</p>
-						</>
-					) : (
-						<>
-							<h2 id="releases-title">Not released <span class="accent">yet.</span></h2>
-							<p>LevitateOS and AcornOS ship first for x86_64. The source is public now, and the status page tracks each variant.</p>
-						</>
-					)}
-				</div>
-				<div class="actions actions--flush">
-					<a class="button button--large" href={href("/download/", distro)}>{releasedNames.length > 0 ? "Download" : "Downloads & status"}</a>
-					<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">View the source</a>
-				</div>
+		<PhotoEnding src={photo("download-hero")} id="releases" labelledby="releases-title" position="68% 50%">
+			<div class="ending__copy">
+				{releasedNames.length > 0 ? (
+					<>
+						<h2 id="releases-title">{releasedNames.join(" and ")} <span class="accent">preview.</span></h2>
+						<p>Live x86_64 UEFI ISOs, currently verified in libvirt virtual machines only. The download page carries the SHA-512 checksums, release signatures, hardware baseline, and every known limit.</p>
+					</>
+				) : (
+					<>
+						<h2 id="releases-title">Not released <span class="accent">yet.</span></h2>
+						<p>LevitateOS and AcornOS target x86_64 UEFI first. The source is public now, and the download page tracks release status.</p>
+					</>
+				)}
 			</div>
-		</section>
+			<div class="actions actions--flush">
+				<a class="button button--large" href={href("/download/", distro)}>{releasedNames.length > 0 ? `Download ${osName}` : "Downloads & status"}</a>
+				<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">Browse the source</a>
+			</div>
+		</PhotoEnding>
 	</main>
 	<Footer distro={distro} />
 </BaseLayout>
 
 <style>
-	/* The home page's own layout; shared pieces (buttons, eyebrow, code panel) are in global.css. */
+	/* The home page's own layout; shared pieces (buttons, code panel) are in global.css. */
 	.hero-copy {
-		max-width: 640px;
+		max-width: 720px;
 		display: flex;
 		flex-direction: column;
 		gap: 28px;
@@ -321,14 +304,11 @@ const acknowledgments = [
 	.stack--wide {
 		gap: 48px;
 	}
-	.band-gap {
-		margin-bottom: 48px;
+	.stack--after-band {
+		padding-top: 48px;
 	}
 	#updates > .wrap {
 		padding-top: 48px;
-	}
-	#updates > .wrap:first-child {
-		padding-top: 0;
 	}
 
 	.row {
@@ -357,6 +337,50 @@ const acknowledgments = [
 	}
 	.row > .row__media:has(.code-specimen) {
 		flex-basis: 560px;
+	}
+
+
+	@media (min-width: 960px) {
+		.row {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: 48px 64px;
+			align-items: center;
+		}
+		.row--top {
+			align-items: start;
+		}
+	}
+	.stack--head {
+		gap: 32px;
+	}
+
+	.install-body {
+		display: flex;
+		flex-direction: column;
+		gap: 48px;
+	}
+	.install-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 24px;
+	}
+	.install-copy__text {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
+		width: 100%;
+	}
+	@media (min-width: 960px) {
+		.install-copy__text {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 64px;
+		}
+	}
+	.row__copy .inline-code,
+	.install-copy .inline-code {
+		white-space: nowrap;
 	}
 
 	.head-row {
@@ -433,6 +457,17 @@ const acknowledgments = [
 		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
 		color: var(--fn-text-secondary);
 	}
+	@media (min-width: 960px) {
+		.numbered--grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 64px;
+			border-top: 0;
+		}
+		.numbered--grid li:nth-child(-n + 2) {
+			border-top: var(--fn-rule-width) solid var(--fn-hairline);
+		}
+	}
 	.numbered__n {
 		flex: none;
 		width: 28px;
@@ -467,7 +502,7 @@ const acknowledgments = [
 	.ack-list a {
 		align-self: flex-start;
 		font-size: 17px;
-		font-weight: 600;
+		font-weight: 500;
 		color: var(--fn-text);
 		text-decoration: none;
 	}

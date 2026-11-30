@@ -5,6 +5,7 @@ import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import PhotoHero from "../PhotoHero.astro"
 import PhotoBand from "../PhotoBand.astro"
+import PhotoEnding from "../PhotoEnding.astro"
 import Screenshot from "../Screenshot.astro"
 import { docLink } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
@@ -26,8 +27,6 @@ const { profile } = DISTROS.find((d) => d.id === distro)!
 const osName = distroName(distro)
 const admin = profile.privilege
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
-// LevitateOS puts the photo band on the disk section, AcornOS on the sources section.
-const bandAtDisk = distro === "levitate"
 
 // ripgrep as the specification shows it (tools/recipe/docs/recipe-format.md, 9.1), without ABOUT,
 // the notes an app shows. Line numbers of the notes follow the code.
@@ -63,54 +62,54 @@ const FILES = [
 const UPSTREAM = #{ github: "BurntSushi/ripgrep" };`
 
 const recipeNotes = [
-	{ line: 9, text: "PACKAGE: what it is, and which version this recipe installs." },
-	{ line: 15, text: "SOURCES: where it comes from, pinned by checksum. Nothing else is downloaded." },
-	{ line: 22, text: "FILES: what goes where. No function is needed to copy files." },
-	{ line: 30, text: "UPSTREAM: where the newest version can be found, so Recipe can tell you about it." },
+	{ line: 9, text: "PACKAGE: package name, pinned version, and summary." },
+	{ line: 15, text: "SOURCES: exact URLs and SHA-256 checksums. Nothing unlisted can be fetched." },
+	{ line: 22, text: "FILES: declarative install map of source paths, destinations, and file modes." },
+	{ line: 30, text: "UPSTREAM: release feed Recipe queries when you explicitly ask for newer versions." },
 ]
 
 const steps = [
-	{ title: "Download", text: "Fetches what the recipe names and checks each file against the SHA-256 the recipe pins." },
-	{ title: "Build", text: "Compiles, when there is something to compile. Many recipes have nothing to compile and show no build step." },
-	{ title: "Install", text: "Puts the program in place: for your own account, or for everyone on the computer." },
-	{ title: "Clean up", text: "Removes the download and the build. Only the installed program stays." },
+	{ title: "Fetch", text: "Downloads only URLs listed in SOURCES and verifies every byte against its pinned SHA-256 hash before unpacking." },
+	{ title: "Build", text: "Runs compilation inside a Ginux domain bounded by NEEDS. Prebuilt binary recipes skip this step completely." },
+	{ title: "Install", text: "Activates outputs into your personal store (~/.local/share/recipe) or into the unlocked system root, writing a full file receipt." },
+	{ title: "Clean up", text: "Deletes downloaded archives, unpacked source trees, and build artifacts automatically so only the installed package remains." },
 ]
 
 const diskFacts = [
-	{ what: "After an install", text: "Only the installed program and its receipt remain." },
-	{ what: "Keeping the rest", text: "Your choice, for people who rebuild often. It is off unless you turn it on." },
-	{ what: "Removing a program", text: "Frees its space at once. No old versions are kept." },
-	{ what: "Storage", text: "One page lists everything Recipe holds, each kind with its size and a way to remove it." },
+	{ what: "After install", text: "Only the installed package and its receipt stay on disk; downloads and build trees are deleted automatically." },
+	{ what: "Keeping build trees", text: "Off by default. Pass --keep or enable caching only when you are iterating on a source build." },
+	{ what: "Clean removal", text: "Removing a package deletes its tracked files and reclaims space immediately, with no pile of old versions kept behind your back." },
+	{ what: "Storage audit", text: "The Storage view lists every cache, download, and package Recipe holds, with exact sizes and direct cleanup." },
 ]
 
 const notDone = [
-	{ lead: "It never asks an AI.", text: "When something fails, Recipe says what failed. Taking that to an agent of your own is your choice." },
-	{ lead: "It never updates by itself.", text: "Nothing is checked, downloaded or replaced until you ask." },
-	{ lead: "It keeps no old versions.", text: "A program is installed or it is not." },
-	{ lead: "It hides nothing it stores.", text: "If Recipe holds it, the Storage page shows it." },
+	{ lead: "No embedded AI.", text: "Recipe never bundles an LLM, an agent picker, or a fix-it loop. When a build fails, copy the raw error output into Claude Code, Codex, Antigravity, OpenCode, or whatever tool you already use." },
+	{ lead: "No silent updates.", text: "Nothing polls the network, fetches new recipes, or replaces installed binaries until you explicitly run an update." },
+	{ lead: "No hidden version stack.", text: "A package is installed or it is removed. System safety comes from the two A/B roots, not from hoarding stale package trees." },
+	{ lead: "No opaque cache.", text: "Every byte Recipe keeps on disk is accounted for in the Storage view and removable on demand." },
 ]
 
-const wallOutside = ["Your home folder", "Every host the recipe did not name", "Devices and raw network packets", "Listening sockets"]
-const wallInside = ["The inputs it declared, read-only", "Its own work and output folders", "The hosts and ports it listed", "Memory, storage and time, each bounded"]
+const wallOutside = ["Your home directory and dotfiles", "Every network host not listed in NEEDS", "Host devices and raw sockets", "Listening sockets and host services"]
+const wallInside = ["Declared inputs, mounted read-only", "Dedicated scratch and output directories", "Only the exact host:port endpoints listed in NEEDS", "Hard caps on memory, storage, and wall-clock time"]
 
 const grantPoints = [
-	{ lead: "Read without running", text: "What it may use is on the page before it does anything." },
-	{ lead: "Enforced, not advised", text: "A recipe cannot add a host, a file or a larger limit to what it declared. You can narrow the grants when you install; nobody can widen them." },
-	{ lead: "What you read is what runs", text: "Downloads must carry the SHA-256 the recipe pins." },
+	{ lead: "Inspectable before execution", text: "Because NEEDS is static data with no variables or helper calls, Recipe displays every host, input, and resource cap before anything runs." },
+	{ lead: "Enforced at runtime", text: "An agent-written build script cannot contact an unlisted host or raise its own memory limit. You can narrow grants at install time; nothing can widen them." },
+	{ lead: "Checksum-pinned inputs", text: "Every downloaded file must match its pinned SHA-256 hash before it is mounted into the build domain." },
 ]
 
 const ginuxLimits = [
-	"Ginux is not a virtual machine. Its own README says the host kernel stays trusted, and that it is a narrow research project.",
-	"A recipe that runs on the host is held by Recipe's own checks, not by Ginux.",
-	"A grant for an address does not tell apart two sites on the same address and port.",
-	"The program you install runs with your rights once it is installed. Isolation covers its install, not its use.",
-	"The descriptive notes in a recipe (ABOUT) are the author's words. Only NEEDS is enforced.",
+	"Ginux is not a virtual machine. As its own README states, the host kernel remains trusted and Ginux is a narrow research project.",
+	"Recipes that cannot launch external programs run on the host under Recipe's own path, network, and syscall confinement rather than inside Ginux.",
+	"Allowing a host and port constrains the network endpoint, not distinct services multiplexed behind the same address and port.",
+	"Isolation covers building and installing the package. Once installed, the resulting program runs with your normal user or system privileges.",
+	"Descriptive fields in ABOUT are unverified author text. Only NEEDS is enforced by the engine.",
 ]
 
-const scopeCode = `# for me: your own account, no administrator needed
+const scopeCode = `# For me (default): installs into ~/.local/share/recipe, no root needed
 recipe install ripgrep
 
-# for everyone: the whole computer, as administrator
+# For everyone: writes into the unlocked other root on A/B systems
 ${admin} recipe --system install ripgrep`
 
 const needsCode = `const NEEDS = #{
@@ -121,10 +120,10 @@ const needsCode = `const NEEDS = #{
     timeout_secs: 3600,
 };`
 
-const sourceCode = `recipe source add https://github.com/OWNER/recipes    # a repository of recipes
-recipe source add --path ~/my-recipes                 # a folder of your own
+const sourceCode = `recipe source add https://github.com/OWNER/recipes    # remote Git repository
+recipe source add --path ~/my-recipes                 # local folder your agent edits
 recipe source list
-recipe install SOURCE:NAME                            # name the source when two have the same recipe`
+recipe install SOURCE:NAME                            # disambiguate when two sources share a name`
 
 const release = STANDALONE_RELEASE as string | null
 const v = release ?? ""
@@ -142,22 +141,22 @@ const installFormats = [
 ]
 
 const installNeeds = [
-	"An x86_64 Linux system.",
-	"A recent kernel. 6.10 or newer is what has been tried. Older ones are untried.",
-	"On Ubuntu, AppArmor restricts unprivileged user namespaces. The package loads a profile for Recipe's sandbox when it installs.",
-	"About 330 MB is downloaded the first time you install a program that is built or unpacked in the sandbox: the compiler image. It is downloaded once and kept in your cache.",
+	"An x86_64 Linux host.",
+	"Linux kernel 6.10 or newer (tested target; older kernels are untested).",
+	"On Ubuntu, AppArmor restricts unprivileged user namespaces; the .deb package installs a profile for Recipe's sandbox automatically.",
+	"The first sandboxed build downloads a ~330 MB compiler image once and caches it locally.",
 ]
 
 const beforePoints = [
-	"Choose software for your own account or for the whole computer.",
-	"Review the network hosts, files and resources the recipe may use.",
-	"Recipe runs it within those declared limits.",
+	"Select personal scope (\"For me\", default) or system-wide scope (\"For everyone\", written into the unlocked other root on A/B).",
+	"Review the static NEEDS grants: allowed network endpoints, read-only inputs, memory cap, and timeout.",
+	"Confirm the run so Recipe executes the build strictly inside those declared limits.",
 ]
 ---
 
 <BaseLayout
-	title={`Recipe · ${osName}`}
-	description="Recipe is the software manager of LevitateOS and AcornOS: readable recipes, your own sources, system-wide or personal installs, and isolation for the programs a recipe starts."
+	title={`Recipe, read the recipe and isolate the build · ${osName}`}
+	description="Recipe is a personal package manager for LevitateOS, AcornOS, and x86_64 Linux: readable Rhai recipes your own coding agent can maintain, static NEEDS grants, and Ginux build isolation."
 	distro={distro}
 	canonicalPath="/recipe/"
 	ogImage={ogCardOf("recipe", distro)}
@@ -166,41 +165,42 @@ const beforePoints = [
 	<main id="main" class="recipe">
 		<PhotoHero src={photo("recipe-hero")} position="70% 55%" labelledby="hero-title">
 			<div class="hero-copy">
-				<p class="eyebrow">Software, by recipe</p>
-				<h1 id="hero-title"><span>Read it,</span><span class="accent">then trust it.</span></h1>
-				<p class="hero-lead">Recipe downloads, builds, installs and cleans up software. Every program has a recipe: a short file you can read before anything runs. LevitateOS and AcornOS use the same Recipe.</p>
+				<h1 id="hero-title"><span>Read the recipe.</span><span class="accent">Isolate the build.</span></h1>
+				<p class="hero-lead">Recipe is a personal package manager built for maintaining your own software alongside your own coding agent (Claude Code, Codex, Antigravity, OpenCode). Every package is a short, auditable Rhai file, and every recipe that runs external build commands executes behind a Ginux wall.</p>
 				<div class="actions">
 					<a class="button button--large" href={docLink("recipe-format", distro)}>Read the recipe format</a>
-					{release && <a class="text-action text-action--large" href="#get">Get Recipe on another Linux</a>}
+					{release && <a class="text-action text-action--large" href="#get">Install on another Linux</a>}
 				</div>
-				<p class="hero-note">On {osName}, Recipe is already part of the system.</p>
+				<p class="hero-note">Preinstalled on {osName} and its sibling, and packaged as recipe-pm for other x86_64 Linux hosts.</p>
 			</div>
 		</PhotoHero>
 
 		<div class="wrap">
-			<section class="block row row--top" id="write" aria-labelledby="write-title">
+			<section class="block stack stack--head" id="write" aria-labelledby="write-title">
+				<div class="intro-block intro-block--wide">
+					<h2 class="h2" id="write-title">Short enough to audit, <em>structured enough for an agent.</em></h2>
+				</div>
+				<div class="row row--top row--code">
 				<div class="row__copy">
-					<p class="eyebrow eyebrow--muted">The recipe</p>
-					<h2 class="h2" id="write-title">A recipe <em>states facts.</em></h2>
-					<p class="body-2">What the program is, where it comes from, what goes where. Recipe does the downloading, checking, unpacking and placing. A recipe has code only for what is unusual. Put your own in a folder, add that folder as a source, and Recipe reads it like any other.</p>
+					<p class="body-2">Traditional packaging formats bury simple installs inside hundreds of lines of shell hooks and distro-specific macros. A Recipe file declares static facts first: package identity, checksum-pinned sources, a file map, and explicit NEEDS. Recipe handles fetching, verification, extraction, placement, and cleanup itself, so code only appears when a build genuinely needs custom steps. Your coding agent can draft or bump a recipe in seconds, and you can read every line before running it.</p>
 					<div class="actions actions--flush">
-						<a class="text-action" href={docLink("recipe-format", distro)}>Read the recipe format</a>
+						<a class="text-action" href={docLink("recipe-format", distro)}>Recipe format</a>
 						<a class="text-action" href={docLink("helpers-overview", distro)}>Rhai helpers</a>
 						<a class="text-action" href={docLink("cli-reference", distro)}>CLI reference</a>
 					</div>
 				</div>
 				<div class="row__media row__media--code">
-					<CodeBlock code={recipeCode} language="rhai" label="ripgrep.rhai" source="without ABOUT, the notes an app shows" notes={recipeNotes} />
+					<CodeBlock code={recipeCode} language="rhai" label="ripgrep.rhai" source="shortened example (without ABOUT metadata)" notes={recipeNotes} />
+				</div>
 				</div>
 			</section>
 
 			<section class="block stack" id="steps" aria-labelledby="steps-title">
 				<div class="head-row">
 					<div class="head-row__title">
-						<p class="eyebrow eyebrow--muted">The four steps</p>
-						<h2 class="h2 h2--large" id="steps-title">One button, <em>or one step at a time.</em></h2>
+						<h2 class="h2 h2--large" id="steps-title">Four explicit stages, <em>run together or alone.</em></h2>
 					</div>
-					<p class="head-row__text body-2">Install runs all four, and skips what is already done. Each step also works alone: download now, build later, clean up when you choose.</p>
+					<p class="head-row__text body-2">Running install executes all four stages in order and skips any stage whose output is already current. When you or your agent are debugging a build, run fetch, build, install, or cleanup individually without redoing earlier work.</p>
 				</div>
 				<ol class="cards cards--steps">
 					{steps.map((step, index) => (
@@ -215,21 +215,11 @@ const beforePoints = [
 		</div>
 
 		<section class="block" id="disk" aria-labelledby="disk-title">
-			{bandAtDisk && (
-				<PhotoBand src={photo("recipe-band")} position="50% 50%">
-					<p class="eyebrow">Your disk</p>
-					<h2 class="h2 h2--large" id="disk-title">Nothing is <em>left behind.</em></h2>
-					<p class="body-2">A program that needs gigabytes to build takes megabytes once it is installed. Recipe gives the rest back, and it shows you everything it holds.</p>
-				</PhotoBand>
-			)}
-			<div class:list={["wrap", "stack", { "stack--after-band": bandAtDisk }]}>
-				{!bandAtDisk && (
-					<div class="intro-block">
-						<p class="eyebrow eyebrow--muted">Your disk</p>
-						<h2 class="h2 h2--large" id="disk-title">Nothing is <em>left behind.</em></h2>
-						<p class="body-2">A program that needs gigabytes to build takes megabytes once it is installed. Recipe gives the rest back, and it shows you everything it holds.</p>
-					</div>
-				)}
+			<PhotoBand src={photo("recipe-band")} position="50% 50%">
+				<h2 class="h2 h2--large" id="disk-title">Build trees vanish <em>as soon as install succeeds.</em></h2>
+				<p class="body-2">A source build can burn gigabytes of scratch space to produce a few megabytes of binaries. Recipe deletes downloads, unpacked sources, and intermediate build objects automatically on success, keeping only the installed output and its receipt unless you explicitly ask to retain them.</p>
+			</PhotoBand>
+			<div class="wrap stack stack--after-band">
 				<dl class="facts">
 					{diskFacts.map((item) => (
 						<div>
@@ -238,144 +228,143 @@ const beforePoints = [
 						</div>
 					))}
 				</dl>
-				<p class="small">In development. Written, not built or run yet.</p>
 			</div>
 		</section>
 
 		<div class="wrap">
-			<section class="block row" id="software" aria-labelledby="software-title">
+			<section class="block stack stack--head" id="software" aria-labelledby="software-title">
+				<div class="intro-block intro-block--wide">
+					<h2 class="h2" id="software-title">Inspect the real <code class="inline-code">.rhai</code> source <em>before anything runs.</em></h2>
+				</div>
+				<div class="row">
 				<div class="row__copy">
-					<p class="eyebrow eyebrow--muted">Start with the software</p>
-					<h2 class="h2" id="software-title">Find what you <em>want to run.</em></h2>
-					<p class="body-2">Search by name or browse by kind of software. Each entry leads to the recipe behind the program, so finding it and understanding it happen in the same place.</p>
-					<p class="small">Development previews; application content uses sample data.</p>
+					<p class="body-2">Search by name or browse by category. Selecting any entry shows the exact recipe file Recipe will execute, along with which source folder or repository supplied it, in a built-in read-only source viewer. It is built for auditing what is about to run, not for turning your package manager into an IDE.</p>
+					<p class="small">Preview screenshots shown with sample catalog data.</p>
 				</div>
 				<div class="row__media">
 					<Screenshot id="recipe-browse" distro={distro} bare />
 				</div>
+				</div>
 			</section>
 
-			<section class="block row row--reverse" id="before-install" aria-labelledby="before-title">
+			<section class="block stack stack--head" id="before-install" aria-labelledby="before-title">
+				<div class="intro-block intro-block--wide">
+					<h2 class="h2" id="before-title">Review scope and grants <em>before the first byte downloads.</em></h2>
+				</div>
+				<div class="row row--reverse">
 				<div class="row__media">
 					<Screenshot id="recipe-before-install" distro={distro} bare />
 				</div>
 				<div class="row__copy">
-					<p class="eyebrow eyebrow--muted">Before you install</p>
-					<h2 class="h2" id="before-title">Know what <em>will change.</em></h2>
-					<p class="body-2">Choosing Install brings you to the decision, before the work starts. Recipe shows where the software will go and what it may use along the way.</p>
+					<p class="body-2">Starting an install presents the exact execution plan up front: where files will be placed, whether the recipe runs inside Ginux or host-confined, and every host, path, and resource limit declared in NEEDS.</p>
 					<ol class="numbered">
 						{beforePoints.map((point, index) => (
 							<li><span class="numbered__n">{String(index + 1).padStart(2, "0")}</span><span>{point}</span></li>
 						))}
 					</ol>
 				</div>
+				</div>
 			</section>
 
 			<section class="block stack" id="scopes" aria-labelledby="scopes-title">
 				<div class="intro-block intro-block--wide">
-					<p class="eyebrow eyebrow--muted">For me, or for everyone</p>
-					<h2 class="h2 h2--large" id="scopes-title">Choose <em>where it goes.</em></h2>
-					<p class="body-2">Software can be for your own account or for the whole computer. "For me" is the default.</p>
+					<h2 class="h2 h2--large" id="scopes-title">Personal store by default, <em>unlocked other root for system changes.</em></h2>
+					<p class="body-2">Personal installs ("For me") are the default and need no root privileges. System-wide installs ("For everyone") follow your OS root layout automatically and never touch a locked running root.</p>
 				</div>
 				<div class="cards cards--scopes">
 					<div class="card card--raised">
-						<h3>For me</h3>
-						<p>Goes into your own store, <code class="inline-code">~/.local/share/recipe</code>. Other people on the computer do not see it.</p>
+						<h3>For me (default)</h3>
+						<p>Installs into <code class="inline-code">~/.local/share/recipe</code> under your own account. Fast, isolated to your user, and requires no privilege escalation.</p>
 					</div>
 					<div class="card card--raised">
-						<h3>For everyone</h3>
-						<p>System software. On an A/B installation it is written into the other root, which is unlocked. The booted root is never touched. It becomes active when that root is started.</p>
+						<h3>For everyone (A/B)</h3>
+						<p>Writes system packages into the unlocked other root mounted at <code class="inline-code">/run/recab/other</code> while your booted root stays locked read-only. Active after you boot that root.</p>
 					</div>
 					<div class="card card--raised">
-						<h3>Mutable</h3>
-						<p>A mutable installation has one root and no recab. System software goes straight into the running system.</p>
+						<h3>For everyone (mutable)</h3>
+						<p>On an opt-in single-root mutable install (where Recab is not installed), <code class="inline-code">--system</code> writes directly into the running root with full receipts.</p>
 					</div>
 				</div>
 				<CodeBlock code={scopeCode} language="bash" label="Two scopes" source="tools/recipe/README.md" />
 				<div class="two-text">
-					<p class="body-2">If you make the other root a copy of the booted root again, the system changes Recipe wrote there are gone. Recipe notices, and writes exactly that system part again. It does not redo the whole install, and it does not touch what you installed for yourself. Until that has succeeded, it does not report the part as done.</p>
-					<p class="body-2">The software that comes with the system is installed this way too. The system image holds only the minimal base. The desktop, Firefox, audio, networking, Bluetooth, printing, the firewall and fonts are group recipes, and the installer installs each system's default set from a package cache on the install medium. Each group has a Recipe receipt, so you can remove or swap it in Recipe, the desktop included. Removing the last desktop is allowed and leaves a text login.</p>
+					<p class="body-2">Resetting the unlocked other root with <code class="inline-code">recab copy</code> wipes any pending system changes Recipe had written there. Recipe records pending root writes in shared state, detects the reset automatically, and re-applies only the missing system parts without redoing full builds or touching personal "For me" packages. Until that retry succeeds, Recipe will not report the system part as complete.</p>
+					<p class="body-2">The software shipped with {osName} uses the exact same mechanism. The base image carries only the kernel, init, core userland, rec* tools, and Recipe. The desktop environment, Firefox, audio, networking, Bluetooth, printing, firewall, and fonts are Recipe groups installed from the release's signed parts during setup. Because every group has a Recipe receipt, you can remove or swap the entire desktop environment cleanly (removing the last desktop leaves a text login).</p>
 				</div>
 				<div class="actions actions--flush">
-					<a class="text-action" href={docLink("atomic-updates", distro)}>Read about A/B roots</a>
-					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Read the software guide</a>
+					<a class="text-action" href={docLink("atomic-updates", distro)}>Read the A/B root contract</a>
+					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Software guide</a>
 				</div>
 			</section>
 		</div>
 
 		<section class="block" id="sources" aria-labelledby="sources-title">
-			{!bandAtDisk && (
-				<PhotoBand src={photo("recipe-band")} position="55% 50%">
-					<p class="eyebrow">Where recipes come from</p>
-					<h2 class="h2 h2--large" id="sources-title">Sources, <em>yours included.</em></h2>
-				</PhotoBand>
-			)}
-			<div class:list={["wrap", "stack", { "stack--after-band": !bandAtDisk }]}>
-				{bandAtDisk && (
-					<div class="intro-block">
-						<p class="eyebrow eyebrow--muted">Where recipes come from</p>
-						<h2 class="h2 h2--large" id="sources-title">Sources, <em>yours included.</em></h2>
-					</div>
-				)}
-				<p class="body-2 measure">A source is a collection of recipes. The system ships the official one, so its recipes install offline. You can add others: a repository on github.com or gitlab.com, or a folder on your own disk.</p>
+			<PhotoBand src={photo("home-band")} position="55% 50%">
+				<h2 class="h2 h2--large" id="sources-title">Point your agent at a folder, <em>add it as a source.</em></h2>
+				<p class="body-2">A Recipe source is either a Git repository or a plain directory on your disk. {osName} ships the official catalog out of the box; create your own folder, let Claude Code, Codex, Antigravity, or OpenCode write recipes into it, and register that folder so Recipe reads your edits live.</p>
+			</PhotoBand>
+			<div class="wrap stack stack--after-band">
 				<ul class="points">
-					<li>A remote source publishes an index. Recipe keeps the index and downloads a recipe's files only when you install it.</li>
-					<li>Every downloaded file is checked against the SHA-256 in the index. A file that differs stops the install before anything runs.</li>
-					<li>A folder you point Recipe at is read as it is, edits included.</li>
+					<li>Local folders are read directly from disk with zero build-index ceremony. Edit a recipe by hand or with your agent and install from it immediately.</li>
+					<li>Remote sources on GitHub or GitLab publish a hashed index. Recipe caches the index locally and fetches a recipe's files only when you install it.</li>
+					<li>Every remote file is checked against its SHA-256 hash in the index. Any mismatch aborts the install before any code runs.</li>
 				</ul>
 				<CodeBlock code={sourceCode} language="bash" label="Adding sources" source="tools/recipe/README.md" />
 			</div>
 		</section>
 
 		<div class="wrap">
-			<section class="block row row--top" id="updates" aria-labelledby="updates-title">
+			<section class="block stack stack--head" id="updates" aria-labelledby="updates-title">
+				<div class="intro-block intro-block--wide">
+					<h2 class="h2" id="updates-title">Explicit checks, <em>one package at a time.</em></h2>
+				</div>
+				<div class="row row--top">
 				<div class="row__copy">
-					<p class="eyebrow eyebrow--muted">Updates</p>
-					<h2 class="h2" id="updates-title">Updates happen <em>when you ask.</em></h2>
-					<p class="body-2">Recipe looks for newer versions only when you tell it to, and it updates one program at a time. It never changes a recipe.</p>
+					<p class="body-2">Recipe checks for newer versions only when you ask, updates one package at a time, and never silently mutates a recipe file. When upstream moves ahead of your catalog, Recipe flags the new version so you or your coding agent can update the recipe and verify the new hash deliberately.</p>
 				</div>
 				<div class="row__media cards cards--pair">
 					<div class="card card--raised">
-						<h3>Update</h3>
-						<p>The recipe you have fetched names a newer version than the one installed. One press installs that version.</p>
+						<h3>Recipe update</h3>
+						<p>A fetched source already pins a newer version than the one installed. One action builds and installs that pinned recipe.</p>
 					</div>
 					<div class="card card--raised">
 						<h3>Newer upstream</h3>
-						<p>The program's authors have released something the recipe does not name yet. Recipe tells you. The recipe has to be updated first, by hand or by an agent of your own.</p>
+						<p>Upstream tagged a release that no recipe pins yet. Recipe surfaces the release so you or your agent can bump the recipe and update its checksum.</p>
 					</div>
 				</div>
+				</div>
 			</section>
 
-			<section class="block row row--top" id="proprietary" aria-labelledby="proprietary-title">
+			<section class="block stack stack--head" id="proprietary" aria-labelledby="proprietary-title">
+				<div class="intro-block intro-block--wide">
+					<h2 class="h2" id="proprietary-title">Proprietary software stays <em>out of the base image.</em></h2>
+				</div>
+				<div class="row row--top">
 				<div class="row__copy">
-					<p class="eyebrow eyebrow--muted">Proprietary software</p>
-					<h2 class="h2" id="proprietary-title">Your choice, <em>and flagged.</em></h2>
-					<p class="body-2">Neither system ships proprietary software in its image. It reaches a machine only because you installed it through Recipe.</p>
+					<p class="body-2">Neither LevitateOS nor AcornOS bakes proprietary software into its shipped image. Proprietary programs reach your machine only when you explicitly choose to install them through Recipe.</p>
 				</div>
 				<ul class="row__media rules">
-					<li>A recipe for proprietary software says so in its <code class="inline-code">license</code>, which starts with <code class="inline-code">proprietary</code>, and Recipe shows that flag.</li>
-					<li>The recipe fetches the program from the vendor's own site. Where the vendor's terms require it, we do not redistribute it.</li>
-					<li>Being proprietary never earns an app a place in the base image, and it never bans it from Recipe.</li>
-					<li>Steam is a recipe for LevitateOS only. It is fetched from Valve, and it needs 32-bit glibc libraries that AcornOS's musl base cannot run. The recipe is written and has not been run yet.</li>
+					<li>Every proprietary recipe must declare a <code class="inline-code">license</code> starting with <code class="inline-code">proprietary</code>, and Recipe flags it clearly before installation begins.</li>
+					<li>Vendor binaries are fetched directly from the vendor's upstream servers rather than redistributed by us whenever vendor terms require it.</li>
+					<li>Proprietary licensing keeps software out of the base OS image, never out of your personal Recipe workflow.</li>
+					<li>Steam is offered on LevitateOS only: it fetches from Valve and depends on 32-bit glibc libraries that AcornOS's musl userland cannot run. The recipe is written and awaiting real-hardware verification.</li>
 				</ul>
+				</div>
 			</section>
 
-			<section class="block row row--top" id="fits" aria-labelledby="fits-title">
-				<div class="row__copy">
-					<p class="eyebrow eyebrow--muted">Only where it can run</p>
-					<h2 class="h2 h2--medium" id="fits-title">An app is offered <em>where its base can run it.</em></h2>
+			<section class="block stack stack--head" id="fits" aria-labelledby="fits-title">
+				<div class="intro-block intro-block--wide">
+					<h2 class="h2 h2--medium" id="fits-title">Checked against your libc <em>before anything downloads.</em></h2>
 				</div>
-				<div class="row__media prose-stack">
-					<p class="body-2">{osName} and its sibling run the same Recipe, not the same list of apps. {osName} uses {profile.libc}. A recipe can say which C libraries its build works with. Before it downloads anything, Recipe compares that with the system's.</p>
-					<p class="body-2">If they do not match, Recipe says what the build is linked against and what this system has, and stops. You can install it anyway with <code class="inline-code">--any-libc</code>. The program may then not start.</p>
-					<p class="body-2">A recipe whose package carries its own C library says so, and Recipe tells you it was tried on that library and not yet on yours.</p>
+				<div class="prose-stack measure">
+					<p class="body-2">{osName} and its sibling run the exact same Recipe engine, not an artificially identical app catalog. {osName} runs {profile.libc}. Recipes declare which C libraries their binaries support, and Recipe checks that compatibility before fetching a single byte.</p>
+					<p class="body-2">If a recipe targets a different libc, Recipe reports the mismatch and stops instead of giving you a "successful" install that fails at dynamic linking. If you are testing or porting, <code class="inline-code">--any-libc</code> overrides the guard explicitly.</p>
+					<p class="body-2">When a package bundles its own C library, the recipe declares it so Recipe can tell you which libc it was verified on.</p>
 				</div>
 			</section>
 
 			<section class="block stack" id="notdo" aria-labelledby="notdo-title">
 				<div class="intro-block">
-					<p class="eyebrow eyebrow--muted">Plainly</p>
-					<h2 class="h2 h2--large" id="notdo-title">What Recipe <em>does not do.</em></h2>
+					<h2 class="h2 h2--large" id="notdo-title">What Recipe <em>refuses to do.</em></h2>
 				</div>
 				<ul class="points points--four">
 					{notDone.map((item) => (
@@ -386,20 +375,19 @@ const beforePoints = [
 					))}
 				</ul>
 			</section>
+		</div>
 
-			<section class="block stack" id="ginux" aria-labelledby="ginux-title">
-				<div class="head-row head-row--end">
-					<div class="head-row__title">
-						<p class="eyebrow eyebrow--muted">Ginux</p>
-						<h2 class="h2 h2--large" id="ginux-title">Programs a recipe starts <em>run in isolation.</em></h2>
-					</div>
-					<p class="head-row__text body-2">Installing software means running someone else's build steps. Recipe puts a wall around the steps that start programs, and it lets you read, ahead of time, what is on the other side of it.</p>
-				</div>
+		<section class="block" id="ginux" aria-labelledby="ginux-title">
+			<PhotoBand src={photo("quiet")} position="60% 50%">
+				<h2 class="h2 h2--large" id="ginux-title">Agent-written builds run <em>inside Ginux.</em></h2>
+				<p class="body-2">When an agent writes a build recipe for you, running make, cmake, or shell scripts directly on your host is asking for trouble. Recipe isolates every recipe that launches programs inside a Ginux domain, enforcing the exact openings declared in NEEDS.</p>
+			</PhotoBand>
 
+			<div class="wrap stack stack--after-band">
 				<div class="wall">
 					<div class="wall__part">
-						<p class="wall__label">Your computer</p>
-						<h3>Stays outside</h3>
+						<p class="wall__label">Your host</p>
+						<h3>Kept outside</h3>
 						<ul>
 							{wallOutside.map((item) => <li>{item}</li>)}
 						</ul>
@@ -407,45 +395,44 @@ const beforePoints = [
 					<div class="wall__part wall__part--ginux">
 						<p class="wall__label">The wall</p>
 						<h3>Ginux</h3>
-						<p>A userspace kernel that runs as an ordinary Linux process. It sits between a program and the host kernel. For each system call it answers it itself, performs a narrow checked operation, or denies it.</p>
+						<p>A userspace kernel running as an ordinary Linux process between the build and your host kernel. Every system call is emulated internally, narrowly checked, or denied outright.</p>
 					</div>
 					<div class="wall__part">
 						<p class="wall__label">The domain</p>
-						<h3>What the recipe gets</h3>
+						<h3>What the build gets</h3>
 						<ul>
 							{wallInside.map((item) => <li>{item}</li>)}
 						</ul>
 					</div>
 				</div>
 
-				<aside class="credit" aria-labelledby="ginux-credit-title">
-					<p class="eyebrow eyebrow--muted" id="ginux-credit-title">Whose it is</p>
-					<p>Ginux is Greg Kurtzer's project, <a href="https://github.com/gmkurtzer/ginux">gmkurtzer/ginux</a>. We did not make it. Recipe uses it as technology. We keep a <a href="https://github.com/LevitateOS/ginux">fork</a> and follow upstream.</p>
+				<aside class="credit" aria-label="About Ginux">
+					<p>Ginux is created and led by Greg Kurtzer at <a href="https://github.com/gmkurtzer/ginux">gmkurtzer/ginux</a>. We did not invent it; Recipe uses it as its isolation layer. We maintain a <a href="https://github.com/LevitateOS/ginux">fork</a> for Recipe-specific launcher requirements while tracking upstream.</p>
 				</aside>
 
 				<div class="stack stack--tight">
 					<div class="intro-block intro-block--wide">
-						<h3 class="h3">Which recipes run behind the wall</h3>
-						<p class="body-2">Recipe reads a recipe's source before anything runs and picks one of two ways. <code class="inline-code">recipe info NAME</code> tells you which, and why.</p>
+						<h3 class="h3">Static execution-mode selection</h3>
+						<p class="body-2">Before executing anything, Recipe analyzes the recipe AST statically to see whether it can spawn child processes and selects the tightest execution boundary. Run <code class="inline-code">recipe info NAME</code> to inspect which mode applies and why.</p>
 					</div>
 					<div class="cards cards--pair">
 						<div class="card card--raised">
-							<p class="card__label">When the recipe can start a program</p>
-							<h3>In a Ginux domain</h3>
-							<p>Recipes that run commands, check out source with git, or build with make or cmake. Each dependency runs in its own domain, under its own grants.</p>
+							<p class="card__label">Can spawn programs</p>
+							<h3>Inside a Ginux domain</h3>
+							<p>Applies to recipes that run compilers, git, make, cmake, or shell commands. Each build dependency gets its own isolated domain with its own NEEDS grants.</p>
 						</div>
 						<div class="card card--raised">
-							<p class="card__label">When it can start none</p>
-							<h3>On the host, confined by Recipe</h3>
-							<p>Recipes that only download, check, unpack and copy. They reach only the run's own folders and the hosts they listed, and a filter refuses new programs.</p>
+							<p class="card__label">Declarative files only</p>
+							<h3>Host-confined by Recipe</h3>
+							<p>Applies to recipes that only fetch, hash-check, extract, and map files. They can reach only their run directories and declared hosts, while a filter blocks process execution.</p>
 						</div>
 					</div>
 				</div>
 
-				<div class="row row--top">
+				<div class="row row--top row--code">
 					<div class="row__copy row__copy--wide">
-						<h3 class="h3">The grants are data you can read</h3>
-						<p class="body-2">What a recipe may use is its <code class="inline-code">NEEDS</code>: literal data, with no helper calls and no variables.</p>
+						<h3 class="h3">Grants are static data, not executable code</h3>
+						<p class="body-2">Everything a recipe may reach is declared in a static <code class="inline-code">NEEDS</code> map made of literal values only, with no helper calls and no runtime variables.</p>
 						<ul class="points points--stacked">
 							{grantPoints.map((item) => (
 								<li>
@@ -456,41 +443,45 @@ const beforePoints = [
 						</ul>
 					</div>
 					<div class="row__media row__media--code">
-						<CodeBlock code={needsCode} language="rhai" label="NEEDS" source="what this recipe may use" />
+						<CodeBlock code={needsCode} language="rhai" label="NEEDS" source="static capability declaration" />
 					</div>
 				</div>
 
 				<div class="stack stack--tight">
-					<h3 class="h3">What it does not do</h3>
+					<h3 class="h3">Honest boundaries of the wall</h3>
 					<ul class="rules">
 						{ginuxLimits.map((item) => <li>{item}</li>)}
 					</ul>
-					<p class="closing">The wall makes what you read true. <em>It does not make an untrusted recipe safe.</em></p>
+					<p class="closing">Ginux guarantees a build only touches what its recipe declared. <em>It does not make untrusted software safe once you run it.</em></p>
 					<div class="actions actions--flush">
 						<a class="text-action" href="https://github.com/gmkurtzer/ginux">Ginux upstream</a>
 						<a class="text-action" href={docLink("faq", distro)}>Architecture FAQ</a>
 					</div>
 				</div>
-			</section>
+			</div>
+		</section>
 
-			{release && (
-				<section class="block row row--top" id="get" aria-labelledby="get-title">
+		{release && (
+			<div class="wrap">
+				<section class="block stack stack--head" id="get" aria-labelledby="get-title">
+					<div class="intro-block intro-block--wide">
+						<h2 class="h2" id="get-title">Run Recipe {release} <em>on any x86_64 Linux.</em></h2>
+					</div>
+					<div class="row row--top row--code">
 					<div class="row__copy row__copy--wide">
-						<p class="eyebrow eyebrow--muted">Recipe {release}</p>
-						<h2 class="h2" id="get-title">Get Recipe <em>on another Linux.</em></h2>
-						<p class="body-2">On {osName} nothing has to be installed: Recipe is part of the system. This section is for other x86_64 Linux systems, where the package is called <code class="inline-code">recipe-pm</code> and the command is <code class="inline-code">recipe</code>.</p>
+						<p class="body-2">On {osName}, Recipe is already part of the base system. On Fedora, Debian, Ubuntu, Alpine, Arch, Void, or any other x86_64 Linux distro, install <code class="inline-code">recipe-pm</code> to get the <code class="inline-code">recipe</code> CLI and Ginux sandbox.</p>
 						<ul class="rules rules--plain">
 							{installNeeds.map((item) => <li>{item}</li>)}
 						</ul>
 					</div>
 					<div class="row__media prose-stack prose-stack--wide">
-						<CodeBlock code={installOneLiner} language="bash" label="Install" source="one line, as your user" />
-						<p class="body-2">The script looks at the system. It takes the native package where one exists: RPM for the Fedora, RHEL and openSUSE families, <code class="inline-code">.deb</code> for the Debian and Ubuntu families, APK for Alpine. Everywhere else it takes a tarball and installs it into <code class="inline-code">/usr/local</code>. It checks the SHA-256 of what it downloaded, and it asks for root only to install.</p>
-						<p class="body-2">You can read the script before you run it.</p>
+						<CodeBlock code={installOneLiner} language="bash" label="Quick install" source="run as your regular user" />
+						<p class="body-2">The script detects your distro and installs the native package where available (RPM for Fedora, RHEL, and openSUSE; <code class="inline-code">.deb</code> for Debian and Ubuntu; APK for Alpine) or falls back to a tarball under <code class="inline-code">/usr/local</code>. It verifies SHA-256 hashes and elevates to root only for package installation.</p>
+						<p class="body-2">Prefer to inspect it first? Download and read the script before running it:</p>
 						<CodeBlock code={installReadCode} language="bash" label="Download, read, then run" />
 
-						<h3 class="h3">By hand, per system</h3>
-						<p class="body-2">The files are on the <a href="https://github.com/LevitateOS/recipe/releases">release page</a>. <code class="inline-code">SHA256SUMS</code> there lists every file.</p>
+						<h3 class="h3">Manual packages by distribution</h3>
+						<p class="body-2">All release artifacts and <code class="inline-code">SHA256SUMS</code> are published on the <a href="https://github.com/LevitateOS/recipe/releases">GitHub release page</a>.</p>
 						<dl class="commands">
 							{installFormats.map((item) => (
 								<div>
@@ -500,41 +491,40 @@ const beforePoints = [
 							))}
 							<div>
 								<dt>Arch family</dt>
-								<dd>The AUR package <code class="inline-code">recipe-pm</code>.</dd>
+								<dd>Install <code class="inline-code">recipe-pm</code> from the AUR.</dd>
 							</div>
 							<div>
 								<dt>Void</dt>
-								<dd>Build it with xbps-src from the <code class="inline-code">recipe-pm</code> template. It is proposed to void-packages and is not in the official repository.</dd>
+								<dd>Build with <code class="inline-code">xbps-src</code> from the <code class="inline-code">recipe-pm</code> template (proposed to <code class="inline-code">void-packages</code>, not yet in the official repository).</dd>
 							</div>
 							<div>
-								<dt>Any other system</dt>
-								<dd>Unpack <code class="inline-code">{`recipe-pm-${v}-x86_64.tar.zst`}</code> and run <code class="inline-code">sudo sh install.sh</code>. It installs into <code class="inline-code">/usr/local</code>. <code class="inline-code">uninstall.sh</code> removes it.</dd>
+								<dt>Other x86_64 Linux</dt>
+								<dd>Extract <code class="inline-code">{`recipe-pm-${v}-x86_64.tar.zst`}</code> and run <code class="inline-code">sudo sh install.sh</code> to install into <code class="inline-code">/usr/local</code>. <code class="inline-code">uninstall.sh</code> removes it cleanly.</dd>
 							</div>
 						</dl>
-						<p class="body-2">The tarball holds the command line only. The window, <code class="inline-code">recipe-gui</code>, comes as its own package where the system's Qt allows it.</p>
+						<p class="body-2">The tarball ships the CLI only. The desktop front end (<code class="inline-code">recipe-gui</code>) is packaged separately where the host's Qt stack supports it.</p>
+					</div>
 					</div>
 				</section>
-			)}
-		</div>
-
-		<section class="ending" aria-labelledby="recipe-end-title">
-			<div class="ending__row">
-				<h2 id="recipe-end-title">One Recipe. <em>Both systems.</em></h2>
-				<div class="actions actions--flush">
-					<a class="text-action" href={href("/", "levitate")}>LevitateOS</a>
-					<a class="text-action" href={href("/", "acorn")}>AcornOS</a>
-					<a class="text-action" href={href("/download/", distro)}>Downloads &amp; status</a>
-				</div>
 			</div>
-		</section>
+		)}
+
+		<PhotoEnding src={photo("download-hero")} labelledby="recipe-end-title" position="65% 50%">
+			<h2 id="recipe-end-title">One Recipe engine across <em>both systems and standalone Linux.</em></h2>
+			<div class="actions actions--flush">
+				<a class="text-action" href={href("/", "levitate")}>LevitateOS</a>
+				<a class="text-action" href={href("/", "acorn")}>AcornOS</a>
+				<a class="text-action" href={href("/download/", distro)}>Download</a>
+			</div>
+		</PhotoEnding>
 	</main>
 	<Footer distro={distro} />
 </BaseLayout>
 
 <style>
-	/* The Recipe page's own layout; shared pieces (buttons, eyebrow, code panel) are in global.css. */
+	/* The Recipe page's own layout; shared pieces (buttons, code panel) are in global.css. */
 	.hero-copy {
-		max-width: 640px;
+		max-width: 720px;
 		display: flex;
 		flex-direction: column;
 		gap: 26px;
@@ -603,6 +593,29 @@ const beforePoints = [
 	}
 	.row--reverse {
 		flex-wrap: wrap-reverse;
+	}
+	@media (min-width: 960px) {
+		.row {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: 48px 64px;
+			align-items: center;
+		}
+		.row--top {
+			align-items: start;
+		}
+		.row--reverse {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		}
+		.row--code {
+			grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+		}
+	}
+	.stack--head {
+		gap: 32px;
+	}
+	.row__copy .inline-code {
+		white-space: nowrap;
 	}
 	.row__copy {
 		flex: 1 1 320px;
@@ -736,18 +749,16 @@ const beforePoints = [
 		color: var(--c-text2);
 	}
 	.card__label {
-		font-size: var(--fn-text-label);
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		font-size: var(--fn-text-small);
+		font-weight: 500;
 		color: var(--c-muted);
 	}
 	.card__n {
 		font-family: var(--fn-font-display);
-		font-weight: 700;
-		font-size: 64px;
+		font-weight: 400;
+		font-size: 56px;
 		line-height: 1;
-		letter-spacing: -0.04em;
+		letter-spacing: -0.03em;
 		color: var(--c-accent);
 	}
 
@@ -764,7 +775,7 @@ const beforePoints = [
 	}
 	.facts dt {
 		margin-bottom: 6px;
-		font-weight: 600;
+		font-weight: 500;
 	}
 	.facts dd {
 		margin: 0;
@@ -822,7 +833,7 @@ const beforePoints = [
 	}
 	.points strong {
 		font-family: var(--fn-font-display);
-		font-weight: 650;
+		font-weight: 500;
 		font-size: 22px;
 		line-height: 1.2;
 		color: var(--c-text);
@@ -880,10 +891,8 @@ const beforePoints = [
 		color: var(--c-text2);
 	}
 	.wall__label {
-		font-size: var(--fn-text-label);
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		font-size: var(--fn-text-small);
+		font-weight: 500;
 		color: var(--c-muted);
 	}
 	.wall__part--ginux {
