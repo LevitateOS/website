@@ -9,6 +9,7 @@ import ImageFrame from "../ImageFrame.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { HARDWARE } from "@levitate/docs-content/pages"
 import { docLink } from "../../lib/docs"
+import { ogCardOf } from "../../lib/og"
 import { variantOf } from "../../lib/variants"
 import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "../../lib/flavor"
 import { formatSize, inline, isoFileName, notesFor, notesPath, osKey, RELEASE_LABEL, releaseOf, verifyCommand, type Release } from "../../lib/releases"
@@ -66,7 +67,7 @@ const description = release
 	: `${osName} is not released yet. Its system requirements, and how to build the ISO from the public source.`
 ---
 
-<BaseLayout title={`Download ${osName}`} distro={distro} description={description}>
+<BaseLayout title={`Download ${osName}`} distro={distro} description={description} ogImage={ogCardOf("download", distro)}>
 	<Header distro={distro} />
 	<main id="main" class="download">
 		<section id={distro} aria-labelledby="download-title">

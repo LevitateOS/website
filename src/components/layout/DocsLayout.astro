@@ -5,6 +5,7 @@ import DocsSidebar from "./DocsSidebar.astro"
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
 import { isDistroPage } from "../../lib/docs"
+import { ogCardOf } from "../../lib/og"
 
 interface Props {
 	title: string
@@ -21,7 +22,7 @@ const pageDescription = description || `${title}: ${osName} documentation.`
 const canonicalPath = isDistroPage(currentSlug) ? undefined : href(`/docs/${currentSlug}/`, "levitate")
 ---
 
-<BaseLayout title={`${title} · ${osName} docs`} description={pageDescription} distro={distro} canonicalPath={canonicalPath}>
+<BaseLayout title={`${title} · ${osName} docs`} description={pageDescription} distro={distro} canonicalPath={canonicalPath} ogImage={ogCardOf("docs", distro)}>
 	<Header distro={distro} />
 	<div class="wrap docs-layout">
 		<DocsSidebar currentSlug={currentSlug} distro={distro} />

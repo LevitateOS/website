@@ -5,6 +5,7 @@ import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { href, distroName, type DistroId } from "../../lib/flavor"
 import { formatSize, inline, isoFileName, notesPath, RELEASE_LABEL, releaseOf, verifyCommand } from "../../lib/releases"
+import { ogCardOf } from "../../lib/og"
 import type { ReleaseNotes } from "../../releases/types"
 
 interface Props {
@@ -31,7 +32,7 @@ const sections = [
 ]
 ---
 
-<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={`What ${osName} ${notes.version} is, what is in its ISO, how it was tested and its known limits.`} preloadDisplay={false}>
+<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={`What ${osName} ${notes.version} is, what is in its ISO, how it was tested and its known limits.`} preloadDisplay={false} ogImage={ogCardOf("download", distro)}>
 	<Header distro={distro} />
 	<main id="main" class="wrap">
 		<div class="story-section prose release-notes">

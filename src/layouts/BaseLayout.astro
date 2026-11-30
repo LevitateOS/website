@@ -2,6 +2,7 @@
 import "../styles/global.css"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../lib/flavor"
 import { defaultAppearance, lookCss, surfaceOf } from "../lib/look"
+import { OG_ALT, ogCardOf, type OgCard } from "../lib/og"
 
 interface Props {
 	title?: string
@@ -14,6 +15,10 @@ interface Props {
 	preloadDisplay?: boolean
 	/** Keep the page out of search indexes (the 404 pages). */
 	noindex?: boolean
+	/** Link-preview card, a file in public/og without its extension (see scripts/og-images.ts). Defaults to the distro's home card. */
+	ogImage?: OgCard
+	/** What the card shows, for og:image:alt; defaults to the home card's description. */
+	ogImageAlt?: string
 }
 
 const {
@@ -23,6 +28,8 @@ const {
 	description = "A Linux distribution built around readable package recipes and explicit control, with two A/B roots by default.",
 	preloadDisplay = true,
 	noindex = false,
+	ogImage = ogCardOf("home", distro),
+	ogImageAlt = OG_ALT[ogImage],
 } = Astro.props
 
 const siteBase = Astro.site || new URL("https://levitateos.org")
@@ -33,10 +40,7 @@ const appearance = defaultAppearance(distro)
 const surfaces = { light: surfaceOf(distro, "light"), dark: surfaceOf(distro, "dark") }
 const acornFlavour = distro === "acorn"
 const suffix = acornFlavour ? "-acorn" : ""
-const ogImageURL = new URL(`/og-image${suffix}.png`, siteBase)
-const ogImageAlt = acornFlavour
-	? "The AcornOS wordmark and the line: The fewest parts that do the job, inside a carved wooden frame."
-	: "The LevitateOS wordmark and the line: Know what you run, inside a dark botanical frame."
+const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 ---
 
 <!doctype html>

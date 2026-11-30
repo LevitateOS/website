@@ -100,10 +100,8 @@ action per page and the occasional note. Square corners throughout.
   `.artifacts/website-art/final/` (not in this repo), encoded with
   `magick <png> -strip -quality 83`; the briefs are in the superproject's
   `docs/website-art-brief.md`.
-- Link previews: `public/og-image.png` (LevitateOS) and `public/og-image-acorn.png`
-  (AcornOS), 1200 x 630, are the finals `levitate-og.png` / `acorn-og.png` resized, with the
-  flavour's lockup and one line set in the opening (Newsreader, rendered from HTML in a
-  headless browser, not committed). `BaseLayout.astro` picks the image, its alt text and the
+- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; one card per distro for the home page, Recipe, downloads and docs, chosen by `ogImage` in `BaseLayout.astro`).
+  `BaseLayout.astro` also picks the
   favicons (`favicon-acorn.svg/.ico`, `favicon-acorn-<n>x<n>.png`, `apple-touch-icon-acorn.png`,
   made from `brand/acorn-micro-ink.svg`) per flavour. `manifest.json` is a single static file
   and stays LevitateOS's.

@@ -6,6 +6,7 @@ import CodeBlock from "../CodeBlock.astro"
 import ImageFrame from "../ImageFrame.astro"
 import Screenshot from "../Screenshot.astro"
 import { docLink } from "../../lib/docs"
+import { ogCardOf } from "../../lib/og"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
 import { DISTROS } from "@levitate/docs-content/distros"
 
@@ -155,6 +156,7 @@ const beforePoints = [
 	description="Recipe is the software manager of LevitateOS and AcornOS: readable recipes, your own sources, system-wide or personal installs, and isolation for the programs a recipe starts."
 	distro={distro}
 	canonicalPath="/recipe/"
+	ogImage={ogCardOf("recipe", distro)}
 >
 	<Header distro={distro} />
 	<main id="main" class="home">

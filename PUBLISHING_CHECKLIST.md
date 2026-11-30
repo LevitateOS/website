@@ -82,7 +82,7 @@ Claude prepared the pages (release data file, download page, release notes, lice
 - [ ] Twitter Card fields render correctly.
 - [ ] `sitemap-index.xml` is generated in build output.
 - [ ] `robots.txt` exists and matches intended index policy.
-- [ ] `og-image.png` is valid and readable in social previews.
+- [ ] The cards in `public/og/` are current (`bun run og`) and readable in social previews.
 
 ### P0.6 Accessibility + UX Minimum Bar
 - [ ] Text contrast passes WCAG AA for primary content and CTAs.
