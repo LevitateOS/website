@@ -1,0 +1,80 @@
+---
+// A full-bleed photograph band that opens a section, with its heading in the dark left part.
+// The bottom fades into the page; the lettering is light in both themes.
+interface Props {
+	src: string
+	width?: number
+	height?: number
+	position?: string
+}
+
+const { src, width = 1920, height = 1088, position = "60% 50%" } = Astro.props
+---
+
+<div class="photo-band">
+	<img src={src} width={width} height={height} alt="" loading="lazy" decoding="async" style={`object-position: ${position}`} />
+	<div class="photo-band__scrim" aria-hidden="true"></div>
+	<div class="photo-band__fade" aria-hidden="true"></div>
+	<div class="photo-band__inner">
+		<div class="photo-band__text">
+			<slot />
+		</div>
+	</div>
+</div>
+
+<style>
+	.photo-band {
+		--c-text: var(--fn-photo-text);
+		--c-text2: var(--fn-photo-text-secondary);
+		--c-muted: var(--fn-photo-muted);
+		--c-accent: var(--fn-photo-accent);
+		--c-on-accent: var(--fn-photo-on-accent);
+		position: relative;
+		height: var(--fn-band-height);
+		overflow: hidden;
+		background: var(--fn-photo-surface);
+		color: var(--fn-photo-text);
+	}
+	.photo-band > img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		object-fit: cover;
+	}
+	.photo-band__scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 30%, transparent 58%);
+	}
+	.photo-band__fade {
+		position: absolute;
+		inset: auto 0 0;
+		height: min(200px, var(--fn-photo-fade));
+		background: linear-gradient(0deg, var(--fn-surface) 0%, transparent 100%);
+	}
+	.photo-band__inner {
+		position: relative;
+		height: 100%;
+		max-width: var(--fn-page-max);
+		margin: 0 auto;
+		padding: 0 var(--fn-page-padding);
+		display: flex;
+		align-items: center;
+	}
+	.photo-band__text {
+		max-width: 520px;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+	@media (max-width: 760px) {
+		.photo-band {
+			height: 520px;
+		}
+		.photo-band__scrim {
+			background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 100%);
+		}
+	}
+</style>

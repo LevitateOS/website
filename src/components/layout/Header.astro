@@ -1,15 +1,16 @@
 ---
 import { docLink } from "../../lib/docs"
-import { DEFAULT_DISTRO, FLAVORS, href, siblingHref, unprefixed, type DistroId } from "../../lib/flavor"
-import { variantOf } from "../../lib/variants"
+import { DEFAULT_DISTRO, distroName, href, otherFlavor, siblingHref, unprefixed, type DistroId } from "../../lib/flavor"
 
 interface Props {
 	distro?: DistroId
+	/** Sit transparent over a photo hero that starts at the top of the page (the home page). */
+	overlay?: boolean
 	/** Where the switch leads, when this page has no twin in the other flavour (the 404 page). */
 	switchPath?: string
 }
 
-const { distro = DEFAULT_DISTRO, switchPath } = Astro.props
+const { distro = DEFAULT_DISTRO, overlay = false, switchPath } = Astro.props
 const path = unprefixed(Astro.url.pathname, distro)
 
 function normalize(input: string): string {
@@ -27,7 +28,8 @@ function isCurrent(item: { path: string; match?: string }): boolean {
 
 // `path` is the LevitateOS (unprefixed) URL, used to tell which page is open.
 const navItems = [
-	{ path: "/download/", href: href("/download/", distro), label: "Downloads" },
+	{ path: "/recipe/", href: href("/recipe/", distro), label: "Recipe" },
+	{ path: "/download/", href: href("/download/", distro), label: "Download" },
 	{ path: docLink("getting-started", "levitate"), href: docLink("getting-started", distro), label: "Docs", match: "/docs" },
 	{ path: undefined, href: "https://github.com/LevitateOS/LevitateOS", label: "Source" },
 ]
@@ -37,98 +39,137 @@ function current(item: (typeof navItems)[number]): boolean {
 	return isCurrent({ path: item.path, match: item.match })
 }
 
-// Recipe is in the product switcher, not in the navigation.
-const recipeHref = href("/recipe/", distro)
-const recipeHere = isCurrent({ path: "/recipe/" })
-
 const switchHref = switchPath ?? siblingHref(Astro.url.pathname, distro)
-const flavors = FLAVORS.map((flavor) => ({
-	variant: variantOf(flavor.id),
-	here: flavor.id === distro,
-	to: flavor.id === distro ? href("/", distro) : switchHref,
-	label: flavor.id === distro ? `${flavor.osName} home` : `Switch to ${flavor.osName}`,
-}))
+const other = otherFlavor(distro)
+const osName = distroName(distro)
+const mark = distro === "acorn" ? "acorn" : "levitate"
 ---
 
-<header class="site-head">
-	<div class="wrap head-row">
-		<div class="head-switch">
-			{flavors.map(({ variant, here, to, label }, index) => (
-				<>
-					{index > 0 && <span class="head-switch__rule" aria-hidden="true" />}
-					<a
-						class:list={["head-brand", { "head-brand--other": !here }]}
-						href={to}
-						aria-label={label}
-						aria-current={here ? "true" : undefined}
-					>
-						<span class="head-brand__lockup">
-							<img class="logo-light" src={variant.lockup.light} width={variant.lockup.width} height="40" alt="" />
-							<img class="logo-dark" src={variant.lockup.dark} width={variant.lockup.width} height="40" alt="" />
-						</span>
-						{!here && (
-							<span class="head-brand__mark">
-								<img class="logo-light" src={variant.mark.light} width="24" height="24" alt="" />
-								<img class="logo-dark" src={variant.mark.dark} width="24" height="24" alt="" />
-							</span>
-						)}
-					</a>
-				</>
-			))}
-			<span class="head-switch__rule" aria-hidden="true" />
-			<a
-				class:list={["head-brand", "head-recipe", { "head-brand--other": !recipeHere }]}
-				href={recipeHref}
-				aria-label="Recipe"
-				aria-current={recipeHere ? "page" : undefined}
-			>
-				<span class="head-recipe__mark" aria-hidden="true"></span>
-				<span class="head-recipe__name">Recipe</span>
-			</a>
-		</div>
-
-		<nav class="head-nav" aria-label="Main">
-			<ul>
-				{navItems.map((item) => (
-					<li>
-						<a class="nav-link" href={item.href} aria-current={current(item) ? "page" : undefined}>
-							{item.label}
-						</a>
-					</li>
-				))}
-			</ul>
-		</nav>
-
-		<button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
-	</div>
-
-	<nav class="mobile-menu" id="mobile-menu" aria-label="Main (compact)">
-		<ul class="wrap">
+<header class:list={["site-head", { "site-head--overlay": overlay }]}>
+	<div class="site-head__row">
+		<a class="brand" href={href("/", distro)} aria-label={`${osName} home`}>
+			{mark === "levitate" ? (
+				<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 13.4C3.8 7.4 8.4 4.6 14.6 4.6c2.8 0 4.6-.7 6.8-2.2-.2 6.2-3.5 11.1-8.4 12.4-2.5.7-4.9.3-6.5-.8 1.9-2.5 4.2-4.2 7.4-5.7-4.1.9-7 2.7-9.3 5.4-.6.7-1.6.7-1.5-.3Z" fill="currentColor" /><path d="M4.1 20.5c4.8-2.5 10.9-2.5 15.7-.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>
+			) : (
+				<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.725 5.657 C7.308 3.983 7.814 1.757 9.984 1.343 L10.865 2.963 C9.712 3.294 9.644 4.145 10.551 5.133 C14.492 4.003 18.051 5.167 19.73 8.119 C20.17 8.929 19.223 9.617 18.221 10.112 C19.626 14.287 18.654 18.518 15.498 21.296 C15.127 21.818 14.523 21.888 13.96 21.737 C9.688 21.714 6.553 18.763 5.725 14.424 C4.461 14.37 3.362 14.165 3.196 12.86 C2.863 9.522 5.196 6.773 8.725 5.657 Z M5.846 11.58 C9.72 12.03 13.785 10.968 16.777 9.07 C15.256 12.107 10.367 13.925 5.846 11.58 Z M8.253 15.259 C8.64 18.061 10.593 19.79 12.928 19.952 C11.347 18.429 10.287 16.548 10.066 15.051 C9.517 15.313 8.913 15.382 8.253 15.259 Z" fill="currentColor" fill-rule="evenodd" /></svg>
+			)}
+			<span>{osName}</span>
+		</a>
+		<nav class="site-nav" aria-label="Main">
 			{navItems.map((item) => (
-				<li>
-					<a class="nav-link" href={item.href} aria-current={current(item) ? "page" : undefined}>
-						{item.label}
-					</a>
-				</li>
+				<a class="site-nav__link" href={item.href} aria-current={current(item) ? "page" : undefined}>{item.label}</a>
 			))}
-		</ul>
-	</nav>
+			<a class="site-nav__switch" href={switchHref} aria-label={`Switch to ${other.osName}`}>{other.osName}</a>
+		</nav>
+	</div>
 </header>
 
-<script>
-	// Compact navigation: a disclosure that expands in the page flow. Without JavaScript
-	// the list is simply shown.
-	const toggle = document.getElementById("menu-toggle")
-	const menu = document.getElementById("mobile-menu")
-	function setOpen(open: boolean) {
-		toggle?.setAttribute("aria-expanded", String(open))
-		menu?.classList.toggle("is-open", open)
+<style>
+	.site-head {
+		--h-text: var(--fn-text);
+		--h-text2: var(--fn-text-secondary);
+		--h-accent: var(--fn-brand);
+		--h-rule: var(--fn-rule);
+		position: relative;
+		background: var(--fn-surface);
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+		color: var(--h-text);
 	}
-	toggle?.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"))
-	document.addEventListener("keydown", (event) => {
-		if (event.key !== "Escape" || toggle?.getAttribute("aria-expanded") !== "true") return
-		const inside = menu?.contains(document.activeElement) || document.activeElement === toggle
-		setOpen(false)
-		if (inside) toggle?.focus()
-	})
-</script>
+	/* Over a photo the lettering stays light in both themes. */
+	.site-head--overlay {
+		--h-text: var(--fn-photo-text);
+		--h-text2: var(--fn-photo-text-secondary);
+		--h-accent: var(--fn-photo-accent);
+		--h-rule: var(--fn-photo-rule);
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 3;
+		background: transparent;
+		border-bottom: 0;
+	}
+	.site-head__row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--fn-space-2) var(--fn-space-6);
+		max-width: var(--fn-page-max);
+		margin: 0 auto;
+		padding: 18px var(--fn-page-padding);
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-height: var(--fn-control-min);
+		color: var(--h-text);
+		text-decoration: none;
+		font-family: var(--fn-font-display);
+		font-weight: 700;
+		font-size: 22px;
+		letter-spacing: -0.01em;
+	}
+	.brand svg {
+		color: var(--h-accent);
+		flex: none;
+	}
+	.site-nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 26px;
+		margin-left: auto;
+	}
+	.site-nav__link {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--fn-control-min);
+		color: var(--h-text2);
+		font-size: 15px;
+		font-weight: 500;
+		text-decoration: none;
+		text-underline-offset: 7px;
+	}
+	.site-nav__link:hover,
+	.site-nav__link[aria-current="page"] {
+		color: var(--h-text);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+	}
+	.site-nav__switch {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 40px;
+		padding: 0 16px;
+		border: var(--fn-rule-width) solid var(--h-rule);
+		border-radius: var(--fn-radius-pill);
+		color: var(--h-text);
+		font-size: var(--fn-text-small);
+		font-weight: 500;
+		text-decoration: none;
+	}
+	.site-nav__switch::after {
+		content: "";
+		width: 0.9em;
+		height: 0.9em;
+		background: currentColor;
+		-webkit-mask: var(--fn-arrow) center / contain no-repeat;
+		mask: var(--fn-arrow) center / contain no-repeat;
+	}
+	.site-nav__switch:hover {
+		border-color: var(--h-text);
+	}
+	@media (max-width: 640px) {
+		.site-head__row {
+			gap: 0 var(--fn-space-4);
+		}
+		.site-nav {
+			margin-left: 0;
+			width: 100%;
+			gap: 0 18px;
+		}
+		.site-nav__switch {
+			margin-left: auto;
+		}
+	}
+</style>

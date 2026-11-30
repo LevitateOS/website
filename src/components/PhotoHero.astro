@@ -1,0 +1,91 @@
+---
+// A full-bleed photograph that opens a page: the headline sits in the dark left third over
+// a left-to-right scrim, and the bottom fades into the page. The photograph is decoration
+// (alt=""); the lettering is light in both themes because it sits on the photo.
+interface Props {
+	src: string
+	width?: number
+	height?: number
+	/** CSS object-position of the photograph. */
+	position?: string
+	/** Id of the heading that names the section. */
+	labelledby: string
+}
+
+const { src, width = 1920, height = 1088, position = "72% 50%", labelledby } = Astro.props
+---
+
+<section class="photo-hero" aria-labelledby={labelledby}>
+	<img src={src} width={width} height={height} alt="" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${position}`} />
+	<div class="photo-hero__scrim" aria-hidden="true"></div>
+	<div class="photo-hero__fade" aria-hidden="true"></div>
+	<div class="photo-hero__inner">
+		<slot />
+	</div>
+</section>
+
+<style>
+	.photo-hero {
+		--c-text: var(--fn-photo-text);
+		--c-text2: var(--fn-photo-text-secondary);
+		--c-muted: var(--fn-photo-muted);
+		--c-accent: var(--fn-photo-accent);
+		--c-on-accent: var(--fn-photo-on-accent);
+		position: relative;
+		display: flex;
+		align-items: flex-end;
+		min-height: var(--fn-hero-min);
+		overflow: hidden;
+		background: var(--fn-photo-surface);
+		color: var(--fn-photo-text);
+	}
+	.photo-hero > img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		object-fit: cover;
+	}
+	.photo-hero__scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 34%, transparent 62%);
+	}
+	/* Keeps the header's lettering readable over a bright sky. */
+	.photo-hero::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 auto;
+		height: 180px;
+		z-index: 1;
+		background: linear-gradient(180deg, var(--fn-photo-scrim-soft) 0%, transparent 100%);
+		pointer-events: none;
+	}
+	.photo-hero__fade {
+		position: absolute;
+		inset: auto 0 0;
+		height: var(--fn-photo-fade);
+		background: linear-gradient(0deg, var(--fn-surface) 0%, transparent 100%);
+	}
+	.photo-hero__inner {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		max-width: var(--fn-page-max);
+		margin: 0 auto;
+		padding: 200px var(--fn-page-padding) 110px;
+	}
+	@media (max-width: 760px) {
+		.photo-hero {
+			min-height: 720px;
+		}
+		/* Narrow: the text runs across the photograph, so the scrim covers it all. */
+		.photo-hero__scrim {
+			background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 100%);
+		}
+		.photo-hero__inner {
+			padding-block: 150px 72px;
+		}
+	}
+</style>

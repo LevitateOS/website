@@ -1,7 +1,7 @@
 ---
 import { docLink } from "../../lib/docs"
-import { variantOf } from "../../lib/variants"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { notesPath, osKey, releaseOf } from "../../lib/releases"
+import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "../../lib/flavor"
 
 interface Props {
 	distro?: DistroId
@@ -9,54 +9,49 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
-const { lockup: lockupArt } = variantOf(distro)
-const lockup = { src: lockupArt.dark, width: Math.round((lockupArt.width * 28) / 40) }
-
-const year = new Date().getFullYear()
+const other = otherFlavor(distro)
+const release = releaseOf(distro)
+const tagline = distro === "acorn" ? "The fewest parts that do the job." : "Know what you run."
 
 const columns = [
 	{
-		title: "Getting started",
+		title: "System",
 		links: [
-			{ href: docLink("getting-started", distro), label: "Overview" },
-			{ href: docLink("installation", distro), label: `Installing ${osName}` },
-			{ href: docLink("post-installation", distro), label: "After installing" },
-			{ href: docLink("troubleshooting", distro), label: "Troubleshooting" },
+			{ href: href("/download/", distro), label: "Download" },
+			{ href: release ? notesPath(osKey(distro), release.version) : href("/download/", distro), label: "Release notes" },
+			{ href: docLink("getting-started", distro), label: "Docs" },
+			{ href: href("/", other.id), label: other.osName },
 		],
 	},
 	{
-		title: "Recipes",
+		title: "Recipe",
 		links: [
 			{ href: href("/recipe/", distro), label: "About Recipe" },
-			{ href: docLink("cli-reference", distro), label: "CLI reference" },
 			{ href: docLink("recipe-format", distro), label: "Recipe format" },
-			{ href: docLink("helpers-overview", distro), label: "Rhai helpers" },
-			{ href: docLink("atomic-updates", distro), label: "A/B roots" },
+			{ href: `${href("/recipe/", distro)}#get`, label: "Get Recipe on another Linux" },
 		],
 	},
 	{
-		title: "Tooling",
+		title: "Project",
 		links: [
-			{ href: docLink("recpart", distro), label: "recpart" },
-			{ href: docLink("recstrap", distro), label: "recstrap" },
-			{ href: docLink("recsetup", distro), label: "recsetup" },
-			{ href: docLink("recab", distro), label: "recab" },
-			{ href: docLink("rec-tooling-overview", distro), label: "All tools" },
+			{ href: "https://github.com/LevitateOS/LevitateOS", label: "Source on GitHub" },
+			{ href: href("/licenses/", distro), label: "Licences" },
+			{ href: href("/privacy/", distro), label: "Privacy" },
 		],
 	},
 ]
 ---
 
 <footer class="site-foot">
-	<div class="wrap">
+	<div class="site-foot__inner">
 		<div class="foot-grid">
 			<div class="foot-brand">
-				<img src={lockup.src} width={lockup.width} height="28" alt={osName} />
-				<p>Be your own package maintainer.</p>
+				<p class="foot-brand__name">{osName}</p>
+				<p>{tagline}</p>
 			</div>
 			{columns.map((column) => (
-				<nav aria-labelledby={`foot-${column.title.toLowerCase().replace(/\s+/g, "-")}`}>
-					<h2 id={`foot-${column.title.toLowerCase().replace(/\s+/g, "-")}`}>{column.title}</h2>
+				<nav aria-labelledby={`foot-${column.title.toLowerCase()}`}>
+					<h2 id={`foot-${column.title.toLowerCase()}`}>{column.title}</h2>
 					<ul>
 						{column.links.map((link) => (
 							<li><a href={link.href}>{link.label}</a></li>
@@ -67,21 +62,15 @@ const columns = [
 		</div>
 
 		<div class="foot-base">
-			<div class="foot-links">
-				<span>&copy; {year} LevitateOS</span>
-				<a href={href("/privacy/", distro)}>Privacy</a>
-				<a href={href("/licenses/", distro)}>Licences</a>
+			<p>
+				Our own code is MIT or Apache-2.0. &copy; {new Date().getFullYear()} LevitateOS.
 				<a href="https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md">Security</a>
 				<a href="https://github.com/LevitateOS/LevitateOS/issues">Report an issue</a>
-				<a href="https://github.com/LevitateOS/LevitateOS/blob/master/LICENSE">MIT or Apache-2.0</a>
-			</div>
-			<div class="appearance">
-				<label for="appearance">Appearance</label>
-				<select id="appearance" name="appearance">
-					<option value="system">System</option>
-					<option value="light">Light</option>
-					<option value="dark">Dark</option>
-				</select>
+			</p>
+			<div class="appearance" role="group" aria-label="Colour theme">
+				<button type="button" data-theme-choice="light">Light</button>
+				<button type="button" data-theme-choice="dark">Dark</button>
+				<button type="button" data-theme-choice="system">System</button>
 			</div>
 		</div>
 	</div>
@@ -90,30 +79,159 @@ const columns = [
 <script>
 	// System follows the OS; an explicit choice wins over the flavour's default and is kept locally.
 	// Without storage the choice lasts for this page only.
-	const select = document.getElementById("appearance") as HTMLSelectElement | null
+	const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-theme-choice]"))
 	const root = document.documentElement
-	if (select) {
-		// data-theme is the flavour's default, or the stored choice the page applied.
-		select.value = root.dataset.theme ?? "system"
+	if (buttons.length) {
 		const meta = document.querySelector('meta[name="theme-color"]')
 		const scheme = matchMedia("(prefers-color-scheme: dark)")
+		let choice = root.dataset.theme ?? "system"
 		// The browser's theme colour follows the surface the page shows.
-		function syncThemeColor() {
-			const choice = select?.value
+		function sync() {
 			const dark = choice === "dark" || (choice === "system" && scheme.matches)
 			meta?.setAttribute("content", (dark ? meta.getAttribute("data-dark") : meta.getAttribute("data-light")) ?? "")
+			for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.themeChoice === choice))
 		}
 		scheme.addEventListener("change", () => {
-			if (select?.value === "system") syncThemeColor()
+			if (choice === "system") sync()
 		})
-		select.addEventListener("change", () => {
-			root.dataset.theme = select.value
-			syncThemeColor()
-			try {
-				localStorage.setItem("appearance", select.value)
-			} catch {
-				// Storage unavailable: keep the choice in memory only.
-			}
-		})
+		for (const button of buttons) {
+			button.addEventListener("click", () => {
+				choice = button.dataset.themeChoice ?? "system"
+				root.dataset.theme = choice
+				sync()
+				try {
+					localStorage.setItem("appearance", choice)
+				} catch {
+					// Storage unavailable: keep the choice in memory only.
+				}
+			})
+		}
+		sync()
 	}
 </script>
+
+<style>
+	.site-foot {
+		background: var(--fn-surface-sunken);
+		color: var(--fn-text-secondary);
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.site-foot__inner {
+		display: flex;
+		flex-direction: column;
+		gap: 56px;
+		max-width: var(--fn-page-max);
+		margin: 0 auto;
+		padding: 72px var(--fn-page-padding) 40px;
+	}
+	.foot-grid {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 48px 64px;
+	}
+	.foot-brand {
+		flex: 2 1 320px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.foot-brand p {
+		max-width: 360px;
+		font-size: var(--fn-text-support);
+		line-height: 1.6;
+	}
+	.foot-brand .foot-brand__name {
+		font-family: var(--fn-font-display);
+		font-weight: 700;
+		font-size: 34px;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		color: var(--fn-text);
+	}
+	.foot-grid nav {
+		flex: 1 1 160px;
+	}
+	.foot-grid h2 {
+		margin: 0 0 8px;
+		font-family: var(--fn-font-ui);
+		font-size: var(--fn-text-label);
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		line-height: 1.4;
+		text-transform: uppercase;
+		color: var(--fn-text-muted);
+	}
+	.foot-grid ul {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.foot-grid a {
+		display: flex;
+		align-items: center;
+		min-height: 36px;
+		color: var(--fn-text);
+		font-size: var(--fn-text-support);
+		text-decoration: none;
+	}
+	.foot-grid a:hover,
+	.foot-base a:hover {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+	}
+	.foot-base {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-top: 24px;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.foot-base p {
+		font-size: var(--fn-text-small);
+		color: var(--fn-text-muted);
+	}
+	.foot-base p a {
+		margin-left: 16px;
+		display: inline-block;
+		padding-block: 6px;
+		color: var(--fn-text-muted);
+	}
+	.appearance {
+		display: inline-flex;
+		gap: 2px;
+		padding: 3px;
+		border: var(--fn-rule-width) solid var(--fn-rule);
+		border-radius: var(--fn-radius-pill);
+	}
+	.appearance button {
+		min-height: 38px;
+		padding: 0 16px;
+		border: 0;
+		border-radius: var(--fn-radius-pill);
+		background: transparent;
+		color: var(--fn-text-secondary);
+		font: 500 var(--fn-text-small) var(--fn-font-ui);
+		cursor: pointer;
+	}
+	.appearance button[aria-pressed="true"] {
+		background: var(--fn-surface-raised);
+		color: var(--fn-text);
+	}
+	@media (max-width: 640px) {
+		.site-foot__inner {
+			padding-top: 48px;
+			gap: 40px;
+		}
+		.foot-grid {
+			gap: 32px 24px;
+		}
+		.foot-brand {
+			flex-basis: 100%;
+		}
+	}
+</style>

@@ -5,7 +5,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
-import ImageFrame from "../ImageFrame.astro"
+import PhotoHero from "../PhotoHero.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { HARDWARE } from "@levitate/docs-content/pages"
 import { docLink } from "../../lib/docs"
@@ -24,6 +24,7 @@ const variant = variantOf(distro)
 const release = releaseOf(distro)
 const notes = release ? notesFor(osKey(distro), release.version) : undefined
 const other = variantOf(otherFlavor(distro).id)
+const photo = (name: string, id: string = distro) => `/photos/${id}/${name}.webp`
 const otherRelease = releaseOf(other.id)
 
 /** 2026-11-18 as "18 November 2026". */
@@ -68,104 +69,96 @@ const description = release
 ---
 
 <BaseLayout title={`Download ${osName}`} distro={distro} description={description} ogImage={ogCardOf("download", distro)}>
-	<Header distro={distro} />
+	<Header distro={distro} overlay />
 	<main id="main" class="download">
-		<section id={distro} aria-labelledby="download-title">
-			<ImageFrame class="frame-host--hero">
-				<span class="frame-leaf">
-					<img class="logo-light" src={variant.mark.light} width="56" height="56" alt="" />
-					<img class="logo-dark" src={variant.mark.dark} width="56" height="56" alt="" />
-				</span>
-				<p class="eyebrow">Download</p>
-				<div class="dl-hero">
-					<div class="dl-hero__main">
+		<div id={distro}>
+			<PhotoHero src={photo("download-hero")} labelledby="download-title">
+				<div class="hero-row">
+					<div class="hero-copy">
+						<p class="eyebrow">Download</p>
 						{release ? (
 							<>
-								<h1 class="hero-title dl-title" id="download-title"><span>{osName}</span> <span>{release.version} <em>{RELEASE_LABEL}.</em></span></h1>
-								<p class="hero-deck">Released {longDate(release.date)}. A live ISO for x86_64 computers with UEFI. It boots into the install screen: a shell beside the full installation guide.</p>
+								<h1 id="download-title"><span>{osName} {release.version}</span><span class="accent">{RELEASE_LABEL}.</span></h1>
+								<p class="hero-lead">Released {longDate(release.date)}. A live ISO for x86_64 computers with UEFI. It boots into the install screen: a shell beside the full installation guide.</p>
 								<div class="actions">
-									<a class="button dl-button" href={release.iso.url}>Download the ISO<span class="dl-button__size">{formatSize(release.iso.size)}</span></a>
-									<a class="text-action" href={notesPath(osKey(distro), release.version)}>Release notes</a>
+									<a class="button button--large" href={release.iso.url}>Download the ISO<span class="button__size">{formatSize(release.iso.size)}</span></a>
+									<a class="text-action text-action--large" href={notesPath(osKey(distro), release.version)}>Release notes</a>
 								</div>
 								<p class="dl-file"><span>{isoFileName(release)}</span> <a href="#verify">SHA-512 and signature</a></p>
 							</>
 						) : (
 							<>
-								<h1 class="hero-title dl-title" id="download-title"><span>{osName}</span> <span><em>not released yet.</em></span></h1>
-								<p class="hero-deck">It will ship as a live UEFI ISO for x86_64 that installs an A/B system by default. Until then, build the ISO from the public source with <code class="inline-code">cargo xtask build release {distro}</code>.</p>
+								<h1 id="download-title"><span>{osName}</span><span class="accent">not released yet.</span></h1>
+								<p class="hero-lead">It will ship as a live UEFI ISO for x86_64 that installs an A/B system by default. Until then, build the ISO from the public source with <code class="inline-code">cargo xtask build release {distro}</code>.</p>
 								<div class="actions">
-									<a class="button" href={docLink("getting-started", distro)}>Build it yourself</a>
-									<a class="text-action" href="https://github.com/LevitateOS/LevitateOS">The public source</a>
+									<a class="button button--large" href={docLink("getting-started", distro)}>Build it yourself</a>
+									<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">The public source</a>
 								</div>
 							</>
 						)}
 					</div>
-					<div class="dl-sheet">
-						<p class="dl-sheet__label">In this system</p>
-						<dl class="facts">
-							<dt>Desktop</dt>
-							<dd>{variant.desktop}</dd>
-							<dt>Userland</dt>
-							<dd>{variant.stack}</dd>
-							<dt>Built from</dt>
-							<dd>{variant.base}</dd>
-							<dt>Kernel</dt>
-							<dd>{variant.kernel}</dd>
-							<dt>Installs as</dt>
-							<dd>Two A/B roots</dd>
+					<div class="sheet">
+						<p class="sheet__label">In this system</p>
+						<dl class="sheet__list">
+							{[
+								["Desktop", variant.desktop],
+								["Userland", variant.stack],
+								["Built from", variant.base],
+								["Kernel", variant.kernel],
+								["Installs as", "Two A/B roots"],
+							].map(([name, value]) => (
+								<div><dt>{name}</dt><dd>{value}</dd></div>
+							))}
 						</dl>
 					</div>
 				</div>
-			</ImageFrame>
-		</section>
+			</PhotoHero>
+		</div>
 
 		<div class="wrap">
 			{release && (
-				<section class="story-section" id="verify" aria-labelledby="verify-title">
-					<div class="split">
-						<div class="split__copy">
-							<p class="eyebrow">Verify</p>
-							<h2 id="verify-title">Check it <em>before you write it.</em></h2>
-							<p>Run the command in the folder that holds the download. It compares the file with the SHA-512 we published.</p>
-							<p class="dl-hash-label">SHA-512 of {isoFileName(release)}</p>
-							<p class="dl-hash"><code>{release.iso.sha512}</code></p>
+				<section class="block verify" id="verify" aria-labelledby="verify-title">
+					<div class="verify__copy">
+						<p class="eyebrow eyebrow--muted">Verify</p>
+						<h2 class="h2" id="verify-title">Check it before <span class="accent">you write it.</span></h2>
+						<p class="body-2">Run the command in the folder that holds the download. It compares the file with the SHA-512 we published.</p>
+					</div>
+					<div class="verify__main">
+						<div class="hash-panel">
+							<p class="hash-panel__label">SHA-512 of {isoFileName(release)}</p>
+							<p class="hash-panel__hash"><code>{release.iso.sha512}</code></p>
 						</div>
-						<div class="split__example">
-							<CodeBlock language="bash" code={verifyCommand(release)} label="Check the ISO" output={`${isoFileName(release)}: OK`} />
-							<details class="dl-more">
-								<summary>Check the release signature as well</summary>
-								<div class="dl-more__body">
-									<p>Each release has a manifest, <code class="inline-code">release.json</code>, signed with the release key. It lists the ISO's SHA-256, so a good signature and a matching hash mean the file is the one we signed. The key is in the <a href={RELEASE_KEYS_TREE}>source repository</a>; the commands need curl and OpenSSL 3.</p>
-									<CodeBlock language="bash" code={signatureCommand(release)} label="Check the signature" />
-								</div>
-							</details>
-						</div>
+						<CodeBlock language="bash" code={verifyCommand(release)} label="Check the ISO" output={`${isoFileName(release)}: OK`} />
+						<details class="more">
+							<summary>Check the release signature as well</summary>
+							<div class="more__body">
+								<p>Each release has a manifest, <code class="inline-code">release.json</code>, signed with the release key. It lists the ISO's SHA-256, so a good signature and a matching hash mean the file is the one we signed. The key is in the <a href={RELEASE_KEYS_TREE}>source repository</a>; the commands need curl and OpenSSL 3.</p>
+								<CodeBlock language="bash" code={signatureCommand(release)} label="Check the signature" />
+							</div>
+						</details>
 					</div>
 				</section>
 			)}
 
-			<section class="story-section" id="requirements" aria-labelledby="requirements-title">
-				<div class="section-head">
-					<p class="eyebrow">Before you install</p>
-					<h2 id="requirements-title">What it needs, <em>{notes ? "what it lacks." : "and on what."}</em></h2>
+			<section class:list={["block", "stack", { "block--first": !release }]} id="requirements" aria-labelledby="requirements-title">
+				<div class="intro-block">
+					<p class="eyebrow eyebrow--muted">Before you install</p>
+					<h2 class="h2 h2--large" id="requirements-title">What it needs, <span class="accent">{notes ? "what it lacks." : "and on what."}</span></h2>
 				</div>
-				<div class="dl-pair">
-					<div class="dl-pair__item">
+				<div class="pair">
+					<div class="pair__item">
 						<h3>System requirements</h3>
-						<dl class="facts">
+						<dl class="rows">
 							{requirements.map((row) => (
-								<>
-									<dt>{row.name}</dt>
-									<dd>{row.value}</dd>
-								</>
+								<div><dt>{row.name}</dt><dd>{row.value}</dd></div>
 							))}
 						</dl>
 						<a class="text-action" href={`${docLink("getting-started", distro)}#requirements`}>Requirements in the guide</a>
 					</div>
 					{release && notes && (
-						<div class="dl-pair__item">
+						<div class="pair__item">
 							<h3>Known limits of {release.version}</h3>
-							<ul class="notes">
+							<ul class="rows rows--list">
 								{notes.limits.map((item) => <li>{inline(item).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</li>)}
 							</ul>
 							<a class="text-action" href={notesPath(osKey(distro), release.version)}>All release notes for {release.version}</a>
@@ -174,25 +167,25 @@ const description = release
 				</div>
 			</section>
 
-			<section class="story-section" id="install" aria-labelledby="install-title">
-				<div class="section-head">
-					<p class="eyebrow">Install</p>
-					<h2 id="install-title">From the download <em>to your desktop.</em></h2>
+			<section class="block stack" id="install" aria-labelledby="install-title">
+				<div class="intro-block">
+					<p class="eyebrow eyebrow--muted">Install</p>
+					<h2 class="h2 h2--large" id="install-title">From the download <span class="accent">to your desktop.</span></h2>
 				</div>
-				<ol class="columns dl-steps">
-					<li class="column">
-						<p class="column__label">1</p>
+				<ol class="steps">
+					<li class="step">
+						<span class="step__n">1</span>
 						<h3>Write a USB stick</h3>
 						<p>Write the ISO to a USB stick with <code class="inline-code">dd</code> on Linux or macOS, or Rufus in DD mode on Windows. This erases the stick.</p>
 						<a class="text-action" href={`${docLink("getting-started", distro)}#usb-drive-linuxmacos`}>How to write the stick</a>
 					</li>
-					<li class="column">
-						<p class="column__label">2</p>
+					<li class="step">
+						<span class="step__n">2</span>
 						<h3>Boot from it</h3>
 						<p>Start the computer from the stick in UEFI mode, with Secure Boot disabled. <kbd class="inline-code">Ctrl-]</kbd> switches between the shell and the guide, <kbd class="inline-code">j</kbd>/<kbd class="inline-code">k</kbd> scroll the guide, <kbd class="inline-code">Ctrl-q</kbd> leaves the install screen.</p>
 					</li>
-					<li class="column">
-						<p class="column__label">3</p>
+					<li class="step">
+						<span class="step__n">3</span>
 						<h3>Connect to a network</h3>
 						{release && release.parts.length > 0 ? (
 							<p>The default software, {formatSize(partsSize(release))} in {release.parts.length} signed parts, downloads during installation. Offline, download the parts beforehand and give their folder to the installer with <code class="inline-code">--parts-from DIR</code>.</p>
@@ -200,8 +193,8 @@ const description = release
 							<p>The default software downloads during installation, from the release's own signed parts.</p>
 						)}
 					</li>
-					<li class="column">
-						<p class="column__label">4</p>
+					<li class="step">
+						<span class="step__n">4</span>
 						<h3>Install</h3>
 						<p>Installing overwrites the target disk, so back up anything you need first. The A/B layout is the default. {osName} collects no telemetry.</p>
 						<a class="text-action" href={docLink("installation", distro)}>Installation guide</a>
@@ -209,28 +202,23 @@ const description = release
 				</ol>
 			</section>
 
-			<section class="story-section dl-other" id={other.id} data-product={other.id} aria-labelledby="other-title">
-				<p class="eyebrow">The other system</p>
-				<div class="dl-other__row">
-					<div class="dl-other__intro">
-						<h2 class="lockup" id="other-title">
-							<img class="logo-light" src={other.lockup.light} width={other.lockup.width} height="40" alt={other.name} />
-							<img class="logo-dark" src={other.lockup.dark} width={other.lockup.width} height="40" alt={other.name} />
-						</h2>
-						<p class="dl-other__role">{other.role}</p>
-					</div>
-					<div class="dl-other__release">
-						{otherRelease ? (
-							<p class:list={["status", "status--available"]}>{other.name} {otherRelease.version} {RELEASE_LABEL} · {longDate(otherRelease.date)} · {formatSize(otherRelease.iso.size)}</p>
-						) : (
-							<p class="status">Not released yet</p>
-						)}
-						<div class="dl-other__links">
-							<a class="text-action" href={href("/download/", other.id)}>{otherRelease ? `Download ${other.name}` : `${other.name} status`}</a>
-							<a class="text-action" href={docLink("variants", distro)}>Compare the two</a>
-						</div>
-					</div>
-				</div>
+			<section class="block block--last" id={other.id} data-product={other.id} aria-labelledby="other-title">
+				<a class="other" href={href("/download/", other.id)}>
+					<img src={photo("home-hero", other.id)} width="1920" height="1088" alt="" loading="lazy" decoding="async" />
+					<span class="other__scrim" aria-hidden="true"></span>
+					<span class="other__text">
+						<span class="eyebrow">The other system</span>
+						<span class="other__name" id="other-title">{other.name}</span>
+						<span class="other__role">{other.role}</span>
+						<span class="other__status">
+							{otherRelease
+								? `${other.name} ${otherRelease.version} ${RELEASE_LABEL} · ${longDate(otherRelease.date)} · ${formatSize(otherRelease.iso.size)}`
+								: "Not released yet"}
+						</span>
+						<span class="other__go">{otherRelease ? `Download ${other.name}` : `${other.name} status`} &rarr;</span>
+					</span>
+				</a>
+				<p class="other__compare"><a class="text-action" href={docLink("variants", distro)}>Compare the two</a></p>
 			</section>
 		</div>
 	</main>
@@ -239,121 +227,207 @@ const description = release
 
 <style>
 	/* ---------- Hero: the release, its one button, and what the system is ---------- */
-
-	.dl-hero {
-		width: 100%;
-		min-width: 0;
-		display: grid;
-		gap: var(--fn-space-7);
+	.hero-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 48px 64px;
 	}
-
-	.dl-hero__main {
+	.hero-copy {
+		flex: 999 1 520px;
+		max-width: 640px;
 		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 26px;
 	}
-
-	.dl-title span:first-child {
+	.hero-copy h1 {
+		font-size: clamp(48px, 7.2vw, 104px);
+		font-weight: var(--fn-weight-hero);
+		line-height: var(--fn-leading-hero);
+		letter-spacing: var(--fn-tracking-hero);
+		color: var(--c-text);
 		overflow-wrap: anywhere;
 	}
-
-	.dl-button {
-		min-height: 54px;
-		padding: 14px 22px;
-		font-size: 0.9375rem;
+	.hero-copy h1 span {
+		display: block;
 	}
-
-	.dl-button__size {
-		margin-left: 12px;
-		padding-left: 12px;
-		border-left: 1px solid color-mix(in srgb, var(--fn-on-action) 45%, transparent);
-		font-weight: 400;
+	.hero-lead {
+		max-width: 540px;
+		font-size: var(--fn-text-lead);
+		line-height: 1.55;
+		color: var(--c-text2);
+	}
+	.hero-copy .actions {
+		margin-top: 4px;
+	}
+	.button__size {
+		margin-left: 14px;
+		font-weight: 500;
 		font-variant-numeric: tabular-nums;
+		opacity: 0.75;
 	}
-
 	.dl-file {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 var(--fn-space-4);
-		margin-top: var(--fn-space-3);
-		font-size: var(--fn-text-label);
-		line-height: 1.6;
-		color: var(--fn-text-secondary);
-	}
-
-	.dl-file span {
+		gap: 0 16px;
 		font-family: var(--fn-font-code);
+		font-size: 13.5px;
+		color: var(--c-muted);
+		overflow-wrap: anywhere;
 	}
-
 	.dl-file a {
-		color: var(--fn-text-secondary);
+		color: var(--c-text2);
 	}
 
-	.dl-sheet {
+	/* The facts sit on a translucent dark panel over the photograph. */
+	.sheet {
+		flex: 1 1 320px;
+		max-width: 400px;
 		min-width: 0;
-		padding-top: var(--fn-space-4);
-		border-top: 2px solid var(--fn-brand);
+		padding: 8px 28px;
+		border: var(--fn-rule-width) solid var(--fn-photo-rule);
+		border-radius: var(--fn-radius-card);
+		background: var(--fn-photo-scrim-soft);
+		backdrop-filter: blur(10px);
 	}
-
-	.dl-sheet__label {
-		margin-bottom: var(--fn-space-3);
+	.sheet__label {
+		margin: 18px 0 6px;
 		font-size: var(--fn-text-label);
-		color: var(--fn-text-secondary);
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--c-muted);
+	}
+	.sheet__list {
+		margin: 0;
+	}
+	.sheet__list > div {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 12px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-photo-rule);
+	}
+	.sheet__list > div:last-child {
+		border-bottom: 0;
+	}
+	.sheet__list dt {
+		font-size: 13px;
+		color: var(--c-muted);
+	}
+	.sheet__list dd {
+		margin: 0;
+		font-size: 16px;
+		color: var(--c-text);
 	}
 
-	@container (min-width: 900px) {
-		.dl-hero {
-			grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
-			gap: var(--fn-space-6) clamp(32px, 4cqi, 56px);
-			align-items: end;
-		}
+	/* ---------- Sections ---------- */
+	.block {
+		padding: 64px 0 var(--fn-section-gap);
+	}
+	.block--first {
+		padding-top: 16px;
+	}
+	.block--last {
+		padding-top: 0;
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+	.intro-block {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
+	}
+	.h2 {
+		font-size: var(--fn-text-section);
+		font-weight: var(--fn-weight-section);
+		line-height: var(--fn-leading-section);
+		letter-spacing: var(--fn-tracking-section);
+	}
+	.h2--large {
+		font-size: var(--fn-text-display);
+		font-weight: var(--fn-weight-display);
+		line-height: var(--fn-leading-display);
+		letter-spacing: var(--fn-tracking-display);
+	}
+	.body-2 {
+		color: var(--c-text2);
+	}
+	h3 {
+		font-size: 24px;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
 	}
 
 	/* ---------- Verify ---------- */
-
-	.dl-hash-label {
-		margin-top: var(--fn-space-6);
-		font-size: var(--fn-text-label);
-		color: var(--fn-text-secondary);
+	.verify {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 40px 64px;
 	}
-
-	.split__copy > .dl-hash-label + .dl-hash {
-		margin-top: var(--fn-space-2);
+	.verify__copy {
+		flex: 1 1 320px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
 	}
-
-	.dl-hash {
-		padding-left: var(--fn-space-4);
-		border-left: 2px solid var(--fn-rule);
-		font-size: 0.75rem;
-		line-height: 1.7;
-		color: var(--fn-text-secondary);
+	.verify__main {
+		flex: 999 1 560px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+	.hash-panel {
+		overflow: hidden;
+		border-radius: var(--fn-radius-code);
+		background: var(--fn-surface-sunken);
+	}
+	.hash-panel__label {
+		padding: 16px 24px;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+		font-size: var(--fn-text-eyebrow);
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--fn-text-muted);
 		overflow-wrap: anywhere;
 	}
-
-	.dl-hash code {
+	.hash-panel__hash {
+		padding: 20px 24px;
+		font-size: 14px;
+		line-height: 1.7;
+		color: var(--fn-text);
+		overflow-wrap: anywhere;
+		word-break: break-all;
+	}
+	.hash-panel__hash code {
 		font-family: var(--fn-font-code);
 	}
-
-	.dl-more {
-		margin-top: var(--fn-space-5);
-		border-top: var(--fn-rule-width) solid var(--fn-rule);
+	.more {
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
 	}
-
-	.dl-more summary {
+	.more summary {
 		display: flex;
 		align-items: center;
 		gap: var(--fn-space-3);
-		min-height: 48px;
+		min-height: 52px;
 		font-size: var(--fn-text-action);
 		font-weight: 500;
 		cursor: pointer;
 		list-style: none;
 	}
-
-	.dl-more summary::-webkit-details-marker {
+	.more summary::-webkit-details-marker {
 		display: none;
 	}
-
-	/* A drawn plus that turns into a minus when open. */
-	.dl-more summary::before {
+	.more summary::before {
 		content: "";
 		flex: none;
 		width: 11px;
@@ -362,120 +436,192 @@ const description = release
 			linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
 			linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
 	}
-
-	.dl-more[open] summary::before {
+	.more[open] summary::before {
 		background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
 	}
-
-	.dl-more summary:hover {
+	.more summary:hover {
 		text-decoration: underline;
 		text-underline-offset: 0.3em;
 	}
-
-	.dl-more__body {
-		padding-bottom: var(--fn-space-2);
-	}
-
-	.dl-more__body > p {
+	.more__body > p {
 		margin-bottom: var(--fn-space-4);
 		font-size: var(--fn-text-support);
-		line-height: 1.6;
 		color: var(--fn-text-secondary);
 	}
 
 	/* ---------- Requirements and limits ---------- */
-
-	.dl-pair {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: var(--fn-space-7) var(--fn-space-6);
+	.pair {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 40px 64px;
 	}
-
-	.dl-pair__item {
+	.pair__item {
+		flex: 1 1 380px;
 		min-width: 0;
-		padding-top: var(--fn-space-5);
-		border-top: 2px solid var(--fn-brand);
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
 	}
-
-	.dl-pair__item h3 {
-		margin-bottom: var(--fn-space-4);
+	.pair__item:last-child:not(:first-child) {
+		flex-basis: 420px;
 	}
-
-	.dl-pair__item .notes {
-		margin-top: 0;
+	.rows {
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
 	}
-
-	.dl-pair__item .text-action {
-		margin-top: var(--fn-space-4);
+	.rows > div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 24px;
+		padding: 14px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.rows dt {
+		flex: 0 0 120px;
+		font-weight: 600;
+	}
+	.rows dd {
+		flex: 1 1 220px;
+		margin: 0;
+		min-width: 0;
+		color: var(--fn-text-secondary);
+	}
+	.rows--list li {
+		padding: 12px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+		font-size: 15.5px;
+		color: var(--fn-text-secondary);
 	}
 
 	/* ---------- Install steps ---------- */
-
-	.dl-steps .column h3 {
-		margin-top: var(--fn-space-1);
-	}
-
-	.dl-steps .column .text-action {
-		margin-top: var(--fn-space-1);
-	}
-
-	.dl-steps .inline-code {
-		white-space: nowrap;
-	}
-
-	/* ---------- The other system, quietly ---------- */
-
-	.dl-other {
-		padding-top: var(--fn-space-6);
-		border-top: var(--fn-rule-width) solid var(--fn-rule);
-	}
-
-	.dl-other__row {
+	.steps {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: var(--fn-space-4) var(--fn-space-6);
-		align-items: end;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+		gap: 24px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
-
-	.dl-other .lockup img {
-		height: 28px;
+	.step {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+		padding: 28px;
+		border-radius: var(--fn-radius-card);
+		background: var(--fn-surface-raised);
 	}
-
-	.dl-other__role {
-		margin-top: var(--fn-space-3);
-		max-width: 46ch;
-		font-size: var(--fn-text-support);
-		line-height: 1.5;
+	.step__n {
+		font-family: var(--fn-font-display, inherit);
+		font-weight: 700;
+		font-size: 64px;
+		line-height: 1;
+		letter-spacing: -0.04em;
 		color: var(--fn-brand);
 	}
-
-	.dl-other__release {
-		min-width: 0;
+	.step p {
+		font-size: 15.5px;
+		color: var(--fn-text-secondary);
+	}
+	.step .text-action {
+		margin-top: auto;
 	}
 
-	.dl-other__links {
+	/* ---------- The other system: a full-width photo card ---------- */
+	.other {
+		--c-text: var(--fn-photo-text);
+		--c-text2: var(--fn-photo-text-secondary);
+		--c-muted: var(--fn-photo-muted);
+		--c-accent: var(--fn-photo-accent);
+		position: relative;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--fn-space-5);
-		margin-top: var(--fn-space-1);
+		align-items: flex-end;
+		min-height: 420px;
+		overflow: hidden;
+		border-radius: 22px;
+		background: var(--fn-photo-surface);
+		color: var(--fn-photo-text);
+		text-decoration: none;
 	}
-
-	/* The sheet keeps its two columns on phones; the rows are short. */
-	@media (max-width: 540px) {
-		.dl-sheet .facts {
-			grid-template-columns: max-content minmax(0, 1fr);
-			gap: var(--fn-space-1) var(--fn-space-4);
-		}
-
-		.dl-sheet .facts dd + dt {
-			margin-top: 0;
-		}
+	.other img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		object-fit: cover;
+		object-position: 70% 50%;
+	}
+	.other__scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 45%, transparent 75%);
+	}
+	.other__text {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		max-width: 560px;
+		padding: 48px;
+	}
+	.other__name {
+		font-family: var(--fn-font-display, inherit);
+		font-weight: 700;
+		font-size: 48px;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		overflow-wrap: anywhere;
+	}
+	.other__role {
+		color: var(--c-text2);
+	}
+	.other__status {
+		font-size: var(--fn-text-small);
+		color: var(--c-muted);
+	}
+	.other__go {
+		margin-top: 8px;
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 7px;
+	}
+	.other:hover .other__go {
+		text-decoration-thickness: 2px;
+	}
+	.other__compare {
+		margin-top: 8px;
 	}
 
 	@media (max-width: 760px) {
-		.dl-pair,
-		.dl-other__row {
-			grid-template-columns: minmax(0, 1fr);
+		.hero-row {
+			gap: 32px;
+		}
+		.hero-copy {
+			gap: 20px;
+		}
+		.sheet {
+			padding-inline: 20px;
+		}
+		.block {
+			padding-top: 48px;
+		}
+		.other {
+			min-height: 380px;
+		}
+		.other__text {
+			padding: 28px;
+		}
+		.other__name {
+			font-size: 38px;
+		}
+		.other__scrim {
+			background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 100%);
 		}
 	}
 </style>

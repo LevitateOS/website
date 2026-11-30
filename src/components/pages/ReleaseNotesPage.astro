@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
+import PhotoHero from "../PhotoHero.astro"
 import { href, distroName, type DistroId } from "../../lib/flavor"
 import { formatSize, inline, isoFileName, notesPath, RELEASE_LABEL, releaseOf, verifyCommand } from "../../lib/releases"
 import { ogCardOf } from "../../lib/og"
@@ -30,66 +31,265 @@ const sections = [
 	{ id: "tested", title: "What was tested", items: notes.tested, list: true },
 	{ id: "limits", title: "Known limits", items: notes.limits, list: true },
 ]
+const toc = [
+	...sections.map(({ id, title }) => ({ id, title })),
+	{ id: "verify", title: "Checking the ISO" },
+	{ id: "problems", title: "Reporting problems" },
+	{ id: "licenses", title: "Licences and source" },
+]
 ---
 
 <BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={`What ${osName} ${notes.version} is, what is in its ISO, how it was tested and its known limits.`} preloadDisplay={false} ogImage={ogCardOf("download", distro)}>
-	<Header distro={distro} />
-	<main id="main" class="wrap">
-		<div class="story-section prose release-notes">
-			<p class="eyebrow">Release notes</p>
-			<h1>{osName} {notes.version} <em>{RELEASE_LABEL}</em></h1>
-			{published ? (
-				<p class="lead">Released {published.date}. <a href={href("/download/", distro) + "#" + distro}>Download it</a>.</p>
-			) : (
-				<div class="callout">
-					<strong class="callout__label">Not published yet</strong>
-					<p>These notes describe a release that is not published. The <a href={href("/download/", distro)}>download page</a> lists what is available.</p>
-				</div>
-			)}
-
-			{sections.map((section) => (
-				<>
-					<h2 id={section.id}>{section.title}</h2>
-					{section.list ? (
-						section.ordered ? (
-							<ol class="docs-list">{section.items.map((item) => <li>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</li>)}</ol>
-						) : (
-							<ul class="docs-list">{section.items.map((item) => <li>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</li>)}</ul>
-						)
+	<Header distro={distro} overlay />
+	<main id="main" class="notes">
+		<div class="notes-hero">
+			<PhotoHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" labelledby="notes-title">
+				<div class="hero-copy">
+					<p class="eyebrow">Release notes</p>
+					<h1 id="notes-title">{osName} {notes.version} <span class="accent">{RELEASE_LABEL}</span></h1>
+					{published ? (
+						<p class="hero-lead">Released {published.date}. <a href={href("/download/", distro) + "#" + distro}>Download it</a>.</p>
 					) : (
-						section.items.map((item) => <p>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</p>)
+						<p class="hero-lead hero-lead--flag"><strong>Not published yet.</strong> These notes describe a release that is not published. The <a href={href("/download/", distro)}>download page</a> lists what is available.</p>
 					)}
-				</>
-			))}
+				</div>
+			</PhotoHero>
+		</div>
 
-			<h2 id="verify">Checking the ISO</h2>
-			{published ? (
-				<>
-					<p>The ISO is <code class="inline-code">{isoFileName(published)}</code>, {formatSize(published.iso.size)}. Its SHA-512 is:</p>
-					<p><code class="inline-code release__hash">{published.iso.sha512}</code></p>
-					<p>Check the download in the folder that holds it:</p>
-					<CodeBlock language="bash" code={verifyCommand(published)} label="Check the ISO" />
-					<p>It prints <code class="inline-code">{isoFileName(published)}: OK</code> when the file is the one we published.</p>
-				</>
-			) : (
-				<>
-					<p>Each release publishes a SHA-512 checksum for its ISO, and the download page shows it. Check the file with <code class="inline-code">sha512sum -c</code> before writing it to a stick.</p>
-				</>
-			)}
-			<p>The release's own files are signed. The installer checks the signature of <code class="inline-code">release.json</code> against the public key it carries, <code class="inline-code">distro/keys/release/2026-11.pub</code> in the <a href="https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release">source repository</a>, and then each part's hash.</p>
+		<div class="body wrap">
+			<nav class="toc" aria-label="On this page">
+				<p class="toc__label">On this page</p>
+				{toc.map((item) => <a href={`#${item.id}`}>{item.title}</a>)}
+			</nav>
+			<article class="article">
+				{sections.map((section) => (
+					<section class:list={["part", { "part--raised": section.id === "limits" }]}>
+						<h2 id={section.id}>{section.title}</h2>
+						{section.list ? (
+							section.ordered ? (
+								<ol class="rows rows--numbered">{section.items.map((item, index) => <li><span class="rows__n">{String(index + 1).padStart(2, "0")}</span><span>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</span></li>)}</ol>
+							) : (
+								<ul class:list={["rows", { "rows--bullets": section.id === "limits" }]}>{section.items.map((item) => <li>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</li>)}</ul>
+							)
+						) : (
+							section.items.map((item) => <p>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</p>)
+						)}
+					</section>
+				))}
 
-			<h2 id="problems">Reporting problems</h2>
-			<p>Open an issue at <a href={issues}>github.com/LevitateOS/LevitateOS/issues</a> and say which release you ran, on what machine or virtual machine, and what happened. Security problems go through private reporting; <a href="https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md">SECURITY.md</a> says how.</p>
+				<section class="part">
+					<h2 id="verify">Checking the ISO</h2>
+					{published ? (
+						<>
+							<p>The ISO is <code class="inline-code">{isoFileName(published)}</code>, {formatSize(published.iso.size)}. Its SHA-512 is:</p>
+							<p class="hash"><code>{published.iso.sha512}</code></p>
+							<p>Check the download in the folder that holds it:</p>
+							<CodeBlock language="bash" code={verifyCommand(published)} label="Check the ISO" />
+							<p>It prints <code class="inline-code">{isoFileName(published)}: OK</code> when the file is the one we published.</p>
+						</>
+					) : (
+						<p>Each release publishes a SHA-512 checksum for its ISO, and the download page shows it. Check the file with <code class="inline-code">sha512sum -c</code> before writing it to a stick.</p>
+					)}
+					<p>The release's own files are signed. The installer checks the signature of <code class="inline-code">release.json</code> against the public key it carries, <code class="inline-code">distro/keys/release/2026-11.pub</code> in the <a href="https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release">source repository</a>, and then each part's hash.</p>
+				</section>
 
-			<h2 id="licenses">Licences and source</h2>
-			<p>Our own code is MIT or Apache-2.0. The ISO also contains other people's software under its own licences, and the source of the GPL and LGPL programs is available. The <a href={href("/licenses/", distro)}>licences page</a> has the details and the source offer.</p>
+				<section class="part">
+					<h2 id="problems">Reporting problems</h2>
+					<p>Open an issue at <a href={issues}>github.com/LevitateOS/LevitateOS/issues</a> and say which release you ran, on what machine or virtual machine, and what happened. Security problems go through private reporting; <a href="https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md">SECURITY.md</a> says how.</p>
+				</section>
+
+				<section class="part">
+					<h2 id="licenses">Licences and source</h2>
+					<p>Our own code is MIT or Apache-2.0. The ISO also contains other people's software under its own licences, and the source of the GPL and LGPL programs is available. The <a href={href("/licenses/", distro)}>licences page</a> has the details and the source offer.</p>
+				</section>
+			</article>
 		</div>
 	</main>
 	<Footer distro={distro} />
 </BaseLayout>
 
 <style>
-	.release-notes :global(.release__hash) {
+	/* A shorter photo hero than the download page's. */
+	.notes-hero :global(.photo-hero) {
+		min-height: 560px;
+	}
+	.notes-hero :global(.photo-hero__inner) {
+		padding-block: 180px 56px;
+	}
+	@media (max-width: 760px) {
+		.notes-hero :global(.photo-hero) {
+			min-height: 480px;
+		}
+		.notes-hero :global(.photo-hero__inner) {
+			padding-block: 140px 40px;
+		}
+	}
+	.hero-copy {
+		max-width: 640px;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	.hero-copy h1 {
+		font-size: clamp(48px, 6.4vw, 92px);
+		font-weight: var(--fn-weight-hero);
+		line-height: 0.96;
+		letter-spacing: var(--fn-tracking-hero);
+		color: var(--c-text);
 		overflow-wrap: anywhere;
+	}
+	.hero-lead {
+		font-size: 19px;
+		color: var(--c-text2);
+	}
+	.hero-lead a {
+		color: var(--c-text);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 6px;
+	}
+	.hero-lead--flag strong {
+		color: var(--c-accent);
+	}
+
+	.body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 40px 80px;
+		padding-top: 48px;
+		padding-bottom: var(--fn-section-gap);
+	}
+
+	.toc {
+		flex: 1 1 220px;
+		max-width: 280px;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding-top: 6px;
+	}
+	.toc__label {
+		margin-bottom: 10px;
+		font-size: var(--fn-text-label);
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--fn-text-muted);
+	}
+	.toc a {
+		display: flex;
+		align-items: center;
+		min-height: 40px;
+		padding-left: 14px;
+		border-left: 2px solid var(--fn-rule);
+		font-size: var(--fn-text-support);
+		color: var(--fn-text-secondary);
+		text-decoration: none;
+	}
+	.toc a:hover {
+		border-left-color: var(--fn-brand);
+		color: var(--fn-text);
+	}
+	@media (min-width: 900px) {
+		.toc {
+			position: sticky;
+			top: 24px;
+		}
+	}
+
+	.article {
+		flex: 999 1 560px;
+		min-width: 0;
+		max-width: 760px;
+		display: flex;
+		flex-direction: column;
+		gap: 56px;
+	}
+	.part {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		min-width: 0;
+	}
+	.part h2 {
+		font-size: 34px;
+		font-weight: 650;
+		line-height: 1.15;
+		letter-spacing: -0.025em;
+		scroll-margin-top: 24px;
+	}
+	.part > p {
+		color: var(--fn-text-secondary);
+	}
+
+	.rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.rows li {
+		padding: 14px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+		color: var(--fn-text-secondary);
+	}
+	.rows--numbered li {
+		display: flex;
+		gap: 18px;
+	}
+	.rows__n {
+		flex: none;
+		padding-top: 3px;
+		font-family: var(--fn-font-code);
+		font-size: var(--fn-text-small);
+		color: var(--fn-brand);
+	}
+
+	/* Known limits: a raised panel with plain bullets. */
+	.part--raised {
+		padding: 32px;
+		border-radius: var(--fn-radius-card);
+		background: var(--fn-surface-raised);
+	}
+	.part--raised h2 {
+		color: var(--fn-highlight);
+	}
+	.rows--bullets {
+		padding-left: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		list-style: disc;
+		border-top: 0;
+	}
+	.rows--bullets li {
+		padding: 0;
+		border-bottom: 0;
+	}
+	.rows--bullets li::marker {
+		color: var(--fn-brand);
+	}
+
+	.hash {
+		padding: 18px 22px;
+		border-radius: var(--fn-radius-panel);
+		background: var(--fn-surface-sunken);
+		font-size: 13.5px;
+		line-height: 1.7;
+		color: var(--fn-text);
+		overflow-wrap: anywhere;
+		word-break: break-all;
+	}
+	.hash code {
+		font-family: var(--fn-font-code);
+	}
+
+	@media (max-width: 760px) {
+		.part--raised {
+			padding: 24px 20px;
+		}
+		.part h2 {
+			font-size: 28px;
+		}
 	}
 </style>

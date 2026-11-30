@@ -7,17 +7,19 @@ interface Props {
 	distro: DistroId
 	priority?: boolean
 	showStatus?: boolean
+	/** No caption under the image (the page's own text says what it shows); the description moves into the alt text. */
+	bare?: boolean
 }
 
-const { id, distro, priority = false, showStatus = true } = Astro.props
+const { id, distro, priority = false, showStatus = true, bare = false } = Astro.props
 const image = screenshot(id, distro)
 ---
 
-<figure class="screenshot">
+<figure class:list={["screenshot", { "screenshot--bare": bare }]}>
 	<a class="screenshot__image" href={image.src} tabindex="-1">
 		<img
 			src={image.src}
-			alt={image.alt}
+			alt={bare ? `${image.title} ${image.caption}` : image.alt}
 			width={image.width}
 			height={image.height}
 			loading={priority ? "eager" : "lazy"}
@@ -25,11 +27,11 @@ const image = screenshot(id, distro)
 			decoding="async"
 		/>
 	</a>
-	<figcaption>
+	{!bare && <figcaption>
 		<strong>{image.title}</strong> {image.caption}
 		{showStatus && <span class="screenshot__status">{id === "desktop" ? "Development desktop." : "Development preview with sample data."}</span>}
 		<a href={image.src}>View full size</a>
-	</figcaption>
+	</figcaption>}
 </figure>
 
 <style>
@@ -37,10 +39,15 @@ const image = screenshot(id, distro)
 		min-width: 0;
 		margin: var(--fn-space-6) 0;
 	}
+	.screenshot--bare {
+		margin: 0;
+	}
 	.screenshot__image {
 		display: block;
-		border: var(--fn-rule-width) solid var(--fn-boundary);
+		border-radius: var(--fn-radius-panel);
 		background: var(--fn-surface-raised);
+		box-shadow: var(--fn-shadow-panel);
+		overflow: hidden;
 		cursor: zoom-in;
 	}
 	.screenshot img {
@@ -49,10 +56,10 @@ const image = screenshot(id, distro)
 		height: auto;
 	}
 	figcaption {
-		margin-top: var(--fn-space-3);
-		font-size: var(--fn-text-support);
+		margin-top: var(--fn-space-4);
+		font-size: var(--fn-text-small);
 		line-height: 1.6;
-		color: var(--fn-text-secondary);
+		color: var(--fn-text-muted);
 	}
 	figcaption strong {
 		color: var(--fn-text);
@@ -64,5 +71,6 @@ const image = screenshot(id, distro)
 	figcaption a {
 		display: inline-block;
 		padding-block: var(--fn-space-1);
+		color: var(--fn-text-secondary);
 	}
 </style>

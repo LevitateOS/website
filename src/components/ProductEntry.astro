@@ -10,41 +10,113 @@ interface Props {
 
 const { variant, distro } = Astro.props
 const here = variant.id === distro
-const statusClass = variant.status === "available" ? "status--available" : ""
 ---
 
 <article class="entry" data-product={variant.id} aria-labelledby={`entry-${variant.id}`}>
-	<h3 class="lockup" id={`entry-${variant.id}`}>
+	<img src={`/photos/${variant.id}/home-hero.webp`} width="1920" height="1088" alt="" loading="lazy" decoding="async" />
+	<div class="entry__body">
+		<h3 id={`entry-${variant.id}`}>{variant.name}</h3>
+		<p class="entry__role">{variant.role}</p>
+		<div class="entry__lists">
+			<div>
+				<h4>Strengths</h4>
+				<ul>{variant.strengths.map((item) => <li>{item}</li>)}</ul>
+			</div>
+			<div>
+				<h4>Trade-offs</h4>
+				<ul>{variant.tradeoffs.map((item) => <li>{item}</li>)}</ul>
+			</div>
+		</div>
 		{here ? (
-			<>
-				<img class="logo-light" src={variant.lockup.light} width={variant.lockup.width} height="40" alt={variant.name} />
-				<img class="logo-dark" src={variant.lockup.dark} width={variant.lockup.width} height="40" alt={variant.name} />
-			</>
+			<p class="entry__link" aria-current="page">You are here</p>
 		) : (
-			<a href={href("/", variant.id)}>
-				<img class="logo-light" src={variant.lockup.light} width={variant.lockup.width} height="40" alt={variant.name} />
-				<img class="logo-dark" src={variant.lockup.dark} width={variant.lockup.width} height="40" alt={variant.name} />
-			</a>
+			<a class="entry__link" href={href("/", variant.id)}>Visit {variant.name}</a>
 		)}
-	</h3>
-	<p class="entry__role">{variant.role}</p>
-	<dl class="facts">
-		<dt>Stack</dt>
-		<dd>{variant.stack}</dd>
-		<dt>Built from</dt>
-		<dd>{variant.base}</dd>
-		<dt>Administrator</dt>
-		<dd>{variant.admin}</dd>
-		<dt>Desktop</dt>
-		<dd>{variant.desktop}</dd>
-		<dt>Kernel</dt>
-		<dd>{variant.kernel}</dd>
-		<dt>Roots</dt>
-		<dd>A/B by default: the running root is locked, changes go in the other root, and a failed boot returns to the last working root</dd>
-	</dl>
-	<p class:list={["status", statusClass]}>{variant.statusLabel} · {variant.release}</p>
-	<p class="entry__links">
-		<a class="text-action" href={href(`/download/#${variant.id}`, distro)}>{variant.name} status</a>
-		{!here && <a class="text-action" href={href("/", variant.id)}>Switch to {variant.name}</a>}
-	</p>
+	</div>
 </article>
+
+<style>
+	.entry {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		background: var(--fn-surface-raised);
+		border-radius: var(--fn-radius-card);
+		overflow: hidden;
+	}
+	.entry img {
+		width: 100%;
+		height: 300px;
+		object-fit: cover;
+		object-position: 70% 50%;
+	}
+	.entry__body {
+		display: flex;
+		flex-direction: column;
+		flex-grow: 1;
+		gap: 16px;
+		padding: 32px;
+	}
+	.entry h3 {
+		font-size: 36px;
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		color: var(--fn-brand);
+	}
+	[data-product="levitate"] h3 {
+		color: var(--fn-levitate);
+	}
+	[data-product="acorn"] h3 {
+		color: var(--fn-acorn);
+	}
+	.entry__role {
+		color: var(--fn-text-secondary);
+	}
+	.entry__lists {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		padding-top: 8px;
+	}
+	.entry h4 {
+		margin: 0 0 8px;
+		font-family: var(--fn-font-ui);
+		font-size: var(--fn-text-label);
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--fn-text-muted);
+	}
+	.entry ul {
+		margin: 0;
+		padding-left: 18px;
+		list-style: disc;
+		font-size: var(--fn-text-support);
+		color: var(--fn-text-secondary);
+	}
+	.entry__link {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		min-height: var(--fn-control-min);
+		margin-top: auto;
+		font-weight: 500;
+		color: var(--fn-text);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 7px;
+	}
+	p.entry__link {
+		text-decoration: none;
+		color: var(--fn-text-muted);
+	}
+	@media (max-width: 480px) {
+		.entry__body {
+			padding: 24px 20px;
+		}
+		.entry__lists {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

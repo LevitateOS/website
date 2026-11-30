@@ -1,26 +1,38 @@
 /* Generated from tokens.json by scripts/export-tokens.py. Do not edit by hand. */
 /* Surface, text, brand and band colours are emitted per flavour by src/lib/look.ts. */
 :root {
-  --fn-font-editorial: "Newsreader", Georgia, serif;
-  --fn-font-ui: "Instrument Sans", Arial, sans-serif;
-  --fn-font-code: ui-monospace, "SFMono-Regular", "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
-  --fn-text-hero: clamp(42px, 9.7cqi, 100px);
+  --fn-font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --fn-font-ui: "Inter", system-ui, sans-serif;
+  --fn-font-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+  --fn-text-hero: clamp(54px, 8.2vw, 118px);
   --fn-leading-hero: 0.94;
-  --fn-tracking-hero: -0.045em;
-  --fn-text-headline: clamp(2.25rem, 5vw, 3.375rem);
-  --fn-leading-headline: 1.02;
+  --fn-tracking-hero: -0.04em;
+  --fn-weight-hero: 700;
+  --fn-text-display: clamp(36px, 4.6vw, 64px);
+  --fn-leading-display: 1;
+  --fn-tracking-display: -0.03em;
+  --fn-weight-display: 650;
+  --fn-text-section: clamp(36px, 4vw, 56px);
+  --fn-leading-section: 1.02;
+  --fn-tracking-section: -0.03em;
+  --fn-weight-section: 650;
+  --fn-text-headline: clamp(34px, 4.5vw, 48px);
+  --fn-leading-headline: 1.04;
   --fn-tracking-headline: -0.03em;
-  --fn-text-section: clamp(1.9375rem, 4.1vw, 2.6875rem);
-  --fn-leading-section: 1.08;
-  --fn-tracking-section: -0.025em;
-  --fn-text-body: 1rem;
-  --fn-leading-body: 1.65;
-  --fn-text-lead: 1.0625rem;
-  --fn-text-action: 0.8125rem;
-  --fn-text-support: 0.875rem;
-  --fn-text-label: 0.75rem;
-  --fn-text-kicker: 0.6875rem;
-  --fn-radius: 0px;
+  --fn-weight-headline: 650;
+  --fn-text-body: 17px;
+  --fn-leading-body: 1.6;
+  --fn-text-lead: clamp(18px, 1.5vw, 21px);
+  --fn-text-action: 16px;
+  --fn-text-support: 15px;
+  --fn-text-small: 14px;
+  --fn-text-label: 12px;
+  --fn-text-eyebrow: 13px;
+  --fn-tracking-eyebrow: 0.16em;
+  --fn-radius-panel: 14px;
+  --fn-radius-card: 18px;
+  --fn-radius-code: 16px;
+  --fn-radius-pill: 999px;
   --fn-rule-width: 1px;
   --fn-control-min: 44px;
   --fn-space-1: 4px;
@@ -32,33 +44,22 @@
   --fn-space-7: 48px;
   --fn-space-8: 64px;
   --fn-space-9: 96px;
-  --fn-page-padding: 40px;
-  --fn-index-width: 108px;
-  --fn-index-gutter: 34px;
+  --fn-page-max: 1240px;
+  --fn-page-padding: clamp(16px, 4vw, 48px);
+  --fn-section-gap: 120px;
+  --fn-hero-min: 900px;
+  --fn-band-height: 620px;
   --fn-reading-max: 620px;
-  --fn-deck-max: 370px;
-  --fn-hero-leaf: 56px;
-  --fn-frame-image: url("/art/levitate-frame.webp");
-  --fn-frame-width: clamp(20px, calc(8.24cqi - 6.37px), 78px);
-  --fn-frame-slice: 15% 10%;
+  --fn-docs-nav: 208px;
   --fn-duration-control: 160ms;
   --fn-ease: ease;
-  --fn-lockup-height: 34px;
-  --fn-lockup-height-compact: 28px;
-  --fn-action: #B22F27;
-  --fn-action-hover: #95271F;
-  --fn-on-action: #F2EEE4;
+  --fn-shadow-panel: 0 40px 90px -40px rgba(0, 0, 0, 0.75);
   --fn-code-keyword: #A9CF9A;
   --fn-code-string: #E4CBA6;
   --fn-code-constant: #F0A497;
   --fn-code-prompt: #A9CF9A;
+  --fn-on-action: var(--fn-on-accent);
   --fn-brand: var(--fn-levitate);
-}
-[data-product="levitate"] {
-  --fn-brand: var(--fn-levitate);
-}
-[data-product="acorn"] {
-  --fn-brand: var(--fn-acorn);
 }
 @media (prefers-reduced-motion: reduce) {
 :root {

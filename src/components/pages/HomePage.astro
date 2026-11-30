@@ -4,7 +4,8 @@ import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import ProductEntry from "../ProductEntry.astro"
-import ImageFrame from "../ImageFrame.astro"
+import PhotoHero from "../PhotoHero.astro"
+import PhotoBand from "../PhotoBand.astro"
 import Screenshot from "../Screenshot.astro"
 import { variantOf } from "../../lib/variants"
 import { releaseOf, released } from "../../lib/releases"
@@ -23,6 +24,12 @@ const other = variantOf(otherFlavor(distro).id)
 const record = DISTROS.find((d) => d.id === distro)!
 const { profile } = record
 const osName = distroName(distro)
+const photo = (name: string) => `/photos/${distro}/${name}.webp`
+// The hero headline: its first line, then the rest in the accent colour.
+const { title } = variant.hero
+const titleRest = [title.second, title.emphasis].filter(Boolean).join(" ")
+// LevitateOS puts the photo band on the A/B section, AcornOS on the storage section.
+const bandAtUpdates = distro === "levitate"
 const releasedNames = released().map((id) => `${variantOf(id).name} ${releaseOf(id)!.version}`)
 
 /** An annotated example: groups of lines with blank lines between them; each group's note points at one of its lines. */
@@ -96,112 +103,128 @@ const acknowledgments = [
 ---
 
 <BaseLayout title={variant.meta.title} description={variant.meta.description} distro={distro}>
-	<Header distro={distro} />
+	<Header distro={distro} overlay />
 	<main id="main" class="home">
-		<section aria-labelledby="hero-title">
-			<ImageFrame class="frame-host--hero">
-					<span class="frame-leaf">
-						<img class="logo-light" src={variant.mark.light} width="56" height="56" alt="" />
-						<img class="logo-dark" src={variant.mark.dark} width="56" height="56" alt="" />
-					</span>
-					<p class="eyebrow">{variant.hero.eyebrow}</p>
-					<h1 class="hero-title" id="hero-title"><span>{variant.hero.title.first}</span> <span>{variant.hero.title.second}{variant.hero.title.second && " "}<em>{variant.hero.title.emphasis}</em></span></h1>
-					<p class="hero-deck">{variant.hero.deck}</p>
-					<div class="actions">
-						<a class="button" href="#desktop">Explore the desktop</a>
-						<a class="text-action" href={docLink("getting-started", distro)}>Read the docs</a>
-					</div>
-			</ImageFrame>
-		</section>
+		<PhotoHero src={photo("home-hero")} labelledby="hero-title">
+			<div class="hero-copy">
+				<p class="eyebrow">{variant.hero.eyebrow}</p>
+				<h1 id="hero-title"><span>{title.first}</span><span class="accent">{titleRest}</span></h1>
+				<p class="hero-lead">{variant.hero.deck}</p>
+				<div class="actions">
+					<a class="button button--large" href="#desktop">Explore the desktop</a>
+					<a class="text-action text-action--large" href={docLink("getting-started", distro)}>Read the docs</a>
+				</div>
+			</div>
+		</PhotoHero>
 
 		<div class="wrap">
-			<section class="story-section" id="desktop" aria-labelledby="desktop-title">
-				<div class="section-head">
-					<p class="eyebrow">On the desktop</p>
-					<h2 id="desktop-title">{variant.desktopStory.title}</h2>
-					<p>{variant.desktopStory.text}</p>
+			<section class="block block--tight row" id="desktop" aria-labelledby="desktop-title">
+				<div class="row__copy">
+					<p class="eyebrow eyebrow--muted">On the desktop</p>
+					<h2 class="h2" id="desktop-title">{variant.desktopStory.title}</h2>
+					<p class="body-2">{variant.desktopStory.text}</p>
+					<p class="small">Development previews throughout this page; application content uses sample data.</p>
 				</div>
-				<Screenshot id="desktop-recipe" distro={distro} priority showStatus={false} />
-				<p class="support">Development previews throughout this page; application content uses sample data.</p>
+				<div class="row__media">
+					<Screenshot id="desktop-recipe" distro={distro} bare />
+				</div>
 			</section>
 
-			<section class="story-section" id="software" aria-labelledby="software-title">
-				<ImageFrame art="fern" class="frame-host--inset frame-host--editorial">
-					<div class="intro">
-						<div>
-							<p class="eyebrow">Software</p>
-							<h2 id="software-title"><span>Software comes</span> <span>through <em>Recipe.</em></span></h2>
-						</div>
-						<p class="intro__deck">Search by name, read the recipe behind each program, and see what it may use before you install. Recipe has its own page.</p>
+			<section class="block stack" id="software" aria-labelledby="software-title">
+				<div class="head-row">
+					<div class="head-row__title">
+						<p class="eyebrow eyebrow--muted">Software</p>
+						<h2 class="h2 h2--large" id="software-title">Software comes through <span class="accent">Recipe.</span></h2>
 					</div>
-				</ImageFrame>
-				<Screenshot id="recipe-browse" distro={distro} showStatus={false} />
-				<div class="actions">
+					<p class="head-row__text body-2">Search by name, read the recipe behind each program, and see what it may use before you install. Recipe has its own page.</p>
+				</div>
+				<Screenshot id="recipe-browse" distro={distro} bare />
+				<div class="actions actions--flush">
 					<a class="button" href={href("/recipe/", distro)}>About Recipe</a>
 					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Read the software guide</a>
 				</div>
 			</section>
+		</div>
 
-			<section class="story-section" id="updates" aria-labelledby="updates-title">
-				<div class="split">
-					<div class="split__copy">
-						<ImageFrame art="mineral" class="frame-host--inset frame-host--aside">
-							<div>
-								<p class="eyebrow">When the system changes</p>
-								<h2 id="updates-title">Keep using this system. <em>Change the other one.</em></h2>
-								<p>Recab keeps two roots, A and B. The one you are using is locked. The other is open for change. You can see which is which at any time.</p>
-							</div>
-						</ImageFrame>
-						<p>Software changes for the whole computer go into the other root. The running system stays as it is. To start over, make the other root a copy of the booted root.</p>
-						<ul class="notes">
-							{updatePoints.map((point) => <li>{point}</li>)}
-						</ul>
-						<div class="actions">
-							<a class="text-action" href={docLink("atomic-updates", distro)}>Read about A/B roots</a>
-						</div>
+		<section class="block" id="updates" aria-labelledby="updates-title">
+			{bandAtUpdates && (
+				<PhotoBand src={photo("home-band")} position="60% 55%">
+					<p class="eyebrow">When the system changes</p>
+					<h2 class="h2 h2--large" id="updates-title">Keep using this system. <span class="accent">Change the other one.</span></h2>
+					<p class="body-2">Recab keeps two roots, A and B. The one you are using is locked. The other is open for change. You can see which is which at any time.</p>
+				</PhotoBand>
+			)}
+			<div class="wrap stack stack--wide">
+				{!bandAtUpdates && (
+					<div class="intro-block">
+						<p class="eyebrow eyebrow--muted">When the system changes</p>
+						<h2 class="h2 h2--large" id="updates-title">Keep using this system. <span class="accent">Change the other one.</span></h2>
+						<p class="body-2">Recab keeps two roots, A and B. The one you are using is locked. The other is open for change. You can see which is which at any time.</p>
 					</div>
-					<div class="split__example">
-						<Screenshot id="recab-ready" distro={distro} showStatus={false} />
+				)}
+				<div class="row row--top">
+					<div class="row__copy row__copy--gap">
+						<p class="body-2">Software changes for the whole computer go into the other root. The running system stays as it is. To start over, make the other root a copy of the booted root.</p>
+						<ol class="numbered">
+							{updatePoints.map((point, index) => (
+								<li><span class="numbered__n">{String(index + 1).padStart(2, "0")}</span><span>{point}</span></li>
+							))}
+						</ol>
+						<a class="text-action" href={docLink("atomic-updates", distro)}>Read about A/B roots</a>
 					</div>
-				</div>
-				<details class="command-example">
-					<summary>See the A/B commands</summary>
-					<CodeBlock code={update.code} language="bash" label="A system change" source="tools/recab/README.md" notes={update.notes} />
-				</details>
-			</section>
-
-			<section class="story-section" id="storage" aria-labelledby="storage-title">
-				<div class="section-head">
-					<p class="eyebrow">Once you have made it yours</p>
-					<h2 id="storage-title">See where the <em>space goes.</em></h2>
-					<p>Your files and the software you installed take room. After an install Recipe keeps only the installed program, not the download or the build. Recdirstat puts the sizes of everything on a map, so you can see the large places and inspect what is inside before deciding what to keep.</p>
-				</div>
-				<Screenshot id="disk-browse" distro={distro} showStatus={false} />
-				<div class="actions"><a class="text-action" href={`${docLink("post-installation", distro)}#disk-usage`}>Read the disk usage guide</a></div>
-			</section>
-
-			<section class="story-section" id="install" aria-labelledby="install-title">
-				<div class="split">
-					<div class="split__copy">
-						<p class="eyebrow">Installation</p>
-						<h2 id="install-title">Start with the guide <em>beside you.</em></h2>
-						<p>To reach that desktop, boot the live ISO and install one step at a time. A shell sits beside the full installation guide; <kbd class="inline-code">Ctrl-]</kbd> switches between them.</p>
-						<p>Read the same guide here before you boot. It takes you from the disk layout to your first login, with each command explained.</p>
-						<div class="actions">
-							<a class="text-action" href={docLink("installation", distro)}>Read the {osName} installation guide</a>
-						</div>
-					</div>
-					<div class="split__example">
-						<CodeBlock code={install.code} language="bash" label="Installing" source="docs/content/src/install.ts" notes={install.notes} />
+					<div class="row__media">
+						<Screenshot id="recab-ready" distro={distro} bare />
 					</div>
 				</div>
+				<CodeBlock code={update.code} language="bash" label="A system change" source="tools/recab/README.md" notes={update.notes} />
+			</div>
+		</section>
+
+		<section class="block" id="storage" aria-labelledby="storage-title">
+			{!bandAtUpdates && (
+				<div class="band-gap">
+					<PhotoBand src={photo("home-band")} position="60% 50%">
+						<p class="eyebrow">Once you have made it yours</p>
+						<h2 class="h2 h2--large" id="storage-title">See where the <span class="accent">space goes.</span></h2>
+					</PhotoBand>
+				</div>
+			)}
+			<div class="wrap row">
+				<div class="row__copy">
+					{bandAtUpdates && (
+						<>
+							<p class="eyebrow eyebrow--muted">Once you have made it yours</p>
+							<h2 class="h2" id="storage-title">See where the <span class="accent">space goes.</span></h2>
+						</>
+					)}
+					<p class="body-2">Your files and the software you installed take room. After an install Recipe keeps only the installed program, not the download or the build. Recdirstat puts the sizes of everything on a map, so you can see the large places and inspect what is inside before deciding what to keep.</p>
+					<a class="text-action" href={`${docLink("post-installation", distro)}#disk-usage`}>Read the disk usage guide</a>
+				</div>
+				<div class="row__media">
+					<Screenshot id="disk-browse" distro={distro} bare />
+				</div>
+			</div>
+		</section>
+
+		<div class="wrap">
+			<section class="block row row--top" id="install" aria-labelledby="install-title">
+				<div class="row__copy">
+					<p class="eyebrow eyebrow--muted">Installation</p>
+					<h2 class="h2" id="install-title">Start with the guide <span class="accent">beside you.</span></h2>
+					<p class="body-2">To reach that desktop, boot the live ISO and install one step at a time. A shell sits beside the full installation guide; <kbd class="kbd">Ctrl-]</kbd> switches between them.</p>
+					<p class="body-2">Read the same guide here before you boot. It takes you from the disk layout to your first login, with each command explained.</p>
+					<a class="text-action" href={docLink("installation", distro)}>Read the {osName} installation guide</a>
+				</div>
+				<div class="row__media">
+					<CodeBlock code={install.code} language="bash" label="Installing" source="docs/content/src/install.ts" notes={install.notes} />
+				</div>
 			</section>
 
-			<section class="story-section" id="variants" aria-labelledby="variants-title">
-				<div class="section-head">
-					<p class="eyebrow">Two variants, one pipeline</p>
-					<h2 id="variants-title">The same tools. <em>Two userlands.</em></h2>
-					<p>LevitateOS and AcornOS are independent operating systems. Their userlands are built from Fedora 45 RPM packages and Alpine 3.24 APK packages. Both use the same Recipe, alongside Recab and Recdirstat. Choose the userland and desktop that suit you; both install as A/B systems by default.</p>
+			<section class="block stack" id="variants" aria-labelledby="variants-title">
+				<div class="intro-block intro-block--wide">
+					<p class="eyebrow eyebrow--muted">Two variants, one pipeline</p>
+					<h2 class="h2 h2--large" id="variants-title">The same tools. <span class="accent">Two userlands.</span></h2>
+					<p class="body-2">LevitateOS and AcornOS are independent operating systems. Their userlands are built from Fedora 45 RPM packages and Alpine 3.24 APK packages. Both use the same Recipe, alongside Recab and Recdirstat. Choose the userland and desktop that suit you; both install as A/B systems by default.</p>
 				</div>
 				<div class="entries">
 					<ProductEntry variant={variant} distro={distro} />
@@ -209,16 +232,16 @@ const acknowledgments = [
 				</div>
 			</section>
 
-			<section class="story-section" id="thanks" aria-labelledby="thanks-title">
-				<div class="section-head">
-					<p class="eyebrow">Acknowledgments</p>
-					<h2 id="thanks-title">Standing on the shoulders <em>of giants.</em></h2>
+			<section class="block stack" id="thanks" aria-labelledby="thanks-title">
+				<div class="intro-block">
+					<p class="eyebrow eyebrow--muted">Acknowledgments</p>
+					<h2 class="h2" id="thanks-title">Standing on the shoulders <span class="accent">of giants.</span></h2>
 				</div>
 				<ul class="ack-list">
 					{acknowledgments.map((item) => (
 						<li>
 							<a href={item.href}>{item.name}</a>
-							<p>{item.text}</p>
+							<span>{item.text}</span>
 						</li>
 					))}
 				</ul>
@@ -226,23 +249,23 @@ const acknowledgments = [
 		</div>
 
 		<section class="ending" id="releases" aria-labelledby="releases-title">
-			<div class="wrap ending__row">
-				<div>
+			<div class="ending__row">
+				<div class="ending__copy">
 					{releasedNames.length > 0 ? (
 						<>
-							<h2 id="releases-title">{releasedNames.join(" and ")} <em>preview.</em></h2>
+							<h2 id="releases-title">{releasedNames.join(" and ")} <span class="accent">preview.</span></h2>
 							<p>The first releases are UEFI ISOs for x86_64, tested in virtual machines only. The download page has the checksums, the requirements and the known limits.</p>
 						</>
 					) : (
 						<>
-							<h2 id="releases-title">Not released yet.</h2>
+							<h2 id="releases-title">Not released <span class="accent">yet.</span></h2>
 							<p>LevitateOS and AcornOS ship first for x86_64. The source is public now, and the status page tracks each variant.</p>
 						</>
 					)}
 				</div>
-				<div class="actions">
-					<a class="text-action" href={href("/download/", distro)}>{releasedNames.length > 0 ? "Download" : "Downloads & status"}</a>
-					<a class="text-action" href="https://github.com/LevitateOS/LevitateOS">View the source</a>
+				<div class="actions actions--flush">
+					<a class="button button--large" href={href("/download/", distro)}>{releasedNames.length > 0 ? "Download" : "Downloads & status"}</a>
+					<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">View the source</a>
 				</div>
 			</div>
 		</section>
@@ -251,42 +274,209 @@ const acknowledgments = [
 </BaseLayout>
 
 <style>
-	/* A disclosure reads as a quiet action: a label and a chevron, no box. */
-	.command-example {
-		margin-top: var(--fn-space-5);
+	/* The home page's own layout; shared pieces (buttons, eyebrow, code panel) are in global.css. */
+	.hero-copy {
+		max-width: 640px;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
 	}
-	.command-example summary {
-		display: inline-flex;
+	.hero-copy h1 {
+		font-size: var(--fn-text-hero);
+		font-weight: var(--fn-weight-hero);
+		line-height: var(--fn-leading-hero);
+		letter-spacing: var(--fn-tracking-hero);
+		color: var(--c-text);
+	}
+	.hero-copy h1 span {
+		display: block;
+	}
+	.hero-lead {
+		max-width: 540px;
+		font-size: var(--fn-text-lead);
+		line-height: 1.55;
+		color: var(--c-text2);
+	}
+	.hero-copy .actions {
+		margin-top: 8px;
+	}
+	@media (max-width: 760px) {
+		.hero-copy {
+			gap: 20px;
+		}
+	}
+
+	/* Sections are spaced by one gap; a photo band sits flush with the section's top. */
+	.block {
+		padding: 0 0 var(--fn-section-gap);
+	}
+	.block--tight {
+		padding-top: 72px;
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+	.stack--wide {
+		gap: 48px;
+	}
+	.band-gap {
+		margin-bottom: 48px;
+	}
+	#updates > .wrap {
+		padding-top: 48px;
+	}
+	#updates > .wrap:first-child {
+		padding-top: 0;
+	}
+
+	.row {
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--fn-space-2);
-		min-height: 44px;
-		cursor: pointer;
-		list-style: none;
-		font-size: var(--fn-text-action);
-		font-weight: 500;
+		gap: 48px 64px;
+	}
+	.row--top {
+		align-items: flex-start;
+	}
+	.row__copy {
+		flex: 1 1 340px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
+	}
+	.row__copy--gap {
+		gap: 24px;
+		flex-basis: 360px;
+	}
+	.row__media {
+		flex: 999 1 540px;
+		min-width: 0;
+	}
+	.row > .row__media:has(.code-specimen) {
+		flex-basis: 560px;
+	}
+
+	.head-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 24px 64px;
+	}
+	.head-row__title {
+		flex: 1 1 420px;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+	.head-row__text {
+		flex: 1 1 340px;
+		max-width: 460px;
+	}
+	.intro-block {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
+		max-width: 640px;
+	}
+	.intro-block--wide {
+		max-width: 760px;
+	}
+
+	.h2 {
+		font-size: var(--fn-text-section);
+		font-weight: var(--fn-weight-section);
+		line-height: var(--fn-leading-section);
+		letter-spacing: var(--fn-tracking-section);
+	}
+	.h2--large {
+		font-size: var(--fn-text-display);
+		font-weight: var(--fn-weight-display);
+		line-height: var(--fn-leading-display);
+		letter-spacing: var(--fn-tracking-display);
+	}
+	.body-2 {
+		color: var(--c-text2);
+	}
+	.small {
+		font-size: var(--fn-text-small);
+		color: var(--c-muted);
+	}
+	.kbd {
+		padding: 2px 7px;
+		border: var(--fn-rule-width) solid var(--fn-rule);
+		border-radius: 6px;
+		font-size: var(--fn-text-small);
 		color: var(--fn-text);
 	}
-	.command-example summary:hover {
+	.actions--flush {
+		margin-top: 0;
+	}
+
+	.numbered {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.numbered li {
+		display: flex;
+		gap: 20px;
+		padding: 16px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+		color: var(--fn-text-secondary);
+	}
+	.numbered__n {
+		flex: none;
+		width: 28px;
+		padding-top: 2px;
+		font-family: var(--fn-font-code);
+		font-size: var(--fn-text-small);
+		color: var(--fn-brand);
+	}
+
+	.entries {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+		gap: 24px;
+	}
+
+	.ack-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+		gap: 0 40px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.ack-list li {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 20px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.ack-list a {
+		align-self: flex-start;
+		font-size: 17px;
+		font-weight: 600;
+		color: var(--fn-text);
+		text-decoration: none;
+	}
+	.ack-list a:hover {
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
 	}
-	.command-example summary::-webkit-details-marker {
-		display: none;
-	}
-	.command-example summary::after {
-		content: "";
-		flex: none;
-		width: 0.45em;
-		height: 0.45em;
-		border-right: 1.5px solid currentColor;
-		border-bottom: 1.5px solid currentColor;
-		transform: translateY(-25%) rotate(45deg);
-	}
-	.command-example[open] > summary::after {
-		transform: translateY(25%) rotate(-135deg);
-	}
-	/* :global, because the content includes other components' root elements. */
-	.command-example[open] > :global(:not(summary)) {
-		margin-top: var(--fn-space-4);
+	.ack-list span {
+		font-size: var(--fn-text-support);
+		color: var(--fn-text-secondary);
 	}
 </style>

@@ -3,7 +3,6 @@ import { docsNav, plainText, type DocsContent, type Section, type ContentBlock }
 import DocsLayout from "../layout/DocsLayout.astro"
 import InlineContent from "./InlineContent.astro"
 import RenderBlock from "./RenderBlock.astro"
-import ImageFrame from "../ImageFrame.astro"
 import Screenshot from "../Screenshot.astro"
 import { docsScreenshots, type ScreenshotId } from "../../lib/screenshots"
 import { toAnchor } from "../../lib/anchor"
@@ -37,21 +36,9 @@ const illustrations: Record<string, readonly ScreenshotId[]> = docsScreenshots[s
 ---
 
 <DocsLayout title={content.title} currentSlug={slug} distro={distro} description={description}>
-	{slug === "getting-started" ? (
-		<ImageFrame art="paper" class="frame-host--inset frame-host--compact frame-host--docs">
-			<div>
-				<p class="eyebrow">{eyebrow}</p>
-				<h1>{content.title}</h1>
-				{content.intro && <p class="docs-intro"><InlineContent content={content.intro} /></p>}
-			</div>
-		</ImageFrame>
-	) : (
-		<>
-			<p class="eyebrow">{eyebrow}</p>
-			<h1>{content.title}</h1>
-			{content.intro && <p class="docs-intro"><InlineContent content={content.intro} /></p>}
-		</>
-	)}
+	<p class="eyebrow">{eyebrow}</p>
+	<h1>{content.title}</h1>
+	{content.intro && <p class="docs-intro"><InlineContent content={content.intro} /></p>}
 	{slug === "getting-started" && <Screenshot id="desktop-recipe" distro={distro} />}
 	{content.sections.map((section: Section) => {
 		const level = section.level ?? 2
@@ -85,3 +72,34 @@ const illustrations: Record<string, readonly ScreenshotId[]> = docsScreenshots[s
 		</nav>
 	)}
 </DocsLayout>
+
+<style>
+	/* The new look inside the existing docs structure: Bricolage headings, quiet hairlines. */
+	h1 {
+		font-size: clamp(40px, 4.6vw, 60px);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+	.docs-intro {
+		font-size: clamp(18px, 1.5vw, 21px);
+		line-height: 1.55;
+		color: var(--fn-text-secondary);
+	}
+	.docs-section > :global(h2) {
+		font-size: clamp(26px, 2.6vw, 32px);
+		font-weight: 650;
+		letter-spacing: -0.025em;
+	}
+	.docs-section > :global(h3) {
+		font-size: 22px;
+		font-weight: 650;
+	}
+	:global(.docs-article > .screenshot) {
+		margin-block: var(--fn-space-6) var(--fn-space-7);
+	}
+	.docs-section:not(.docs-section--sub) {
+		padding-top: var(--fn-space-6);
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+</style>

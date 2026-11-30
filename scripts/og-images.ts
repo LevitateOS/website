@@ -203,23 +203,22 @@ function render(card: Card): string {
 	}
 
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:"Newsreader";src:url("${pub("fonts/field-notes/newsreader-normal.woff2")}") format("woff2");font-style:normal;font-weight:400 600}
-@font-face{font-family:"Newsreader";src:url("${pub("fonts/field-notes/newsreader-italic.woff2")}") format("woff2");font-style:italic;font-weight:400 600}
-@font-face{font-family:"Instrument Sans";src:url("${pub("fonts/field-notes/instrument-sans.woff2")}") format("woff2");font-weight:400 600}
+@font-face{font-family:"Bricolage Grotesque";src:url("${pub("fonts/bricolage-grotesque.woff2")}") format("woff2");font-weight:200 800}
+@font-face{font-family:"Inter";src:url("${pub("fonts/inter.woff2")}") format("woff2");font-weight:100 900}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1200px;height:630px;overflow:hidden;background:${look.band}}
 .card{position:absolute;inset:0;border:solid transparent;border-width:54px;
   border-image:url("${pub(frame.art)}") ${frame.slice} / 54px stretch;background:${look.band}}
-.panel{position:absolute;inset:-1px;background:${look.surface};padding:30px 44px 28px;display:flex;flex-direction:column;color:${look.text};font-family:"Instrument Sans",sans-serif}
+.panel{position:absolute;inset:-1px;background:${look.surface};padding:30px 44px 28px;display:flex;flex-direction:column;color:${look.text};font-family:"Inter",sans-serif}
 .brand{height:44px;display:flex;align-items:center}
 .brand img{height:44px;width:auto;display:block}
 .brand.recipe img{height:34px;margin-right:12px}
-.brand.recipe b{font:500 40px/1 "Newsreader",serif;letter-spacing:-.01em;color:#F2EEE4}
+.brand.recipe b{font:500 40px/1 "Bricolage Grotesque",serif;letter-spacing:-.01em;color:#F2EEE4}
 .body{flex:1;display:flex;align-items:center;justify-content:space-between;gap:32px;min-height:0}
 .text{min-width:0}
-h1{font:400 ${card.size}px/.94 "Newsreader",serif;letter-spacing:-.045em;color:${look.accent}}
+h1{font:400 ${card.size}px/.94 "Bricolage Grotesque",serif;letter-spacing:-.045em;color:${look.accent}}
 h1 span{display:block;white-space:nowrap}
-h1 em{font-style:italic;letter-spacing:-.055em}
+h1 em{font-style:normal}
 .line{white-space:pre-line;margin-top:22px;font-size:27px;line-height:1.36;color:${look.text};max-width:${card.media === "code" ? 520 : 540}px}
 .foot{display:flex;justify-content:space-between;font-size:20px;font-weight:500;letter-spacing:.11em;text-transform:uppercase;color:${look.textSecondary};border-top:1px solid ${look.rule};padding-top:14px}
 .shot{width:${card.mediaWidth}px;flex:none;border:2px solid ${look.rule};box-shadow:0 18px 40px rgba(0,0,0,.5);line-height:0}
@@ -229,12 +228,12 @@ h1 em{font-style:italic;letter-spacing:-.055em}
 .code pre{padding:16px 16px 18px;font:400 18px/1.4 ui-monospace,"SFMono-Regular","Cascadia Code","Source Code Pro",Menlo,Consolas,monospace;color:${look.text};white-space:pre;overflow:hidden}
 .code .k{color:${look.ok}}.code .s{color:${look.accent === "#e4cba6" ? "#E4CBA6" : "#E4CBA6"}}.code .c{color:${look.bad}}.code .p{color:${look.textMuted}}
 .docs{width:${card.mediaWidth}px;flex:none;list-style:none;border-top:1px solid ${look.rule}}
-.docs li{font:400 32px/1 "Newsreader",serif;letter-spacing:-.01em;padding:15px 0;border-bottom:1px solid ${look.rule};color:${look.text}}
+.docs li{font:400 32px/1 "Bricolage Grotesque",serif;letter-spacing:-.01em;padding:15px 0;border-bottom:1px solid ${look.rule};color:${look.text}}
 .facts{width:${card.mediaWidth}px;flex:none;border-top:1px solid ${look.rule}}
 .facts div{display:flex;align-items:baseline;gap:16px;padding:21px 0;border-bottom:1px solid ${look.rule}}
-.facts dt{width:134px;flex:none;font:500 20px/1 "Instrument Sans",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:${look.textMuted}}
-.facts dd{font:400 26px/1.1 "Newsreader",serif;letter-spacing:-.01em;color:${look.text}}
-.docs i{font:500 20px/1 "Instrument Sans",sans-serif;font-style:normal;letter-spacing:.1em;color:${look.textMuted};margin-right:0;display:inline-block;width:56px}
+.facts dt{width:134px;flex:none;font:500 20px/1 "Inter",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:${look.textMuted}}
+.facts dd{font:400 26px/1.1 "Bricolage Grotesque",serif;letter-spacing:-.01em;color:${look.text}}
+.docs i{font:500 20px/1 "Inter",sans-serif;font-style:normal;letter-spacing:.1em;color:${look.textMuted};margin-right:0;display:inline-block;width:56px}
 </style></head><body><div class="card"><div class="panel">${brand}
 <div class="body"><div class="text"><h1>${headline}</h1><p class="line">${esc(card.line)}</p></div>${media}</div>
 <div class="foot"><span>${esc(card.footLeft)}</span><span>${esc(card.footRight)}</span></div></div></div></body></html>`

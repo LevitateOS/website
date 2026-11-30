@@ -11,7 +11,7 @@ interface Props {
 	distro?: DistroId
 	/** The canonical URL's path when it is not this page's own, e.g. the LevitateOS twin of a shared page. */
 	canonicalPath?: string
-	/** Preload the display serif when the page opens with a large serif heading. */
+	/** Preload the display face when the page opens with a large heading (all but the text pages). */
 	preloadDisplay?: boolean
 	/** Keep the page out of search indexes (the 404 pages). */
 	noindex?: boolean
@@ -72,9 +72,9 @@ const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 		{noindex && <meta name="robots" content="noindex" />}
 		<link rel="canonical" href={canonicalURL} />
 
-		<link rel="preload" href="/fonts/field-notes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
 		{preloadDisplay && (
-			<link rel="preload" href="/fonts/field-notes/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin />
+			<link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
 		)}
 
 		<meta property="og:title" content={title} />
