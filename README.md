@@ -80,27 +80,7 @@ action per page and the occasional note. Square corners throughout.
 - Every surface sets its own foreground. Light lettering appears only on the red
   action and the ending band and footer, which keep the flavour's band colour in
   both appearances.
-- `ImageFrame.astro` draws six distinct pieces of artwork as CSS `border-image`
-  around live paper (slices `15% 10%`, no `fill`). The original botanical hero
-  is joined by fern, circuit, mineral, folded paper and contour-map frames in
-  `public/art/`. They mark different kinds of content at different scales across
-  the homepage, downloads and getting-started guide. Frame thickness follows
-  each container's width; long reading sections stay on plain paper.
-- Each flavour has its own frame set. LevitateOS uses `public/art/levitate-frame.webp`
-  and `frame-<slot>.webp`; AcornOS pages use the wooden frames in
-  `public/art/acorn/frame-<slot>.webp` (`hero` is the default `botanical` slot).
-  The switch is CSS keyed on `:root[data-product="acorn"]` next to the
-  `.frame-host[data-frame=...]` rules in `global.css`; each AcornOS slot sets
-  `--frame-art` and `--frame-slice`, and `.image-frame` reads
-  `var(--frame-slice, var(--fn-frame-slice))`. The wooden surround is a little thicker than
-  15%/10% and differs per image, so the AcornOS slices are measured per image in source pixels
-  (top right bottom left), ending a few pixels before the dark opening so the lit inner lip
-  is kept. If an AcornOS frame is regenerated, re-measure its opening and update its slice.
-  The AcornOS finals are 1536 x 1024 PNGs in the superproject's
-  `.artifacts/website-art/final/` (not in this repo), encoded with
-  `magick <png> -strip -quality 83`; the briefs are in the superproject's
-  `docs/website-art-brief.md`.
-- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; one card per distro for the home page, Recipe, downloads and docs, chosen by `ogImage` in `BaseLayout.astro`).
+- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; each card is a full-bleed photo from `public/photos/<distro>/`, a left-to-right scrim, the distro mark, a Bricolage headline and the URL; one card per distro for the home page, Recipe, downloads and docs, chosen by `ogImage` in `BaseLayout.astro`).
   `BaseLayout.astro` also picks the
   favicons (`favicon-acorn.svg/.ico`, `favicon-acorn-<n>x<n>.png`, `apple-touch-icon-acorn.png`,
   made from `brand/acorn-micro-ink.svg`) per flavour. `manifest.json` is a single static file

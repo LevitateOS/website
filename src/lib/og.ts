@@ -13,19 +13,19 @@ export type OgCard =
 
 export const OG_ALT: Record<OgCard, string> = {
 	levitate:
-		"LevitateOS in a dark green botanical frame: Know what you run. A Linux distribution built around readable recipes, with two A/B roots, next to the Recipe app window.",
+		"LevitateOS over a full-width dark green photograph: Know what you run. A Linux distribution built around readable recipes, with two A/B roots.",
 	acorn:
-		"AcornOS in a carved wooden frame: The fewest parts that do the job. The small, strict sibling of LevitateOS, next to the Recipe app window.",
+		"AcornOS over a full-width dark brown photograph: The fewest parts that do the job. The small, strict sibling of LevitateOS.",
 	recipe:
-		"Recipe in a dark green botanical frame: Read it, then trust it. The software manager of LevitateOS and AcornOS, beside an excerpt of the ripgrep recipe.",
+		"Recipe over a full-width dark green photograph: Read it, then trust it. The software manager of LevitateOS and AcornOS.",
 	"recipe-acorn":
-		"Recipe in a carved wooden frame: Read it, then trust it. The software manager of LevitateOS and AcornOS, beside an excerpt of the ripgrep recipe.",
+		"Recipe over a full-width dark brown photograph: Read it, then trust it. The software manager of LevitateOS and AcornOS.",
 	download:
-		"Download LevitateOS, in a dark green botanical frame, with the current release and a list of its facts: release date, kernel, desktop and init.",
+		"Download LevitateOS over a full-width dark green photograph: the current release number and the word preview, with its release date.",
 	"download-acorn":
-		"Download AcornOS, in a carved wooden frame, with the current release and a list of its facts: release date, kernel, desktop and init.",
-	docs: "The LevitateOS docs, in a dark green botanical frame, with the list of documentation sections.",
-	"docs-acorn": "The AcornOS docs, in a carved wooden frame, with the list of documentation sections.",
+		"Download AcornOS over a full-width dark brown photograph: the current release number and the word preview, with its release date.",
+	docs: "The LevitateOS docs over a full-width dark green photograph: install it, use Recipe, and change your system in the other root.",
+	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install it, use Recipe, and change your system in the other root.",
 }
 
 /** The card of a kind of page in a flavour. Pages without a card of their own use "home". */

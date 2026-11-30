@@ -62,3 +62,7 @@ export const notesPath = (os: string, version: string) => `/releases/${os}/${ver
 export function inline(text: string): { code: boolean; text: string }[] {
 	return text.split("`").map((piece, index) => ({ code: index % 2 === 1, text: piece }))
 }
+
+/** 2026-11-18 as "18 November 2026". */
+export const longDate = (date: string): string =>
+	new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })

@@ -12,7 +12,7 @@ import { docLink } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
 import { variantOf } from "../../lib/variants"
 import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "../../lib/flavor"
-import { formatSize, inline, isoFileName, notesFor, notesPath, osKey, RELEASE_LABEL, releaseOf, verifyCommand, type Release } from "../../lib/releases"
+import { formatSize, inline, isoFileName, longDate, notesFor, notesPath, osKey, RELEASE_LABEL, releaseOf, verifyCommand, type Release } from "../../lib/releases"
 
 interface Props {
 	distro?: DistroId
@@ -26,10 +26,6 @@ const notes = release ? notesFor(osKey(distro), release.version) : undefined
 const other = variantOf(otherFlavor(distro).id)
 const photo = (name: string, id: string = distro) => `/photos/${id}/${name}.webp`
 const otherRelease = releaseOf(other.id)
-
-/** 2026-11-18 as "18 November 2026". */
-const longDate = (date: string) =>
-	new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
 
 /** What the installer downloads on top of the ISO: the release's signed parts. */
 const partsSize = (r: Release) => r.parts.reduce((total, part) => total + part.size, 0)
