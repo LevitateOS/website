@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config"
 import type { AstroIntegration } from "astro"
 import tailwindcss from "@tailwindcss/vite"
 import sitemap from "@astrojs/sitemap"
+import { markdownPages } from "./scripts/markdown-integration"
 import { docsNav } from "@levitate/docs-content"
 
 const site = "https://levitateos.org"
@@ -37,7 +38,7 @@ export default defineConfig({
 	site,
 	output: "static",
 
-	integrations: [sitemap({ filter: listed }), acornNotFound],
+	integrations: [sitemap({ filter: listed }), acornNotFound, markdownPages(site)],
 
 	vite: {
 		// Tailwind resolves its own copy of vite, so its plugin type differs from Astro's.

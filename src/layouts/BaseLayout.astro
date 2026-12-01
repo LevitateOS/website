@@ -40,6 +40,7 @@ const appearance = defaultAppearance(distro)
 const surfaces = { light: surfaceOf(distro, "light"), dark: surfaceOf(distro, "dark") }
 const acornFlavour = distro === "acorn"
 const suffix = acornFlavour ? "-acorn" : ""
+const markdownURL = noindex ? undefined : new URL(Astro.url.pathname === "/" ? "/index.md" : `${Astro.url.pathname.replace(/\/$/, "")}.md`, siteBase)
 const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 ---
 
@@ -71,6 +72,7 @@ const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 		<meta name="description" content={description} />
 		{noindex && <meta name="robots" content="noindex" />}
 		<link rel="canonical" href={canonicalURL} />
+		{markdownURL && <link rel="alternate" type="text/markdown" href={markdownURL} />}
 
 		<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
 		{preloadDisplay && (

@@ -1,7 +1,8 @@
 // llms.txt and llms-full.txt, generated from the docs at build time.
 import { docsNav, plainText } from "@levitate/docs-content"
 import { HARDWARE } from "@levitate/docs-content/pages"
-import { releaseOf, RELEASE_LABEL, formatSize, isoFileName } from "./releases"
+import { allNotes, notesPath, osKey, releaseOf, RELEASE_LABEL, formatSize, isoFileName } from "./releases"
+import { href } from "./flavor"
 import { DISTROS, docsHref, isDistroPage, pageText, pagesOf } from "./docs"
 
 // The canonical host is astro.config.ts's `site`.
@@ -28,22 +29,48 @@ function header(): string {
 	].join("\n")
 }
 
-/** The page index: every page, and each distro page once per distro. */
+/** The canonical Markdown URL of a page on this site: `/docs/x/` is `/docs/x.md`, the root `/index.md`. Other URLs stay as they are. */
+function markdownUrl(url: string): string {
+	if (!url.startsWith(`${site}/`) && url !== site) return url
+	const { pathname } = new URL(url)
+	if (/\.[a-z][a-z0-9]*$/i.test(pathname)) return url
+	return `${site}${pathname === "/" ? "/index" : pathname.replace(/\/$/, "")}.md`
+}
+
+/** Every site URL in a text, in its Markdown form. */
+const withMarkdownLinks = (text: string) => text.replace(new RegExp(`${site.replace(/[.]/g, "\\.")}[^\\s)>]*`, "g"), (url) => markdownUrl(url.replace(/#.*$/, "")))
+
+/** The page index: every page that has Markdown, and each distro page once per distro. */
 export function llmsIndex(): string {
 	type Intro = { intro?: Parameters<typeof plainText>[0] }
 	const about = (page: Intro | undefined) => (page?.intro ? `: ${plainText(page.intro)}` : "")
 	const pages = (id: (typeof DISTROS)[number]["id"]) => pagesOf(id) as Record<string, Intro>
+	const link = (title: string, path: string) => `- [${title}](${site}${path})`
+	const distroSections = DISTROS.map((d) => {
+		const notes = allNotes.filter((n) => n.os === osKey(d.id))
+		return [
+			`## ${d.osName}`,
+			"",
+			link(`${d.osName} home`, href("/", d.id)),
+			link(`Recipe (${d.osName})`, href("/recipe/", d.id)),
+			link(`Download ${d.osName}`, href("/download/", d.id)),
+			...notes.map((n) => link(`${d.osName} ${n.version} release notes`, href(notesPath(n.os, n.version), d.id))),
+			link(`Licenses (${d.osName})`, href("/licenses/", d.id)),
+			link(`Privacy (${d.osName})`, href("/privacy/", d.id)),
+		].join("\n")
+	})
 	const sections = docsNav.map((section) => {
 		const lines = section.items.flatMap((item) =>
 			isDistroPage(item.slug)
-				? DISTROS.map(
-						(d) => `- [${item.title} (${d.osName})](${site}${docsHref(item.slug, d.id)})${about(pages(d.id)[item.slug])}`,
-					)
-				: [`- [${item.title}](${site}${docsHref(item.slug, "levitate")})${about(pages("levitate")[item.slug])}`],
+				? DISTROS.map((d) => `${link(`${item.title} (${d.osName})`, docsHref(item.slug, d.id))}${about(pages(d.id)[item.slug])}`)
+				: [`${link(item.title, docsHref(item.slug, "levitate"))}${about(pages("levitate")[item.slug])}`],
 		)
-		return [`## ${section.title}`, "", ...lines].join("\n")
+		return [`## Docs: ${section.title}`, "", ...lines].join("\n")
 	})
-	return [header(), ...sections].join("\n\n") + "\n"
+	const how = [
+		"Every page on this site is also available as Markdown: append `.md` or `.txt` to its URL (the root is `/index.md` or `/index.txt`), or request any page URL with `Accept: text/markdown`. Shared docs pages are listed once; the AcornOS copies live under `/acorn/docs/<page>.md`.",
+	].join("\n")
+	return withMarkdownLinks([header(), how, ...distroSections, ...sections].join("\n\n")) + "\n"
 }
 
 /** Every page's text: the shared pages once, and each distro's own pages. */
@@ -61,5 +88,5 @@ export function llmsFull(): string {
 	for (const section of docsNav) {
 		for (const item of section.items) if (!isDistroPage(item.slug)) parts.push(pageText(shared[item.slug]!))
 	}
-	return parts.join("\n\n---\n\n") + "\n"
+	return withMarkdownLinks(parts.join("\n\n---\n\n")) + "\n"
 }
