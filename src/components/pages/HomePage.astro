@@ -17,9 +17,10 @@ import { commands, EXAMPLE_DISK, EXAMPLE_SETUP } from "@levitate/docs-content/in
 
 interface Props {
 	distro?: DistroId
+	badge?: boolean
 }
 
-const { distro = DEFAULT_DISTRO } = Astro.props
+const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
 const variant = variantOf(distro)
 const other = variantOf(otherFlavor(distro).id)
 const record = DISTROS.find((d) => d.id === distro)!
@@ -253,7 +254,7 @@ const acknowledgments = [
 			</div>
 		</PhotoEnding>
 	</main>
-	<Footer distro={distro} />
+	<Footer distro={distro} badge={badge} />
 </BaseLayout>
 
 <style>
