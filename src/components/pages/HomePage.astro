@@ -254,7 +254,7 @@ const acknowledgments = [
 			</div>
 		</PhotoEnding>
 	</main>
-	<Footer distro={distro} badge={badge} />
+	<Footer distro={distro} badge={badge ? distro : undefined} />
 </BaseLayout>
 
 <style>

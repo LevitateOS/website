@@ -20,9 +20,10 @@ const STANDALONE_RELEASE: string | null = "0.2.0"
 
 interface Props {
 	distro?: DistroId
+	badge?: boolean
 }
 
-const { distro = DEFAULT_DISTRO } = Astro.props
+const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
 const { profile } = DISTROS.find((d) => d.id === distro)!
 const osName = distroName(distro)
 const admin = profile.privilege
@@ -518,7 +519,7 @@ const beforePoints = [
 			</div>
 		</PhotoEnding>
 	</main>
-	<Footer distro={distro} />
+	<Footer distro={distro} badge={badge ? "recipe" : undefined} />
 </BaseLayout>
 
 <style>

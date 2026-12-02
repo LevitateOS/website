@@ -5,16 +5,16 @@ import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "..
 
 interface Props {
 	distro?: DistroId
-	badge?: boolean
+	badge?: "levitate" | "acorn" | "recipe"
 }
 
-const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
+const { distro = DEFAULT_DISTRO, badge } = Astro.props
 const osName = distroName(distro)
 const other = otherFlavor(distro)
 const release = releaseOf(distro)
 const tagline = distro === "acorn" ? "Minimal base, real walls." : "Let your agent build. Keep your system intact."
-// shippibility directory badges; shown only where a page passes `badge` (the two home pages).
-const badges: Record<DistroId, { href: string; src: string; alt: string }> = {
+// shippibility directory badges; a page names the one it shows (the two home pages and /recipe/).
+const badges: Record<"levitate" | "acorn" | "recipe", { href: string; src: string; alt: string }> = {
 	levitate: {
 		href: "https://shippibility.com/levitateos?ref=badge&utm_source=badge&utm_medium=embed",
 		src: "https://shippibility.com/badge-directory/levitateos.svg?theme=light",
@@ -25,8 +25,13 @@ const badges: Record<DistroId, { href: string; src: string; alt: string }> = {
 		src: "https://shippibility.com/badge-directory/629fd7e4-e8fe-4e27-91e0-09147076b404.svg?theme=light",
 		alt: "AcornOS on shippibility",
 	},
+	recipe: {
+		href: "https://shippibility.com/300f43a0-d0f4-4db5-ab72-caf931fcca1b?ref=badge&utm_source=badge&utm_medium=embed",
+		src: "https://shippibility.com/badge-directory/300f43a0-d0f4-4db5-ab72-caf931fcca1b.svg?theme=light",
+		alt: "Recipe on shippibility",
+	},
 }
-const shownBadge = badge ? badges[distro] : undefined
+const shownBadge = badge ? badges[badge] : undefined
 
 const columns = [
 	{
