@@ -13,6 +13,20 @@ const osName = distroName(distro)
 const other = otherFlavor(distro)
 const release = releaseOf(distro)
 const tagline = distro === "acorn" ? "Minimal base, real walls." : "Let your agent build. Keep your system intact."
+// shippibility directory badges; shown only where a page passes `badge` (the two home pages).
+const badges: Record<DistroId, { href: string; src: string; alt: string }> = {
+	levitate: {
+		href: "https://shippibility.com/levitateos?ref=badge&utm_source=badge&utm_medium=embed",
+		src: "https://shippibility.com/badge-directory/levitateos.svg?theme=light",
+		alt: "LevitateOS on shippibility",
+	},
+	acorn: {
+		href: "https://shippibility.com/629fd7e4-e8fe-4e27-91e0-09147076b404?ref=badge&utm_source=badge&utm_medium=embed",
+		src: "https://shippibility.com/badge-directory/629fd7e4-e8fe-4e27-91e0-09147076b404.svg?theme=light",
+		alt: "AcornOS on shippibility",
+	},
+}
+const shownBadge = badge ? badges[distro] : undefined
 
 const columns = [
 	{
@@ -49,8 +63,8 @@ const columns = [
 			<div class="foot-brand">
 				<p class="foot-brand__name">{osName}</p>
 				<p>{tagline}</p>
-				{badge && (
-					<a class="foot-badge" href="https://shippibility.com/levitateos?ref=badge&utm_source=badge&utm_medium=embed" target="_blank" rel="noopener"><img src="https://shippibility.com/badge-directory/levitateos.svg?theme=light" alt="LevitateOS on shippibility" width="220" height="54" /></a>
+				{shownBadge && (
+					<a class="foot-badge" href={shownBadge.href} target="_blank" rel="noopener"><img src={shownBadge.src} alt={shownBadge.alt} width="220" height="54" /></a>
 				)}
 			</div>
 			{columns.map((column) => (
