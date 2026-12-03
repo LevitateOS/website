@@ -10,21 +10,27 @@ const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
 ---
 
-<LegalLayout distro={distro} canonicalPath="/privacy/" title={`Privacy · ${osName}`} description="LevitateOS and AcornOS privacy policy: no tracking, no cookies, no telemetry." current="privacy">
+<LegalLayout distro={distro} canonicalPath="/privacy/" title={`Privacy · ${osName}`} description="LevitateOS and AcornOS privacy policy: no cookies, no operating system telemetry, and cookieless visit counting on this website." current="privacy">
 	<header class="page-head">
-		<p class="updated">Last updated November 2026</p>
+		<p class="updated">Last updated December 2026</p>
 		<h1>Privacy</h1>
 	</header>
-	<p class="summary">Neither this website nor our operating systems track you or collect personal data.</p>
+	<p class="summary">Our operating systems send us nothing about you. This website counts visits without cookies.</p>
 	<section>
 			<h2>What we do not collect</h2>
 			<ul class="tiles">
 				<li>No cookies</li>
-				<li>No analytics or tracking scripts</li>
-				<li>No personal information</li>
-				<li>No usage telemetry</li>
+				<li>No advertising or cross-site tracking</li>
+				<li>No accounts or names</li>
+				<li>No operating system telemetry</li>
 			</ul>
 			<p>Choosing Light, Dark, or System in the footer saves that preference only in your browser's local storage, and it never leaves your device. Fonts are self-hosted on this site rather than loaded from a third-party CDN.</p>
+	</section>
+	<section>
+			<h2>How this website counts visits</h2>
+			<p>We use statsfor.app, a counting service we run ourselves on Cloudflare. A small script, served from this domain, records for each page view the page, the time, the link tag or website you came from, your country and whether you use a phone or a computer. It also counts clicks on links to other websites, how fast the page loaded and errors the page ran into, with email addresses removed. It sets no cookies and stores nothing in your browser.</p>
+			<p>To tell visitors apart within one day, the server computes a code from your IP address, your browser and a secret that changes every day. The secret is deleted within three days, and the code differs from one day to the next. Your IP address and browser details are not stored.</p>
+			<p>If your browser sends Do Not Track or Global Privacy Control, only the page and the time are kept. Bots are not counted. These records are deleted after two years.</p>
 	</section>
 	<section>
 			<h2>The operating systems</h2>

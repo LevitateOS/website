@@ -109,6 +109,8 @@ const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 			"url": homeURL.href,
 			"author": { "@type": "Organization", "name": "LevitateOS" },
 		})} />
+		<!-- Cookieless visit counting (statsfor.app), served by a Worker Route on this domain. -->
+		<script is:inline defer src="/_a/t.js"></script>
 	</head>
 	<body>
 		<a class="skip-link" href="#main">Skip to content</a>

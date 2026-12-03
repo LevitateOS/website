@@ -14,7 +14,7 @@ Claude prepared the pages (release data file, download page, release notes, lice
 - [ ] DNS/apex: remove the conflicting apex `A`/`AAAA` records and point the apex at the Pages target (P0.1).
 - [ ] Choose the canonical host policy, `www -> apex` or `apex -> www` (P0.1).
 - [ ] Deploy (`bun run deploy`), after the release data file holds a real release (`cargo xtask release site <distro>`) (P0.2).
-- [ ] Analytics: decide and record the decision. The default is none, which matches the privacy page; then P0.9 is closed as "none", not implemented.
+- [x] Analytics: decided 2026-12-03. Cookieless counting with statsfor.app (`/_a/t.js`), described on the privacy page.
 - [ ] Final go/no-go (P0.10).
 
 ## Current Quick-Check Status (2026-02-16)
