@@ -22,9 +22,13 @@ interface Props {
 	output?: string
 	/** Margin notes, each pointing at one line: the specimen's annotations. */
 	notes?: Note[]
+	/** Analytics event name fired when the copy button is clicked. */
+	event?: string
+	/** Analytics event group (distro id). */
+	eventGroup?: string
 }
 
-const { code, language, label, source, copyText, output, notes = [] } = Astro.props
+const { code, language, label, source, copyText, output, notes = [], event, eventGroup } = Astro.props
 const lang = language === "rhai" ? "rust" : language
 const isShell = ["bash", "sh", "shell", "console", "zsh"].includes(language)
 
@@ -71,7 +75,7 @@ const regionLabel = label ? `Code: ${label}` : `${language} code`
 					{label ? <span class="code-head__name">{label}</span> : <span class="code-head__kind">{kind}</span>}
 					{source && <span class="code-head__source">{source}</span>}
 				</span>
-				<button type="button" class="copy-button" data-code={copyText ?? code} aria-label={label ? `Copy ${label}` : "Copy code"}>Copy</button>
+				<button type="button" class="copy-button" data-event={event} data-event-group={eventGroup} data-code={copyText ?? code} aria-label={label ? `Copy ${label}` : "Copy code"}>Copy</button>
 			</div>
 			<div class="code-body">
 				<div role="region" tabindex="0" aria-label={regionLabel} class="code-region">

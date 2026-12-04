@@ -77,8 +77,8 @@ const description = release
 								<h1 id="download-title"><span>{osName} {release.version}</span><span class="accent">{RELEASE_LABEL}.</span></h1>
 								<p class="hero-lead">Published {longDate(release.date)}. Live x86_64 UEFI ISO booting straight into the split install screen: a root shell beside the complete installation guide. Currently verified in libvirt VMs only.</p>
 								<div class="actions">
-									<a class="button button--large" href={release.iso.url}>Download the ISO<span class="button__size">{formatSize(release.iso.size)}</span></a>
-									<a class="text-action text-action--large" href={notesPath(osKey(distro), release.version)}>Release notes</a>
+									<a class="button button--large" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download the ISO<span class="button__size">{formatSize(release.iso.size)}</span></a>
+									<a class="text-action text-action--large" href={notesPath(osKey(distro), release.version)} data-event="release_notes_click" data-event-group={distro}>Release notes</a>
 								</div>
 								<p class="dl-file"><span>{isoFileName(release)}</span> <a href="#verify">SHA-512 &amp; signature</a></p>
 							</>
@@ -123,12 +123,12 @@ const description = release
 							<p class="hash-panel__label">SHA-512 for {isoFileName(release)}</p>
 							<p class="hash-panel__hash"><code>{release.iso.sha512}</code></p>
 						</div>
-						<CodeBlock language="bash" code={verifyCommand(release)} label="Verify SHA-512" output={`${isoFileName(release)}: OK`} />
+						<CodeBlock language="bash" code={verifyCommand(release)} label="Verify SHA-512" event="verify_cmd_copy" eventGroup={distro} output={`${isoFileName(release)}: OK`} />
 						<details class="more">
 							<summary>Also verify the cryptographic release signature</summary>
 							<div class="more__body">
 								<p>Every release ships a signed manifest (<code class="inline-code">release.json</code>) containing the ISO's SHA-256 hash. Checking the signature against our <a href={RELEASE_KEYS_TREE}>public release key</a> proves the image came from us. Requires <code class="inline-code">curl</code> and OpenSSL 3.</p>
-								<CodeBlock language="bash" code={signatureCommand(release)} label="Verify release signature" />
+								<CodeBlock language="bash" code={signatureCommand(release)} label="Verify release signature" event="verify_cmd_copy" eventGroup={distro} />
 							</div>
 						</details>
 					</div>

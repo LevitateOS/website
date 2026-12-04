@@ -111,7 +111,7 @@ const acknowledgments = [
 				<h1 id="hero-title"><span>{title.first}</span><span class="accent">{titleRest}</span></h1>
 				<p class="hero-lead">{variant.hero.deck}</p>
 				<div class="actions">
-					<a class="button button--large" href={release ? href("/download/", distro) : "#desktop"}>{release ? `Download ${osName}` : "Explore the desktop"}</a>
+					<a class="button button--large" href={release ? href("/download/", distro) : "#desktop"} data-event={release ? "download_cta_click" : undefined} data-event-group={distro}>{release ? `Download ${osName}` : "Explore the desktop"}</a>
 					<a class="text-action text-action--large" href={docLink("getting-started", distro)}>Read the docs</a>
 				</div>
 			</div>
@@ -249,7 +249,7 @@ const acknowledgments = [
 				)}
 			</div>
 			<div class="actions actions--flush">
-				<a class="button button--large" href={href("/download/", distro)}>{releasedNames.length > 0 ? `Download ${osName}` : "Downloads & status"}</a>
+				<a class="button button--large" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>{releasedNames.length > 0 ? `Download ${osName}` : "Downloads & status"}</a>
 				<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">Browse the source</a>
 			</div>
 		</PhotoEnding>
