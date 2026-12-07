@@ -78,13 +78,14 @@ const osName = distroName(distro)
 	</section>
 	<section id="release-check-off">
 			<h2>Turning the release check off</h2>
-			<p>The check only tells you that a newer release exists; it never installs anything. On LevitateOS 1.0 and AcornOS 1.0, stop it with the commands for your system, run as root. A release update writes the system's own files again, so each change below may come back: check after updating.</p>
+			<p>The check only tells you that a newer release exists; it never installs anything. The lasting way is one line in <code>/etc/recupdate.conf</code>; the commands after it are for LevitateOS 1.0 and AcornOS 1.0, whose <code>recupdate</code> does not read that file yet. A release update writes the system's own files again, so each command may come back: check after updating.</p>
 			<ul class="steps">
-				<li><strong>LevitateOS, mutable install:</strong> <code>systemctl disable --now recupdate-notice.timer</code></li>
-				<li><strong>LevitateOS, A/B install, until the next restart:</strong> <code>systemctl mask --runtime --now recupdate-notice.timer</code>. It writes only <code>/run</code>, so it works while <code>/etc</code> is read-only.</li>
-				<li><strong>LevitateOS, A/B install, lasting:</strong> run <code>recab copy</code>, then <code>systemctl --root=/run/recab/other disable recupdate-notice.timer</code>, then <code>recab boot-other</code>, and restart. Once that root finishes starting, later <code>recab copy</code> and <code>recab update</code> carry the change forward.</li>
-				<li><strong>AcornOS, mutable install:</strong> <code>chmod -x /etc/periodic/daily/recupdate-notice</code>. The daily job skips a script that is not executable.</li>
-				<li><strong>AcornOS, A/B install:</strong> run <code>recab copy</code>, then <code>chmod -x /run/recab/other/etc/periodic/daily/recupdate-notice</code>, then <code>recab boot-other</code>, and restart.</li>
+				<li><strong>LevitateOS 1.1 and AcornOS 1.1, and later releases:</strong> put <code>check = off</code> in <code>/etc/recupdate.conf</code>. The daily job then stops before it touches the network. After its next run, if a report exists from an earlier check, the Updater and Recab apps say "Automatic checks are off"; on a fresh system with no report they say nothing has checked yet. <code>recupdate check</code> still asks whenever you run it. A release update keeps this file, as does <code>recab copy</code>, so the setting lasts. On an A/B install whose <code>/etc</code> is read-only, write the file in the other root as the A/B steps below do.</li>
+				<li><strong>LevitateOS 1.0, mutable install:</strong> <code>systemctl disable --now recupdate-notice.timer</code></li>
+				<li><strong>LevitateOS 1.0, A/B install, until the next restart:</strong> <code>systemctl mask --runtime --now recupdate-notice.timer</code>. It writes only <code>/run</code>, so it works while <code>/etc</code> is read-only.</li>
+				<li><strong>LevitateOS 1.0, A/B install, lasting:</strong> run <code>recab copy</code>, then <code>systemctl --root=/run/recab/other disable recupdate-notice.timer</code>, then <code>recab boot-other</code>, and restart. Once that root finishes starting, later <code>recab copy</code> and <code>recab update</code> carry the change forward.</li>
+				<li><strong>AcornOS 1.0, mutable install:</strong> <code>chmod -x /etc/periodic/daily/recupdate-notice</code>. The daily job skips a script that is not executable.</li>
+				<li><strong>AcornOS 1.0, A/B install:</strong> run <code>recab copy</code>, then <code>chmod -x /run/recab/other/etc/periodic/daily/recupdate-notice</code>, then <code>recab boot-other</code>, and restart.</li>
 			</ul>
 	</section>
 	<section>

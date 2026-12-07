@@ -27,10 +27,17 @@ const issues = "https://github.com/LevitateOS/LevitateOS/issues"
 const tested = testedSentence(notes)
 const added = addedAfterRelease(notes)
 const limitsOf = (ids: string[]) => ids.map((id) => limitText(id, notes.os))
+const securityFixes = notes.security.map(({ name, from, to, ids }) => {
+	const change = from === to ? `\`${to}\`` : `\`${from}\` to \`${to}\``
+	const advisories = ids.length > 0 ? ` (${ids.join(", ")})` : ""
+	return `${name}: ${change}${advisories}.`
+})
 const sections = [
 	{ id: "what", title: "Overview", items: notes.what, list: false },
 	{ id: "contents", title: "What is in the ISO", items: notes.contents, list: true },
 	{ id: "install", title: "Installing", items: notes.install, list: true, ordered: true },
+	// The security fixes this release carries, when it has any.
+	...(securityFixes.length > 0 ? [{ id: "security", title: "Security fixes", items: securityFixes, list: true }] : []),
 	// What recorded scenario runs proved, then the fixed line on where they ran.
 	{ id: "tested", title: "What was tested", items: [tested ?? "No recorded test run covers this build.", limitText("vm-only", notes.os)], list: true },
 	...added.map((group, index) => ({ id: index === 0 ? "found-after" : `found-after-${group.date}`, title: `Known issues found after release (added ${longDate(group.date)})`, items: limitsOf(group.ids), list: true })),

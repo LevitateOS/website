@@ -34,10 +34,12 @@
 		"locales-13",
 		"update-manual-once",
 		"root-b-unchecked",
-		"daily-check"
+		"daily-check",
+		"dead-pin-workaround",
+		"late-update-remedy"
 	],
 	"added_after_release": {
-		"2026-12-07": ["live-test-hook"],
+		"2026-12-07": ["live-test-hook", "dead-pin-workaround", "late-update-remedy"],
 		"2026-12-08": [
 			"etc-readonly-ab",
 			"no-microcode",
