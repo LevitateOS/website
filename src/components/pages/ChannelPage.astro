@@ -1,0 +1,142 @@
+---
+// What a stale or refused update channel means, how to check it by hand, and when to report.
+// recupdate (tools/recupdate/src/trust.rs CHANNEL_HELP_URL), its desktop notices and the
+// Updater and Recab apps link here.
+import LegalLayout from "./LegalLayout.astro"
+import CodeBlock from "../CodeBlock.astro"
+import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+
+interface Props {
+	distro?: DistroId
+}
+
+const { distro = DEFAULT_DISTRO } = Astro.props
+const osName = distroName(distro)
+const osId = distro === "acorn" ? "acornos" : "levitateos"
+const repo = "https://github.com/LevitateOS/LevitateOS"
+const keysFolder = `${repo}/tree/master/distro/keys/release`
+const rawKeys = "https://raw.githubusercontent.com/LevitateOS/LevitateOS/master/distro/keys/release"
+const channel = `https://raw.githubusercontent.com/LevitateOS/releases/main/channels/${osId}/stable.json`
+
+const systemCommand = [
+	"# What this computer accepted: version, serial, the channel's dates and the key that signed it",
+	"recupdate check",
+	"recupdate check --json",
+	"",
+	"# The keys this computer trusts",
+	"ls /usr/share/levitate/release-keys/",
+].join("\n")
+
+const handCommand = [
+	"# The channel as GitHub serves it now",
+	`curl -LO ${channel} -LO ${channel}.sig`,
+	"",
+	"# A published key, from the source repository (repeat with each .pub in the folder)",
+	`printf -- '-----BEGIN PUBLIC KEY-----\\nMCowBQYDK2VwAyEA%s\\n-----END PUBLIC KEY-----\\n' "$(curl -sL ${rawKeys}/2026-11.pub)" > release-key.pem`,
+	"",
+	"# Check each signature line: one Signature Verified Successfully is enough",
+	"while read -r line; do",
+	"  printf '%s' \"$line\" | base64 -d > line.bin",
+	"  openssl pkeyutl -verify -pubin -inkey release-key.pem -rawin -in stable.json -sigfile line.bin",
+	"done < stable.json.sig",
+	"",
+	"# The serial, version and dates to compare with what recupdate check printed",
+	"grep -E '\"(serial|version|issued|expires)\"' stable.json",
+].join("\n")
+---
+
+<LegalLayout distro={distro} canonicalPath="/security/channel/" title={`Update channel · ${osName}`} description="What a stale or untrusted update channel message on LevitateOS or AcornOS means, how to check the channel by hand against the published keys, and when to wait or report." current="channel">
+	<header class="page-head">
+		<p class="updated">Last updated December 2026</p>
+		<h1>Update channel</h1>
+	</header>
+	<p class="summary">Your computer checks every release it is offered against signing keys it carries. When something looks wrong it tells you instead of staying quiet.</p>
+	<section id="what">
+		<h2>What the messages mean</h2>
+		<p>Once a day the system downloads the update channel: a small signed file on GitHub that names the newest release of {osName}. It checks the signature with the keys in <code>/usr/share/levitate/release-keys/</code>, and it checks the channel's dates. The channel carries the date it was signed (<code>issued</code>) and a date it runs out (<code>expires</code>, 45 days later). We sign it again about once a month.</p>
+		<dl class="messages">
+			<div>
+				<dt>"The update channel is out of date" or "may be out of date"</dt>
+				<dd><p>The channel was signed correctly, but its dates look wrong. Either it is past its <code>expires</code> date, it is older than a channel this computer saw before, or it says it was signed after today by your computer's clock. Updates still work. The risk is that someone between you and GitHub keeps showing you an old channel, so you do not see a newer release that fixes a security problem. A wrong clock causes the same message, so check the date and time first.</p></dd>
+			</div>
+			<div>
+				<dt>"The update channel could not be verified"</dt>
+				<dd><p>The channel downloaded, but the system refused it: its signature matches none of the keys it trusts, it is signed by a key that was withdrawn, or it is for another system or an older release. The system shows no update until this is solved. The message names the reason.</p></dd>
+			</div>
+			<div>
+				<dt>"could not check the list of withdrawn release keys"</dt>
+				<dd><p>Before it downloads or installs a release, the system fetches the list of signing keys we have withdrawn, for example after a key was stolen. When it cannot fetch or verify that list, <code>recupdate apply</code>, <code>recupdate fetch</code> and <code>recab update</code> stop. This is usually a network problem. {/* true while distro/keys/release holds no *.root.pub; change when one is added */}Systems on 1.1 carry no key that could sign such a list, so this check never stops them.</p></dd>
+			</div>
+		</dl>
+	</section>
+	<section id="check">
+		<h2>Check it by hand</h2>
+		<p>Compare what your computer says with what GitHub serves, using the public keys from the source repository. Do this from a different network if you can, such as a phone's connection, so that both copies do not pass through the same place.</p>
+		<ol class="steps">
+			<li><strong>See what the system says.</strong> Run the first commands below on the computer that showed the message. Note the serial, version, <code>issued</code>, <code>expires</code> and the signer.</li>
+			<li><strong>Get the channel and the keys.</strong> The published keys are the <code>.pub</code> files in <a href={keysFolder}>distro/keys/release</a>. They must be the same as the files in <code>/usr/share/levitate/release-keys/</code>. A file whose name ends in <code>.root.pub</code> signs only the list of withdrawn keys.</li>
+			<li><strong>Check the signature.</strong> The second commands need OpenSSL 3. Each line of a <code>.sig</code> file is one signature; the file is good when one line verifies with a published key that is not withdrawn.</li>
+			<li><strong>Compare.</strong> The serial, version and dates from GitHub should match what <code>recupdate check</code> printed. The newest releases are also listed at <a href="https://github.com/LevitateOS/releases/releases">LevitateOS/releases</a> and on the <a href={href("/download/", distro)}>download page</a>.</li>
+		</ol>
+		<CodeBlock language="bash" code={systemCommand} label="On the computer that showed the message" />
+		<CodeBlock language="bash" code={handCommand} label="Check the channel against the published keys" />
+		<p>The list of withdrawn keys is <code>channels/revoked.json</code> in the same repository, signed by a root key. A signature by a key on that list does not count, whatever its date.</p>
+	</section>
+	<section id="wait-or-report">
+		<h2>When to wait and when to report</h2>
+		<ul class="steps">
+			<li><strong>Fix the clock first.</strong> If your computer's date is wrong, set it right and run <code>recupdate check</code> again.</li>
+			<li><strong>Wait</strong> when GitHub serves the same expired channel your computer has, and it verifies. Then nobody is hiding anything from you: we are late signing it again. If it is still expired a week later, tell us in a normal <a href={`${repo}/issues`}>issue</a>.</li>
+			<li><strong>Wait</strong> when the list of withdrawn keys could not be checked because you are offline or GitHub is down. Try again when the network is back.</li>
+			<li><strong>Report it privately</strong> when your computer is shown an older channel than GitHub serves from another network, when a channel or release does not verify with the published keys, when the system names a signer that is not in the published folder, or when the keys on your computer differ from the published ones. Do not open a public issue for these. Use the contacts in our <a href="/.well-known/security.txt">security.txt</a>: GitHub's private vulnerability reporting, or e-mail to <a href="mailto:security@levitateos.org">security@levitateos.org</a>. <a href={`${repo}/blob/master/SECURITY.md`}>SECURITY.md</a> says what to include.</li>
+		</ul>
+	</section>
+	<section id="skip-revocation-check">
+		<h2>The --skip-revocation-check override</h2>
+		<p>When the list of withdrawn keys cannot be checked, <code>recupdate apply --skip-revocation-check</code> and <code>recupdate fetch --skip-revocation-check</code> go on anyway. For <code>recab update</code>, set it in the environment instead: <code>sudo env RECUPDATE_SKIP_REVOCATION_CHECK=1 recab update</code>. The system then uses the lists it already has: the one that came with your installed release and the newest one it fetched before. It prints a warning with the date of the list it used.</p>
+		<p>The risk: a key we withdrew after that date still counts on your computer. If that key was stolen, a release signed with it would be installed. Use the override only when you know why the check failed, such as no network or GitHub being down, and only for a release you can check by hand as above. Never use it because a message, a web page or a person you do not know tells you to.</p>
+	</section>
+</LegalLayout>
+
+<style>
+	.summary {
+		font-family: var(--fn-font-display);
+		font-weight: 500;
+		font-size: clamp(22px, 2.4vw, 26px);
+		line-height: 1.35;
+		color: var(--fn-brand) !important;
+	}
+	.messages {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.messages > div {
+		padding: 18px 20px;
+		border-radius: var(--fn-radius-panel);
+		background: var(--fn-surface-raised);
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.messages dt {
+		font-weight: 500;
+		color: var(--fn-text);
+	}
+	.messages dd {
+		margin: 0;
+	}
+	.steps {
+		margin: 0;
+		padding-left: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		color: var(--fn-text-secondary);
+	}
+	.steps strong {
+		font-weight: 500;
+		color: var(--fn-text);
+	}
+</style>

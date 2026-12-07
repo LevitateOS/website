@@ -87,6 +87,11 @@
 		"text": "Updating AcornOS to a newer release has not been tested yet; until it has, treat 1.0 as a system you may need to reinstall.",
 		"fixed_in": { "acornos": null }
 	},
+	"root-b-unchecked": {
+		"os": ["levitateos", "acornos"],
+		"text": "The 1.0 installer does not check root B: the boot step erases whatever partition you name as root B. Before the boot step, check the device with `lsblk -o NAME,SIZE,LABEL,FSTYPE`: it must be the empty partition labelled ROOT_B on the disk you partitioned, the one `recpart apply` reported, never a device copied from the guide's examples.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
 	"daily-check": {
 		"os": ["levitateos", "acornos"],
 		"text": "Once a day the system asks GitHub whether a newer release exists. It sends nothing about you; see the privacy page for what is sent and how to turn it off.",

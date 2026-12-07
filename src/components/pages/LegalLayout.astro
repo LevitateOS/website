@@ -1,5 +1,5 @@
 ---
-// The shared layout of the text pages (licences, privacy): solid header, a photo strip that fades
+// The shared layout of the text pages (licences, privacy, update channel): solid header, a photo strip that fades
 // into the page, a small side nav with the current page marked, and the article column.
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
@@ -8,7 +8,7 @@ import { href, type DistroId } from "../../lib/flavor"
 
 interface Props {
 	distro: DistroId
-	current: "licences" | "privacy"
+	current: "licences" | "privacy" | "channel"
 	canonicalPath: string
 	title: string
 	description: string
@@ -18,6 +18,7 @@ const { distro, current, canonicalPath, title, description } = Astro.props
 const pages = [
 	{ id: "licences", label: "Licenses", href: href("/licenses/", distro) },
 	{ id: "privacy", label: "Privacy", href: href("/privacy/", distro) },
+	{ id: "channel", label: "Update channel", href: href("/security/channel/", distro) },
 ]
 ---
 

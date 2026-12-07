@@ -33,6 +33,7 @@
 		"guest-on",
 		"no-swap",
 		"update-untested",
+		"root-b-unchecked",
 		"daily-check"
 	],
 	"added_after_release": {
@@ -42,6 +43,7 @@
 			"guest-on",
 			"no-swap",
 			"update-untested",
+			"root-b-unchecked",
 			"daily-check"
 		]
 	},

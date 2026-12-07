@@ -1,6 +1,6 @@
 # LevitateOS Website
 
-The public site of LevitateOS and AcornOS, built with Astro. It has a home page, a download page, a page for Recipe alone, a privacy page and the documentation, which it renders from the `@levitate/docs-content` package. It says the two systems are independent operating systems whose userlands are built from Fedora and Alpine packages, and it does not call either one "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
+The public site of LevitateOS and AcornOS, built with Astro. It has a home page, a download page, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the two systems are independent operating systems whose userlands are built from Fedora and Alpine packages, and it does not call either one "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
 
 ## Status
 

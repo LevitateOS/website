@@ -32,6 +32,7 @@
 		"no-swap",
 		"locales-13",
 		"update-manual-once",
+		"root-b-unchecked",
 		"daily-check"
 	],
 	"added_after_release": {
@@ -42,6 +43,7 @@
 			"no-swap",
 			"locales-13",
 			"update-manual-once",
+			"root-b-unchecked",
 			"daily-check"
 		]
 	},
