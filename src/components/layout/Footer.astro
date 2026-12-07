@@ -14,20 +14,23 @@ const other = otherFlavor(distro)
 const release = releaseOf(distro)
 const tagline = distro === "acorn" ? "Minimal base, real walls." : "Let your agent build. Keep your system intact."
 // shippibility directory badges; a page names the one it shows (the two home pages and /recipe/).
+// The image is a copy served from this site, so a visitor's browser makes no request to shippibility.com;
+// only the link goes there. The three badges share one image.
+const BADGE_IMAGE = "/brand/shippibility/badge-light.svg"
 const badges: Record<"levitate" | "acorn" | "recipe", { href: string; src: string; alt: string }> = {
 	levitate: {
 		href: "https://shippibility.com/levitateos?ref=badge&utm_source=badge&utm_medium=embed",
-		src: "https://shippibility.com/badge-directory/levitateos.svg?theme=light",
+		src: BADGE_IMAGE,
 		alt: "LevitateOS on shippibility",
 	},
 	acorn: {
 		href: "https://shippibility.com/629fd7e4-e8fe-4e27-91e0-09147076b404?ref=badge&utm_source=badge&utm_medium=embed",
-		src: "https://shippibility.com/badge-directory/629fd7e4-e8fe-4e27-91e0-09147076b404.svg?theme=light",
+		src: BADGE_IMAGE,
 		alt: "AcornOS on shippibility",
 	},
 	recipe: {
 		href: "https://shippibility.com/300f43a0-d0f4-4db5-ab72-caf931fcca1b?ref=badge&utm_source=badge&utm_medium=embed",
-		src: "https://shippibility.com/badge-directory/300f43a0-d0f4-4db5-ab72-caf931fcca1b.svg?theme=light",
+		src: BADGE_IMAGE,
 		alt: "Recipe on shippibility",
 	},
 }

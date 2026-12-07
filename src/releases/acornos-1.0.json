@@ -1,0 +1,136 @@
+{
+	"os": "acornos",
+	"version": "1.0",
+	"what": [
+		"AcornOS is an independent operating system whose userland is built from Alpine Linux 3.24 APK packages, pairing musl, OpenRC, and busybox. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.0 is our first public preview. It is built for early testers who want to try the system and report issues, not yet for a primary machine you depend on."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
+		"The minimal base system: kernel, OpenRC, busybox, the rec* tools, and Recipe.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: LXQt and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum below, and flash it to a USB drive.",
+		"Boot from the USB drive in UEFI mode with Secure Boot disabled.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release parts ahead of time and pass their folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system and sign in at the login screen."
+	],
+	"limits": [
+		"preview",
+		"uefi-only",
+		"no-encryption",
+		"vm-only",
+		"nouveau-only",
+		"no-bluetooth-audio",
+		"lxqt-english",
+		"musl-glibc",
+		"network-for-desktop",
+		"etc-readonly-ab",
+		"no-microcode",
+		"guest-on",
+		"no-swap",
+		"update-untested",
+		"daily-check"
+	],
+	"added_after_release": {
+		"2026-12-08": [
+			"etc-readonly-ab",
+			"no-microcode",
+			"guest-on",
+			"no-swap",
+			"update-untested",
+			"daily-check"
+		]
+	},
+	"security": [],
+	"tested_source": "runs",
+	"tested": [
+		{
+			"scenario": "automated-login",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1eCqfzSoippBBh3",
+			"finished": "2026-11-18T15:58:25Z"
+		},
+		{
+			"scenario": "automated-login",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1eDy5ECQUl5JyJH",
+			"finished": "2026-11-18T16:12:27Z"
+		},
+		{
+			"scenario": "desktop-boot",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1eAKucYHhTZc4iG",
+			"finished": "2026-11-18T15:27:07Z"
+		},
+		{
+			"scenario": "install",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1eANPl2GqHW1V90",
+			"finished": "2026-11-18T15:57:53Z"
+		},
+		{
+			"scenario": "install",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1eDLVZlfzXbkm38",
+			"finished": "2026-11-18T16:11:55Z"
+		},
+		{
+			"scenario": "login",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1eDJknUaOvCBRXC",
+			"finished": "2026-11-18T16:04:17Z"
+		},
+		{
+			"scenario": "login",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1eE7cj4uTPyYX6a",
+			"finished": "2026-11-18T16:14:22Z"
+		},
+		{
+			"scenario": "other-root",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1eD0RvTKmtk4PNo",
+			"finished": "2026-11-18T16:04:02Z"
+		},
+		{
+			"scenario": "runtime",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1eCrw6ixLxlRyrJ",
+			"finished": "2026-11-18T16:00:08Z"
+		},
+		{
+			"scenario": "runtime",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1eDzTdTJt3kN7Gt",
+			"finished": "2026-11-18T16:14:06Z"
+		},
+		{
+			"scenario": "test-installed-boot",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1eCpM9L4P3KRrZi",
+			"finished": "2026-11-18T15:58:10Z"
+		},
+		{
+			"scenario": "test-installed-boot",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1eDwqzRvduY5IXT",
+			"finished": "2026-11-18T16:12:11Z"
+		}
+	]
+}

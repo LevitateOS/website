@@ -1,0 +1,6 @@
+Contact: https://github.com/LevitateOS/LevitateOS/security/advisories/new
+Contact: mailto:security@levitateos.org
+Expires: 2027-12-01T00:00:00Z
+Policy: https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md
+Preferred-Languages: en
+Canonical: https://levitateos.org/.well-known/security.txt

@@ -1,0 +1,95 @@
+{
+	"preview": {
+		"os": ["levitateos", "acornos"],
+		"text": "Preview release: expect rough edges.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"uefi-only": {
+		"os": ["levitateos", "acornos"],
+		"text": "x86_64 and UEFI only, with Secure Boot disabled (boot binaries are unsigned).",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"no-encryption": {
+		"os": ["levitateos", "acornos"],
+		"text": "No disk encryption yet.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"vm-only": {
+		"os": ["levitateos", "acornos"],
+		"text": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"nouveau-only": {
+		"os": ["levitateos", "acornos"],
+		"text": "NVIDIA GPUs use the open-source nouveau driver only.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"codecs-unrun": {
+		"os": ["levitateos"],
+		"text": "H.264 and AAC playback require the `codecs` recipe, which is not baked into the image and has not been run yet.",
+		"fixed_in": { "levitateos": null }
+	},
+	"no-bluetooth-audio": {
+		"os": ["acornos"],
+		"text": "No Bluetooth audio yet.",
+		"fixed_in": { "acornos": null }
+	},
+	"lxqt-english": {
+		"os": ["acornos"],
+		"text": "LXQt ships in English only.",
+		"fixed_in": { "acornos": null }
+	},
+	"musl-glibc": {
+		"os": ["acornos"],
+		"text": "AcornOS uses musl: binaries linked against glibc, such as Steam, do not run natively.",
+		"fixed_in": { "acornos": null }
+	},
+	"network-for-desktop": {
+		"os": ["levitateos", "acornos"],
+		"text": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"etc-readonly-ab": {
+		"os": ["levitateos", "acornos"],
+		"text": "On the default A/B install, `/etc` is read-only. Wi-Fi networks, passwords, users, printers, time zone and hostname cannot be saved from the running system. To make a lasting change: run `recab copy` first, so the other root is a copy of the running system; make the change under `/run/recab/other`; run `recab boot-other`; restart. Once that root finishes starting it is the default, and later `recab copy` and `recab update` carry the change forward. Skip `recab copy` and you start the older system you came from, without your newer changes. A release update writes the system's own files in `/etc` again, so a change to one of those (for example a service the system enables) may come back; check after updating. A mutable install does not have this limit.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"no-microcode": {
+		"os": ["levitateos", "acornos"],
+		"text": "No CPU microcode is loaded. Real Intel and AMD machines miss microcode security fixes until a release adds it.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"guest-on": {
+		"os": ["levitateos", "acornos"],
+		"text": "A guest login without a password is on by default. Turn it off with `guest = off` in `/etc/reclogin.conf` (on A/B: in the other root, as described for `/etc` above).",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"no-swap": {
+		"os": ["levitateos", "acornos"],
+		"text": {
+			"levitateos": "No swap and no zram are set up.",
+			"acornos": "No swap and no zram are set up, and swap entries in `/etc/fstab` are not activated."
+		},
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"locales-13": {
+		"os": ["levitateos"],
+		"text": "The installer offers 13 locales. Polish, Japanese, Chinese, Korean, Turkish and Danish are not among them.",
+		"fixed_in": { "levitateos": null }
+	},
+	"update-manual-once": {
+		"os": ["levitateos"],
+		"text": "Updating from 1.0 was run once by hand against a test 1.1 and is not part of the automated tests yet.",
+		"fixed_in": { "levitateos": null }
+	},
+	"update-untested": {
+		"os": ["acornos"],
+		"text": "Updating AcornOS to a newer release has not been tested yet; until it has, treat 1.0 as a system you may need to reinstall.",
+		"fixed_in": { "acornos": null }
+	},
+	"daily-check": {
+		"os": ["levitateos", "acornos"],
+		"text": "Once a day the system asks GitHub whether a newer release exists. It sends nothing about you; see the privacy page for what is sent and how to turn it off.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	}
+}

@@ -13,7 +13,7 @@ import { docLink } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
 import { variantOf } from "../../lib/variants"
 import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "../../lib/flavor"
-import { formatSize, inline, isoFileName, longDate, notesFor, notesPath, osKey, RELEASE_LABEL, releaseOf, verifyCommand, type Release } from "../../lib/releases"
+import { allLimitTexts, formatSize, inline, isoFileName, longDate, notesFor, notesPath, osKey, RELEASE_LABEL, releaseOf, verifyCommand, type Release } from "../../lib/releases"
 
 interface Props {
 	distro?: DistroId
@@ -153,7 +153,7 @@ const description = release
 						<div class="pair__item">
 							<h3>Current limits in {release.version}</h3>
 							<ul class="rows rows--list">
-								{notes.limits.map((item) => <li>{inline(item).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</li>)}
+								{allLimitTexts(notes).map((item) => <li>{inline(item).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</li>)}
 							</ul>
 							<a class="text-action" href={notesPath(osKey(distro), release.version)}>Read the {release.version} release notes</a>
 						</div>
@@ -192,7 +192,7 @@ const description = release
 					<li class="step">
 						<span class="step__n">4</span>
 						<h3>Run the guided install</h3>
-						<p>Back up important data first, because installation overwrites the target disk. Two A/B roots are the default, and {osName} includes zero telemetry.</p>
+						<p>Back up important data first, because installation overwrites the target disk. Two A/B roots are the default, and {osName} includes <a href={`${href("/privacy/", distro)}#connections`}>zero telemetry</a>.</p>
 						<a class="text-action" href={docLink("installation", distro)}>Installation guide</a>
 					</li>
 				</ol>

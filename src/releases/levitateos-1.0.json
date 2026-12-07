@@ -1,0 +1,136 @@
+{
+	"os": "levitateos",
+	"version": "1.0",
+	"what": [
+		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.0 is our first public preview. It is built for early testers who want to try the system and report issues, not yet for a primary machine you depend on."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
+		"The minimal base system: kernel, systemd, GNU tools, the rec* tools, and Recipe.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: KDE Plasma and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum below, and flash it to a USB drive.",
+		"Boot from the USB drive in UEFI mode with Secure Boot disabled.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release parts ahead of time and pass their folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system and sign in at the login screen."
+	],
+	"limits": [
+		"preview",
+		"uefi-only",
+		"no-encryption",
+		"vm-only",
+		"nouveau-only",
+		"codecs-unrun",
+		"network-for-desktop",
+		"etc-readonly-ab",
+		"no-microcode",
+		"guest-on",
+		"no-swap",
+		"locales-13",
+		"update-manual-once",
+		"daily-check"
+	],
+	"added_after_release": {
+		"2026-12-08": [
+			"etc-readonly-ab",
+			"no-microcode",
+			"guest-on",
+			"no-swap",
+			"locales-13",
+			"update-manual-once",
+			"daily-check"
+		]
+	},
+	"security": [],
+	"tested_source": "runs",
+	"tested": [
+		{
+			"scenario": "automated-login",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1e3EzjvppOAzPM4",
+			"finished": "2026-11-18T13:58:09Z"
+		},
+		{
+			"scenario": "automated-login",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1e4cJfifWvScdcY",
+			"finished": "2026-11-18T14:15:28Z"
+		},
+		{
+			"scenario": "desktop-boot",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1dzeWva5M3CuRFS",
+			"finished": "2026-11-18T13:13:30Z"
+		},
+		{
+			"scenario": "install",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1dzismrYMcZru3b",
+			"finished": "2026-11-18T13:57:34Z"
+		},
+		{
+			"scenario": "install",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1e3nt5dBOetAoH3",
+			"finished": "2026-11-18T14:14:45Z"
+		},
+		{
+			"scenario": "login",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1e3ljRXzpn85PxQ",
+			"finished": "2026-11-18T14:04:48Z"
+		},
+		{
+			"scenario": "login",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1e4mlJcNln1cPA2",
+			"finished": "2026-11-18T14:17:32Z"
+		},
+		{
+			"scenario": "other-root",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1e3M58YVXNnke9i",
+			"finished": "2026-11-18T14:04:29Z"
+		},
+		{
+			"scenario": "runtime",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1e3GOGCJ87sPER8",
+			"finished": "2026-11-18T13:59:18Z"
+		},
+		{
+			"scenario": "runtime",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1e4e4spmqhpbqFG",
+			"finished": "2026-11-18T14:17:13Z"
+		},
+		{
+			"scenario": "test-installed-boot",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A1e3DXd0hEAh1XMV",
+			"finished": "2026-11-18T13:57:53Z"
+		},
+		{
+			"scenario": "test-installed-boot",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A1e4acvkIs6eQb2G",
+			"finished": "2026-11-18T14:15:06Z"
+		}
+	]
+}

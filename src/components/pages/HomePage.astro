@@ -86,7 +86,7 @@ const updatePoints = [
 	"The booted root and its block device stay locked read-only. The other root is mounted read-write and completely unlocked.",
 	"System changes from you, your coding agent, or Recipe --system land only in the unlocked other root.",
 	"Boot into the other root and the roles swap: the root you just started locks, and the root you came from opens for change.",
-	"If the other root fails to finish starting, the machine boots the previous working root again. Keep in mind that once a changed root does boot cleanly and you overwrite the other root, that older copy is gone.",
+	"If the other root fails to start, the computer goes back to the root that last started: by itself after a crash, or when startup does not finish within 30 minutes. If it stops at an error screen or freezes, restart it, and the previous root starts. A root that finishes starting with some services failed still becomes the default; to go back, run recab boot-other and restart. Once a changed root has started and you overwrite the other root, that older copy is gone.",
 	"Signed OS releases (1.0, 1.1, ...) update the unlocked other root the same way. A daily check only notifies you and never updates automatically.",
 ]
 
@@ -156,7 +156,7 @@ const acknowledgments = [
 			<div class="wrap stack stack--wide">
 				<div class="row row--top">
 					<div class="row__copy row__copy--gap">
-						<p class="body-2">When a system install or agent edit goes sideways, your running root was never touched. Rebooting into a broken other root falls back to the last root that actually finished starting. To discard a bad state in the unlocked root, run one command to make the other root a clean copy of the booted root.</p>
+						<p class="body-2">When a system install or agent edit goes sideways, your running root was never touched. If a changed root crashes or does not finish starting within 30 minutes, the computer goes back to the root that last started; if it stops at an error screen or freezes, restart it and the previous root starts. To discard a bad state in the unlocked root, run one command to make the other root a clean copy of the booted root.</p>
 						<a class="text-action" href={docLink("atomic-updates", distro)}>Read the A/B root contract</a>
 					</div>
 					<div class="row__media">

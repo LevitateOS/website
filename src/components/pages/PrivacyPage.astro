@@ -15,7 +15,7 @@ const osName = distroName(distro)
 		<p class="updated">Last updated December 2026</p>
 		<h1>Privacy</h1>
 	</header>
-	<p class="summary">Our operating systems send us nothing about you. This website counts visits without cookies.</p>
+	<p class="summary">Our operating systems send us no usage data. This website counts visits without cookies.</p>
 	<section>
 			<h2>What we do not collect</h2>
 			<ul class="tiles">
@@ -26,7 +26,7 @@ const osName = distroName(distro)
 			</ul>
 			<p>Choosing Light, Dark, or System in the footer saves that preference only in your browser's local storage, and it never leaves your device. Fonts are self-hosted on this site rather than loaded from a third-party CDN.</p>
 	</section>
-	<section>
+	<section id="visits">
 			<h2>How this website counts visits</h2>
 			<p>We use statsfor.app, a counting service we run ourselves on Cloudflare. A small script, served from this domain, records for each page view the page, the time, the link tag or website you came from, your country and whether you use a phone or a computer. It also counts clicks on links to other websites, how fast the page loaded and errors the page ran into, with email addresses removed. It sets no cookies and stores nothing in your browser.</p>
 			<p>To tell visitors apart within one day, the server computes a code from your IP address, your browser and a secret that changes every day. The secret is deleted within three days, and the code differs from one day to the next. Your IP address and browser details are not stored.</p>
@@ -35,6 +35,57 @@ const osName = distroName(distro)
 	<section>
 			<h2>The operating systems</h2>
 			<p>LevitateOS and AcornOS contain zero telemetry. <code class="inline-code">recipe</code> and the system tools run locally, and no usage data is sent to our servers because we do not run telemetry servers.</p>
+	</section>
+	<section id="connections">
+			<h2>Connections the system makes by itself</h2>
+			<p>A few parts of the system use the network without you asking. None of them sends usage data, an account, a machine id or anything you made: each one fetches something public, or announces the computer on your local network. They are not telemetry, but every server they reach sees your IP address and the time, and the services below are run by others. This is the full list.</p>
+			<dl class="connections">
+				<div>
+					<dt>Release check</dt>
+					<dd><p><strong>Sent:</strong> HTTPS requests for the release channel of your OS and the list of withdrawn signing keys (public files with signatures), with the User-Agent <code>recupdate</code>. GitHub sees your IP address, the time and which OS asked.</p>
+					<p><strong>To:</strong> raw.githubusercontent.com (GitHub). <strong>When:</strong> once a day.</p>
+					<p><strong>Turn it off:</strong> see <a href="#release-check-off">turning the release check off</a> below. <code>recupdate check</code> still asks whenever you run it.</p></dd>
+				</div>
+				<div>
+					<dt>Time sync</dt>
+					<dd><p><strong>Sent:</strong> NTP time queries.</p>
+					<p><strong>To:</strong> <code>2.fedora.pool.ntp.org</code> on LevitateOS, <code>pool.ntp.org</code> on AcornOS. These are volunteer servers of the NTP Pool Project. <strong>When:</strong> all the time while you are online.</p>
+					<p><strong>Turn it off or change it:</strong> put your own <code>server</code> lines in <code>/etc/chrony.conf</code>. On an A/B install of 1.0, <code>/etc</code> is read-only: make the change in the other root, as the <a href="#release-check-off">A/B steps below</a> do. A release update may write this file again, so check it after updating.</p></dd>
+				</div>
+				<div>
+					<dt>Local network announcements</dt>
+					<dd><p><strong>Sent:</strong> the computer's name and the services it offers, announced by avahi (mDNS) so that printers and shared folders can be found.</p>
+					<p><strong>To:</strong> other devices on your local network only. Nothing leaves the local network. <strong>When:</strong> while you are connected.</p>
+					<p><strong>Turn it off:</strong> disable the <code>avahi-daemon</code> service.</p></dd>
+				</div>
+				<div>
+					<dt>Firefox start page (desktop)</dt>
+					<dd><p><strong>Sent:</strong> an ordinary visit to our home page, counted without cookies like any other visit (see <a href="#visits">how this website counts visits</a>).</p>
+					<p><strong>To:</strong> levitateos.org, on LevitateOS 1.0 only. AcornOS 1.0 opens no page of ours. Later releases keep our website as a toolbar bookmark and open no page by themselves. <strong>When:</strong> each time Firefox starts.</p>
+					<p><strong>Turn it off:</strong> choose another home page in Firefox's settings.</p></dd>
+				</div>
+				<div>
+					<dt>Firefox's own services (desktop)</dt>
+					<dd><p><strong>Sent:</strong> the requests Firefox makes on any system: safe-browsing lists, security and add-on blocklist updates, and captive-portal detection.</p>
+					<p><strong>To:</strong> Mozilla, and Google for the safe-browsing lists. <strong>When:</strong> while Firefox runs.</p>
+					<p><strong>Turn it off:</strong> in Firefox's settings. Firefox telemetry, studies and Firefox's own updater are already off by policy; Recipe updates Firefox.</p></dd>
+				</div>
+				<div>
+					<dt>Anything else</dt>
+					<dd><p>Nothing goes online until you act. Recipe fetches its catalog, and the system downloads a release, only when you ask. They reach GitHub and the package mirrors a recipe names.</p></dd>
+				</div>
+			</dl>
+	</section>
+	<section id="release-check-off">
+			<h2>Turning the release check off</h2>
+			<p>The check only tells you that a newer release exists; it never installs anything. On LevitateOS 1.0 and AcornOS 1.0, stop it with the commands for your system, run as root. A release update writes the system's own files again, so each change below may come back: check after updating.</p>
+			<ul class="steps">
+				<li><strong>LevitateOS, mutable install:</strong> <code>systemctl disable --now recupdate-notice.timer</code></li>
+				<li><strong>LevitateOS, A/B install, until the next restart:</strong> <code>systemctl mask --runtime --now recupdate-notice.timer</code>. It writes only <code>/run</code>, so it works while <code>/etc</code> is read-only.</li>
+				<li><strong>LevitateOS, A/B install, lasting:</strong> run <code>recab copy</code>, then <code>systemctl --root=/run/recab/other disable recupdate-notice.timer</code>, then <code>recab boot-other</code>, and restart. Once that root finishes starting, later <code>recab copy</code> and <code>recab update</code> carry the change forward.</li>
+				<li><strong>AcornOS, mutable install:</strong> <code>chmod -x /etc/periodic/daily/recupdate-notice</code>. The daily job skips a script that is not executable.</li>
+				<li><strong>AcornOS, A/B install:</strong> run <code>recab copy</code>, then <code>chmod -x /run/recab/other/etc/periodic/daily/recupdate-notice</code>, then <code>recab boot-other</code>, and restart.</li>
+			</ul>
 	</section>
 	<section>
 			<h2>Third-party hosting</h2>
@@ -62,6 +113,43 @@ const osName = distroName(distro)
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 		gap: 12px;
+	}
+	.connections {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.connections > div {
+		padding: 18px 20px;
+		border-radius: var(--fn-radius-panel);
+		background: var(--fn-surface-raised);
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.connections dt {
+		font-weight: 500;
+		color: var(--fn-text);
+	}
+	.connections dd {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.connections strong,
+	.steps strong {
+		font-weight: 500;
+		color: var(--fn-text);
+	}
+	.steps {
+		margin: 0;
+		padding-left: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		color: var(--fn-text-secondary);
 	}
 	.tiles li {
 		padding: 16px 18px;

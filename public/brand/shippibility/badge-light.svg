@@ -1,0 +1,35 @@
+<!-- Mark mirrors components/layout/DirectoryMark.tsx (the shippibility lighthouse).
+     If the mark changes there, change it here: hex, because a static SVG has no CSS tokens. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="54" viewBox="0 0 220 54" fill="none" role="img" aria-label="Featured on shippibility">
+  <defs>
+    <clipPath id="sb-dir-badge-light-clip">
+      <rect x="1" y="1" width="218" height="52" rx="10" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#sb-dir-badge-light-clip)">
+    <rect x="1" y="1" width="218" height="52" fill="#f7f5f0" />
+    <rect x="0" y="0" width="55" height="5" fill="#e8352e" />
+    <rect x="55" y="0" width="55" height="5" fill="#f26b1d" />
+    <rect x="110" y="0" width="55" height="5" fill="#f7a21b" />
+    <rect x="165" y="0" width="55" height="5" fill="#ffd23a" />
+  </g>
+  <rect x="1" y="1" width="218" height="52" rx="10" stroke="#d4cfc5" stroke-width="1.5" />
+  <g transform="translate(11 11) scale(0.5)">
+    <polygon points="24,13 6,7 6,13 24,16" fill="#2fb5e8" />
+    <polygon points="24,17 4,17 4,22 24,19" fill="#3d6bff" />
+    <polygon points="24,20 9,26 11,30 24,22" fill="#6a3df0" />
+    <polygon points="40,13 58,7 58,13 40,16" fill="#2fb5e8" />
+    <polygon points="40,17 60,17 60,22 40,19" fill="#3d6bff" />
+    <polygon points="40,20 55,26 53,30 40,22" fill="#6a3df0" />
+    <polygon points="32,4 24,11 40,11" fill="#0a0a0d" />
+    <rect x="26" y="12" width="12" height="9" rx="1.5" fill="#ffd23a" />
+    <rect x="23" y="21" width="18" height="3.5" rx="1" fill="#0a0a0d" />
+    <polygon points="26,25 38,25 40,32 24,32" fill="#0a0a0d" />
+    <polygon points="23.5,34 40.5,34 42.5,41 21.5,41" fill="#f26b1d" />
+    <polygon points="21,43 43,43 45,51 19,51" fill="#0a0a0d" />
+    <path d="M9 54H55L52 57.5H12L9 54Z" fill="#2fb5e8" />
+    <path d="M16 59H48L45.5 62H18.5L16 59Z" fill="#3d6bff" />
+  </g>
+  <text x="54" y="24" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#5a5668">Featured on</text>
+  <text x="54" y="41" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="800" letter-spacing="-0.02em" fill="#0a0a0d">shippibility</text>
+</svg>
