@@ -13,12 +13,17 @@ const repo = "https://github.com/LevitateOS/LevitateOS"
 
 <LegalLayout distro={distro} canonicalPath="/licenses/" title={`Licenses · ${osName}`} description="Licenses for LevitateOS and AcornOS: our own code, third-party software in the ISOs, and our GPL/LGPL source code offer." current="licences">
 	<header class="page-head">
-		<p class="updated">Last updated November 2026</p>
+		<p class="updated">Last updated December 2026</p>
 		<h1>Licenses</h1>
 	</header>
 	<section>
 			<h2>Our own code</h2>
 			<p>The source code of LevitateOS and AcornOS (the installer, the rec* tools, Recipe, the build system, and this website) is dual-licensed under your choice of the <a href={`${repo}/blob/master/LICENSE-MIT`}>MIT license</a> or the <a href={`${repo}/blob/master/LICENSE-APACHE`}>Apache-2.0 license</a>. Contributions are accepted under the same terms. See the <a href={`${repo}/blob/master/LICENSE`}>LICENSE file</a> in the repository for the component list.</p>
+			<p>The same licence covers the desktop apps (<a href="https://github.com/LevitateOS/desktop-apps">LevitateOS/desktop-apps</a>), the recipe catalog (<a href="https://github.com/LevitateOS/recipes">LevitateOS/recipes</a>) and the terminal apps, the install screens among them (<a href="https://github.com/LevitateOS/tui-root">LevitateOS/tui-root</a>), for every commit. The desktop apps use Qt 6 under the LGPL-3.0, linked dynamically from the system's own Qt libraries, which you may replace with your own build; their notice is in <code class="inline-code">/usr/share/licenses/desktop-apps</code>. The <code class="inline-code">license</code> field inside a recipe names the licence of the program it installs, not of the recipe.</p>
+	</section>
+	<section>
+			<h2>Names and logos</h2>
+			<p>The code licence does not cover the names "LevitateOS" and "AcornOS" or their logos. You may share unchanged copies under their own names; a changed system needs its own name and logos. <a href={`${repo}/blob/master/TRADEMARKS.md`}>TRADEMARKS.md</a> says what is allowed.</p>
 	</section>
 	<section>
 			<h2>Third-party software</h2>
