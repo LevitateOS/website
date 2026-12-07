@@ -19,6 +19,7 @@
 		"Reboot into the installed system and sign in at the login screen."
 	],
 	"limits": [
+		"live-test-hook",
 		"preview",
 		"uefi-only",
 		"no-encryption",
@@ -37,6 +38,7 @@
 		"daily-check"
 	],
 	"added_after_release": {
+		"2026-12-07": ["live-test-hook"],
 		"2026-12-08": [
 			"etc-readonly-ab",
 			"no-microcode",

@@ -1,4 +1,12 @@
 {
+	"live-test-hook": {
+		"os": ["levitateos", "acornos"],
+		"text": {
+			"levitateos": "The 1.0 live media start an SSH server and accept root keys from any attached device labelled `BOOT_INJECT`. Before you connect the live session to a network, remove media you do not know. Or run `systemctl stop sshd` and check that `/root/.ssh/authorized_keys` does not exist. Installed systems are not affected.",
+			"acornos": "The 1.0 live media start an SSH server and accept root keys from any attached device labelled `BOOT_INJECT`. Before you connect the live session to a network, remove media you do not know. Or run `rc-service sshd stop` and check that `/root/.ssh/authorized_keys` does not exist. Installed systems are not affected."
+		},
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
 	"preview": {
 		"os": ["levitateos", "acornos"],
 		"text": "Preview release: expect rough edges.",
