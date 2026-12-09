@@ -3,3 +3,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://levitateos.org/sitemap-index.xml
+Sitemap: https://levitateos.org/blog/sitemap.xml
