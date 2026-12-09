@@ -81,7 +81,7 @@ export const variants: Variant[] = [
 		},
 		role: "Broad Linux compatibility on glibc, systemd, GNU tools, and KDE Plasma, with a userland built from signed Fedora 45 RPM packages.",
 		description:
-			"An independent x86_64 Linux system pairing glibc, systemd, GNU tools, and KDE Plasma. Its userland is built from signed Fedora 45 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick LevitateOS when you want broad binary compatibility across upstream Linux software and 32-bit glibc workloads like Steam.",
+			"An independent x86_64 Linux system pairing glibc, systemd, GNU tools, and KDE Plasma. Its userland is built from signed Fedora 45 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick LevitateOS when you want broad binary compatibility across upstream Linux software.",
 		stack: stack("levitate", "GNU"),
 		base: "Fedora 45 RPM packages, signed and locked",
 		...derived("levitate"),
@@ -89,7 +89,7 @@ export const variants: Variant[] = [
 		architectures: "x86_64",
 		format: "Live UEFI ISO",
 		strengths: [
-			"Full glibc and 32-bit compatibility for upstream Linux binaries",
+			"glibc userland that runs most upstream Linux binaries; 32-bit libraries are an optional Recipe package, written and not yet run",
 			"Userland built from signed Fedora 45 RPM packages",
 			"Standard systemd service management",
 			"GNU userland and KDE Plasma installed as swappable Recipe groups",

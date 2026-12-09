@@ -53,7 +53,7 @@ const handCommand = [
 	<p class="summary">Your computer checks every release it is offered against signing keys it carries. When something looks wrong it tells you instead of staying quiet.</p>
 	<section id="what">
 		<h2>What the messages mean</h2>
-		<p>Once a day the system downloads the update channel: a small signed file on GitHub that names the newest release of {osName}. It checks the signature with the keys in <code>/usr/share/levitate/release-keys/</code>, and it checks the channel's dates. The channel carries the date it was signed (<code>issued</code>) and a date it runs out (<code>expires</code>, 45 days later). We sign it again about once a month.</p>
+		<p>Once a day the system downloads the update channel: a small signed file on GitHub that names the newest release of {osName}. It checks the signature with the keys in <code>/usr/share/levitate/release-keys/</code>, and from the 1.1 channel on it also checks the channel's dates. The channel then carries the date it was signed (<code>issued</code>) and a date it runs out (<code>expires</code>, 45 days later), and we sign it again about once a month. The 1.0 channel file carries neither date, and 1.0 systems check only the signature and the serial.</p>
 		<dl class="messages">
 			<div>
 				<dt>"The update channel is out of date" or "may be out of date"</dt>
@@ -90,6 +90,7 @@ const handCommand = [
 			<li><strong>Wait</strong> when the list of withdrawn keys could not be checked because you are offline or GitHub is down. Try again when the network is back.</li>
 			<li><strong>Report it privately</strong> when your computer is shown an older channel than GitHub serves from another network, when a channel or release does not verify with the published keys, when the system names a signer that is not in the published folder, or when the keys on your computer differ from the published ones. Do not open a public issue for these. Use the contacts in our <a href="/.well-known/security.txt">security.txt</a>: GitHub's private vulnerability reporting, or e-mail to <a href="mailto:security@levitateos.org">security@levitateos.org</a>. <a href={`${repo}/blob/master/SECURITY.md`}>SECURITY.md</a> says what to include.</li>
 		</ul>
+		<p>The support period of a release, the release cadence, and the target time to fix a security problem are in the <a href={`${repo}/blob/master/docs/support-policy.md`}>support policy</a>.</p>
 	</section>
 	<section id="skip-revocation-check">
 		<h2>The --skip-revocation-check override</h2>

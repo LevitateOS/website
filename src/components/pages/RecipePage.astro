@@ -90,19 +90,19 @@ const notDone = [
 	{ lead: "No opaque cache.", text: "Every byte Recipe keeps on disk is accounted for in the Storage view and removable on demand." },
 ]
 
-const wallOutside = ["Your home directory and dotfiles", "Every network host not listed in NEEDS", "Host devices and raw sockets", "Listening sockets and host services"]
-const wallInside = ["Declared inputs, mounted read-only", "Dedicated scratch and output directories", "Only the exact host:port endpoints listed in NEEDS", "Hard caps on memory, storage, and wall-clock time"]
+const wallOutside = ["Your home directory and dotfiles", "Any network when NEEDS grants no port", "Host devices and raw sockets", "Listening sockets and host services"]
+const wallInside = ["Declared inputs, mounted read-only", "Dedicated scratch and output directories", "Only the TCP ports declared in NEEDS", "Hard caps on memory, storage, and wall-clock time"]
 
 const grantPoints = [
-	{ lead: "Inspectable before execution", text: "Because NEEDS is static data with no variables or helper calls, Recipe displays every host, input, and resource cap before anything runs." },
-	{ lead: "Enforced at runtime", text: "An agent-written build script cannot contact an unlisted host or raise its own memory limit. You can narrow grants at install time; nothing can widen them." },
+	{ lead: "Inspectable before execution", text: "Because NEEDS is static data with no variables or helper calls, Recipe displays every declared endpoint, input, and resource cap before anything runs." },
+	{ lead: "Enforced at runtime", text: "An agent-written build script cannot raise its own memory limit, and a recipe that grants no port has no network at all. A grant is a TCP port, so a build can reach any address on a port NEEDS names. You can narrow grants at install time; nothing can widen them." },
 	{ lead: "Checksum-pinned inputs", text: "Every downloaded file must match its pinned SHA-256 hash before it is mounted into the build domain." },
 ]
 
 const ginuxLimits = [
 	"Ginux is not a virtual machine. As its own README states, the host kernel remains trusted and Ginux is a narrow research project.",
 	"Recipes that cannot launch external programs run on the host under Recipe's own path, network, and syscall confinement rather than inside Ginux.",
-	"Allowing a host and port constrains the network endpoint, not distinct services multiplexed behind the same address and port.",
+	"A network grant is a TCP port, not a host: an entry such as github.com:443 opens port 443 to every address, with no cap on connections or bytes, and does not separate services behind the same port. Recipe's own downloads, which fetch and hash-check the declared sources, do reach only the declared hosts at their pinned addresses.",
 	"Isolation covers building and installing the package. Once installed, the resulting program runs with your normal user or system privileges.",
 	"Descriptive fields in ABOUT are unverified author text. Only NEEDS is enforced by the engine.",
 ]
@@ -283,7 +283,7 @@ const beforePoints = [
 					</div>
 					<div class="card card--raised">
 						<h3>For everyone (mutable)</h3>
-						<p>On an opt-in single-root mutable install (where Recab is not installed), <code class="inline-code">--system</code> writes directly into the running root with full receipts.</p>
+						<p>On an opt-in single-root mutable install (where Recab is installed, but its A/B commands and services do not run), <code class="inline-code">--system</code> writes directly into the running root with full receipts.</p>
 					</div>
 				</div>
 				<CodeBlock code={scopeCode} language="bash" label="Two scopes" source="tools/recipe/README.md" />
@@ -381,7 +381,7 @@ const beforePoints = [
 		<section class="block" id="ginux" aria-labelledby="ginux-title">
 			<PhotoBand src={photo("quiet")} position="60% 50%">
 				<h2 class="h2 h2--large" id="ginux-title">Agent-written builds run <em>inside Ginux.</em></h2>
-				<p class="body-2">When an agent writes a build recipe for you, running make, cmake, or shell scripts directly on your host is asking for trouble. Recipe isolates every recipe that launches programs inside a Ginux domain, enforcing the exact openings declared in NEEDS.</p>
+				<p class="body-2">When an agent writes a build recipe for you, running make, cmake, or shell scripts directly on your host is asking for trouble. Recipe isolates every recipe that launches programs inside a Ginux domain, enforcing the grants declared in NEEDS.</p>
 			</PhotoBand>
 
 			<div class="wrap stack stack--after-band">
@@ -453,7 +453,7 @@ const beforePoints = [
 					<ul class="rules">
 						{ginuxLimits.map((item) => <li>{item}</li>)}
 					</ul>
-					<p class="closing">Ginux guarantees a build only touches what its recipe declared. <em>It does not make untrusted software safe once you run it.</em></p>
+					<p class="closing">Ginux guarantees a build only reaches what its recipe grants. <em>It does not make untrusted software safe once you run it.</em></p>
 					<div class="actions actions--flush">
 						<a class="text-action" href="https://github.com/gmkurtzer/ginux">Ginux upstream</a>
 						<a class="text-action" href={docLink("faq", distro)}>Architecture FAQ</a>
