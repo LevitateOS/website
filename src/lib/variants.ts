@@ -165,6 +165,7 @@ const allVariants: Variant[] = [
 		format: "Live UEFI ISO",
 		strengths: [
 			"Headless by design: no desktop, login screen or graphical stack to patch, feed or remove",
+			"recweb in the base: Recipe, recab and recupdate in a browser, socket-activated on port 9090",
 			"Userland built from signed Rocky Linux 10 RPM packages",
 			"System changes land in the unlocked other root; a failed boot returns to the last working boot",
 			"glibc userland: the generic command-line Recipe catalog runs here as on LevitateOS",
