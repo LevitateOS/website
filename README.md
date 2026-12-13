@@ -60,7 +60,8 @@ night, each flavour in its own colours (pine for LevitateOS, brown and sand for
 AcornOS), Newsreader for statements and headings,
 Instrument Sans for reading and controls, and a native monospace for code. The
 homepage opens inside a dark botanical frame; red is kept for the one primary
-action per page and the occasional note. Square corners throughout.
+action per page and the occasional note. Square corners throughout. The EmberOS
+flavour (satin red) is built but off by default: see “Feature flags” below.
 
 - `design/field-notes-v3/` holds the identity kit's handoff, its tokens as
   delivered, the font sources and the original frame artwork with its
@@ -99,31 +100,52 @@ action per page and the occasional note. Square corners throughout.
 
 ## Flavours and URLs
 
-The site has two flavours, LevitateOS and AcornOS, chosen by the logos in the top
-bar. Beside them, after a thin rule, is a smaller third entry, Recipe: it is not a
+The site has two live flavours, LevitateOS and AcornOS, chosen by the logos in the top
+bar. A third, EmberOS, is fully written but disabled behind its feature flag; when
+enabled it adds `/ember/` and the same routes under it. Beside the flavour links,
+after a thin rule, is a smaller third entry, Recipe: it is not a
 flavour but a link to the Recipe page of the current flavour (a one-colour mark,
 `public/brand/recipe-ink.svg`, drawn as a CSS mask so it takes the text colour, and the
 name as live text; on narrow screens it shrinks to its mark). The flavour is part of the URL, so everything is static and the switch is a
 plain link to the same page in the other flavour.
 
-| Page | LevitateOS | AcornOS |
-|------|------------|---------|
-| Home | `/` | `/acorn/` |
-| Recipe | `/recipe/` | `/acorn/recipe/` |
-| Docs page | `/docs/<slug>/` | `/acorn/docs/<slug>/` |
-| Downloads | `/download/` | `/acorn/download/` |
-| Privacy | `/privacy/` | `/acorn/privacy/` |
+| Page | LevitateOS | AcornOS | EmberOS (flagged) |
+|------|------------|---------|-------------------|
+| Home | `/` | `/acorn/` | `/ember/` |
+| Recipe | `/recipe/` | `/acorn/recipe/` | `/ember/recipe/` |
+| Docs page | `/docs/<slug>/` | `/acorn/docs/<slug>/` | `/ember/docs/<slug>/` |
+| Downloads | `/download/` | `/acorn/download/` | `/ember/download/` |
+| Privacy | `/privacy/` | `/acorn/privacy/` | `/ember/privacy/` |
 
 Each docs tree renders `docsFor(<distro>)` for every slug: distro pages (nav items
 with `distro: true`) come out in that distro's version, shared pages are
 identical, and their AcornOS copies name the LevitateOS URL as canonical.
 `src/lib/flavor.ts` owns the prefixes (`href`, `siblingHref`); the per-flavour
 homepage copy is on each variant in `src/lib/variants.ts`. The old
-`/docs/levitate/*` and `/docs/acorn/*` URLs redirect through `public/_redirects`.
+`/docs/levitate/*`, `/docs/acorn/*` and `/docs/ember/*` URLs redirect through
+`public/_redirects`; the EmberOS lines are added by `scripts/ember-feature.ts`
+only when the flag is on.
 
-Each flavour has its own 404 page (`/404.html`, `/acorn/404.html`; the config's build
-hook moves the latter into place, since Cloudflare Pages serves the nearest
-`404.html` up the tree). The sitemap lists only canonical pages.
+Each flavour has its own 404 page (`/404.html`, `/acorn/404.html`, and
+`/ember/404.html` when enabled; the build hooks move them into place, since
+Cloudflare Pages serves the nearest `404.html` up the tree). The sitemap lists
+only canonical pages.
+
+### Feature flags
+
+`src/lib/features.ts` holds the build-time flags. EmberOS is off by default; set
+`PUBLIC_FEATURE_EMBER=true` for the dev server or the build to include it:
+
+```bash
+PUBLIC_FEATURE_EMBER=true bun run dev
+PUBLIC_FEATURE_EMBER=true bun run build
+```
+
+With the flag off, `src/ember/` is never routed, the EmberOS links and docs page
+are left out of navigation and `llms.txt`, EmberOS releases are not listed, and
+`scripts/ember-feature.ts` removes the Ember-only files in `public/` from the
+build output. Turn the flag on to work on the flavour; there is no runtime
+switch on the deployed site.
 
 The Recipe page (`RecipePage.astro`) runs in this order: hero, the four steps, your disk,
 finding software, before install, scopes, sources, "A recipe states facts" (the ripgrep
@@ -139,6 +161,7 @@ src/
 │   ├── index.astro, download.astro, recipe.astro, privacy.astro, docs/[slug].astro
 │   ├── llms.txt.ts, llms-full.txt.ts   # the site as plain text for language models
 │   └── acorn/           # the same routes for AcornOS
+├── ember/               # the EmberOS routes, injected only with PUBLIC_FEATURE_EMBER=true
 ├── components/
 │   ├── pages/           # Home, Download, Recipe, Privacy and 404 bodies, taking a `distro`
 │   ├── layout/          # Header (flavour switch), Footer, Sidebar
@@ -146,12 +169,17 @@ src/
 ├── layouts/
 │   └── BaseLayout.astro
 ├── lib/
+│   ├── features.ts      # the build-time feature flags (EmberOS is off by default)
 │   ├── flavor.ts        # flavour prefixes and the switch's target
-│   ├── variants.ts      # per-flavour homepage copy
+│   ├── variants.ts      # per-flavour homepage copy, filtered by the flags
 │   └── look.ts          # a flavour's looks as `--fn-*` colour properties
 └── styles/
     └── global.css
 ```
+
+`scripts/ember-feature.ts` injects the EmberOS routes, moves its 404 into place and
+adds its redirects when the flag is on; with the flag off it removes the EmberOS-only
+files from the build output.
 
 ## Content Source
 

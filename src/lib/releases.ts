@@ -4,7 +4,7 @@
 // src/releases/limits.json.
 import data from "../data/releases.json"
 import limitsData from "../releases/limits.json"
-import type { DistroId } from "./flavor"
+import { flavorEnabled, type DistroId } from "./flavor"
 import type { Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
 
 export interface Release {
@@ -29,8 +29,8 @@ const releases = data as Record<OsKey, Release | null>
 /** The distro's release, or null when it has none yet. */
 export const releaseOf = (distro: DistroId): Release | null => releases[osKey(distro)]
 
-/** The distros that have a release. */
-export const released = (): DistroId[] => (["levitate", "acorn", "ember"] as const).filter((d) => releaseOf(d) !== null)
+/** The distros that have a release and are enabled on the site. */
+export const released = (): DistroId[] => (["levitate", "acorn", "ember"] as const).filter((d) => flavorEnabled(d) && releaseOf(d) !== null)
 
 /** A byte count for people: 1.1 GiB, 640 MiB. */
 export function formatSize(bytes: number): string {
@@ -49,8 +49,10 @@ export const verifyCommand = (release: Release): string => `echo "${release.iso.
 
 const modules = import.meta.glob<{ default: ReleaseNotes }>("../releases/*-*.json", { eager: true })
 
-/** Every written release note. */
-export const allNotes: ReleaseNotes[] = Object.values(modules).map((mod) => mod.default)
+/** Every written release note for a flavour the site shows. */
+export const allNotes: ReleaseNotes[] = Object.values(modules)
+	.map((mod) => mod.default)
+	.filter((notes) => flavorEnabled(distroOfOs(notes.os)!))
 
 const limits = limitsData as Record<string, Limit>
 

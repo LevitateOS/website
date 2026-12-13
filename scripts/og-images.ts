@@ -16,6 +16,7 @@ import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { DISTROS, type DistroId } from "@levitate/docs-content/distros"
+import { FEATURES } from "../src/lib/features"
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..")
 const pub = (path: string) => pathToFileURL(join(root, "public", path)).href
@@ -63,7 +64,8 @@ interface Card {
 }
 
 const cards: Card[] = []
-for (const distro of ["levitate", "acorn", "ember"] as const) {
+const distros = FEATURES.ember ? (["levitate", "acorn", "ember"] as const) : (["levitate", "acorn"] as const)
+for (const distro of distros) {
 	const suffix = distro === "levitate" ? "" : `-${distro}`
 	const name = distroName(distro)
 	const domain = distro === "levitate" ? "levitateos.org" : `levitateos.org/${distro}`

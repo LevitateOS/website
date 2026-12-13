@@ -2,13 +2,19 @@
 // LevitateOS pages live at the root, AcornOS pages under /acorn, EmberOS pages under /ember.
 // This file is the one place that knows the prefixes.
 import { DISTROS, type DistroId } from "@levitate/docs-content/distros"
+import { FEATURES } from "./features"
 
 export type { DistroId }
 
 const PREFIX: Record<DistroId, string> = { levitate: "", acorn: "/acorn", ember: "/ember" }
 
-/** The flavours, LevitateOS first. */
-export const FLAVORS = [...DISTROS].sort((a, b) => Number(b.id === "levitate") - Number(a.id === "levitate"))
+/** Whether a flavour is built and linked. EmberOS stays behind its feature flag. */
+export function flavorEnabled(distro: DistroId): boolean {
+	return distro !== "ember" || FEATURES.ember
+}
+
+/** The enabled flavours, LevitateOS first. */
+export const FLAVORS = [...DISTROS].filter((d) => flavorEnabled(d.id)).sort((a, b) => Number(b.id === "levitate") - Number(a.id === "levitate"))
 
 export const DEFAULT_DISTRO: DistroId = "levitate"
 

@@ -1,12 +1,12 @@
 ---
-import { docsNav, plainText, type DocsContent, type Section, type ContentBlock } from "@levitate/docs-content"
+import { plainText, type DocsContent, type Section, type ContentBlock } from "@levitate/docs-content"
 import DocsLayout from "../layout/DocsLayout.astro"
 import InlineContent from "./InlineContent.astro"
 import RenderBlock from "./RenderBlock.astro"
 import Screenshot from "../Screenshot.astro"
 import { docsScreenshots, type ScreenshotId } from "../../lib/screenshots"
 import { toAnchor } from "../../lib/anchor"
-import { docsHref, plainBlockText } from "../../lib/docs"
+import { docsHref, docsNav, plainBlockText } from "../../lib/docs"
 import { DEFAULT_DISTRO, type DistroId } from "../../lib/flavor"
 import { DISTROS } from "@levitate/docs-content/distros"
 

@@ -9,6 +9,7 @@ import PhotoBand from "../PhotoBand.astro"
 import PhotoEnding from "../PhotoEnding.astro"
 import Screenshot from "../Screenshot.astro"
 import { variantOf, variants } from "../../lib/variants"
+import { FEATURES } from "../../lib/features"
 import { releaseOf, released } from "../../lib/releases"
 import { docLink } from "../../lib/docs"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
@@ -32,6 +33,20 @@ const { title } = variant.hero
 const titleRest = [title.second, title.emphasis].filter(Boolean).join(" ")
 const release = releaseOf(distro)
 const releasedNames = released().map((id) => `${variantOf(id).name} ${releaseOf(id)!.version}`)
+
+// The family section and acknowledgments follow the flavours the site shows. EmberOS stays
+// out while its feature flag is off.
+const family = FEATURES.ember
+	? {
+			count: "Three",
+			all: "All three",
+			text: "LevitateOS, AcornOS and EmberOS are independent operating systems, not Fedora, Alpine or Rocky Linux respins. We pull signed Fedora 45 RPMs, Alpine 3.24 APKs and Rocky Linux 10 RPMs strictly as upstream userland parts; dnf and apk never run here. The kernel, installer, rec* tools, A/B booting, and Recipe are all ours.",
+		}
+	: {
+			count: "Two",
+			all: "Both",
+			text: "LevitateOS and AcornOS are independent operating systems, not Fedora or Alpine respins. We pull signed Fedora 45 RPMs and Alpine 3.24 APKs strictly as upstream userland parts; neither dnf nor apk runs here. The kernel, installer, rec* tools, A/B booting, and Recipe are all ours.",
+		}
 
 /** An annotated example: groups of lines with blank lines between them; each group's note points at one of its lines. */
 function annotate(groups: { lines: string[]; note: string; at?: number; gap?: number }[]) {
@@ -94,7 +109,9 @@ const acknowledgments = [
 	{ name: "Arch Linux", href: "https://archlinux.org", text: "For establishing the manual, transparent installation model and user-owned packaging culture." },
 	{ name: "Fedora", href: "https://fedoraproject.org", text: "For the signed, maintained RPM packages that supply the LevitateOS userland." },
 	{ name: "Alpine Linux", href: "https://alpinelinux.org", text: "For the signed APK packages, musl, and busybox that supply the AcornOS userland." },
-	{ name: "Rocky Linux", href: "https://rockylinux.org", text: "For the signed RPM packages that supply the EmberOS userland." },
+	...(FEATURES.ember
+		? [{ name: "Rocky Linux", href: "https://rockylinux.org", text: "For the signed RPM packages that supply the EmberOS userland." }]
+		: []),
 	{ name: "Nix", href: "https://nixos.org", text: "For pushing declarative dependency graphs and build reproducibility into everyday Linux tooling." },
 	{ name: "Gentoo", href: "https://gentoo.org", text: "For proving that source-driven customization and readable package definitions belong in users' hands." },
 	{ name: "Universal Blue", href: "https://universal-blue.org", text: "For proving image-level atomic delivery works on real desktop hardware." },
@@ -232,8 +249,8 @@ const websiteSchema =
 
 		<section class="block" id="variants" aria-labelledby="variants-title">
 			<PhotoBand src={photo("quiet")} position="60% 50%">
-				<h2 class="h2 h2--large" id="variants-title">Three independent systems. <span class="accent">Independent, built from packages.</span></h2>
-				<p class="body-2">LevitateOS, AcornOS and EmberOS are independent operating systems, not Fedora, Alpine or Rocky Linux respins. We pull signed Fedora 45 RPMs, Alpine 3.24 APKs and Rocky Linux 10 RPMs strictly as upstream userland parts; dnf and apk never run here. The kernel, installer, rec* tools, A/B booting, and Recipe are all ours.</p>
+				<h2 class="h2 h2--large" id="variants-title">{family.count} independent systems. <span class="accent">Independent, built from packages.</span></h2>
+				<p class="body-2">{family.text}</p>
 			</PhotoBand>
 			<div class="wrap stack stack--after-band">
 				<div class="entries">
@@ -269,7 +286,7 @@ const websiteSchema =
 				) : (
 					<>
 						<h2 id="releases-title">Not released <span class="accent">yet.</span></h2>
-						<p>All three target x86_64 UEFI first. The source is public now, and the download page tracks release status.</p>
+						<p>{family.all} target x86_64 UEFI first. The source is public now, and the download page tracks release status.</p>
 					</>
 				)}
 			</div>

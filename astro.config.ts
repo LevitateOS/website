@@ -5,6 +5,7 @@ import type { AstroIntegration } from "astro"
 import tailwindcss from "@tailwindcss/vite"
 import sitemap from "@astrojs/sitemap"
 import { markdownPages } from "./scripts/markdown-integration"
+import { emberFeature } from "./scripts/ember-feature"
 import { docsNav } from "@levitate/docs-content"
 
 const site = "https://levitateos.org"
@@ -12,8 +13,9 @@ const site = "https://levitateos.org"
 /** Docs pages that are shared by both flavours (their nav item is not a distro page). */
 const sharedSlugs = new Set(docsNav.flatMap((section) => section.items.filter((item) => !item.distro).map((item) => item.slug)))
 
-/** Non-default flavour prefixes whose shared pages point their canonical URL at the root copy. */
-const secondaryFlavors = ["acorn", "ember"] as const
+/** The non-default flavour whose 404 has to move from `<flavor>/404/index.html` to `<flavor>/404.html`.
+ * EmberOS's copy is moved by scripts/ember-feature.ts, which only builds it when its flag is on. */
+const secondaryFlavors = ["acorn"] as const
 
 /** Whether the sitemap should list a page: only canonical, indexable URLs, not stubs or secondary copies of shared pages. */
 function listed(page: string): boolean {
@@ -47,7 +49,7 @@ export default defineConfig({
 	site,
 	output: "static",
 
-	integrations: [sitemap({ filter: listed }), flavorNotFound, markdownPages(site)],
+	integrations: [sitemap({ filter: listed }), flavorNotFound, emberFeature, markdownPages(site)],
 
 	vite: {
 		// Tailwind resolves its own copy of vite, so its plugin type differs from Astro's.

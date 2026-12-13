@@ -4,7 +4,7 @@
 // pages are identical.
 import {
 	docsFor,
-	docsNav,
+	docsNav as allDocsNav,
 	plainText,
 	type ContentBlock,
 	type DocsContent,
@@ -12,12 +12,18 @@ import {
 	type RichText,
 } from "@levitate/docs-content"
 import { DISTROS, type DistroId } from "@levitate/docs-content/distros"
+import { FEATURES } from "./features"
 import { distroName, href } from "./flavor"
 
 export { DISTROS, distroName }
 export type { DistroId }
 
-const distroSlugs = new Set(docsNav.flatMap((section) => section.items.filter((i) => i.distro).map((i) => i.slug)))
+const distroSlugs = new Set(allDocsNav.flatMap((section) => section.items.filter((i) => i.distro).map((i) => i.slug)))
+
+/** The docs navigation the site shows: a page for a disabled flavour is left out. */
+export const docsNav = allDocsNav
+	.map((section) => ({ ...section, items: section.items.filter((item) => FEATURES.ember || item.slug !== "emberos") }))
+	.filter((section) => section.items.length > 0)
 
 /** Whether every distro has its own version of the page. */
 export function isDistroPage(slug: string): boolean {
@@ -99,9 +105,12 @@ export function localize(content: DocsContent, distro: DistroId): DocsContent {
 	}
 }
 
-/** Every page of `distro`, by slug. */
+/** Every page of `distro`, by slug, less the EmberOS page while its flag is off. */
 export function pagesOf(distro: DistroId): Record<DocsSlug, DocsContent> {
-	return docsFor(distro)
+	const pages = docsFor(distro)
+	if (FEATURES.ember) return pages
+	const { emberos: _emberos, ...visible } = pages
+	return visible as Record<DocsSlug, DocsContent>
 }
 
 function blockText(block: ContentBlock): string[] {

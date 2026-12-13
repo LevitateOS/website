@@ -10,6 +10,7 @@ import Screenshot from "../Screenshot.astro"
 import { docLink } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { variants } from "../../lib/variants"
 import { DISTROS } from "@levitate/docs-content/distros"
 
 // The recipe-pm version that is published on https://github.com/LevitateOS/recipe/releases.
@@ -30,6 +31,8 @@ const admin = profile.privilege
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
 // Headless flavours carry no desktop screenshots; reuse the default desktop capture for the GUI sections.
 const screenshotDistro: DistroId = profile.desktop === "none" ? DEFAULT_DISTRO : distro
+// The enabled flavours plus plain Linux, as "LevitateOS, AcornOS, and x86_64 Linux".
+const recipeTargets = [...variants.map((v) => v.name), "x86_64 Linux"].join(", ").replace(/, ([^,]*)$/, ", and $1")
 
 // ripgrep as the specification shows it (tools/recipe/docs/recipe-format.md, 9.1), without ABOUT,
 // the notes an app shows. Line numbers of the notes follow the code.
@@ -159,7 +162,7 @@ const beforePoints = [
 
 <BaseLayout
 	title={`Recipe, read the recipe and isolate the build · ${osName}`}
-	description="Recipe is a personal package manager for LevitateOS, AcornOS, EmberOS, and x86_64 Linux: auditable Rhai recipes, static NEEDS grants, and Ginux isolation."
+	description={`Recipe is a personal package manager for ${recipeTargets}: auditable Rhai recipes, static NEEDS grants, and Ginux isolation.`}
 	distro={distro}
 	canonicalPath="/recipe/"
 	ogImage={ogCardOf("recipe", distro)}

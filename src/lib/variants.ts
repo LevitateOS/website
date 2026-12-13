@@ -5,6 +5,7 @@
 // (`cargo xtask gen`); the base release is typed here until the generator emits it.
 import { DISTROS } from "@levitate/docs-content/distros"
 import { desktopOn, INIT_NAME, KERNEL_LINE_NAME } from "@levitate/docs-content/pages"
+import { flavorEnabled } from "./flavor"
 import { releaseOf, RELEASE_LABEL } from "./releases"
 
 export type ReleaseStatus = "available" | "in-development" | "planned"
@@ -60,7 +61,7 @@ const releaseStatus = (id: Variant["id"]): Pick<Variant, "status" | "statusLabel
 		: { status: "in-development", statusLabel: "In development", release: "Not released yet" }
 }
 
-export const variants: Variant[] = [
+const allVariants: Variant[] = [
 	{
 		id: "levitate",
 		name: "LevitateOS",
@@ -176,4 +177,7 @@ export const variants: Variant[] = [
 	},
 ]
 
-export const variantOf = (id: Variant["id"]) => variants.find((v) => v.id === id)!
+/** The variants the site shows: a flavour whose feature flag is off is left out. */
+export const variants: Variant[] = allVariants.filter((v) => flavorEnabled(v.id))
+
+export const variantOf = (id: Variant["id"]) => allVariants.find((v) => v.id === id)!
