@@ -41,6 +41,18 @@ export async function onRequest(context: Context): Promise<Response> {
 		url.hostname = "levitateos.org"
 		return Response.redirect(url.toString(), 301)
 	}
+	// The EmberOS flavour is behind a build-time flag (src/lib/features.ts). A deployment
+	// without it has no /ember pages; answer those paths here too, so a page from an earlier
+	// deployment that Cloudflare still has cached cannot keep serving after the flag is off.
+	if (url.pathname === "/ember" || url.pathname.startsWith("/ember/")) {
+		const asset = await context.env.ASSETS.fetch(new URL("/ember/index.html", url))
+		if (asset.status !== 200) {
+			return new Response(request.method === "HEAD" ? null : "Not found", {
+				status: 404,
+				headers: { "Cache-Control": "no-store" },
+			})
+		}
+	}
 	if (request.method !== "GET" && request.method !== "HEAD") return context.next()
 	// The old form of a Markdown URL, `/x/index.md`, is served from `/x.md`; other `.md` files are plain static files.
 	const old = url.pathname.endsWith("/index.md") && url.pathname !== "/index.md"
