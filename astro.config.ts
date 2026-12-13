@@ -12,24 +12,33 @@ const site = "https://levitateos.org"
 /** Docs pages that are shared by both flavours (their nav item is not a distro page). */
 const sharedSlugs = new Set(docsNav.flatMap((section) => section.items.filter((item) => !item.distro).map((item) => item.slug)))
 
-/** Whether the sitemap should list a page: only canonical URLs, not stubs or the AcornOS copies of shared pages. */
+/** Non-default flavour prefixes whose shared pages point their canonical URL at the root copy. */
+const secondaryFlavors = ["acorn", "ember"] as const
+
+/** Whether the sitemap should list a page: only canonical, indexable URLs, not stubs or secondary copies of shared pages. */
 function listed(page: string): boolean {
 	const { pathname } = new URL(page)
-	if (["/acorn/404/", "/docs/", "/acorn/docs/", "/acorn/privacy/", "/acorn/licenses/"].includes(pathname)) return false
-	if (/^\/acorn\/releases\//.test(pathname)) return false
-	const slug = /^\/acorn\/docs\/([^/]+)\/$/.exec(pathname)?.[1]
+	if (pathname === "/docs/") return false
+	const secondary = /^\/(acorn|ember)(\/.*)$/.exec(pathname)
+	if (!secondary) return true
+	const rest = secondary[2]!
+	if (["/404/", "/docs/", "/privacy/", "/licenses/", "/recipe/", "/security/channel/"].includes(rest)) return false
+	if (rest.startsWith("/releases/")) return false
+	const slug = /^\/docs\/([^/]+)\/$/.exec(rest)?.[1]
 	return !(slug && sharedSlugs.has(slug))
 }
 
 /** Astro writes only the root 404 as `404.html`; Cloudflare Pages serves the nearest `404.html`
- * up the directory tree, so the AcornOS one has to be moved from `acorn/404/index.html`. */
-const acornNotFound: AstroIntegration = {
-	name: "acorn-404",
+ * up the directory tree, so each secondary flavour's 404 has to move from `<flavor>/404/index.html`. */
+const flavorNotFound: AstroIntegration = {
+	name: "flavor-404",
 	hooks: {
 		"astro:build:done": async ({ dir }) => {
 			const root = fileURLToPath(dir)
-			await rename(`${root}acorn/404/index.html`, `${root}acorn/404.html`)
-			await rm(`${root}acorn/404`, { recursive: true })
+			for (const flavor of secondaryFlavors) {
+				await rename(`${root}${flavor}/404/index.html`, `${root}${flavor}/404.html`)
+				await rm(`${root}${flavor}/404`, { recursive: true })
+			}
 		},
 	},
 }
@@ -38,7 +47,7 @@ export default defineConfig({
 	site,
 	output: "static",
 
-	integrations: [sitemap({ filter: listed }), acornNotFound, markdownPages(site)],
+	integrations: [sitemap({ filter: listed }), flavorNotFound, markdownPages(site)],
 
 	vite: {
 		// Tailwind resolves its own copy of vite, so its plugin type differs from Astro's.

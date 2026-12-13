@@ -4,8 +4,8 @@ import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import PhotoHero from "../PhotoHero.astro"
-import { href, distroName, type DistroId } from "../../lib/flavor"
-import { addedAfterRelease, formatSize, inline, isoFileName, limitText, longDate, notesPath, originalLimits, RELEASE_LABEL, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
+import { href, distroName, otherFlavor, type DistroId } from "../../lib/flavor"
+import { addedAfterRelease, formatSize, inline, isoFileName, limitText, longDate, notesFor, notesPath, originalLimits, osKey, RELEASE_LABEL, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
 import { ogCardOf } from "../../lib/og"
 import type { ReleaseNotes } from "../../releases/types"
 
@@ -50,17 +50,24 @@ const toc = [
 	{ id: "problems", title: "Reporting issues" },
 	{ id: "licenses", title: "Licenses and source" },
 ]
+const other = otherFlavor(distro)
+const switchPath = notesFor(osKey(other.id), notes.version)
+	? notesPath(osKey(other.id), notes.version)
+	: href("/download/", other.id)
+const datePublished = published?.date
+const dateModified = added[0]?.date ?? datePublished
+const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LABEL}): what the ISO includes, how it was tested, security fixes, SHA-512 verification, and current limits.`
 ---
 
-<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={`Release notes for ${osName} ${notes.version} (${RELEASE_LABEL}): what is included, what was tested, and current limits.`} preloadDisplay={false} ogImage={ogCardOf("download", distro)}>
-	<Header distro={distro} overlay />
+<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} ogImage={ogCardOf("download", distro)} article={datePublished ? { headline: title, datePublished, dateModified: dateModified ?? datePublished } : undefined}>
+	<Header distro={distro} overlay switchPath={switchPath} />
 	<main id="main" class="notes">
 		<div class="notes-hero">
 			<PhotoHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" labelledby="notes-title">
 				<div class="hero-copy">
 					<h1 id="notes-title">{osName} {notes.version} <span class="accent">{RELEASE_LABEL}</span></h1>
 					{published ? (
-						<p class="hero-lead">Release notes, published {longDate(published.date)}. <a href={href("/download/", distro) + "#" + distro}>Download the ISO</a>.</p>
+						<p class="hero-lead">Release notes, published <time datetime={published.date}>{longDate(published.date)}</time>. <a href={href("/download/", distro) + "#" + distro}>Download the ISO</a>.</p>
 					) : (
 						<p class="hero-lead hero-lead--flag"><strong>Not published yet.</strong> These notes cover an unreleased build. Check the <a href={href("/download/", distro)}>download page</a> for available releases.</p>
 					)}

@@ -69,7 +69,7 @@ export const variants: Variant[] = [
 		meta: {
 			title: "LevitateOS, let your agent build and keep your system intact",
 			description:
-				"An independent x86_64 Linux system built from signed Fedora 45 packages, designed for maintaining your own software with your own coding agent inside Ginux domains and two A/B roots.",
+				"An independent x86_64 Linux system built from signed Fedora 45 packages, with Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
 		},
 		hero: {
 			title: { first: "Let your agent build.", second: "Keep your system", emphasis: "intact." },
@@ -104,7 +104,7 @@ export const variants: Variant[] = [
 		meta: {
 			title: "AcornOS, minimal base with real walls",
 			description:
-				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine 3.24 packages, running the same Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
+				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine 3.24 packages, with Recipe, Ginux isolation, and A/B roots.",
 		},
 		hero: {
 			title: { first: "Minimal base,", second: "real", emphasis: "walls." },
@@ -143,7 +143,7 @@ export const variants: Variant[] = [
 		meta: {
 			title: "EmberOS, a headless server with locked boots and unlocked changes",
 			description:
-				"An independent headless x86_64 Linux server built from signed Rocky Linux 10 packages: glibc, systemd, no desktop at all, with Recipe for software, SSH for access, and recab or recupdate for updates.",
+				"An independent headless x86_64 Linux server built from signed Rocky Linux 10 packages, with systemd, Recipe, SSH access, and locked A/B roots.",
 		},
 		hero: {
 			title: { first: "A server that boots", second: "quietly, locks fast,", emphasis: "changes safely." },

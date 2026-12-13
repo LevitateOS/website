@@ -62,10 +62,10 @@ const requirements = [
 
 const description = release
 	? `Download ${osName} ${release.version} (${RELEASE_LABEL}): live x86_64 UEFI ISO, SHA-512 checksum and signature verification, system requirements, and install steps.`
-	: `${osName} is not released yet. View system requirements and learn how to build the ISO from source.`
+	: `${osName} is not released yet. View system requirements, default A/B root layout, and learn how to build the live x86_64 UEFI ISO from source.`
 ---
 
-<BaseLayout title={`Download ${osName}`} distro={distro} description={description} ogImage={ogCardOf("download", distro)}>
+<BaseLayout title={`Download ${osName}`} distro={distro} description={description} ogImage={ogCardOf("download", distro)} softwareApp>
 	<Header distro={distro} overlay />
 	<main id="main" class="download">
 		<div id={distro}>

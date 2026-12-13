@@ -35,8 +35,13 @@ function markdownPath(pathname: string): string | undefined {
 
 export async function onRequest(context: Context): Promise<Response> {
 	const { request } = context
-	if (request.method !== "GET" && request.method !== "HEAD") return context.next()
 	const url = new URL(request.url)
+	// Redirect www to the canonical apex host so pages and /_a/t.js never duplicate or 404 on www.
+	if (url.hostname === "www.levitateos.org") {
+		url.hostname = "levitateos.org"
+		return Response.redirect(url.toString(), 301)
+	}
+	if (request.method !== "GET" && request.method !== "HEAD") return context.next()
 	// The old form of a Markdown URL, `/x/index.md`, is served from `/x.md`; other `.md` files are plain static files.
 	const old = url.pathname.endsWith("/index.md") && url.pathname !== "/index.md"
 	const path = old ? `${url.pathname.slice(0, -"/index.md".length)}.md` : markdownPath(url.pathname)

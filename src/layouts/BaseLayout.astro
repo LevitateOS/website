@@ -4,6 +4,18 @@ import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../lib/flavor"
 import { defaultAppearance, lookCss, surfaceOf } from "../lib/look"
 import { OG_ALT, ogCardOf, type OgCard } from "../lib/og"
 
+interface ArticleMeta {
+	headline: string
+	datePublished: string
+	dateModified: string
+}
+
+interface SoftwareAppMeta {
+	name?: string
+	applicationCategory?: string
+	url?: string
+}
+
 interface Props {
 	title?: string
 	description?: string
@@ -19,6 +31,12 @@ interface Props {
 	ogImage?: OgCard
 	/** What the card shows, for og:image:alt; defaults to the home card's description. */
 	ogImageAlt?: string
+	/** Emit SoftwareApplication structured data with valid free-software Offer metadata. */
+	softwareApp?: boolean | SoftwareAppMeta
+	/** Emit Article structured data and Open Graph article timestamps. */
+	article?: ArticleMeta
+	/** Additional JSON-LD nodes to include in @graph (e.g. FAQPage, WebSite). */
+	schema?: Record<string, unknown>[]
 }
 
 const {
@@ -35,6 +53,9 @@ const {
 	noindex = false,
 	ogImage = ogCardOf("home", distro),
 	ogImageAlt = OG_ALT[ogImage],
+	softwareApp = false,
+	article,
+	schema = [],
 } = Astro.props
 
 const siteBase = Astro.site || new URL("https://levitateos.org")
@@ -46,6 +67,66 @@ const surfaces = { light: surfaceOf(distro, "light"), dark: surfaceOf(distro, "d
 const suffix = distro === "levitate" ? "" : `-${distro}`
 const markdownURL = noindex ? undefined : new URL(Astro.url.pathname === "/" ? "/index.md" : `${Astro.url.pathname.replace(/\/$/, "")}.md`, siteBase)
 const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
+
+const orgId = new URL("/#organization", siteBase).href
+const organizationNode: Record<string, unknown> = {
+	"@type": "Organization",
+	"@id": orgId,
+	name: "LevitateOS",
+	url: new URL("/", siteBase).href,
+	logo: {
+		"@type": "ImageObject",
+		url: new URL("/apple-touch-icon.png", siteBase).href,
+		width: 180,
+		height: 180,
+	},
+	sameAs: [
+		"https://github.com/LevitateOS",
+		"https://github.com/LevitateOS/LevitateOS",
+	],
+	description: "Independent x86_64 Linux operating systems built around Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
+}
+
+const graph: Record<string, unknown>[] = []
+if (!noindex) {
+	graph.push(organizationNode)
+	if (softwareApp) {
+		const app = typeof softwareApp === "object" ? softwareApp : {}
+		graph.push({
+			"@type": "SoftwareApplication",
+			name: app.name ?? osName,
+			applicationCategory: app.applicationCategory ?? "OperatingSystem",
+			operatingSystem: "Linux",
+			description,
+			license: "https://github.com/LevitateOS/LevitateOS/blob/master/LICENSE",
+			url: app.url ? new URL(app.url, siteBase).href : homeURL.href,
+			offers: {
+				"@type": "Offer",
+				price: "0",
+				priceCurrency: "USD",
+			},
+			author: { "@id": orgId },
+			publisher: { "@id": orgId },
+		})
+	}
+	if (article) {
+		graph.push({
+			"@type": "Article",
+			headline: article.headline.slice(0, 110),
+			description,
+			url: canonicalURL.href,
+			mainEntityOfPage: canonicalURL.href,
+			image: ogImageURL.href,
+			datePublished: article.datePublished,
+			dateModified: article.dateModified,
+			inLanguage: "en",
+			author: { "@id": orgId },
+			publisher: { "@id": orgId },
+		})
+	}
+	graph.push(...schema)
+}
+const structuredData = graph.length > 0 ? { "@context": "https://schema.org", "@graph": graph } : undefined
 ---
 
 <!doctype html>
@@ -90,7 +171,9 @@ const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content={ogImageAlt} />
 		<meta property="og:url" content={canonicalURL} />
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={article ? "article" : "website"} />
+		{article && <meta property="article:published_time" content={article.datePublished} />}
+		{article && <meta property="article:modified_time" content={article.dateModified} />}
 		<meta property="og:site_name" content={osName} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
@@ -102,17 +185,7 @@ const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 		<link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon${suffix}.png`} />
 		<link rel="manifest" href="/manifest.json" />
 
-		<script is:inline type="application/ld+json" set:html={JSON.stringify({
-			"@context": "https://schema.org",
-			"@type": "SoftwareApplication",
-			"name": osName,
-			"applicationCategory": "OperatingSystem",
-			"operatingSystem": "Linux",
-			"description": description,
-			"license": "https://github.com/LevitateOS/LevitateOS/blob/master/LICENSE",
-			"url": homeURL.href,
-			"author": { "@type": "Organization", "name": "LevitateOS" },
-		})} />
+		{structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
 		<!-- Cookieless visit counting (statsfor.app), served by a Worker Route on this domain. -->
 		<script is:inline defer src="/_a/t.js"></script>
 	</head>

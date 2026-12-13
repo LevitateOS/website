@@ -6,7 +6,7 @@ import RenderBlock from "./RenderBlock.astro"
 import Screenshot from "../Screenshot.astro"
 import { docsScreenshots, type ScreenshotId } from "../../lib/screenshots"
 import { toAnchor } from "../../lib/anchor"
-import { docsHref } from "../../lib/docs"
+import { docsHref, plainBlockText } from "../../lib/docs"
 import { DEFAULT_DISTRO, type DistroId } from "../../lib/flavor"
 import { DISTROS } from "@levitate/docs-content/distros"
 
@@ -19,15 +19,62 @@ interface Props {
 
 const { content, slug, distro = DEFAULT_DISTRO } = Astro.props
 
-/** The text cut at the last word boundary within `max` characters, with an ellipsis when something was cut. */
+/** The text cut at the last word boundary within `max` characters (including the ellipsis when cut). */
 function excerpt(text: string, max: number): string {
-	if (text.length <= max) return text
-	const cut = text.slice(0, max + 1)
-	const words = cut.slice(0, cut.search(/\s\S*$/) > 0 ? cut.search(/\s\S*$/) : max)
+	const normalized = text.replace(/\s+/g, " ").trim()
+	if (normalized.length <= max) return normalized
+	const limit = max - 1
+	const cut = normalized.slice(0, limit + 1)
+	const boundary = cut.search(/\s\S*$/)
+	const words = cut.slice(0, boundary > 0 ? boundary : limit)
 	return `${words.replace(/[\s.,;:!?\-–—]+$/, "")}…`
 }
 
-const description = content.intro ? excerpt(plainText(content.intro), 160) : undefined
+/** Builds a 110-155 character meta description from the intro, extending with the first body block when short. */
+function buildDescription(doc: DocsContent): string | undefined {
+	let raw = doc.intro ? plainText(doc.intro).trim() : ""
+	if (raw.length < 110) {
+		for (const section of doc.sections) {
+			for (const block of section.content) {
+				if (block.type === "text" || block.type === "note") {
+					const extra = plainBlockText(block)
+					if (extra.length >= 20) {
+						raw = raw ? `${raw} ${extra}` : extra
+						break
+					}
+				} else if (block.type === "qa" && block.items.length > 0) {
+					const topics = doc.sections.map((s) => s.title).join(", ")
+					const extra = `Covers ${topics}, including ${plainText(block.items[0]!.question).replace(/\?$/, "")}.`
+					raw = raw ? `${raw} ${extra}` : extra
+					break
+				}
+			}
+			if (raw.length >= 110) break
+		}
+	}
+	return raw ? excerpt(raw, 155) : undefined
+}
+
+const description = buildDescription(content)
+
+// Emit FAQPage structured data whenever the page carries Q&A blocks (e.g. /docs/faq/ and /docs/troubleshooting/).
+const qaEntries = content.sections.flatMap((section) =>
+	section.content.flatMap((block) =>
+		block.type === "qa"
+			? block.items.map((item) => ({
+					"@type": "Question",
+					name: plainText(item.question).trim(),
+					acceptedAnswer: {
+						"@type": "Answer",
+						text: item.answer.map(plainBlockText).filter(Boolean).join("\n\n"),
+					},
+				}))
+			: [],
+	),
+)
+const faqSchema: Record<string, unknown>[] =
+	qaEntries.length > 0 ? [{ "@type": "FAQPage", mainEntity: qaEntries }] : []
+
 const pages = docsNav.flatMap((section) => section.items)
 const at = pages.findIndex((page) => page.slug === slug)
 const previous = at > 0 ? pages[at - 1] : undefined
@@ -37,7 +84,7 @@ const hasDesktop = DISTROS.find((d) => d.id === distro)?.profile.desktop !== "no
 const illustrations: Record<string, readonly ScreenshotId[]> = hasDesktop ? (docsScreenshots[slug as keyof typeof docsScreenshots] ?? {}) : {}
 ---
 
-<DocsLayout title={content.title} currentSlug={slug} distro={distro} description={description}>
+<DocsLayout title={content.title} currentSlug={slug} distro={distro} description={description} schema={faqSchema}>
 	<h1>{content.title}</h1>
 	{content.intro && <p class="docs-intro"><InlineContent content={content.intro} /></p>}
 	{slug === "getting-started" && hasDesktop && <Screenshot id="desktop-recipe" distro={distro} />}

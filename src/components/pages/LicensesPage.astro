@@ -1,5 +1,6 @@
 ---
 import LegalLayout from "./LegalLayout.astro"
+import { datesForFile, monthYear } from "../../lib/dates"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
 
 interface Props {
@@ -9,11 +10,12 @@ interface Props {
 const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
 const repo = "https://github.com/LevitateOS/LevitateOS"
+const dates = datesForFile("src/components/pages/LicensesPage.astro")
 ---
 
-<LegalLayout distro={distro} canonicalPath="/licenses/" title={`Licenses · ${osName}`} description="Licenses for LevitateOS and AcornOS: our own code, third-party software in the ISOs, and our GPL/LGPL source code offer." current="licences">
+<LegalLayout distro={distro} canonicalPath="/licenses/" title={`Licenses · ${osName}`} description="Licenses for LevitateOS and AcornOS: our own code, third-party software in the ISOs, and our GPL/LGPL source code offer." current="licences" datePublished={dates.datePublished} dateModified={dates.dateModified}>
 	<header class="page-head">
-		<p class="updated">Last updated December 2026</p>
+		<p class="updated">Last updated <time datetime={dates.dateModified.slice(0, 10)}>{monthYear(dates.dateModified)}</time></p>
 		<h1>Licenses</h1>
 	</header>
 	<section>

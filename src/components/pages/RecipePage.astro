@@ -28,6 +28,8 @@ const { profile } = DISTROS.find((d) => d.id === distro)!
 const osName = distroName(distro)
 const admin = profile.privilege
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
+// Headless flavours carry no desktop screenshots; reuse the default desktop capture for the GUI sections.
+const screenshotDistro: DistroId = profile.desktop === "none" ? DEFAULT_DISTRO : distro
 
 // ripgrep as the specification shows it (tools/recipe/docs/recipe-format.md, 9.1), without ABOUT,
 // the notes an app shows. Line numbers of the notes follow the code.
@@ -157,10 +159,11 @@ const beforePoints = [
 
 <BaseLayout
 	title={`Recipe, read the recipe and isolate the build · ${osName}`}
-	description="Recipe is a personal package manager for LevitateOS, AcornOS, and x86_64 Linux: readable Rhai recipes your own coding agent can maintain, static NEEDS grants, and Ginux build isolation."
+	description="Recipe is a personal package manager for LevitateOS, AcornOS, EmberOS, and x86_64 Linux: auditable Rhai recipes, static NEEDS grants, and Ginux isolation."
 	distro={distro}
 	canonicalPath="/recipe/"
 	ogImage={ogCardOf("recipe", distro)}
+	softwareApp={{ name: "Recipe", applicationCategory: "DeveloperApplication", url: "/recipe/" }}
 >
 	<Header distro={distro} overlay />
 	<main id="main" class="recipe">
@@ -243,7 +246,7 @@ const beforePoints = [
 					<p class="small">Preview screenshots shown with sample catalog data.</p>
 				</div>
 				<div class="row__media">
-					<Screenshot id="recipe-browse" distro={distro} bare />
+					<Screenshot id="recipe-browse" distro={screenshotDistro} bare />
 				</div>
 				</div>
 			</section>
@@ -254,7 +257,7 @@ const beforePoints = [
 				</div>
 				<div class="row row--reverse">
 				<div class="row__media">
-					<Screenshot id="recipe-before-install" distro={distro} bare />
+					<Screenshot id="recipe-before-install" distro={screenshotDistro} bare />
 				</div>
 				<div class="row__copy">
 					<p class="body-2">Starting an install presents the exact execution plan up front: where files will be placed, whether the recipe runs inside Ginux or host-confined, and every host, path, and resource limit declared in NEEDS.</p>

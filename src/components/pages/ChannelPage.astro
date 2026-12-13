@@ -4,6 +4,7 @@
 // Updater and Recab apps link here.
 import LegalLayout from "./LegalLayout.astro"
 import CodeBlock from "../CodeBlock.astro"
+import { datesForFile, monthYear } from "../../lib/dates"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
 import { osKey } from "../../lib/releases"
 
@@ -44,11 +45,12 @@ const handCommand = [
 	"# The serial, version and dates to compare with what recupdate check printed",
 	"grep -E '\"(serial|version|issued|expires)\"' stable.json",
 ].join("\n")
+const dates = datesForFile("src/components/pages/ChannelPage.astro")
 ---
 
-<LegalLayout distro={distro} canonicalPath="/security/channel/" title={`Update channel · ${osName}`} description="What a stale or untrusted update channel message on LevitateOS or AcornOS means, how to check the channel by hand against the published keys, and when to wait or report." current="channel">
+<LegalLayout distro={distro} canonicalPath="/security/channel/" title={`Update channel · ${osName}`} description="What a stale or untrusted update channel message means, how to verify the signed channel against published keys by hand, and when to wait or report." current="channel" datePublished={dates.datePublished} dateModified={dates.dateModified}>
 	<header class="page-head">
-		<p class="updated">Last updated December 2026</p>
+		<p class="updated">Last updated <time datetime={dates.dateModified.slice(0, 10)}>{monthYear(dates.dateModified)}</time></p>
 		<h1>Update channel</h1>
 	</header>
 	<p class="summary">Your computer checks every release it is offered against signing keys it carries. When something looks wrong it tells you instead of staying quiet.</p>

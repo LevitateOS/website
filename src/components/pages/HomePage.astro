@@ -102,9 +102,21 @@ const acknowledgments = [
 	{ name: "Claude Code", href: "https://claude.com/claude-code", text: "For AI-assisted development that helped build this project." },
 	{ name: "Rust", href: "https://rust-lang.org", text: "For the implementation language behind Recipe, Recab, and the rec* tools." },
 ]
+const siteBase = Astro.site || new URL("https://levitateos.org")
+const websiteSchema =
+	distro === DEFAULT_DISTRO
+		? [
+				{
+					"@type": "WebSite",
+					name: "LevitateOS",
+					url: new URL("/", siteBase).href,
+					publisher: { "@id": new URL("/#organization", siteBase).href },
+				},
+			]
+		: []
 ---
 
-<BaseLayout title={variant.meta.title} description={variant.meta.description} distro={distro}>
+<BaseLayout title={variant.meta.title} description={variant.meta.description} distro={distro} softwareApp schema={websiteSchema}>
 	<Header distro={distro} overlay />
 	<main id="main" class="home">
 		<PhotoHero src={photo("home-hero")} labelledby="hero-title">

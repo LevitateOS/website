@@ -135,6 +135,34 @@ function blockText(block: ContentBlock): string[] {
 	}
 }
 
+/** Plain text of one content block (no Markdown fences), for structured data and meta excerpts. */
+export function plainBlockText(block: ContentBlock): string {
+	switch (block.type) {
+		case "text":
+		case "note":
+			return plainText(block.content).trim()
+		case "code":
+			return block.content.trim()
+		case "command": {
+			const cmds = Array.isArray(block.command) ? block.command.join(" ") : block.command
+			return `${block.description}: ${cmds}`.trim()
+		}
+		case "list":
+			return block.items
+				.map((item) => plainText(typeof item === "string" || Array.isArray(item) ? item : item.text).trim())
+				.filter(Boolean)
+				.join(" ")
+		case "table":
+			return block.rows.map((row) => row.map(plainText).join(" — ")).join(". ")
+		case "interactive":
+			return block.steps.map((step) => `${step.command}: ${plainText(step.description)}`).join(" ")
+		case "qa":
+			return block.items
+				.map((item) => `${plainText(item.question)} ${item.answer.map(plainBlockText).join(" ")}`.trim())
+				.join(" ")
+	}
+}
+
 /** A page as Markdown-ish plain text, for llms-full.txt. */
 export function pageText(content: DocsContent): string {
 	return [

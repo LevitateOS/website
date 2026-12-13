@@ -12,17 +12,20 @@ interface Props {
 	canonicalPath: string
 	title: string
 	description: string
+	datePublished?: string
+	dateModified?: string
 }
 
-const { distro, current, canonicalPath, title, description } = Astro.props
+const { distro, current, canonicalPath, title, description, datePublished, dateModified } = Astro.props
 const pages = [
 	{ id: "licences", label: "Licenses", href: href("/licenses/", distro) },
 	{ id: "privacy", label: "Privacy", href: href("/privacy/", distro) },
 	{ id: "channel", label: "Update channel", href: href("/security/channel/", distro) },
 ]
+const article = datePublished && dateModified ? { headline: title, datePublished, dateModified } : undefined
 ---
 
-<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false}>
+<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} article={article}>
 	<div class="strip">
 		<img src={`/photos/${distro}/quiet.webp`} width="1920" height="1088" alt="" loading="eager" decoding="async" />
 		<div class="strip__scrim" aria-hidden="true"></div>
