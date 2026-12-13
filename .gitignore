@@ -9,6 +9,9 @@ dist-ssr
 # Astro
 .astro
 
+# Cloudflare Wrangler local cache
+.wrangler
+
 # Environment
 .env
 .env.*
