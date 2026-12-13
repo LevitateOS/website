@@ -17,9 +17,9 @@ export interface Release {
 }
 
 /** The key of a flavour in releases.json and in the notes URLs. */
-export const osKey = (distro: DistroId): OsKey => (distro === "levitate" ? "levitateos" : "acornos")
+export const osKey = (distro: DistroId): OsKey => (distro === "levitate" ? "levitateos" : distro === "acorn" ? "acornos" : "emberos")
 
-export const distroOfOs = (os: string): DistroId | undefined => (os === "levitateos" ? "levitate" : os === "acornos" ? "acorn" : undefined)
+export const distroOfOs = (os: string): DistroId | undefined => (os === "levitateos" ? "levitate" : os === "acornos" ? "acorn" : os === "emberos" ? "ember" : undefined)
 
 /** The first releases are previews; every released version is labelled so. */
 export const RELEASE_LABEL = "preview"
@@ -30,7 +30,7 @@ const releases = data as Record<OsKey, Release | null>
 export const releaseOf = (distro: DistroId): Release | null => releases[osKey(distro)]
 
 /** The distros that have a release. */
-export const released = (): DistroId[] => (["levitate", "acorn"] as const).filter((d) => releaseOf(d) !== null)
+export const released = (): DistroId[] => (["levitate", "acorn", "ember"] as const).filter((d) => releaseOf(d) !== null)
 
 /** A byte count for people: 1.1 GiB, 640 MiB. */
 export function formatSize(bytes: number): string {

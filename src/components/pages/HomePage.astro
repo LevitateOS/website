@@ -8,10 +8,10 @@ import PhotoHero from "../PhotoHero.astro"
 import PhotoBand from "../PhotoBand.astro"
 import PhotoEnding from "../PhotoEnding.astro"
 import Screenshot from "../Screenshot.astro"
-import { variantOf } from "../../lib/variants"
+import { variantOf, variants } from "../../lib/variants"
 import { releaseOf, released } from "../../lib/releases"
 import { docLink } from "../../lib/docs"
-import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "../../lib/flavor"
+import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
 import { DISTROS } from "@levitate/docs-content/distros"
 import { commands, EXAMPLE_DISK, EXAMPLE_SETUP } from "@levitate/docs-content/install"
 
@@ -22,9 +22,9 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
 const variant = variantOf(distro)
-const other = variantOf(otherFlavor(distro).id)
 const record = DISTROS.find((d) => d.id === distro)!
 const { profile } = record
+const headless = profile.desktop === "none"
 const osName = distroName(distro)
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
 // The hero headline: its first line, then the rest in the accent colour.
@@ -94,6 +94,7 @@ const acknowledgments = [
 	{ name: "Arch Linux", href: "https://archlinux.org", text: "For establishing the manual, transparent installation model and user-owned packaging culture." },
 	{ name: "Fedora", href: "https://fedoraproject.org", text: "For the signed, maintained RPM packages that supply the LevitateOS userland." },
 	{ name: "Alpine Linux", href: "https://alpinelinux.org", text: "For the signed APK packages, musl, and busybox that supply the AcornOS userland." },
+	{ name: "Rocky Linux", href: "https://rockylinux.org", text: "For the signed RPM packages that supply the EmberOS userland." },
 	{ name: "Nix", href: "https://nixos.org", text: "For pushing declarative dependency graphs and build reproducibility into everyday Linux tooling." },
 	{ name: "Gentoo", href: "https://gentoo.org", text: "For proving that source-driven customization and readable package definitions belong in users' hands." },
 	{ name: "Universal Blue", href: "https://universal-blue.org", text: "For proving image-level atomic delivery works on real desktop hardware." },
@@ -111,7 +112,7 @@ const acknowledgments = [
 				<h1 id="hero-title"><span>{title.first}</span><span class="accent">{titleRest}</span></h1>
 				<p class="hero-lead">{variant.hero.deck}</p>
 				<div class="actions">
-					<a class="button button--large" href={release ? href("/download/", distro) : "#desktop"} data-event={release ? "download_cta_click" : undefined} data-event-group={distro}>{release ? `Download ${osName}` : "Explore the desktop"}</a>
+					<a class="button button--large" href={release ? href("/download/", distro) : "#desktop"} data-event={release ? "download_cta_click" : undefined} data-event-group={distro}>{release ? `Download ${osName}` : headless ? "Explore the server" : "Explore the desktop"}</a>
 					<a class="text-action text-action--large" href={docLink("getting-started", distro)}>Read the docs</a>
 				</div>
 			</div>
@@ -128,7 +129,11 @@ const acknowledgments = [
 						<p class="small">Preview screenshots shown with sample data.</p>
 					</div>
 					<div class="row__media">
+						{headless ? (
+						<CodeBlock code={"# the whole desktop, on a server\nssh you@emberos.local\nsystemctl status sshd\nsudo recipe --system install ripgrep"} language="bash" label="Administering EmberOS" />
+					) : (
 						<Screenshot id="desktop-recipe" distro={distro} bare />
+					)}
 					</div>
 				</div>
 			</section>
@@ -140,7 +145,11 @@ const acknowledgments = [
 					</div>
 					<p class="head-row__text body-2">Maintaining your own PKGBUILDs or ebuilds used to eat your weekends. With Recipe, you point your own coding agent (Claude Code, Codex, Antigravity, OpenCode) at a local recipe folder, read the short Rhai file and static NEEDS grants it wrote, and let Ginux isolate the build. Recipe never embeds an AI; you bring your own.</p>
 				</div>
-				<Screenshot id="recipe-browse" distro={distro} bare />
+				{headless ? (
+					<CodeBlock code={"recipe list\nrecipe info ripgrep\nsudo recipe --system install ripgrep\nrecipe installed"} language="bash" label="Recipe from the shell" />
+				) : (
+					<Screenshot id="recipe-browse" distro={distro} bare />
+				)}
 				<div class="actions actions--flush">
 					<a class="button" href={href("/recipe/", distro)}>How Recipe works</a>
 					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Software guide</a>
@@ -159,9 +168,11 @@ const acknowledgments = [
 						<p class="body-2">When a system install or agent edit goes sideways, your running root was never touched. If a changed root crashes or does not finish starting within 30 minutes, the computer goes back to the root that last started; if it stops at an error screen or freezes, restart it and the previous root starts. To discard a bad state in the unlocked root, run one command to make the other root a clean copy of the booted root.</p>
 						<a class="text-action" href={docLink("atomic-updates", distro)}>Read the A/B root contract</a>
 					</div>
-					<div class="row__media">
-						<Screenshot id="recab-ready" distro={distro} bare />
-					</div>
+					{!headless && (
+						<div class="row__media">
+							<Screenshot id="recab-ready" distro={distro} bare />
+						</div>
+					)}
 				</div>
 				<ol class="numbered numbered--grid">
 					{updatePoints.map((point, index) => (
@@ -179,12 +190,14 @@ const acknowledgments = [
 				</div>
 				<div class="row">
 				<div class="row__copy">
-					<p class="body-2">Recipe deletes source archives and build directories as soon as an install finishes, leaving only the installed package and its receipt. Recdirstat maps the rest of your storage by size and lets you compare roots A and B directly, so you can see exactly what a system change added before you boot into it.</p>
+					<p class="body-2">Recipe deletes source archives and build directories as soon as an install finishes, leaving only the installed package and its receipt. {headless ? "On a headless server there is no graphical disk map: `du -xhd1 /` shows where the space went." : "Recdirstat maps the rest of your storage by size and lets you compare roots A and B directly, so you can see exactly what a system change added before you boot into it."}</p>
 					<a class="text-action" href={`${docLink("post-installation", distro)}#disk-usage`}>Disk usage guide</a>
 				</div>
-				<div class="row__media">
-					<Screenshot id="disk-browse" distro={distro} bare />
-				</div>
+				{!headless && (
+					<div class="row__media">
+						<Screenshot id="disk-browse" distro={distro} bare />
+					</div>
+				)}
 				</div>
 			</section>
 
@@ -207,13 +220,13 @@ const acknowledgments = [
 
 		<section class="block" id="variants" aria-labelledby="variants-title">
 			<PhotoBand src={photo("quiet")} position="60% 50%">
-				<h2 class="h2 h2--large" id="variants-title">Two independent systems. <span class="accent">Two C libraries.</span></h2>
-				<p class="body-2">LevitateOS and AcornOS are independent operating systems, not Fedora or Alpine respins. We pull signed Fedora 45 RPMs and Alpine 3.24 APKs strictly as upstream userland parts; dnf and apk never run here. The kernel, installer, rec* tools, A/B booting, and Recipe are all ours.</p>
+				<h2 class="h2 h2--large" id="variants-title">Three independent systems. <span class="accent">Independent, built from packages.</span></h2>
+				<p class="body-2">LevitateOS, AcornOS and EmberOS are independent operating systems, not Fedora, Alpine or Rocky Linux respins. We pull signed Fedora 45 RPMs, Alpine 3.24 APKs and Rocky Linux 10 RPMs strictly as upstream userland parts; dnf and apk never run here. The kernel, installer, rec* tools, A/B booting, and Recipe are all ours.</p>
 			</PhotoBand>
 			<div class="wrap stack stack--after-band">
 				<div class="entries">
 					<ProductEntry variant={variant} distro={distro} />
-					<ProductEntry variant={other} distro={distro} />
+					{variants.filter((v) => v.id !== distro).map((v) => <ProductEntry variant={v} distro={distro} />)}
 				</div>
 			</div>
 		</section>
@@ -244,7 +257,7 @@ const acknowledgments = [
 				) : (
 					<>
 						<h2 id="releases-title">Not released <span class="accent">yet.</span></h2>
-						<p>LevitateOS and AcornOS target x86_64 UEFI first. The source is public now, and the download page tracks release status.</p>
+						<p>All three target x86_64 UEFI first. The source is public now, and the download page tracks release status.</p>
 					</>
 				)}
 			</div>

@@ -64,5 +64,6 @@
     ],
     "serial": 1,
     "version": "1.0"
-  }
+  },
+  "emberos": null
 }

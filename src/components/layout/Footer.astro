@@ -5,19 +5,24 @@ import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "..
 
 interface Props {
 	distro?: DistroId
-	badge?: "levitate" | "acorn" | "recipe"
+	badge?: "levitate" | "acorn" | "ember" | "recipe"
 }
 
 const { distro = DEFAULT_DISTRO, badge } = Astro.props
 const osName = distroName(distro)
 const other = otherFlavor(distro)
 const release = releaseOf(distro)
-const tagline = distro === "acorn" ? "Minimal base, real walls." : "Let your agent build. Keep your system intact."
+const tagline =
+	distro === "acorn"
+		? "Minimal base, real walls."
+		: distro === "ember"
+			? "Headless server, locked boots, unlocked changes."
+			: "Let your agent build. Keep your system intact."
 // shippibility directory badges; a page names the one it shows (the two home pages and /recipe/).
 // The image is a copy served from this site, so a visitor's browser makes no request to shippibility.com;
 // only the link goes there. The three badges share one image.
 const BADGE_IMAGE = "/brand/shippibility/badge-light.svg"
-const badges: Record<"levitate" | "acorn" | "recipe", { href: string; src: string; alt: string }> = {
+const badges: Record<"levitate" | "acorn" | "ember" | "recipe", { href: string; src: string; alt: string }> = {
 	levitate: {
 		href: "https://shippibility.com/levitateos?ref=badge&utm_source=badge&utm_medium=embed",
 		src: BADGE_IMAGE,
@@ -27,6 +32,11 @@ const badges: Record<"levitate" | "acorn" | "recipe", { href: string; src: strin
 		href: "https://shippibility.com/629fd7e4-e8fe-4e27-91e0-09147076b404?ref=badge&utm_source=badge&utm_medium=embed",
 		src: BADGE_IMAGE,
 		alt: "AcornOS on shippibility",
+	},
+	ember: {
+		href: "https://github.com/LevitateOS/EmberOS",
+		src: BADGE_IMAGE,
+		alt: "EmberOS on shippibility",
 	},
 	recipe: {
 		href: "https://shippibility.com/300f43a0-d0f4-4db5-ab72-caf931fcca1b?ref=badge&utm_source=badge&utm_medium=embed",

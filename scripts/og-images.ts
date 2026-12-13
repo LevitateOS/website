@@ -26,6 +26,7 @@ const looks = Object.fromEntries(DISTROS.map((d) => [d.id, d.look.dark])) as Rec
 const marks: Record<DistroId, string> = {
 	levitate: "brand/levitate-lockup-paper.svg",
 	acorn: "brand/acorn-lockup-paper.svg",
+	ember: "brand/ember-lockup-paper.svg",
 }
 
 // ---------- real content ----------
@@ -33,14 +34,14 @@ const marks: Record<DistroId, string> = {
 // src/lib/releases.ts needs Vite (import.meta.glob), so its inputs are read directly.
 const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, { version: string; date: string } | null>
 const RELEASE_LABEL = readFileSync(join(root, "src/lib/releases.ts"), "utf8").match(/RELEASE_LABEL = "([^"]+)"/)?.[1] ?? "preview"
-const releaseOf = (distro: DistroId) => releaseData[distro === "levitate" ? "levitateos" : "acornos"]
+const releaseOf = (distro: DistroId) => releaseData[distro === "levitate" ? "levitateos" : distro === "acorn" ? "acornos" : "emberos"]
 const distroName = (distro: DistroId) => DISTROS.find((d) => d.id === distro)!.osName
 
-/** The hero titles of src/lib/variants.ts, in distro order (levitate, acorn): [first line, rest of the title]. */
+/** The hero titles of src/lib/variants.ts, in distro order (levitate, acorn, ember): [first line, rest of the title]. */
 const heroTitles = [...readFileSync(join(root, "src/lib/variants.ts"), "utf8").matchAll(/title: \{ first: "([^"]*)", second: "([^"]*)", emphasis: "([^"]*)" \}/g)].map(
 	(m) => [m[1], [m[2], m[3]].filter(Boolean).join(" ")] as const,
 )
-const heroTitle = (distro: DistroId) => heroTitles[distro === "levitate" ? 0 : 1]
+const heroTitle = (distro: DistroId) => heroTitles[distro === "levitate" ? 0 : distro === "acorn" ? 1 : 2]
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
@@ -62,27 +63,30 @@ interface Card {
 }
 
 const cards: Card[] = []
-for (const distro of ["levitate", "acorn"] as const) {
-	const acorn = distro === "acorn"
+for (const distro of ["levitate", "acorn", "ember"] as const) {
+	const suffix = distro === "levitate" ? "" : `-${distro}`
 	const name = distroName(distro)
-	const domain = acorn ? "levitateos.org/acorn" : "levitateos.org"
+	const domain = distro === "levitate" ? "levitateos.org" : `levitateos.org/${distro}`
 	const release = releaseOf(distro)
 	const photo = (n: string) => `photos/${distro}/${n}.webp`
 
 	cards.push({
-		file: acorn ? "acorn.png" : "levitate.png",
+		file: distro === "levitate" ? "levitate.png" : `${distro}.png`,
 		distro,
 		brand: "distro",
 		photo: photo("home-hero"),
 		headline: [heroTitle(distro)[0], heroTitle(distro)[1]],
-		size: acorn ? 100 : 62,
-		line: acorn
-			? "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots."
-			: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
+		size: distro === "acorn" ? 100 : distro === "ember" ? 88 : 62,
+		line:
+			distro === "acorn"
+				? "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots."
+				: distro === "ember"
+					? "Independent headless Linux built from Rocky Linux 10 packages, with Recipe, Ginux isolation, and two A/B roots."
+					: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
 		url: domain,
 	})
 	cards.push({
-		file: acorn ? "recipe-acorn.png" : "recipe.png",
+		file: `recipe${suffix}.png`,
 		distro,
 		brand: "recipe",
 		photo: photo("recipe-hero"),
@@ -92,7 +96,7 @@ for (const distro of ["levitate", "acorn"] as const) {
 		url: `${domain}/recipe`,
 	})
 	cards.push({
-		file: acorn ? "download-acorn.png" : "download.png",
+		file: `download${suffix}.png`,
 		distro,
 		brand: "distro",
 		photo: photo("download-hero"),
@@ -102,7 +106,7 @@ for (const distro of ["levitate", "acorn"] as const) {
 		url: `${domain}/download`,
 	})
 	cards.push({
-		file: acorn ? "docs-acorn.png" : "docs.png",
+		file: `docs${suffix}.png`,
 		distro,
 		brand: "distro",
 		photo: photo("quiet"),

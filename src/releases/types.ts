@@ -1,7 +1,7 @@
 // The shape of one release's notes, `<os>-<version>.json` beside this file. The website and
 // `cargo xtask release` read the same files. Text is plain; `code` between backticks is shown as code.
 
-export type OsKey = "levitateos" | "acornos"
+export type OsKey = "levitateos" | "acornos" | "emberos"
 
 /** One recorded scenario run that proved something about this release. */
 export interface TestedRun {

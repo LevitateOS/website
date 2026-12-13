@@ -68,7 +68,7 @@ export function llmsIndex(): string {
 		return [`## Docs: ${section.title}`, "", ...lines].join("\n")
 	})
 	const how = [
-		"Every page on this site is also available as Markdown: append `.md` or `.txt` to its URL (the root is `/index.md` or `/index.txt`), or request any page URL with `Accept: text/markdown`. Shared docs pages are listed once; the AcornOS copies live under `/acorn/docs/<page>.md`.",
+		"Every page on this site is also available as Markdown: append `.md` or `.txt` to its URL (the root is `/index.md` or `/index.txt`), or request any page URL with `Accept: text/markdown`. Shared docs pages are listed once; the AcornOS and EmberOS copies live under `/acorn/docs/<page>.md` and `/ember/docs/<page>.md`.",
 	].join("\n")
 	return withMarkdownLinks([header(), how, ...distroSections, ...sections].join("\n\n")) + "\n"
 }

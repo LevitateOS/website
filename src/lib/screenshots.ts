@@ -83,8 +83,8 @@ export type ScreenshotId = keyof typeof images;
 
 export function screenshot(id: ScreenshotId, distro: DistroId) {
 	const image = images[id];
-	const icon = distro === "levitate" ? "leaf" : "acorn";
-	const desktop = distro === "levitate" ? "Plasma" : "LXQt";
+	const icon = distro === "levitate" ? "leaf" : distro === "acorn" ? "acorn" : "ember";
+	const desktop = distro === "levitate" ? "Plasma" : distro === "acorn" ? "LXQt" : "no desktop";
 	const caption =
 		id === "desktop" || id === "desktop-recipe"
 			? `${distroName(distro)} on ${desktop}, with its own wallpaper and the ${icon} start button at the bottom left.`

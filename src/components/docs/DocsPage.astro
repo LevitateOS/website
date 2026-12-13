@@ -8,6 +8,7 @@ import { docsScreenshots, type ScreenshotId } from "../../lib/screenshots"
 import { toAnchor } from "../../lib/anchor"
 import { docsHref } from "../../lib/docs"
 import { DEFAULT_DISTRO, type DistroId } from "../../lib/flavor"
+import { DISTROS } from "@levitate/docs-content/distros"
 
 interface Props {
 	content: DocsContent
@@ -31,13 +32,15 @@ const pages = docsNav.flatMap((section) => section.items)
 const at = pages.findIndex((page) => page.slug === slug)
 const previous = at > 0 ? pages[at - 1] : undefined
 const next = at >= 0 ? pages[at + 1] : undefined
-const illustrations: Record<string, readonly ScreenshotId[]> = docsScreenshots[slug as keyof typeof docsScreenshots] ?? {}
+/** A headless flavour has no desktop screenshots: its pages carry no illustrations. */
+const hasDesktop = DISTROS.find((d) => d.id === distro)?.profile.desktop !== "none"
+const illustrations: Record<string, readonly ScreenshotId[]> = hasDesktop ? (docsScreenshots[slug as keyof typeof docsScreenshots] ?? {}) : {}
 ---
 
 <DocsLayout title={content.title} currentSlug={slug} distro={distro} description={description}>
 	<h1>{content.title}</h1>
 	{content.intro && <p class="docs-intro"><InlineContent content={content.intro} /></p>}
-	{slug === "getting-started" && <Screenshot id="desktop-recipe" distro={distro} />}
+	{slug === "getting-started" && hasDesktop && <Screenshot id="desktop-recipe" distro={distro} />}
 	{content.sections.map((section: Section) => {
 		const level = section.level ?? 2
 		const anchor = toAnchor(section.title)

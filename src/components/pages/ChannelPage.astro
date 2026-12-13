@@ -5,6 +5,7 @@
 import LegalLayout from "./LegalLayout.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { osKey } from "../../lib/releases"
 
 interface Props {
 	distro?: DistroId
@@ -12,7 +13,7 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
-const osId = distro === "acorn" ? "acornos" : "levitateos"
+const osId = osKey(distro)
 const repo = "https://github.com/LevitateOS/LevitateOS"
 const keysFolder = `${repo}/tree/master/distro/keys/release`
 const rawKeys = "https://raw.githubusercontent.com/LevitateOS/LevitateOS/master/distro/keys/release"

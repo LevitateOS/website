@@ -1,11 +1,11 @@
-// The site's two flavours, LevitateOS and AcornOS. A page's flavour is fixed by its URL:
-// LevitateOS pages live at the root, AcornOS pages under /acorn. This file is the one
-// place that knows the prefixes.
+// The site's three flavours, LevitateOS, AcornOS and EmberOS. A page's flavour is fixed by its URL:
+// LevitateOS pages live at the root, AcornOS pages under /acorn, EmberOS pages under /ember.
+// This file is the one place that knows the prefixes.
 import { DISTROS, type DistroId } from "@levitate/docs-content/distros"
 
 export type { DistroId }
 
-const PREFIX: Record<DistroId, string> = { levitate: "", acorn: "/acorn" }
+const PREFIX: Record<DistroId, string> = { levitate: "", acorn: "/acorn", ember: "/ember" }
 
 /** The flavours, LevitateOS first. */
 export const FLAVORS = [...DISTROS].sort((a, b) => Number(b.id === "levitate") - Number(a.id === "levitate"))
@@ -21,9 +21,14 @@ export function href(path: string, distro: DistroId): string {
 	return `${PREFIX[distro]}${path}`
 }
 
-/** The other flavour than `distro`. */
+/** The other flavour than `distro` (LevitateOS first, then the page's own siblings in flavour order). */
 export function otherFlavor(distro: DistroId) {
 	return FLAVORS.find((f) => f.id !== distro)!
+}
+
+/** Every flavour but `distro`, in flavour order. */
+export function otherFlavors(distro: DistroId) {
+	return FLAVORS.filter((f) => f.id !== distro)
 }
 
 /** The page at `pathname` (in `distro`'s flavour) as it is in the other flavour. */

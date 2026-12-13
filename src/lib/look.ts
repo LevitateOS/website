@@ -51,6 +51,7 @@ function declarations(id: DistroId, mode: Mode): string {
 		"--fn-annotation": look.bad,
 		"--fn-levitate": accent("levitate"),
 		"--fn-acorn": accent("acorn"),
+		"--fn-ember": accent("ember"),
 		"--fn-ending": look.band,
 		"--fn-on-ending": look.onBand,
 		"--fn-on-ending-secondary": `color-mix(in srgb, ${look.onBand} 78%, ${look.band})`,

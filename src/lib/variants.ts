@@ -10,7 +10,7 @@ import { releaseOf, RELEASE_LABEL } from "./releases"
 export type ReleaseStatus = "available" | "in-development" | "planned"
 
 export interface Variant {
-	id: "levitate" | "acorn"
+	id: "levitate" | "acorn" | "ember"
 	name: string
 	lockup: { light: string; dark: string; width: number }
 	/** The mark alone, for the header switch on compact widths and the hero. */
@@ -133,6 +133,45 @@ export const variants: Variant[] = [
 			"Upstream glibc-only binaries (such as Steam) do not run natively",
 			"Some source builds require musl compatibility patches",
 			"Smaller compatible prebuilt catalog than glibc",
+		],
+	},
+	{
+		id: "ember",
+		name: "EmberOS",
+		lockup: { light: "/brand/ember-lockup-ink.svg", dark: "/brand/ember-lockup-paper.svg", width: 176 },
+		mark: { light: "/brand/ember-ink.svg", dark: "/brand/ember-paper.svg" },
+		meta: {
+			title: "EmberOS, a headless server with locked boots and unlocked changes",
+			description:
+				"An independent headless x86_64 Linux server built from signed Rocky Linux 10 packages: glibc, systemd, no desktop at all, with Recipe for software, SSH for access, and recab or recupdate for updates.",
+		},
+		hero: {
+			title: { first: "A server that boots", second: "quietly, locks fast,", emphasis: "changes safely." },
+			deck: "No desktop, no login screen, no graphical apps: EmberOS boots to a text login and is administered over SSH. Its userland is built from signed Rocky Linux 10 packages (a parts supplier, nothing more), software comes through Recipe with receipts, and system changes land in the unlocked other root while the booted root stays locked.",
+		},
+		desktopStory: {
+			title: "No desktop to remove: the server groups are Recipe packages.",
+			text: "Networking (NetworkManager), the firewall, the manuals and the filesystem tools are installed through Recipe with full receipts, like the desktop groups on the other variants. Remove any of them and Recipe uninstalls it cleanly; add command-line tools from the same catalog. The base image carries only what boots the machine and runs Recipe and Recab.",
+		},
+		role: "A headless server on glibc and systemd, with a userland built from signed Rocky Linux 10 RPM packages and no desktop environment.",
+		description:
+			"An independent headless x86_64 Linux server pairing glibc and systemd with the long-term-support kernel. Its userland is built from signed Rocky Linux 10 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick EmberOS for a machine that is administered over SSH and runs services, with no desktop to maintain.",
+		stack: stack("ember", "GNU"),
+		base: "Rocky Linux 10 RPM packages, signed and locked",
+		...derived("ember"),
+		...releaseStatus("ember"),
+		architectures: "x86_64",
+		format: "Live UEFI ISO",
+		strengths: [
+			"Headless by design: no desktop, login screen or graphical stack to patch, feed or remove",
+			"Userland built from signed Rocky Linux 10 RPM packages",
+			"System changes land in the unlocked other root; a failed boot returns to the last working boot",
+			"glibc userland: the generic command-line Recipe catalog runs here as on LevitateOS",
+		],
+		tradeoffs: [
+			"No graphical applications at all; administration is SSH, the shell and recweb",
+			"Rocky Linux 10 has no htop or ntfs-3g package, so those come from Recipe source builds or not at all",
+			"First release not yet published; updates are unproven until a recorded run proves them",
 		],
 	},
 ]
