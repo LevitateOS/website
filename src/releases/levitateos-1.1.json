@@ -24,7 +24,7 @@
 		"Several install problems were fixed in the code: the boot entry is numbered correctly in the firmware, the EFI partition is checked for room before boot files are written, a boot loader of another system on a shared EFI partition is no longer overwritten, a cloned disk gets a clear message, and the EFI partition is no longer readable by every user. None of this has run on real firmware.",
 		"Recipe falls back to the release mirror when an upstream file that a system group pins is gone. 1.0 had no such fallback, which is why 1.0 needed the manual remedies for dead pins.",
 		"The desktop apps (Recipe, Disk, Recab, Updater) now start administrator actions by their full program paths, only for members of the wheel group, and their Stop buttons stop the work they started.",
-		"The time service no longer polls Fedora's pool servers, and the firewall's public zone no longer allows mDNS."
+		"The time service no longer polls Fedora's pool servers."
 	],
 	"contents": [
 		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
