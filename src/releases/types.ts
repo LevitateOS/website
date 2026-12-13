@@ -29,10 +29,16 @@ export interface ReleaseNotes {
 	version: string
 	/** What the release is, in order: independence first, then where its userland comes from. */
 	what: string[]
+	/** What is new since the previous release, in plain words. Optional. */
+	new?: string[]
+	/** What was fixed since the previous release. Optional. */
+	fixed?: string[]
 	/** What is in the ISO. */
 	contents: string[]
 	/** The installation, step by step. */
 	install: string[]
+	/** Steps and cautions for people updating from the previous release. Optional. */
+	updating?: string[]
 	/** The ids of what this release lacks, keys of limits.json. Shown here and on the download page. */
 	limits: string[]
 	/** Limits found after the release was published, by the date they were added. Their ids are also in `limits`. */

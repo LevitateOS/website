@@ -5,7 +5,7 @@
 			"levitateos": "The 1.0 live media start an SSH server and accept root keys from any attached device labelled `BOOT_INJECT`. Before you connect the live session to a network, remove media you do not know. Or run `systemctl stop sshd` and check that `/root/.ssh/authorized_keys` does not exist. Installed systems are not affected.",
 			"acornos": "The 1.0 live media start an SSH server and accept root keys from any attached device labelled `BOOT_INJECT`. Before you connect the live session to a network, remove media you do not know. Or run `rc-service sshd stop` and check that `/root/.ssh/authorized_keys` does not exist. Installed systems are not affected."
 		},
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"preview": {
 		"os": ["levitateos", "acornos"],
@@ -20,7 +20,7 @@
 	"no-encryption": {
 		"os": ["levitateos", "acornos"],
 		"text": "No disk encryption yet.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"vm-only": {
 		"os": ["levitateos", "acornos"],
@@ -60,17 +60,17 @@
 	"etc-readonly-ab": {
 		"os": ["levitateos", "acornos"],
 		"text": "On the default A/B install, `/etc` is read-only. Wi-Fi networks, passwords, users, printers, time zone and hostname cannot be saved from the running system. To make a lasting change: run `recab copy` first, so the other root is a copy of the running system; make the change under `/run/recab/other`; run `recab boot-other`; restart. Once that root finishes starting it is the default, and later `recab copy` and `recab update` carry the change forward. Skip `recab copy` and you start the older system you came from, without your newer changes. A release update writes the system's own files in `/etc` again, so a change to one of those (for example a service the system enables) may come back; check after updating. A mutable install does not have this limit.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"no-microcode": {
 		"os": ["levitateos", "acornos"],
 		"text": "No CPU microcode is loaded. Real Intel and AMD machines miss microcode security fixes until a release adds it.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": "1.1", "acornos": null }
 	},
 	"guest-on": {
 		"os": ["levitateos", "acornos"],
 		"text": "A guest login without a password is on by default. Turn it off with `guest = off` in `/etc/reclogin.conf` (on A/B: in the other root, as described for `/etc` above).",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"no-swap": {
 		"os": ["levitateos", "acornos"],
@@ -78,27 +78,27 @@
 			"levitateos": "No swap and no zram are set up.",
 			"acornos": "No swap and no zram are set up, and swap entries in `/etc/fstab` are not activated."
 		},
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": "1.1", "acornos": null }
 	},
 	"locales-13": {
 		"os": ["levitateos"],
 		"text": "The installer offers 13 locales. Polish, Japanese, Chinese, Korean, Turkish and Danish are not among them.",
-		"fixed_in": { "levitateos": null }
+		"fixed_in": { "levitateos": "1.1" }
 	},
 	"update-manual-once": {
 		"os": ["levitateos"],
 		"text": "Updating from 1.0 was run once by hand against a test 1.1 and is not part of the automated tests yet.",
-		"fixed_in": { "levitateos": null }
+		"fixed_in": { "levitateos": "1.1" }
 	},
 	"update-untested": {
 		"os": ["acornos"],
 		"text": "Updating AcornOS to a newer release has not been tested yet; until it has, treat 1.0 as a system you may need to reinstall.",
-		"fixed_in": { "acornos": null }
+		"fixed_in": { "acornos": "1.1" }
 	},
 	"root-b-unchecked": {
 		"os": ["levitateos", "acornos"],
 		"text": "The 1.0 installer does not check root B: the boot step erases whatever partition you name as root B. Before the boot step, check the device with `lsblk -o NAME,SIZE,LABEL,FSTYPE`: it must be the empty partition labelled ROOT_B on the disk you partitioned, the one `recpart apply` reported, never a device copied from the guide's examples.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"daily-check": {
 		"os": ["levitateos", "acornos"],
@@ -108,11 +108,46 @@
 	"dead-pin-workaround": {
 		"os": ["levitateos", "acornos"],
 		"text": "Some system groups no longer install from their pinned URLs: Alpine drops superseded builds from a branch, and Fedora's release tree moves to the archive host. The 1.0 Recipe has no mirror fallback. Every system group (`printing`, `audio`, `network`, `network-ui`, `bluetooth`, `firewall`, `graphics-drivers`, `filesystems`, `thunderbolt`, `vm-guest`) is in the `system` part of both 1.0 releases, along with `firmware-updates` on AcornOS; `recupdate fetch-parts --list` shows each part's name, category, size and whether it is present. As root, on an A/B install run `recab copy` first, so the other root is a copy of the running system. Then run `RECUPDATE_RECIPE_CACHE_DIR=/var/cache/recipe-parts recupdate fetch-parts --categories system`, `RECIPE_CACHE_DIR=/var/cache/recipe-parts recipe --system install printing`, and `rm -rf /var/cache/recipe-parts`. On A/B the group is installed in the other root: `recab boot-other`, then restart. On a mutable install the same commands install into the running system. `/var` is used because `/usr` is read-only on A/B installs. This is command-line only: the GUI's pkexec path does not pass the variable. Running the workaround again for another group of the same category unpacks nothing, because recupdate's record `/var/cache/recupdate/parts/1/parts-system.done` stays; remove that record first. Once a system runs a release with the mirror Recipe, later updates and group installs fall back to the mirror by themselves. This remedy has not yet been tested on a 1.0 system.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"late-update-remedy": {
 		"os": ["levitateos", "acornos"],
 		"text": "An update from 1.0 can stop at step 3 if upstream dropped a file the new release pins, because the update runs the booted 1.0 Recipe, which has no mirror. With `recab update` (A/B) the booted root is left unchanged. As root, in the folder `recupdate fetch` printed, `/var/cache/recupdate/<serial>` (`<serial>` is the newer release's serial: 2 for 1.1), download each part `release.json` lists from `https://github.com/LevitateOS/releases/releases/download/<os>-<serial>/<part>.tar.zst` (`<os>` is `levitateos` on LevitateOS and `acornos` on AcornOS) with `curl -fL -O` (`wget -O <part>.tar.zst <url>` when the system has no curl), then run `RECUPDATE_RELEASE_FILE=/var/cache/recupdate/<serial>/release.json RECUPDATE_RECIPE_CACHE_DIR=/var/cache/recipe-parts recupdate fetch-parts --from /var/cache/recupdate/<serial>`, then `RECIPE_CACHE_DIR=/var/cache/recipe-parts recab update` on A/B or `RECIPE_CACHE_DIR=/var/cache/recipe-parts recupdate apply` on a mutable install, then `rm -rf /var/cache/recipe-parts`. A step-3 failure on a mutable install can leave the system partly updated; running `recupdate apply` again finishes it. Once a system runs a release with the mirror Recipe, later updates fall back by themselves. This remedy has not yet been tested on a 1.0 system.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"secure-boot-off": {
+		"os": ["levitateos", "acornos"],
+		"text": "Secure Boot must be off. The boot files are not signed with a key your firmware trusts, so with Secure Boot on the installed system does not start. Turn Secure Boot off in the firmware settings before you install.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"new-unrun": {
+		"os": ["levitateos", "acornos"],
+		"text": "Most of what is new in 1.1 was written and checked by reading the code. It has not yet been run on a booted 1.1 system: the writable `/etc`, disk encryption, the repair of `sudo`, `su` and `pkexec`, the safe-graphics boot entries and the new checks in `recab`. Do not rely on any of it for a machine you depend on.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"no-disk-swap": {
+		"os": ["levitateos"],
+		"text": "The installer sets up no swap partition or file. Compressed memory swap (zram) is configured, so a machine with little memory can still run short.",
+		"fixed_in": { "levitateos": null }
+	},
+	"encryption-unrun": {
+		"os": ["levitateos", "acornos"],
+		"text": "The installer can encrypt the disk (LUKS2) and offers it preselected, but this has not been run on an installed 1.1 system. The boot files on the EFI partition are not encrypted or protected, so encryption does not guard against someone who can change that partition.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"update-unrun": {
+		"os": ["levitateos", "acornos"],
+		"text": "The update from 1.0 to 1.1 is covered by test scenarios, but they have not been run against this release yet. Back up `/home` before you update.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"mixed-roots": {
+		"os": ["levitateos", "acornos"],
+		"text": "After the first update from 1.0, booting back into the 1.0 root brings back the old passwords and users, because 1.0 does not have the shared settings 1.1 uses.",
+		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"sudo-gap": {
+		"os": ["levitateos", "acornos"],
+		"text": "On a mutable install, between the first update from 1.0 and the restart, `sudo` (`doas` on AcornOS) does not work, because 1.0's Recipe writes the new programs without their set-user-ID bits. The restart repairs this. Keep a root shell open until you have restarted.",
 		"fixed_in": { "levitateos": null, "acornos": null }
 	}
 }

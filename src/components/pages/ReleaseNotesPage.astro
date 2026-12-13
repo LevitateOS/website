@@ -34,8 +34,11 @@ const securityFixes = notes.security.map(({ name, from, to, ids }) => {
 })
 const sections = [
 	{ id: "what", title: "Overview", items: notes.what, list: false },
+	...(notes.new?.length ? [{ id: "new", title: "What is new", items: notes.new, list: true }] : []),
+	...(notes.fixed?.length ? [{ id: "fixed", title: "What was fixed", items: notes.fixed, list: true }] : []),
 	{ id: "contents", title: "What is in the ISO", items: notes.contents, list: true },
 	{ id: "install", title: "Installing", items: notes.install, list: true, ordered: true },
+	...(notes.updating?.length ? [{ id: "updating", title: "Updating from 1.0", items: notes.updating, list: true }] : []),
 	// The security fixes this release carries, when it has any.
 	...(securityFixes.length > 0 ? [{ id: "security", title: "Security fixes", items: securityFixes, list: true }] : []),
 	// What recorded scenario runs proved, then the fixed line on where they ran.

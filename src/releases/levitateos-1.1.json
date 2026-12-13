@@ -1,0 +1,72 @@
+{
+	"os": "levitateos",
+	"version": "1.1",
+	"what": [
+		"DRAFT. LevitateOS 1.1 is not released. These notes describe what is in the repository now and may change. Nothing on this page can be downloaded yet.",
+		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.1 is still a preview. It is the first update to 1.0 and fixes the problems that 1.0 had after its release."
+	],
+	"new": [
+		"Disk encryption (LUKS2) in the installer. It is preselected in `disk-plan`, and you can turn it off. Not yet run on an installed 1.1 system.",
+		"CPU microcode is loaded early, for Intel and AMD, so a machine gets the CPU makers' security fixes.",
+		"Compressed memory swap (zram) is set up, and `fstrim` runs weekly.",
+		"Every locale of the C library can be chosen at install, not only 13.",
+		"A safe-graphics boot entry, for a machine whose graphics driver stops the normal entry from starting.",
+		"The system records when its release line ends (`SUPPORT_END` in `/etc/os-release`, 2027-07-01). the update tools show a notice when support is ending or has ended.",
+		"A written support policy in the source repository says which releases get fixes, the monthly release schedule and the target of 7 days for urgent fixes."
+	],
+	"fixed": [
+		"The live media no longer start an SSH server that accepts root keys from a device labelled `BOOT_INJECT`. The release build refuses an image that carries that test hook.",
+		"1.0's package manager removed the permission bit (set-user-ID) that `sudo`, `su` and `pkexec` need, so after an update from 1.0 nobody could become root. 1.1 repairs this once, at the first start of the updated system. Fresh 1.1 installs get the files with the bit set. The repair has been written and tried on small test roots only; it has not run on a full 1.1 system.",
+		"Settings in `/etc` can now be saved on an A/B install. Wi-Fi networks, users, passwords, time zone and hostname are kept in one place, shared by root A and root B, and carried through copies and updates. This has not yet run on a booted 1.1 system.",
+		"The guest login is off by default. It is on only if you choose it in the installer or write `guest = on` in `/etc/reclogin.conf`.",
+		"`recab` no longer erases a partition named as root B without checking it, and `recab update` no longer overwrites changes you made in the other root unless you ask with `--discard-changes`.",
+		"Several install problems were fixed in the code: the boot entry is numbered correctly in the firmware, the EFI partition is checked for room before boot files are written, a boot loader of another system on a shared EFI partition is no longer overwritten, a cloned disk gets a clear message, and the EFI partition is no longer readable by every user. None of this has run on real firmware.",
+		"Recipe falls back to the release mirror when an upstream file that a system group pins is gone. 1.0 had no such fallback, which is why 1.0 needed the manual remedies for dead pins.",
+		"The desktop apps (Recipe, Disk, Recab, Updater) now start administrator actions by their full program paths, only for members of the wheel group, and their Stop buttons stop the work they started.",
+		"The time service no longer polls Fedora's pool servers, and the firewall's public zone no longer allows mDNS."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
+		"The minimal base system: kernel, systemd, GNU tools, the rec* tools, and Recipe.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: KDE Plasma and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum, and flash it to a USB drive.",
+		"Turn Secure Boot off in the firmware settings, and boot from the USB drive in UEFI mode.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release parts ahead of time and pass their folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice; disk encryption is preselected), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system and sign in at the login screen."
+	],
+	"updating": [
+		"Back up `/home` first. The update from 1.0 has not been run against this release yet.",
+		"Start the update from the Updater app, or with `recab update` on an A/B install or `recupdate apply` on a mutable one.",
+		"Updating from 1.0 takes two updates. The first update brings the new base system and restarts the machine. After the restart, the Updater says that the desktop programs still have to be updated. Run the second update. 1.1 is finished only after the second update.",
+		"The first update runs 1.0's own Recipe, which has the old bugs. On a mutable install `sudo` does not work between that update and the restart; the restart repairs it. Keep a root shell open until you have restarted.",
+		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
+		"The guest login is off after the update unless `/etc/reclogin.conf` has `guest = on`. A machine that used the guest, including one that signs in as the guest automatically, loses it until you add that line.",
+		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it.",
+		"If you boot back into the 1.0 root after the first update, the old passwords and users come back."
+	],
+	"limits": [
+		"preview",
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"nouveau-only",
+		"codecs-unrun",
+		"network-for-desktop",
+		"no-disk-swap",
+		"daily-check",
+		"new-unrun",
+		"encryption-unrun",
+		"update-unrun",
+		"mixed-roots",
+		"sudo-gap",
+		"late-update-remedy"
+	],
+	"security": [],
+	"tested_source": "runs",
+	"tested": []
+}

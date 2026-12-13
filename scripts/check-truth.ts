@@ -6,8 +6,10 @@
 // as in the superproject's `cargo xtask check` (through the `typecheck` script). It fails when:
 //   - a release in src/data/releases.json has no notes file src/releases/<os>-<version>.json;
 //   - a notes file names a limit that src/releases/limits.json lacks, or that has no text for its OS;
-//   - a notes file has an empty `tested` or no `tested_source` (`tested` is written by
-//     `cargo xtask release site <distro>` from the recorded scenario runs);
+//   - the notes of a published release have an empty `tested` or no `tested_source` (`tested` is
+//     written by `cargo xtask release site <distro>` from the recorded scenario runs). Notes of a
+//     version that is not in src/data/releases.json yet are a draft: the page says "Not published
+//     yet", and `release publish` refuses them until `tested` is recorded;
 //   - public/.well-known/security.txt is missing, does not parse, or its Expires date has passed.
 // Within 60 days of Expires it only warns.
 import { existsSync, readdirSync, readFileSync } from "node:fs"
@@ -63,10 +65,11 @@ for (const name of readdirSync(releasesDir).filter((n) => /^[a-z]+-[0-9][0-9.]*\
 			if (!ids.includes(id)) failures.push(`${name}: "${id}", added after release on ${date}, is not in "limits"; add it there too`)
 		}
 	}
-	if (!Array.isArray(notes.tested) || notes.tested.length === 0) {
+	const isPublished = Object.values(published).some((release) => release?.version && `${notes.os}-${release.version}.json` === name)
+	if (isPublished && (!Array.isArray(notes.tested) || notes.tested.length === 0)) {
 		failures.push(`${name}: "tested" is empty, so the notes would claim no tests. Run \`cargo xtask release site <distro>\` to record the scenario runs of this release, or pass it --tested-from FILE with a hand-checked list`)
 	}
-	if (notes.tested_source !== "runs" && notes.tested_source !== "hand-checked") {
+	if (isPublished && notes.tested_source !== "runs" && notes.tested_source !== "hand-checked") {
 		failures.push(`${name}: "tested_source" must be "runs" or "hand-checked"; \`cargo xtask release site\` writes it with "tested"`)
 	}
 }
