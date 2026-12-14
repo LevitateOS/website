@@ -76,7 +76,7 @@ const requirements = [
 
 const description = release
 	? `Download ${osName} ${release.version} (${RELEASE_LABEL}): live x86_64 UEFI ISO, SHA-512 checksum and signature verification, system requirements, and install steps.`
-	: `${osName} is not released yet. View system requirements, default A/B root layout, and learn how to build the live x86_64 UEFI ISO from source.`
+	: `${osName} is coming soon. View system requirements, default A/B root layout, and learn how to build the live x86_64 UEFI ISO from source.`
 ---
 
 <BaseLayout title={`Download ${osName}`} distro={distro} description={description} ogImage={ogCardOf("download", distro)} softwareApp={[edition]}>
@@ -105,7 +105,7 @@ const description = release
 							</>
 						) : (
 							<>
-								<h1 id="download-title"><span>{osName}</span><span class="accent">is not out yet.</span></h1>
+								<h1 id="download-title"><span>{osName}</span><span class="accent">is coming soon.</span></h1>
 								<p class="hero-lead">It will be a live x86_64 UEFI ISO with two A/B roots by default. Until the first release, build it from the public source with <code class="inline-code">cargo xtask build release {distro}</code>.</p>
 								<div class="actions">
 									<a class="button button--large" href={docLink("getting-started", distro)}>Build from source</a>

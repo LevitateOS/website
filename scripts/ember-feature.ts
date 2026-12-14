@@ -1,6 +1,6 @@
-// The EmberOS flavour is behind FEATURES.ember (src/lib/features.ts). Its pages live in
-// src/ember, outside Astro's file router, so a build with the flag off never writes them.
-// With the flag on this integration injects the routes and adds the /ember redirects; with
+// The EmberOS flavour follows FEATURES.ember (src/lib/features.ts): on unless PUBLIC_FEATURE_EMBER=false.
+// Its pages live in src/ember, outside Astro's file router, so a build with the flag off never writes
+// them. With the flag on this integration injects the routes and adds the /ember redirects; with
 // it off it removes the Ember-only files that public/ would otherwise copy into dist/.
 import { appendFile, rename, rm } from "node:fs/promises"
 import { join } from "node:path"

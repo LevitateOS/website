@@ -36,7 +36,7 @@ export const OG_ALT: Record<OgCard, string> = {
 	"download-acorn":
 		"Download AcornOS over a full-width dark brown photograph: the current preview release number and publication date.",
 	"download-ember":
-		"Download EmberOS over a full-width dark red photograph: the current preview release number and publication date.",
+		"Download EmberOS over a full-width dark red photograph: EmberOS is coming soon, a live x86_64 UEFI ISO that is not released yet.",
 	docs: "The LevitateOS docs over a full-width dark green photograph: install the system, manage software with Recipe, and work across two A/B roots.",
 	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install the system, manage software with Recipe, and work across two A/B roots.",
 	"docs-ember": "The EmberOS docs over a full-width dark red photograph: install the headless server, manage software with Recipe, and work across two A/B roots.",

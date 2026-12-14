@@ -14,7 +14,7 @@ const site = "https://levitateos.org"
 const sharedSlugs = new Set(docsNav.flatMap((section) => section.items.filter((item) => !item.distro).map((item) => item.slug)))
 
 /** The non-default flavour whose 404 has to move from `<flavor>/404/index.html` to `<flavor>/404.html`.
- * EmberOS's copy is moved by scripts/ember-feature.ts, which only builds it when its flag is on. */
+ * EmberOS's copy is moved by scripts/ember-feature.ts, which builds it unless PUBLIC_FEATURE_EMBER=false. */
 const secondaryFlavors = ["acorn"] as const
 
 /** Whether the sitemap should list a page: only canonical, indexable URLs, not stubs or secondary copies of shared pages. */

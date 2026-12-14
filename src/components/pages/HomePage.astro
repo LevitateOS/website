@@ -72,10 +72,8 @@ const update = annotate([
 // A server without a desktop: how it is reached, and how its disk is read.
 const consoleCode = [
 	"ssh you@SERVER",
-	"# allow the web console through the firewall",
-	"sudo firewall-cmd --permanent --add-service=recweb",
-	"sudo firewall-cmd --reload",
-	"# then open https://SERVER:9090",
+	"# or open the web console",
+	"# https://SERVER:9090",
 ].join("\n")
 const storage = annotate([
 	{ lines: ["recipe storage"], note: "What each installed program holds on disk." },
@@ -144,6 +142,7 @@ const websiteSchema =
 					<a class="button button--large" href={release ? href("/download/", distro) : `#${look.id}`} data-event={release ? "download_cta_click" : undefined} data-event-group={distro}>{release ? `Download ${osName}` : look.explore}</a>
 					<a class="text-action text-action--large" href={docLink("getting-started", distro)}>Read the docs</a>
 				</div>
+				{!release && <p class="hero-note">Coming soon: there is no release to download yet.</p>}
 			</div>
 		</PhotoHero>
 
@@ -293,8 +292,8 @@ const websiteSchema =
 					</>
 				) : (
 					<>
-						<h2 id="releases-title">{osName} is not released <span class="accent">yet.</span></h2>
-						<p>The source is public now, and you can build the ISO from it. The download page says when there is a release.</p>
+						<h2 id="releases-title">{osName} is coming <span class="accent">soon.</span></h2>
+						<p>There is no ISO to download yet. The source is public, and you can build one from it.</p>
 					</>
 				)}
 			</div>
@@ -330,6 +329,10 @@ const websiteSchema =
 		font-size: var(--fn-text-lead);
 		line-height: 1.55;
 		color: var(--c-text2);
+	}
+	.hero-note {
+		font-size: var(--fn-text-support);
+		color: var(--c-muted);
 	}
 	.hero-copy .actions {
 		margin-top: 8px;

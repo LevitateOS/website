@@ -90,7 +90,7 @@ const releaseStatus = (id: Variant["id"]): Pick<Variant, "status" | "statusLabel
 	const release = releaseOf(id)
 	return release
 		? { status: "available", statusLabel: "Available", release: `${release.version} ${RELEASE_LABEL}` }
-		: { status: "in-development", statusLabel: "In development", release: "Not released yet" }
+		: { status: "in-development", statusLabel: "Coming soon", release: "Coming soon" }
 }
 
 const allVariants: Variant[] = [
@@ -195,7 +195,7 @@ const allVariants: Variant[] = [
 		},
 		desktopStory: {
 			title: "Run it over SSH, or from a browser.",
-			text: "The base image carries recweb, a web console with pages for Recipe, the two roots, updates, services, logs, disks, the network and the firewall, and a terminal. It starts with the first connection to port 9090 and stops again when nobody uses it. Open that port in the firewall when you want to reach it from another computer. Everything it shows is also a command, so SSH and the shell are enough on their own.",
+			text: "EmberOS comes with recweb, a web console with pages for Recipe, the two roots, updates, services, logs, disks, the network and the firewall, and a terminal. It starts with the first connection to port 9090 and stops again when nobody uses it. Everything it shows is also a command, so SSH and the shell are enough on their own.",
 		},
 		supplier: {
 			name: "Rocky Linux",
@@ -212,7 +212,7 @@ const allVariants: Variant[] = [
 		architectures: "x86_64",
 		strengths: [
 			"No desktop, login screen or graphical stack to patch or remove",
-			"recweb in the base: Recipe, recab, recupdate, services, logs and disks in a browser, on port 9090",
+			"recweb, a web console: Recipe, recab, recupdate, services, logs and disks in a browser, on port 9090",
 			"Userland built from signed Rocky Linux 10 RPM packages",
 			"System changes land in the unlocked other root; a failed boot returns to the last working boot",
 			"glibc userland: the generic command-line Recipe catalog runs here as on LevitateOS",

@@ -102,9 +102,9 @@ for (const { id: distro } of FLAVORS) {
 		distro,
 		brand: "distro",
 		photo: photo("download-hero"),
-		headline: [release ? `${name} ${release.version}` : name, `${RELEASE_LABEL}.`],
+		headline: [release ? `${name} ${release.version}` : name, release ? `${RELEASE_LABEL}.` : "coming soon."],
 		size: 92,
-		line: release ? `Live x86_64 UEFI ISO. Published ${longDate(release.date)}.` : "Live x86_64 UEFI ISO.",
+		line: release ? `Live x86_64 UEFI ISO. Published ${longDate(release.date)}.` : "A live x86_64 UEFI ISO, not released yet.",
 		url: `${domain}/download`,
 	})
 	cards.push({

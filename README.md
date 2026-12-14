@@ -1,6 +1,6 @@
 # LevitateOS Website
 
-The public site of LevitateOS and AcornOS (and of EmberOS, behind a build-time flag), built with Astro. It has a home page and a download page per system, a page that compares the systems, a page for the AcornOS container, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the systems are independent operating systems whose userlands are built from packages of Fedora, Alpine and Rocky Linux, and it does not call any of them "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
+The public site of LevitateOS and AcornOS (and of EmberOS, announced as coming soon), built with Astro. It has a home page and a download page per system, a page that compares the systems, a page for the AcornOS container, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the systems are independent operating systems whose userlands are built from packages of Fedora, Alpine and Rocky Linux, and it does not call any of them "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
 
 ## Status
 
@@ -57,7 +57,7 @@ Prerequisites:
 Each system has its own photographs and colours (pine for LevitateOS, brown and
 sand for AcornOS, satin red for EmberOS), Bricolage for headings and Inter for
 reading and controls. `DESIGN_RULES.md` holds the rules for new work. EmberOS is
-built but off by default: see "Feature flags" below.
+announced as coming soon and has no release yet: see "Feature flags" below.
 
 - `design/field-notes-v3/` holds the identity kit's handoff, its tokens as
   delivered, the font sources and the original frame artwork with its
@@ -95,8 +95,8 @@ built but off by default: see "Feature flags" below.
 
 ## Systems, forms and URLs
 
-A flavour is one operating system: LevitateOS, AcornOS, and EmberOS behind its feature
-flag. A system comes in one or more forms: AcornOS is a desktop and a container image, and the
+A flavour is one operating system: LevitateOS, AcornOS, and EmberOS, which is
+announced as coming soon and has no release yet. A system comes in one or more forms: AcornOS is a desktop and a container image, and the
 container is a form of AcornOS with a page of its own. `src/lib/editions.ts` lists every
 system and form once, with its facts and release status; the header, the footer, the
 home page's chooser, the comparison table, the download pages, `llms.txt` and the
@@ -105,7 +105,7 @@ structured data read that list. To add a form, add it there.
 The bar at the top of every page shows all systems at once, as plain links to the same
 page in that system. The flavour is part of the URL, so everything is static.
 
-| Page | LevitateOS | AcornOS | EmberOS (flagged) |
+| Page | LevitateOS | AcornOS | EmberOS (coming soon) |
 |------|------------|---------|-------------------|
 | Home | `/` | `/acorn/` | `/ember/` |
 | Recipe | `/recipe/` | `/acorn/recipe/` | `/ember/recipe/` |
@@ -124,28 +124,31 @@ system, with a fallback where it has no twin); the per-flavour
 homepage copy is on each variant in `src/lib/variants.ts`. The old
 `/docs/levitate/*`, `/docs/acorn/*` and `/docs/ember/*` URLs redirect through
 `public/_redirects`; the EmberOS lines are added by `scripts/ember-feature.ts`
-only when the flag is on.
+unless the flag is off.
 
 Each flavour has its own 404 page (`/404.html`, `/acorn/404.html`, and
-`/ember/404.html` when enabled; the build hooks move them into place, since
+`/ember/404.html` unless the EmberOS flag is off; the build hooks move them into place, since
 Cloudflare Pages serves the nearest `404.html` up the tree). The sitemap lists
 only canonical pages.
 
 ### Feature flags
 
-`src/lib/features.ts` holds the build-time flags. EmberOS is off by default; set
-`PUBLIC_FEATURE_EMBER=true` for the dev server or the build to include it:
+`src/lib/features.ts` holds the build-time flags. EmberOS is on by default (it has been
+announced as coming soon since 2026-12-14), so a plain `bun run deploy` keeps it on the live
+site. Set `PUBLIC_FEATURE_EMBER=false` for the dev server or the build to leave it out:
 
 ```bash
-PUBLIC_FEATURE_EMBER=true bun run dev
-PUBLIC_FEATURE_EMBER=true bun run build
+PUBLIC_FEATURE_EMBER=false bun run dev
+PUBLIC_FEATURE_EMBER=false bun run build
 ```
+
+What the site says about EmberOS's status follows `src/data/releases.json`: with no release
+entry every page reads "Coming soon", and the labels go away when an entry is added.
 
 With the flag off, `src/ember/` is never routed, the EmberOS links and docs page
 are left out of navigation and `llms.txt`, EmberOS releases are not listed, and
 `scripts/ember-feature.ts` removes the Ember-only files in `public/` from the
-build output. Turn the flag on to work on the flavour; there is no runtime
-switch on the deployed site.
+build output. There is no runtime switch on the deployed site.
 
 The Recipe page (`RecipePage.astro`) runs in this order: hero, the four steps, your disk,
 finding software, before install, scopes, sources, "A recipe states facts" (the ripgrep
@@ -161,7 +164,7 @@ src/
 │   ├── index.astro, systems.astro, download.astro, recipe.astro, privacy.astro, docs/[slug].astro
 │   ├── llms.txt.ts, llms-full.txt.ts   # the site as plain text for language models
 │   └── acorn/           # the same routes for AcornOS, and container.astro
-├── ember/               # the EmberOS routes, injected only with PUBLIC_FEATURE_EMBER=true
+├── ember/               # the EmberOS routes, injected unless PUBLIC_FEATURE_EMBER=false
 ├── components/
 │   ├── pages/           # page bodies, taking a `distro`
 │   ├── layout/          # Header (systems bar), Footer, Sidebar
@@ -169,7 +172,7 @@ src/
 ├── layouts/
 │   └── BaseLayout.astro
 ├── lib/
-│   ├── features.ts      # the build-time feature flags (EmberOS is off by default)
+│   ├── features.ts      # the build-time feature flags (EmberOS is on unless PUBLIC_FEATURE_EMBER=false)
 │   ├── flavor.ts        # flavour names, prefixes and the same page in another system
 │   ├── editions.ts      # every system and form, with its facts and status
 │   ├── container.ts     # facts and commands of the AcornOS container
@@ -180,7 +183,7 @@ src/
 ```
 
 `scripts/ember-feature.ts` injects the EmberOS routes, moves its 404 into place and
-adds its redirects when the flag is on; with the flag off it removes the EmberOS-only
+adds its redirects unless the flag is off; with the flag off it removes the EmberOS-only
 files from the build output.
 
 ## Content Source

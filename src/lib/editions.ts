@@ -47,7 +47,7 @@ export interface Edition {
 	/** The photograph that stands for it in lists. */
 	photo: string
 	format: string
-	/** "1.0 preview", "Not released yet". */
+	/** "1.0 preview", "Coming soon". */
 	status: string
 	/** The status with its date and size, where there is one. */
 	statusLong: string

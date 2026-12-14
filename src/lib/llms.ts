@@ -23,7 +23,7 @@ function header(): string {
 		"Releases:",
 		...FLAVORS.map((d) => {
 			const release = releaseOf(d.id)
-			if (!release) return `- **${d.osName}**: not released yet.`
+			if (!release) return `- **${d.osName}**: coming soon, not released yet.`
 			return `- **${d.osName}** ${release.version} (${RELEASE_LABEL}, ${release.date}): ISO ${isoFileName(release)} (${formatSize(release.iso.size)}), SHA-512 ${release.iso.sha512}, notes ${release.notes}`
 		}),
 		`- **AcornOS container**: not published; there is no registry image. \`cargo xtask build container acorn\` builds \`${CONTAINER.archive}\` (${CONTAINER.size}) from source.`,
