@@ -55,7 +55,7 @@ Prerequisites:
 ## Visual identity
 
 Each system has its own photographs and colours (pine for LevitateOS, satin red for
-EmberOS, brown and sand for AcornOCI and AcornOS, which share the acorn mark),
+EmberOS, brown and sand for AcornOCI and AcornOS, which share colours and photos but not the mark: AcornOS has the acorn, AcornOCI an acorn looking out of a crate),
 Bricolage for headings and Inter for reading and controls. `DESIGN_RULES.md` holds
 the rules for new work.
 
@@ -79,7 +79,8 @@ the rules for new work.
 - Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; each card is a full-bleed photo from `public/photos/<system>/`, a left-to-right scrim, the system's lockup, a Bricolage headline and the URL; one card per system for the home page, Recipe, downloads and docs, chosen by `ogImage` in `BaseLayout.astro`).
   `BaseLayout.astro` also picks the
   favicons (`favicon-acorn.svg/.ico`, `favicon-acorn-<n>x<n>.png`, `apple-touch-icon-acorn.png`,
-  made from `brand/acorn-micro-ink.svg`) per flavour; AcornOCI uses those of AcornOS. `manifest.json` is a single static file
+  made from `brand/acorn-micro-ink.svg`) per flavour; AcornOCI has its own (`favicon-acornoci*`, `apple-touch-icon-acornoci.png`, made from
+  `brand/acornoci-micro-ink.svg`: the crate on the same paper background). `manifest.json` is a single static file
   and stays LevitateOS's.
 - `public/brand/` holds the selected marks (standard and micro) and the outlined
   monochrome lockups: `-ink` on paper, `-paper` on dark surfaces. Use them as
