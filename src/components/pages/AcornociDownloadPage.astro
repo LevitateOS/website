@@ -72,7 +72,7 @@ const buildCode = CONTAINER_COMMANDS.build.split("\n").join("\n\n\n")
 			<section class="block stack" id="load" aria-labelledby="load-title">
 				<div class="intro-block">
 					<h2 class="h2" id="load-title">Load it, <span class="accent">then run it.</span></h2>
-					<p class="body-2">We have not tested these commands yet. They follow the documentation of the tools they use. <a href={docsStart(distro)}>The docs page</a> has the same steps and everything that is not proven.</p>
+					<p class="body-2">The Podman commands ran on {CONTAINER.measured} with {CONTAINER.engine}, with and without root. We have not tried the Docker commands; they follow the documentation of the tools they use. <a href={docsStart(distro)}>The docs page</a> has the same steps, how to install a program as the account acorn, and everything that is not proven.</p>
 				</div>
 				<div class="pair">
 					<div class="pair__item">
@@ -83,7 +83,7 @@ const buildCode = CONTAINER_COMMANDS.build.split("\n").join("\n\n\n")
 					<div class="pair__item">
 						<h3>With Podman</h3>
 						<p class="body-2">The archive has no name inside, so tag the image id the first command prints.</p>
-						<CodeBlock code={CONTAINER_COMMANDS.podman} language="bash" label="Load and run with Podman" source="not tested by us yet" />
+						<CodeBlock code={CONTAINER_COMMANDS.podman} language="bash" label="Load and run with Podman" source="run by us with Podman 6.1.4" />
 					</div>
 				</div>
 			</section>

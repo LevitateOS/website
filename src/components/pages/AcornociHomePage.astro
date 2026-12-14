@@ -1,6 +1,6 @@
 ---
 // AcornOCI's home page: the system that runs in a container engine. The facts and commands are in
-// src/lib/container.ts; what is untested is said once, under "What we have not proven". How to build and
+// src/lib/container.ts; what is untested is said once, under "What works, and what does not yet". How to build and
 // load the image is on its download page.
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
@@ -21,13 +21,13 @@ const distro = "acornoci"
 const { meta, hero, name } = variantOf(distro)
 const photo = (file: string) => `/photos/${distro}/${file}.webp`
 
-const recipeCode = ["# the recipe, its sources and what it may reach", "recipe info ripgrep", "", "# install it for the user of the container", "recipe install ripgrep"].join("\n")
+const recipeCode = ["# the recipe, its sources and what it may reach", "recipe info bat", "", "# install it for the account acorn", "recipe install bat"].join("\n")
 
 const limits = [
-	`The size, ${CONTAINER.size.replace(/^A/, "a")}, is calculated from the image we built on ${CONTAINER.measured}, minus the compiler image. We have not built an image without it yet.`,
-	`Recipe downloads its ${CONTAINER.compilerSize} compiler image the first time a recipe needs it. We have not tested that download, or builds, inside a container.`,
-	"We have not run it under Docker or Podman. The commands on the download page follow those tools' own documentation.",
-	"Recipe builds software inside Ginux. We have not tested that inside a container, so treat installing from a recipe there as untested.",
+	`We ran the ${CONTAINER.size} image on ${CONTAINER.measured} with ${CONTAINER.engine}, with and without root. A one-off /bin/sh and HTTPS work, a container that keeps running keeps its home folder when it is replaced, and as the account acorn Recipe installs bat, runs it and removes it.`,
+	"Recipes that build from source, such as go, do not work in the container: Recipe refuses them. Its compiler image is published and its download address answers, but nothing in the container can use it yet.",
+	"As the container's root, recipe --system install jq works only when Podman itself runs with root. With rootless Podman it fails, so install as the account acorn there. In this build, a program installed that way is found in a login shell (sh -l), not by a plain podman exec.",
+	"We have not tried Docker or Railway. The Docker commands on the download page follow that tool's own documentation.",
 	"No registry has this image. You build it, and you give it a name when you load it.",
 ]
 ---
@@ -75,10 +75,10 @@ const limits = [
 			</PhotoBand>
 			<div class="wrap split split--after-band">
 				<div class="split__text">
-					<p class="body-2">The catalog of recipes is in the image, but its {CONTAINER.compilerSize} compiler image is not. Recipe downloads that when a recipe needs it. You can add your own folder of recipes as a source, and let your agent (Claude Code, Codex, Antigravity, OpenCode) write into it.</p>
+					<p class="body-2">The catalog of recipes is in the image, but its {CONTAINER.compilerSize} compiler image is not. Recipe installs ready-made programs in the container; recipes that build from source do not work there yet. You can add your own folder of recipes as a source, and let your agent (Claude Code, Codex, Antigravity, OpenCode) write into it.</p>
 					<a class="text-action" href={href("/recipe/", distro)}>How Recipe works</a>
 				</div>
-				<CodeBlock code={recipeCode} language="bash" label="Reading a recipe, then installing it" source="not tested in a container by us yet" />
+				<CodeBlock code={recipeCode} language="bash" label="Reading a recipe, then installing it" source="run in Podman as the account acorn" />
 			</div>
 		</section>
 
@@ -106,7 +106,7 @@ const limits = [
 
 		<div class="wrap">
 			<section class="block split" id="limits" aria-labelledby="limits-title">
-				<h2 class="h2" id="limits-title">What we have <span class="accent">not proven.</span></h2>
+				<h2 class="h2" id="limits-title">What works, <span class="accent">and what does not yet.</span></h2>
 				<ul class="rules">
 					{limits.map((item) => <li>{item}</li>)}
 				</ul>

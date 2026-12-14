@@ -23,7 +23,7 @@ function header(): string {
 		"Releases:",
 		...FLAVORS.map((d) => {
 			const release = releaseOf(d.id)
-			if (d.id === "acornoci") return `- **${d.name}**: coming soon, not released yet; no registry has an image. \`cargo xtask build container acorn\` builds \`${CONTAINER.archive}\` (${CONTAINER.size.replace(/^A/, "a")}, calculated; not built yet) from source. It leaves out Recipe's ${CONTAINER.compilerSize} compiler image; Recipe downloads that when a recipe needs it; we have not tested that inside a container.`
+			if (d.id === "acornoci") return `- **${d.name}**: coming soon, not released yet; no registry has an image. \`cargo xtask build container acorn\` builds \`${CONTAINER.archive}\` (${CONTAINER.size}, measured on ${CONTAINER.measured}) from source. It leaves out Recipe's ${CONTAINER.compilerSize} compiler image. We ran it with ${CONTAINER.engine}, with and without root: it starts /bin/sh, HTTPS works, and Recipe installs ready-made programs as the account acorn. Recipes that build from source do not work in the container yet. We have not tried Docker or Railway.`
 			if (!release) return `- **${d.name}**: coming soon, not released yet.`
 			return `- **${d.name}** ${release.version} (${RELEASE_LABEL}, ${release.date}): ISO ${isoFileName(release)} (${formatSize(release.iso.size)}), SHA-512 ${release.iso.sha512}, notes ${release.notes}`
 		}),

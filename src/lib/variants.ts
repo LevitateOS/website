@@ -179,9 +179,9 @@ const allVariants: Variant[] = [
 			"Userland built from Alpine Linux APK packages",
 		],
 		tradeoffs: [
-			`The image is ${CONTAINER.size.replace(/^A/, "a")}. Recipe downloads its ${CONTAINER.compilerSize} compiler image when a recipe needs it`,
+			`The image is ${CONTAINER.size}. It leaves out Recipe's ${CONTAINER.compilerSize} compiler image, so recipes that build from source do not work in it yet`,
 			"Upstream glibc-only binaries do not run natively",
-			"We have not run it under Docker or Podman, and Recipe's builds are untested in a container",
+			"Run under Podman 6.1.4; we have not tried Docker or Railway",
 			"Not published: no registry has it, so today you build it yourself",
 		],
 	},

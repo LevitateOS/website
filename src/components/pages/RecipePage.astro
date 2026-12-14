@@ -108,7 +108,7 @@ const grantPoints = [
 ]
 
 const ginuxLimits = [
-	...(container ? ["We have not tested Ginux inside a container. Until we have, treat building and installing with Recipe in AcornOCI as untested."] : []),
+	...(container ? ["In AcornOCI, Recipe installs ready-made programs. Recipes that build from source, which run inside Ginux, do not work in the container yet: Recipe refuses them."] : []),
 	"Ginux is not a virtual machine. As its own README states, the host kernel remains trusted and Ginux is a narrow research project.",
 	"Recipes that cannot launch external programs run on the host under Recipe's own path, network, and syscall confinement rather than inside Ginux.",
 	"A network grant is a TCP port, not a host: an entry such as github.com:443 opens port 443 to every address, with no cap on connections or bytes, and does not separate services behind the same port. Recipe's own downloads, which fetch and hash-check the declared sources, do reach only the declared hosts at their pinned addresses.",
@@ -182,7 +182,7 @@ const beforePoints = [
 					<a class="button button--large" href={docLink("recipe-format", distro)}>Read the recipe format</a>
 					{release && <a class="text-action text-action--large" href="#get">Install on another Linux</a>}
 				</div>
-				<p class="hero-note">{container ? `In the ${osName} image from the start. We have not tested its builds inside a container yet.` : `Preinstalled on ${SYSTEM_NAMES}, and packaged as recipe-pm for other x86_64 Linux hosts.`}</p>
+				<p class="hero-note">{container ? `In the ${osName} image from the start. It installs ready-made programs; recipes that build from source do not work there yet.` : `Preinstalled on ${SYSTEM_NAMES}, and packaged as recipe-pm for other x86_64 Linux hosts.`}</p>
 			</div>
 		</PhotoHero>
 
