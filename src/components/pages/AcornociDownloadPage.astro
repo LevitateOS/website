@@ -28,7 +28,7 @@ const edition = editionOf(distro)
 >
 	<Header distro={distro} />
 	<main id="main" class="download">
-		<PageHero src={`/photos/${distro}/download-hero.webp`} title={[osName, "is coming soon."]} lead="There's no ready-made image yet. You can build it from the source and run it in Podman today.">
+		<PageHero src={`/photos/${distro}/download-hero.webp`} position="0%" shift={8} title={[osName, "is coming soon."]} lead="There's no ready-made image yet. You can build it from the source and run it in Podman today.">
 			<div class="actions">
 				<a class="button button--large" href="#build">Build it yourself</a>
 				<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>

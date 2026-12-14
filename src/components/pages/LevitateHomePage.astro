@@ -35,7 +35,7 @@ const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/
 ---
 
 <HomeLayout distro={distro} badge schema={websiteSchema}>
-	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} shift={12} title={hero.title} lead={hero.lead}>
+	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={24} title={hero.title} lead={hero.lead}>
 		<HeroActions distro={distro} other={{ label: "See how a change works", href: "#change" }} />
 	</PageHero>
 

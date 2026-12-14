@@ -18,8 +18,8 @@ interface Props {
 const { src, width = 1920, height = 1088, position = "72% 50%", labelledby, shift = 0 } = Astro.props
 ---
 
-<section class:list={["photo-hero", { "photo-hero--shifted": shift > 0 }]} aria-labelledby={labelledby}>
-	<img src={src} width={width} height={height} alt="" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${position}; --shift: ${shift}`} />
+<section class:list={["photo-hero", { "photo-hero--shifted": shift > 0 }]} aria-labelledby={labelledby} style={`--shift: ${shift}`}>
+	<img src={src} width={width} height={height} alt="" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${position}`} />
 	<div class="photo-hero__scrim" aria-hidden="true"></div>
 	<div class="photo-hero__fade" aria-hidden="true"></div>
 	<div class="photo-hero__inner">
@@ -69,11 +69,20 @@ const { src, width = 1920, height = 1088, position = "72% 50%", labelledby, shif
 		margin: 0 auto;
 		padding: 116px var(--fn-page-padding) 110px;
 	}
+	/* A shifted photograph is as wide as the room right of the shift, and the section is about as tall as the
+	   photograph at that width (never taller than the usual minimum). Where the text needs more height, the
+	   photograph fills it and is cropped on the side away from its position. */
 	@media (min-width: 1024px) {
+		.photo-hero--shifted {
+			min-height: clamp(480px, calc((100vw - var(--shift) * 1vw) * 1088 / 1920), var(--fn-hero-min));
+		}
 		.photo-hero--shifted > img {
 			inset: 0 0 0 auto;
 			width: calc(100% - var(--shift) * 1%);
 			mask-image: linear-gradient(90deg, transparent 0, #000 28%);
+		}
+		.photo-hero--shifted .photo-hero__inner {
+			padding-block: 64px 112px;
 		}
 	}
 	@media (max-width: 760px) {

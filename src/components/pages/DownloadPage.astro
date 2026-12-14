@@ -30,6 +30,8 @@ const release = releaseOf(distro)
 const notes = release ? notesFor(osKey(distro), release.version) : undefined
 const notesHref = release ? notesPath(osKey(distro), release.version) : ""
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
+// Where each system's photograph sits, so its subject is right of the headline: [shift, position].
+const heroFit: Record<DistroId, [number, string]> = { levitate: [16, "0%"], ember: [0, "40%"], acorn: [4, "75%"] }
 const memory = memoryOf(distro)
 
 /** What the installer downloads on top of the ISO: the release's signed parts. */
@@ -84,7 +86,7 @@ const description = release
 	<main id="main" class="download">
 		<div id={distro}>
 			{release ? (
-				<PageHero src={photo("download-hero")} title={["Try", `${osName} ${release.version}`]} lead={`A ${previewOf(release)}, released on ${longDate(release.date)}. Put it on a spare computer or in a virtual machine.`}>
+				<PageHero src={photo("download-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Try", `${osName} ${release.version}`]} lead={`A ${previewOf(release)}, released on ${longDate(release.date)}. Put it on a spare computer or in a virtual machine.`}>
 					<div class="actions">
 						<a class="button button--large" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download the ISO <span class="button__size">({formatSize(release.iso.size)})</span></a>
 						<a class="text-action text-action--large" href={notesHref} data-event="release_notes_click" data-event-group={distro}>Release notes</a>
@@ -92,7 +94,7 @@ const description = release
 					</div>
 				</PageHero>
 			) : (
-				<PageHero src={photo("download-hero")} title={[osName, "is coming soon."]} lead="There's no release to download yet. If you can't wait, you can build it from the source.">
+				<PageHero src={photo("download-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={[osName, "is coming soon."]} lead="There's no release to download yet. If you can't wait, you can build it from the source.">
 					<div class="actions">
 						<a class="button button--large" href={docLink("getting-started", distro)}>Build it yourself</a>
 						<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">Follow the project on GitHub</a>

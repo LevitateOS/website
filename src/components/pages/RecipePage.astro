@@ -28,8 +28,8 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
-// How far right each system's photograph starts, so its subject sits right of the headline.
-const photoShift: Partial<Record<SystemId, number>> = { levitate: 14, acorn: 30 }
+// Where each system's photograph sits, so its subject is right of the headline: [shift, position].
+const heroFit: Record<SystemId, [number, string]> = { levitate: [12, "0%"], ember: [22, "0%"], acornoci: [26, "0%"], acorn: [24, "0%"] }
 const wallDocs = `${docLink("how-recipe-keeps-a-build-contained", distro)}#what-the-wall-does-and-doesnt-do`
 
 // ripgrep as the specification shows it (tools/recipe/docs/recipe-format.md, 9.1), without ABOUT,
@@ -111,7 +111,7 @@ const installFormats = [
 >
 	<Header distro={distro} />
 	<main id="main" class="recipe">
-		<PageHero src={photo("recipe-hero")} position="70% 55%" shift={photoShift[distro]} title={["Not packaged?", "Your agent can fix that."]} lead="Recipe is a package manager for you and your coding agent. Name the program you want. Your agent writes a short recipe, you read it, and Recipe builds and installs it.">
+		<PageHero src={photo("recipe-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Not packaged?", "Your agent can fix that."]} lead="Recipe is a package manager for you and your coding agent. Name the program you want. Your agent writes a short recipe, you read it, and Recipe builds and installs it.">
 			<div class="actions">
 				{release && <a class="button button--large" href="#get">Get Recipe for your Linux</a>}
 				<a class="text-action text-action--large" href={docLink("recipe-format", distro)}>Read the docs</a>

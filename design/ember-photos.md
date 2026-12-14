@@ -1,34 +1,26 @@
-# EmberOS photographs
+# EmberOS photographs, second set
 
 Prompts for `bun scripts/photos.ts ember`. Each `##` heading is the file name
 (`public/photos/ember/<name>.webp`); the text under it is the subject. The text
-under `## style` is put in front of every subject. EmberOS is fire kept safely,
-unattended, burning steadily.
+under `## style` is put in front of every subject. The photographs show the server where it really stands, in daylight, with satin red as the accent.
+Displays are left blank in the photograph; a real screenshot is set into them afterwards.
 
 ## style
 
-Fine-art landscape photograph, medium format film, natural low light just after sunset, deep satin red and charcoal palette, subtle grain, quiet and still, one clear subject placed in the right half, the left third dark and empty for lettering, no people, no text, no logos, no smoke clouds, no flames larger than the subject.
+Natural editorial photograph, 35mm lens, real lived-in place, believable and unstaged, bright soft daylight from a window on the right, light plaster and pale wood with satin red accents, clearly a daytime picture and not dark, subtle film grain, sharp subject and soft background. The subject sits entirely in the right half of the frame. The left 45 percent is calm, darker and free of objects, so that light lettering can go over it. No people, no text, no letters, no logos, no brand marks, no watermarks.
 
 ## home-hero
 
-A small brick kiln standing alone in a dark ploughed field at dusk, its arched iron door closed, a steady red glow through the door's slits and one thin line of warm light on the furrows.
-
-## home-band
-
-Two identical brick kilns side by side on a low ridge, the left one sealed shut and glowing steadily through its vents, the right one with its door open, dark and cold, an unlit stack of wood inside.
+Close still life, nobody in the room. A small quiet home server, a plain matte dark box about the size of a thick book, large in the frame, about 30 percent of the frame wide, with one small round red status light glowing on its front, on a pale wooden wall shelf at eye level, one red network cable running neatly down the wall from it, a small green plant and two red cloth-bound books beside it. Behind it one continuous plain plaster wall in a muted dusty red, in soft shade towards the left of the frame, with no edge, door or corner in it.
 
 ## download-hero
 
-A row of five identical lidded clay fire pots with pierced holes, each carrying live embers, standing evenly spaced along a long low wooden jetty over still dark water. The jetty enters from the right edge and ends just right of the centre of the frame; the nearest and largest pot stands at that end, its centre at 54 percent of the width and half way down the frame, about a tenth of the frame wide, and the others follow it to the right, smaller with distance. Each pot's red light is reflected in the water below it. The left 45 percent is only dark water and dark sky.
-
-## quiet
-
-Macro of one ember resting in pale grey ash, its surface cracked into glowing red lines, everything else in shadow.
+Close still life. A small quiet home server, a plain matte dark box about the size of a thick book, large in the frame, standing on a pale ash wood table, a small plain red USB stick plugged into its front, a neatly coiled red network cable next to it, a muted dusty red plaster wall behind it, continuous and plain.
 
 ## recipe-hero
 
-A blacksmith's bench at night beside a banked forge, hand tools hung in a neat row each with a small blank paper tag, red light from the coals on the iron.
+A plain dark laptop on a pale ash wood desk against a muted dusty red plaster wall, a small white mug and a red cloth-bound notebook beside it. A generic unbranded wide-screen 16:10 laptop with a dark lid frame. The camera is close: the laptop is large, its lid about 46 percent of the frame wide, its display the biggest and clearest thing in the picture. The laptop is open and its display faces the camera almost straight on, all four corners of the display visible and nothing in front of it. The display is switched on and shows only one flat, even, plain light grey from edge to edge, with nothing on it and no reflections.
 
-## recipe-band
+## quiet
 
-Aerial view of a valley at dusk with evenly spaced charcoal burners' mounds in rows, each with a small steady red glow at its base.
+A simple satin red wooden chair beside a small round pale wood side table with a white mug and one open book face down on it, in front of a light plaster wall with soft window light across it, bright and calm.
