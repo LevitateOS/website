@@ -4,6 +4,7 @@ import type { DistroId } from "./flavor"
 export type OgCard =
 	| "levitate"
 	| "acorn"
+	| "acorn-container"
 	| "ember"
 	| "recipe"
 	| "recipe-acorn"
@@ -20,6 +21,8 @@ export const OG_ALT: Record<OgCard, string> = {
 		"LevitateOS over a full-width dark green photograph: Let your agent build. Keep your system intact. Independent Linux with Recipe, Ginux build isolation, and two A/B roots.",
 	acorn:
 		"AcornOS over a full-width dark brown photograph: Minimal base, real walls. Independent musl, OpenRC, and busybox Linux with Recipe, Ginux build isolation, and two A/B roots.",
+	"acorn-container":
+		"AcornOS over a full-width dark brown photograph of an acorn cup: AcornOS, in a container. The base of AcornOS as an OCI image, with musl, busybox and Recipe.",
 	ember:
 		"EmberOS over a full-width dark red photograph: A server that boots quietly, locks fast, changes safely. Independent headless Linux built from Rocky Linux 10 packages, with Recipe and two A/B roots.",
 	recipe:

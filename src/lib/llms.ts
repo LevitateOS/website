@@ -17,7 +17,7 @@ function andList(items: string[]): string {
 function header(): string {
 	const userlands: Record<DistroId, string> = {
 		levitate: "signed Fedora 45 RPM packages",
-		acorn: "Alpine 3.24 APK packages",
+		acorn: "Alpine 3.25 APK packages",
 		ember: "signed Rocky Linux 10 RPM packages",
 	}
 	return [

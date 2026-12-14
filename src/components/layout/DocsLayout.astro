@@ -21,7 +21,7 @@ interface Props {
 const { title, currentSlug, distro = DEFAULT_DISTRO, description, schema = [] } = Astro.props
 const osName = distroName(distro)
 const pageDescription = description || `${title}: ${osName} documentation.`
-// A shared page reads the same in both flavours, so the AcornOS copy points at the LevitateOS one.
+// A shared page reads the same in every flavour, so the copies point at the LevitateOS one.
 const canonicalPath = isDistroPage(currentSlug) ? undefined : href(`/docs/${currentSlug}/`, "levitate")
 const dates = datesForDoc(currentSlug)
 const pageTitle = `${title} · ${osName} docs`
@@ -46,7 +46,7 @@ const pageTitle = `${title} · ${osName} docs`
 <style>
 	.docs-strip {
 		position: relative;
-		min-height: 180px;
+		min-height: 220px;
 		overflow: hidden;
 		background: var(--fn-photo-surface);
 	}

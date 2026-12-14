@@ -1,7 +1,7 @@
 ---
 import { toAnchor } from "../../lib/anchor"
 import { docsHref, docsNav, pagesOf } from "../../lib/docs"
-import { DEFAULT_DISTRO, type DistroId } from "../../lib/flavor"
+import { DEFAULT_DISTRO, FLAVORS, pageIn, type DistroId } from "../../lib/flavor"
 
 interface Props {
 	currentSlug: string
@@ -22,6 +22,14 @@ const MIN_SECTIONS_FOR_CONTENTS = 4
 {[false, true].map((compact) => {
 	const nav = (
 		<nav class="docs-nav" aria-label={compact ? "Documentation (compact)" : "Documentation"}>
+			<section class="docs-nav__systems">
+				<h2>Docs for</h2>
+				<ul>
+					{FLAVORS.map(({ id, osName }) => (
+						<li><a href={pageIn(Astro.url.pathname, distro, id)} aria-current={id === distro ? "true" : undefined}>{osName}</a></li>
+					))}
+				</ul>
+			</section>
 			{docsNav.map((section) => (
 				<section>
 					<h2>{section.title}</h2>

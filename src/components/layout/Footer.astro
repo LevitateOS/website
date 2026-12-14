@@ -1,28 +1,23 @@
 ---
 import { docLink } from "../../lib/docs"
 import { notesPath, osKey, releaseOf } from "../../lib/releases"
-import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "../../lib/flavor"
+import { EDITIONS } from "../../lib/editions"
+import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { variantOf } from "../../lib/variants"
 
 interface Props {
 	distro?: DistroId
-	badge?: "levitate" | "acorn" | "ember" | "recipe"
+	badge?: DistroId | "recipe"
 }
 
 const { distro = DEFAULT_DISTRO, badge } = Astro.props
 const osName = distroName(distro)
-const other = otherFlavor(distro)
 const release = releaseOf(distro)
-const tagline =
-	distro === "acorn"
-		? "Minimal base, real walls."
-		: distro === "ember"
-			? "Headless server, locked boots, unlocked changes."
-			: "Let your agent build. Keep your system intact."
 // shippibility directory badges; a page names the one it shows (the two home pages and /recipe/).
 // The image is a copy served from this site, so a visitor's browser makes no request to shippibility.com;
 // only the link goes there. The three badges share one image.
 const BADGE_IMAGE = "/brand/shippibility/badge-light.svg"
-const badges: Record<"levitate" | "acorn" | "ember" | "recipe", { href: string; src: string; alt: string }> = {
+const badges: Partial<Record<DistroId | "recipe", { href: string; src: string; alt: string }>> = {
 	levitate: {
 		href: "https://shippibility.com/levitateos?ref=badge&utm_source=badge&utm_medium=embed",
 		src: BADGE_IMAGE,
@@ -32,11 +27,6 @@ const badges: Record<"levitate" | "acorn" | "ember" | "recipe", { href: string; 
 		href: "https://shippibility.com/629fd7e4-e8fe-4e27-91e0-09147076b404?ref=badge&utm_source=badge&utm_medium=embed",
 		src: BADGE_IMAGE,
 		alt: "AcornOS on shippibility",
-	},
-	ember: {
-		href: "https://github.com/LevitateOS/EmberOS",
-		src: BADGE_IMAGE,
-		alt: "EmberOS on shippibility",
 	},
 	recipe: {
 		href: "https://shippibility.com/300f43a0-d0f4-4db5-ab72-caf931fcca1b?ref=badge&utm_source=badge&utm_medium=embed",
@@ -48,13 +38,19 @@ const shownBadge = badge ? badges[badge] : undefined
 
 const columns = [
 	{
-		title: "System",
+		title: "Systems",
+		links: [
+			...EDITIONS.map((edition) => ({ href: edition.path, label: edition.name })),
+			{ href: href("/systems/", distro), label: "Compare them" },
+		],
+	},
+	{
+		title: osName,
 		links: [
 			{ href: href("/download/", distro), label: "Download" },
-			{ href: release ? notesPath(osKey(distro), release.version) : href("/download/", distro), label: "Release notes" },
+			...(release ? [{ href: notesPath(osKey(distro), release.version), label: "Release notes" }] : []),
 			{ href: docLink("getting-started", distro), label: "Docs" },
 			{ href: "/blog", label: "Blog" },
-			{ href: href("/", other.id), label: other.osName },
 		],
 	},
 	{
@@ -81,7 +77,7 @@ const columns = [
 		<div class="foot-grid">
 			<div class="foot-brand">
 				<p class="foot-brand__name">{osName}</p>
-				<p>{tagline}</p>
+				<p>{variantOf(distro).tagline}</p>
 				{shownBadge && (
 					<a class="foot-badge" href={shownBadge.href} target="_blank" rel="noopener"><img src={shownBadge.src} alt={shownBadge.alt} width="220" height="54" /></a>
 				)}
@@ -164,10 +160,10 @@ const columns = [
 	.foot-grid {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 48px 64px;
+		gap: 48px 40px;
 	}
 	.foot-brand {
-		flex: 2 1 320px;
+		flex: 2 1 280px;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
@@ -196,7 +192,7 @@ const columns = [
 		height: auto;
 	}
 	.foot-grid nav {
-		flex: 1 1 160px;
+		flex: 1 1 140px;
 	}
 	.foot-grid h2 {
 		margin: 0 0 8px;

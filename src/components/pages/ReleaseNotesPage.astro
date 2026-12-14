@@ -4,14 +4,14 @@ import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import PhotoHero from "../PhotoHero.astro"
-import { href, distroName, otherFlavor, type DistroId } from "../../lib/flavor"
-import { addedAfterRelease, formatSize, inline, isoFileName, limitText, longDate, notesFor, notesPath, originalLimits, osKey, RELEASE_LABEL, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
+import { href, distroName, type DistroId } from "../../lib/flavor"
+import { addedAfterRelease, formatSize, inline, isoFileName, limitText, longDate, notesPath, originalLimits, RELEASE_LABEL, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
 import { ogCardOf } from "../../lib/og"
 import type { ReleaseNotes } from "../../releases/types"
 
 interface Props {
 	notes: ReleaseNotes
-	/** The flavour of the release's own OS; a page in the other flavour's path only repeats it. */
+	/** The flavour of the release's own OS. */
 	distro: DistroId
 	/** The same page under the AcornOS prefix points at the root one. */
 	canonicalPath?: string
@@ -53,17 +53,13 @@ const toc = [
 	{ id: "problems", title: "Reporting issues" },
 	{ id: "licenses", title: "Licenses and source" },
 ]
-const other = otherFlavor(distro)
-const switchPath = notesFor(osKey(other.id), notes.version)
-	? notesPath(osKey(other.id), notes.version)
-	: href("/download/", other.id)
 const datePublished = published?.date
 const dateModified = added[0]?.date ?? datePublished
 const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LABEL}): what the ISO includes, how it was tested, security fixes, SHA-512 verification, and current limits.`
 ---
 
 <BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} ogImage={ogCardOf("download", distro)} article={datePublished ? { headline: title, datePublished, dateModified: dateModified ?? datePublished } : undefined}>
-	<Header distro={distro} overlay switchPath={switchPath} />
+	<Header distro={distro} overlay />
 	<main id="main" class="notes">
 		<div class="notes-hero">
 			<PhotoHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" labelledby="notes-title">
@@ -136,7 +132,7 @@ const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LAB
 		min-height: 560px;
 	}
 	.notes-hero :global(.photo-hero__inner) {
-		padding-block: 180px 56px;
+		padding-block: 212px 56px;
 	}
 	@media (max-width: 760px) {
 		.notes-hero :global(.photo-hero) {

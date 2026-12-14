@@ -1,16 +1,17 @@
 ---
+// Two rows on every page: the systems bar, which lists every system and its forms as plain links, and
+// the system's own name with the main navigation.
 import { docLink } from "../../lib/docs"
-import { DEFAULT_DISTRO, distroName, href, otherFlavor, siblingHref, unprefixed, type DistroId } from "../../lib/flavor"
+import { editionAt, editionsOf } from "../../lib/editions"
+import { DEFAULT_DISTRO, distroName, FLAVORS, href, pageIn, unprefixed, type DistroId } from "../../lib/flavor"
 
 interface Props {
 	distro?: DistroId
 	/** Sit transparent over a photo hero that starts at the top of the page (the home page). */
 	overlay?: boolean
-	/** Where the switch leads, when this page has no twin in the other flavour (the 404 page). */
-	switchPath?: string
 }
 
-const { distro = DEFAULT_DISTRO, overlay = false, switchPath } = Astro.props
+const { distro = DEFAULT_DISTRO, overlay = false } = Astro.props
 const path = unprefixed(Astro.url.pathname, distro)
 
 function normalize(input: string): string {
@@ -19,49 +20,98 @@ function normalize(input: string): string {
 }
 
 /** The page a nav item stands for, matched by its section where it has one. */
-function isCurrent(item: { path: string; match?: string }): boolean {
+function isCurrent(item: { path?: string; match?: string }): boolean {
+	const target = item.match ?? item.path
+	if (!target) return false
 	const current = normalize(path)
-	const target = normalize(item.match ?? item.path)
-	if (target === "/") return current === "/"
-	return current === target || current.startsWith(`${target}/`)
+	return current === normalize(target) || current.startsWith(`${normalize(target)}/`)
 }
 
 // `path` is the LevitateOS (unprefixed) URL, used to tell which page is open.
+const compare = { path: "/systems/", href: href("/systems/", distro), label: "Compare" }
 const navItems = [
 	{ path: "/recipe/", href: href("/recipe/", distro), label: "Recipe" },
 	{ path: "/download/", href: href("/download/", distro), label: "Download" },
 	{ path: docLink("getting-started", "levitate"), href: docLink("getting-started", distro), label: "Docs", match: "/docs" },
-	{ path: undefined, href: "https://github.com/LevitateOS/LevitateOS", label: "Source" },
+	{ href: "https://github.com/LevitateOS/LevitateOS", label: "Source" },
 ]
 
-function current(item: (typeof navItems)[number]): boolean {
-	if (!item.path) return false
-	return isCurrent({ path: item.path, match: item.match })
-}
-
-const switchHref = switchPath ?? siblingHref(Astro.url.pathname, distro)
-const other = otherFlavor(distro)
+// Each system links to this page as it is in that system; a system with more than one form also links
+// its forms, the first one to the same page and the others to their own.
+const here = editionAt(Astro.url.pathname, distro)
+const systems = FLAVORS.map(({ id, osName }) => {
+	const current = id === distro
+	const twin = pageIn(Astro.url.pathname, distro, id)
+	const onPage = current && twin === Astro.url.pathname
+	const forms = editionsOf(id).map((edition, index) => ({
+		label: edition.formLabel,
+		href: index === 0 ? twin : edition.path,
+		current: current && edition.id === here.id,
+	}))
+	return { id, name: osName, href: twin, current, page: onPage, forms }
+})
 const osName = distroName(distro)
-const mark = distro
+
+/** Each system's mark: a filled shape, and a rounded stroke under it where it has one. */
+const marks: Record<DistroId, { fill: string; stroke?: string }> = {
+	levitate: {
+		fill: "M3.1 13.4C3.8 7.4 8.4 4.6 14.6 4.6c2.8 0 4.6-.7 6.8-2.2-.2 6.2-3.5 11.1-8.4 12.4-2.5.7-4.9.3-6.5-.8 1.9-2.5 4.2-4.2 7.4-5.7-4.1.9-7 2.7-9.3 5.4-.6.7-1.6.7-1.5-.3Z",
+		stroke: "M4.1 20.5c4.8-2.5 10.9-2.5 15.7-.2",
+	},
+	acorn: {
+		fill: "M8.725 5.657 C7.308 3.983 7.814 1.757 9.984 1.343 L10.865 2.963 C9.712 3.294 9.644 4.145 10.551 5.133 C14.492 4.003 18.051 5.167 19.73 8.119 C20.17 8.929 19.223 9.617 18.221 10.112 C19.626 14.287 18.654 18.518 15.498 21.296 C15.127 21.818 14.523 21.888 13.96 21.737 C9.688 21.714 6.553 18.763 5.725 14.424 C4.461 14.37 3.362 14.165 3.196 12.86 C2.863 9.522 5.196 6.773 8.725 5.657 Z M5.846 11.58 C9.72 12.03 13.785 10.968 16.777 9.07 C15.256 12.107 10.367 13.925 5.846 11.58 Z M8.253 15.259 C8.64 18.061 10.593 19.79 12.928 19.952 C11.347 18.429 10.287 16.548 10.066 15.051 C9.517 15.313 8.913 15.382 8.253 15.259 Z",
+	},
+	ember: {
+		fill: "M12 2.4C15.2 5.9 18.2 8.9 18.2 12.9C18.2 16.4 15.5 18.6 12 18.6C8.5 18.6 5.8 16.4 5.8 12.9C5.8 10.2 7.3 8.1 9.1 6.4C9.1 8.1 9.9 9.2 10.9 9.7C10.4 7.3 10.8 4.7 12 2.4ZM12 10.8C13.5 12.3 14.3 13.5 14.3 14.8C14.3 16.1 13.3 17 12 17C10.7 17 9.7 16.1 9.7 14.8C9.7 13.5 10.5 12.3 12 10.8Z",
+		stroke: "M5.2 21.1H18.8",
+	},
+}
+const mark = marks[distro]
 ---
 
 <header class:list={["site-head", { "site-head--overlay": overlay }]}>
+	<div class="systems">
+		<nav class="systems__row" aria-label="Systems">
+			<ul class="systems__list">
+				{systems.map((system) => (
+					<li class:list={["system", { "system--current": system.current, "system--forms": system.forms.length > 1 }]}>
+						{system.forms.length > 1 ? (
+							<>
+								<a class="system__name" href={system.href} aria-current={system.page ? "page" : system.current ? "true" : undefined}>{system.name}</a>
+								<span class="system__forms">
+									{system.forms.map((form, index) => (
+										<>
+											{index > 0 && <span class="system__dot" aria-hidden="true">·</span>}
+											<a class:list={["system__form", { "system__form--current": form.current }]} href={form.href} aria-label={`${system.name} ${form.label.toLowerCase()}`} aria-current={form.current ? (form.href === Astro.url.pathname ? "page" : "true") : undefined}>{form.label}</a>
+										</>
+									))}
+								</span>
+							</>
+						) : (
+							<a class="system__only" href={system.href} aria-current={system.page ? "page" : system.current ? "true" : undefined}>
+								<span class="system__name">{system.name}</span>
+								<span class:list={["system__form", { "system__form--current": system.current }]}>{system.forms[0]!.label}</span>
+							</a>
+						)}
+					</li>
+				))}
+			</ul>
+			<a class="systems__compare" href={compare.href} aria-label="Compare the systems" aria-current={isCurrent(compare) ? "page" : undefined}>{compare.label}</a>
+		</nav>
+	</div>
 	<div class="site-head__row">
 		<a class="brand" href={href("/", distro)} aria-label={`${osName} home`}>
-			{mark === "ember" ? (
-				<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4C15.2 5.9 18.2 8.9 18.2 12.9C18.2 16.4 15.5 18.6 12 18.6C8.5 18.6 5.8 16.4 5.8 12.9C5.8 10.2 7.3 8.1 9.1 6.4C9.1 8.1 9.9 9.2 10.9 9.7C10.4 7.3 10.8 4.7 12 2.4ZM12 10.8C13.5 12.3 14.3 13.5 14.3 14.8C14.3 16.1 13.3 17 12 17C10.7 17 9.7 16.1 9.7 14.8C9.7 13.5 10.5 12.3 12 10.8Z" fill="currentColor" fill-rule="evenodd" /><path d="M5.2 21.1H18.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>
-			) : mark === "levitate" ? (
-				<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 13.4C3.8 7.4 8.4 4.6 14.6 4.6c2.8 0 4.6-.7 6.8-2.2-.2 6.2-3.5 11.1-8.4 12.4-2.5.7-4.9.3-6.5-.8 1.9-2.5 4.2-4.2 7.4-5.7-4.1.9-7 2.7-9.3 5.4-.6.7-1.6.7-1.5-.3Z" fill="currentColor" /><path d="M4.1 20.5c4.8-2.5 10.9-2.5 15.7-.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>
-			) : (
-				<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.725 5.657 C7.308 3.983 7.814 1.757 9.984 1.343 L10.865 2.963 C9.712 3.294 9.644 4.145 10.551 5.133 C14.492 4.003 18.051 5.167 19.73 8.119 C20.17 8.929 19.223 9.617 18.221 10.112 C19.626 14.287 18.654 18.518 15.498 21.296 C15.127 21.818 14.523 21.888 13.96 21.737 C9.688 21.714 6.553 18.763 5.725 14.424 C4.461 14.37 3.362 14.165 3.196 12.86 C2.863 9.522 5.196 6.773 8.725 5.657 Z M5.846 11.58 C9.72 12.03 13.785 10.968 16.777 9.07 C15.256 12.107 10.367 13.925 5.846 11.58 Z M8.253 15.259 C8.64 18.061 10.593 19.79 12.928 19.952 C11.347 18.429 10.287 16.548 10.066 15.051 C9.517 15.313 8.913 15.382 8.253 15.259 Z" fill="currentColor" fill-rule="evenodd" /></svg>
-			)}
-			<span>{osName}</span>
+			<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+				<path d={mark.fill} fill="currentColor" fill-rule="evenodd" />
+				{mark.stroke && <path d={mark.stroke} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />}
+			</svg>
+			<span class="brand__name">{osName}</span>
 		</a>
 		<nav class="site-nav" aria-label="Main">
 			{navItems.map((item) => (
-				<a class="site-nav__link" href={item.href} aria-current={current(item) ? "page" : undefined}>{item.label}</a>
+				<a class="site-nav__link" href={item.href} aria-current={isCurrent(item) ? "page" : undefined}>{item.label}</a>
 			))}
-			<a class="site-nav__switch" href={switchHref} aria-label={`Switch to ${other.osName}`}>{other.osName}</a>
+			<a class="site-nav__link site-nav__compare" href={compare.href} aria-current={isCurrent(compare) ? "page" : undefined}>{compare.label}</a>
 		</nav>
 	</div>
 </header>
@@ -96,7 +146,7 @@ const mark = distro
 		gap: var(--fn-space-2) var(--fn-space-6);
 		max-width: var(--fn-page-max);
 		margin: 0 auto;
-		padding: 18px var(--fn-page-padding);
+		padding: 14px var(--fn-page-padding);
 	}
 	.brand {
 		display: inline-flex;
@@ -137,41 +187,165 @@ const mark = distro
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
 	}
-	.site-nav__switch {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		min-height: 40px;
-		padding: 0 14px;
-		border: var(--fn-rule-width) solid var(--h-rule);
-		border-radius: var(--fn-radius-control);
-		color: var(--h-text);
+	/* Wide screens have Compare in the systems bar. */
+	.site-nav__compare {
+		display: none;
+	}
+
+	/* ---------- The systems bar ---------- */
+	.systems {
+		border-bottom: var(--fn-rule-width) solid var(--h-rule);
+	}
+	.systems__row {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--fn-space-5);
+		max-width: var(--fn-page-max);
+		margin: 0 auto;
+		padding: 0 var(--fn-page-padding);
 		font-size: var(--fn-text-small);
-		font-weight: 500;
+		line-height: 1.3;
+	}
+	.systems__list {
+		display: flex;
+		gap: 0 36px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.systems a {
+		color: inherit;
 		text-decoration: none;
 	}
-	.site-nav__switch::after {
+	.system {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 0 8px;
+	}
+	.system a,
+	.systems__compare {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--fn-control-min);
+	}
+	.system__only {
+		gap: 8px;
+	}
+	.system__name {
+		color: var(--h-text);
+		font-weight: 500;
+	}
+	.system__forms {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.systems .system__form,
+	.system__dot,
+	.systems .systems__compare {
+		color: var(--h-text2);
+	}
+	.systems .system__form--current {
+		color: var(--h-accent);
+	}
+	/* The current system's line lies on the bar's own rule. */
+	.system--current::after {
 		content: "";
-		width: 0.9em;
-		height: 0.9em;
-		background: currentColor;
-		-webkit-mask: var(--fn-arrow) center / contain no-repeat;
-		mask: var(--fn-arrow) center / contain no-repeat;
+		position: absolute;
+		inset: auto 0 calc(-1 * var(--fn-rule-width));
+		height: 2px;
+		background: var(--h-accent);
+		pointer-events: none;
 	}
-	.site-nav__switch:hover {
-		border-color: var(--h-text);
+	.system a:hover .system__name,
+	.systems a.system__name:hover,
+	.systems a.system__form:hover,
+	.systems .systems__compare:hover,
+	.systems .systems__compare[aria-current="page"] {
+		color: var(--h-text);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 5px;
 	}
+
+	/* Narrow: each system is a column, its name over its forms; the name of the system is in the bar,
+	   so the row below keeps only its mark beside the navigation. */
 	@media (max-width: 640px) {
+		.systems__row {
+			display: block;
+		}
+		.systems__list {
+			gap: 0 12px;
+			justify-content: space-between;
+		}
+		.system {
+			flex: 1 1 auto;
+		}
+		.system,
+		.system__only {
+			flex-direction: column;
+			align-items: flex-start;
+			justify-content: center;
+			gap: 1px;
+		}
+		.system .system__only {
+			width: 100%;
+			min-height: 54px;
+		}
+		.system--forms a {
+			min-height: 0;
+		}
+		.systems .system__form,
+		.system__dot {
+			font-size: 12.5px;
+		}
+		.system__forms {
+			gap: 5px;
+		}
+		/* The name's touch area covers the column, the second form's the right part of it. */
+		.system--forms .system__name::before,
+		.system--forms .system__form:last-child::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+		}
+		.system--forms .system__form:last-child::before {
+			left: 66px;
+		}
+		.systems__compare {
+			display: none;
+		}
 		.site-head__row {
-			gap: 0 var(--fn-space-4);
+			flex-wrap: nowrap;
+			gap: 14px;
+			padding-block: 4px;
+		}
+		.brand__name {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 		.site-nav {
-			margin-left: 0;
-			width: 100%;
-			gap: 0 18px;
+			flex: 1;
+			flex-wrap: nowrap;
+			justify-content: space-between;
+			gap: 0 8px;
+			margin-left: 6px;
 		}
-		.site-nav__switch {
-			margin-left: auto;
+		.site-nav__link {
+			font-size: var(--fn-text-small);
+		}
+		.site-nav__compare {
+			display: inline-flex;
+		}
+	}
+	@media (max-width: 350px) {
+		.site-nav__compare {
+			display: none;
 		}
 	}
 </style>

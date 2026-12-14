@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import { docLink } from "../../lib/docs"
-import { DEFAULT_DISTRO, distroName, href, otherFlavor, type DistroId } from "../../lib/flavor"
+import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
 
 interface Props {
 	distro?: DistroId
@@ -17,7 +17,7 @@ const osName = distroName(distro)
 	<div class="lost">
 		<img src={`/photos/${distro}/quiet.webp`} width="1920" height="1088" alt="" loading="eager" decoding="async" />
 		<div class="lost__scrim" aria-hidden="true"></div>
-		<Header distro={distro} overlay switchPath={href("/", otherFlavor(distro).id)} />
+		<Header distro={distro} overlay />
 		<main id="main" class="lost__main">
 			<div class="lost__copy">
 				<p class="code">404</p>
@@ -67,7 +67,7 @@ const osName = distroName(distro)
 		content: "";
 		position: absolute;
 		inset: 0 0 auto;
-		height: 180px;
+		height: 220px;
 		z-index: 1;
 		background: linear-gradient(180deg, var(--fn-photo-scrim-soft) 0%, transparent 100%);
 		pointer-events: none;
@@ -81,7 +81,7 @@ const osName = distroName(distro)
 		width: 100%;
 		max-width: var(--fn-page-max);
 		margin: 0 auto;
-		padding: 160px var(--fn-page-padding) 96px;
+		padding: 190px var(--fn-page-padding) 96px;
 		box-sizing: border-box;
 	}
 	.lost__copy {

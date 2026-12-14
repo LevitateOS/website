@@ -16,15 +16,21 @@ export interface Variant {
 	lockup: { light: string; dark: string; width: number }
 	/** The mark alone, for the header switch on compact widths and the hero. */
 	mark: { light: string; dark: string }
-	/** The homepage's meta tags. */
+	/** One line under the name, in the footer. */
+	tagline: string
+	/** The homepage's meta tags; the title is also the default of a page that names none. */
 	meta: { title: string; description: string }
 	/** The homepage's opening: the headline in two spans (the second ends in an emphasised phrase) and the deck. */
 	hero: { title: { first: string; second: string; emphasis: string }; deck: string }
+	/** What the system looks like to the person who runs it: its desktop, or a server's web console. */
 	desktopStory: { title: string; text: string }
+	/** Who supplies the packages its userland is built from. */
+	supplier: { name: string; href: string; packages: string; thanks: string }
 	role: string
 	description: string
 	stack: string
 	base: string
+	libc: string
 	init: string
 	admin: string
 	desktop: string
@@ -33,7 +39,6 @@ export interface Variant {
 	statusLabel: string
 	release: string
 	architectures: string
-	format: string
 	strengths: string[]
 	tradeoffs: string[]
 }
@@ -46,6 +51,7 @@ const stack = (id: Variant["id"], userland: string) => {
 const derived = (id: Variant["id"]) => {
 	const d = distro(id)
 	return {
+		libc: d.profile.libc,
 		init: INIT_NAME[d.profile.init],
 		admin: d.profile.privilege,
 		desktop: desktopOn(d.profile.desktop),
@@ -67,6 +73,7 @@ const allVariants: Variant[] = [
 		name: "LevitateOS",
 		lockup: { light: "/brand/levitate-lockup-ink.svg", dark: "/brand/levitate-lockup-paper.svg", width: 213.026 },
 		mark: { light: "/brand/levitate-ink.svg", dark: "/brand/levitate-paper.svg" },
+		tagline: "Let your agent build. Keep your system intact.",
 		meta: {
 			title: "LevitateOS, let your agent build and keep your system intact",
 			description:
@@ -80,6 +87,12 @@ const allVariants: Variant[] = [
 			title: "A standard KDE Plasma desktop that is not burned into the image.",
 			text: "KDE Plasma, Firefox, audio, networking, printing, and fonts are installed as Recipe packages rather than baked permanently into the base image. The minimal base only needs enough to boot and run Recipe and Recab. If you or your agent want to strip out the desktop, swap it for another session, or replace individual pieces, Recipe tracks every receipt cleanly.",
 		},
+		supplier: {
+			name: "Fedora",
+			href: "https://fedoraproject.org",
+			packages: "signed Fedora 45 RPM packages",
+			thanks: "For the signed, maintained RPM packages that supply the LevitateOS userland.",
+		},
 		role: "Broad Linux compatibility on glibc, systemd, GNU tools, and KDE Plasma, with a userland built from signed Fedora 45 RPM packages.",
 		description:
 			"An independent x86_64 Linux system pairing glibc, systemd, GNU tools, and KDE Plasma. Its userland is built from signed Fedora 45 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick LevitateOS when you want broad binary compatibility across upstream Linux software.",
@@ -88,7 +101,6 @@ const allVariants: Variant[] = [
 		...derived("levitate"),
 		...releaseStatus("levitate"),
 		architectures: "x86_64",
-		format: "Live UEFI ISO",
 		strengths: [
 			"glibc userland that runs most upstream Linux binaries; 32-bit libraries are an optional Recipe package, written and not yet run",
 			"Userland built from signed Fedora 45 RPM packages",
@@ -102,10 +114,11 @@ const allVariants: Variant[] = [
 		name: "AcornOS",
 		lockup: { light: "/brand/acorn-lockup-ink.svg", dark: "/brand/acorn-lockup-paper.svg", width: 180.947 },
 		mark: { light: "/brand/acorn-ink.svg", dark: "/brand/acorn-paper.svg" },
+		tagline: "Minimal base, real walls.",
 		meta: {
 			title: "AcornOS, minimal base with real walls",
 			description:
-				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine 3.24 packages, with Recipe, Ginux isolation, and A/B roots.",
+				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine 3.25 packages, with Recipe, Ginux isolation, and A/B roots.",
 		},
 		hero: {
 			title: { first: "Minimal base,", second: "real", emphasis: "walls." },
@@ -115,7 +128,13 @@ const allVariants: Variant[] = [
 			title: "LXQt over musl, OpenRC, and busybox, removable like any other package.",
 			text: "AcornOS keeps the base image minimal: kernel, OpenRC, busybox, Recipe, and Recab. LXQt, Firefox, audio, networking, and fonts are installed through Recipe with full receipts. You keep a small memory and disk footprint, and you or your agent can replace the desktop or drop to a bare text login without fighting baked-in image layers.",
 		},
-		role: "A lean system on musl, OpenRC, busybox, and LXQt, with a userland built from Alpine 3.24 APK packages.",
+		supplier: {
+			name: "Alpine Linux",
+			href: "https://alpinelinux.org",
+			packages: "Alpine 3.25 APK packages",
+			thanks: "For the signed APK packages, musl, and busybox that supply the AcornOS userland.",
+		},
+		role: "A lean system on musl, OpenRC, busybox, and LXQt, with a userland built from Alpine 3.25 APK packages.",
 		description:
 			"An independent x86_64 Linux system pairing musl, OpenRC, busybox, and LXQt. Its userland is built from Alpine Linux 3.24 APK packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick AcornOS if you prefer a smaller, simpler userland and do not depend on glibc-only binaries.",
 		stack: stack("acorn", "busybox"),
@@ -123,12 +142,11 @@ const allVariants: Variant[] = [
 		...derived("acorn"),
 		...releaseStatus("acorn"),
 		architectures: "x86_64",
-		format: "Live UEFI ISO",
 		strengths: [
 			"Fast boot and low idle memory under musl and OpenRC",
 			"Small rootfs footprint on disk",
 			"Simple, readable OpenRC init scripts",
-			"Userland built from Alpine 3.24 APK packages",
+			"Userland built from Alpine 3.25 APK packages",
 		],
 		tradeoffs: [
 			"Upstream glibc-only binaries (such as Steam) do not run natively",
@@ -141,6 +159,7 @@ const allVariants: Variant[] = [
 		name: "EmberOS",
 		lockup: { light: "/brand/ember-lockup-ink.svg", dark: "/brand/ember-lockup-paper.svg", width: 176 },
 		mark: { light: "/brand/ember-ink.svg", dark: "/brand/ember-paper.svg" },
+		tagline: "Headless server, locked boots, unlocked changes.",
 		meta: {
 			title: "EmberOS, a headless server with locked boots and unlocked changes",
 			description:
@@ -151,8 +170,14 @@ const allVariants: Variant[] = [
 			deck: "No desktop, no login screen, no graphical apps: EmberOS boots to a text login and is administered over SSH. Its userland is built from signed Rocky Linux 10 packages (a parts supplier, nothing more), software comes through Recipe with receipts, and system changes land in the unlocked other root while the booted root stays locked.",
 		},
 		desktopStory: {
-			title: "No desktop to remove: the server groups are Recipe packages.",
-			text: "Networking (NetworkManager), the firewall, the manuals and the filesystem tools are installed through Recipe with full receipts, like the desktop groups on the other variants. Remove any of them and Recipe uninstalls it cleanly; add command-line tools from the same catalog. The base image carries only what boots the machine and runs Recipe and Recab.",
+			title: "Run it over SSH, or from a browser.",
+			text: "The base image carries recweb, a web console with pages for Recipe, the two roots, updates, services, logs, disks, the network and the firewall, and a terminal. It starts with the first connection to port 9090 and stops again when nobody uses it. Open that port in the firewall when you want to reach it from another computer. Everything it shows is also a command, so SSH and the shell are enough on their own.",
+		},
+		supplier: {
+			name: "Rocky Linux",
+			href: "https://rockylinux.org",
+			packages: "signed Rocky Linux 10 RPM packages",
+			thanks: "For the signed RPM packages that supply the EmberOS userland.",
 		},
 		role: "A headless server on glibc and systemd, with a userland built from signed Rocky Linux 10 RPM packages and no desktop environment.",
 		description:
@@ -162,10 +187,9 @@ const allVariants: Variant[] = [
 		...derived("ember"),
 		...releaseStatus("ember"),
 		architectures: "x86_64",
-		format: "Live UEFI ISO",
 		strengths: [
-			"Headless by design: no desktop, login screen or graphical stack to patch, feed or remove",
-			"recweb in the base: Recipe, recab and recupdate in a browser, socket-activated on port 9090",
+			"No desktop, login screen or graphical stack to patch or remove",
+			"recweb in the base: Recipe, recab, recupdate, services, logs and disks in a browser, on port 9090",
 			"Userland built from signed Rocky Linux 10 RPM packages",
 			"System changes land in the unlocked other root; a failed boot returns to the last working boot",
 			"glibc userland: the generic command-line Recipe catalog runs here as on LevitateOS",

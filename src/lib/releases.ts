@@ -4,6 +4,7 @@
 // src/releases/limits.json.
 import data from "../data/releases.json"
 import limitsData from "../releases/limits.json"
+import { DISTROS, distroByOsId } from "@levitate/docs-content/distros"
 import { flavorEnabled, type DistroId } from "./flavor"
 import type { Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
 
@@ -16,10 +17,10 @@ export interface Release {
 	parts: { name: string; size: number }[]
 }
 
-/** The key of a flavour in releases.json and in the notes URLs. */
-export const osKey = (distro: DistroId): OsKey => (distro === "levitate" ? "levitateos" : distro === "acorn" ? "acornos" : "emberos")
+/** The key of a flavour in releases.json and in the notes URLs: the os-release ID. */
+export const osKey = (distro: DistroId): OsKey => DISTROS.find((d) => d.id === distro)!.osId
 
-export const distroOfOs = (os: string): DistroId | undefined => (os === "levitateos" ? "levitate" : os === "acornos" ? "acorn" : os === "emberos" ? "ember" : undefined)
+export const distroOfOs = (os: string): DistroId | undefined => distroByOsId(os)?.id
 
 /** The first releases are previews; every released version is labelled so. */
 export const RELEASE_LABEL = "preview"
@@ -28,9 +29,6 @@ const releases = data as Record<OsKey, Release | null>
 
 /** The distro's release, or null when it has none yet. */
 export const releaseOf = (distro: DistroId): Release | null => releases[osKey(distro)]
-
-/** The distros that have a release and are enabled on the site. */
-export const released = (): DistroId[] => (["levitate", "acorn", "ember"] as const).filter((d) => flavorEnabled(d) && releaseOf(d) !== null)
 
 /** A byte count for people: 1.1 GiB, 640 MiB. */
 export function formatSize(bytes: number): string {

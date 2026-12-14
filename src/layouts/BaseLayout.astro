@@ -1,7 +1,9 @@
 ---
 import "../styles/global.css"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../lib/flavor"
+import { DEFAULT_DISTRO, distroName, type DistroId } from "../lib/flavor"
 import { defaultAppearance, lookCss, surfaceOf } from "../lib/look"
+import type { Edition } from "../lib/editions"
+import { variantOf } from "../lib/variants"
 import { OG_ALT, ogCardOf, type OgCard } from "../lib/og"
 
 interface ArticleMeta {
@@ -11,9 +13,9 @@ interface ArticleMeta {
 }
 
 interface SoftwareAppMeta {
-	name?: string
-	applicationCategory?: string
-	url?: string
+	name: string
+	applicationCategory: string
+	url: string
 }
 
 interface Props {
@@ -31,8 +33,8 @@ interface Props {
 	ogImage?: OgCard
 	/** What the card shows, for og:image:alt; defaults to the home card's description. */
 	ogImageAlt?: string
-	/** Emit SoftwareApplication structured data with valid free-software Offer metadata. */
-	softwareApp?: boolean | SoftwareAppMeta
+	/** Emit SoftwareApplication structured data with valid free-software Offer metadata, for editions or for a program. */
+	softwareApp?: readonly Edition[] | SoftwareAppMeta
 	/** Emit Article structured data and Open Graph article timestamps. */
 	article?: ArticleMeta
 	/** Additional JSON-LD nodes to include in @graph (e.g. FAQPage, WebSite). */
@@ -42,24 +44,18 @@ interface Props {
 const {
 	distro = DEFAULT_DISTRO,
 	canonicalPath,
-	title =
-		distro === "acorn"
-			? `${distroName(distro)}, minimal base with real walls`
-			: distro === "ember"
-				? `${distroName(distro)}, a headless server with locked boots and unlocked changes`
-				: `${distroName(distro)}, let your agent build and keep your system intact`,
+	title = variantOf(distro).meta.title,
 	description = "An independent x86_64 Linux system built for maintaining your own software with your own coding agent, inside Ginux domains and two A/B roots.",
 	preloadDisplay = true,
 	noindex = false,
 	ogImage = ogCardOf("home", distro),
 	ogImageAlt = OG_ALT[ogImage],
-	softwareApp = false,
+	softwareApp = [],
 	article,
 	schema = [],
 } = Astro.props
 
 const siteBase = Astro.site || new URL("https://levitateos.org")
-const homeURL = new URL(href("/", distro), siteBase)
 const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, siteBase)
 const osName = distroName(distro)
 const appearance = defaultAppearance(distro)
@@ -90,24 +86,29 @@ const organizationNode: Record<string, unknown> = {
 const graph: Record<string, unknown>[] = []
 if (!noindex) {
 	graph.push(organizationNode)
-	if (softwareApp) {
-		const app = typeof softwareApp === "object" ? softwareApp : {}
-		graph.push({
-			"@type": "SoftwareApplication",
-			name: app.name ?? osName,
-			applicationCategory: app.applicationCategory ?? "OperatingSystem",
-			operatingSystem: "Linux",
-			description,
-			license: "https://github.com/LevitateOS/LevitateOS/blob/master/LICENSE",
-			url: app.url ? new URL(app.url, siteBase).href : homeURL.href,
-			offers: {
-				"@type": "Offer",
-				price: "0",
-				priceCurrency: "USD",
-			},
-			author: { "@id": orgId },
-			publisher: { "@id": orgId },
-		})
+	const free = {
+		operatingSystem: "Linux",
+		license: "https://github.com/LevitateOS/LevitateOS/blob/master/LICENSE",
+		offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+		author: { "@id": orgId },
+		publisher: { "@id": orgId },
+	}
+	if ("applicationCategory" in softwareApp) {
+		const { name, applicationCategory, url } = softwareApp
+		graph.push({ "@type": "SoftwareApplication", name, applicationCategory, description, url: new URL(url, siteBase).href, ...free })
+	} else {
+		for (const edition of softwareApp) {
+			graph.push({
+				"@type": "SoftwareApplication",
+				name: edition.name,
+				applicationCategory: "OperatingSystem",
+				applicationSubCategory: edition.formLabel,
+				description: edition.summary,
+				url: new URL(edition.path, siteBase).href,
+				...(edition.download && { softwareVersion: edition.download.version, downloadUrl: edition.download.url }),
+				...free,
+			})
+		}
 	}
 	if (article) {
 		graph.push({

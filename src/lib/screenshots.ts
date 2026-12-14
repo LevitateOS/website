@@ -1,5 +1,5 @@
 import type { DocsSlug } from "@levitate/docs-content";
-import { distroName, type DistroId } from "./flavor";
+import type { DistroId } from "./flavor";
 
 // Lossless, uncropped captures. Desktop frames retain the wallpaper and bottom panel.
 const images = {
@@ -77,18 +77,37 @@ const images = {
 		title: "Compare both roots.",
 		caption: "Recdirstat compares files and disk usage across roots A and B so differences stay visible.",
 	},
+	"console-overview": {
+		width: 1440,
+		height: 900,
+		title: "The web console.",
+		caption: "recweb in a browser: the server's state on one page, with its other pages in the menu on the left.",
+	},
+	"console-recipe": {
+		width: 1440,
+		height: 900,
+		title: "Recipe in the web console.",
+		caption: "The same catalog as the recipe command: search it, read a recipe, and install it for yourself or for everyone.",
+	},
+	"console-roots": {
+		width: 1440,
+		height: 900,
+		title: "Both roots in the web console.",
+		caption: "recab's view of the server: the booted root, which is locked, beside the other root, which takes the changes.",
+	},
 } as const;
+
+/** What the two desktop captures show on each system that has a desktop. */
+const desktops: Partial<Record<DistroId, string>> = {
+	levitate: "LevitateOS on Plasma, with its own wallpaper and the leaf start button at the bottom left.",
+	acorn: "AcornOS on LXQt, with its own wallpaper and the acorn start button at the bottom left.",
+};
 
 export type ScreenshotId = keyof typeof images;
 
 export function screenshot(id: ScreenshotId, distro: DistroId) {
 	const image = images[id];
-	const icon = distro === "levitate" ? "leaf" : distro === "acorn" ? "acorn" : "ember";
-	const desktop = distro === "levitate" ? "Plasma" : distro === "acorn" ? "LXQt" : "no desktop";
-	const caption =
-		id === "desktop" || id === "desktop-recipe"
-			? `${distroName(distro)} on ${desktop}, with its own wallpaper and the ${icon} start button at the bottom left.`
-			: image.caption;
+	const caption = (id === "desktop" || id === "desktop-recipe" ? desktops[distro] : undefined) ?? image.caption;
 	return {
 		...image,
 		caption,
