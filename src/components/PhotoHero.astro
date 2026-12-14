@@ -1,6 +1,6 @@
 ---
-// A full-bleed photograph that opens a page: the headline sits in the dark left third over
-// a left-to-right scrim, and the bottom fades into the page. The photograph is decoration
+// A full-bleed photograph that opens a page, directly under the header: the headline sits in the dark left
+// third over a left-to-right scrim, and the bottom fades into the page. The photograph is decoration
 // (alt=""); the lettering is light in both themes because it sits on the photo.
 interface Props {
 	src: string
@@ -52,16 +52,6 @@ const { src, width = 1920, height = 1088, position = "72% 50%", labelledby } = A
 		inset: 0;
 		background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 34%, transparent 62%);
 	}
-	/* Keeps the header's lettering readable over a bright sky. */
-	.photo-hero::before {
-		content: "";
-		position: absolute;
-		inset: 0 0 auto;
-		height: 220px;
-		z-index: 1;
-		background: linear-gradient(180deg, var(--fn-photo-scrim-soft) 0%, transparent 100%);
-		pointer-events: none;
-	}
 	.photo-hero__fade {
 		position: absolute;
 		inset: auto 0 0;
@@ -74,18 +64,18 @@ const { src, width = 1920, height = 1088, position = "72% 50%", labelledby } = A
 		width: 100%;
 		max-width: var(--fn-page-max);
 		margin: 0 auto;
-		padding: 232px var(--fn-page-padding) 110px;
+		padding: 116px var(--fn-page-padding) 110px;
 	}
 	@media (max-width: 760px) {
 		.photo-hero {
-			min-height: 720px;
+			min-height: 583px;
 		}
 		/* Narrow: the text runs across the photograph, so the scrim covers it all. */
 		.photo-hero__scrim {
 			background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 100%);
 		}
 		.photo-hero__inner {
-			padding-block: 150px 72px;
+			padding-block: 48px 72px;
 		}
 	}
 </style>

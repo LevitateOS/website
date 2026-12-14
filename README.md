@@ -176,7 +176,7 @@ src/
 ├── ember/               # the EmberOS routes, injected unless PUBLIC_FEATURE_EMBER=false
 ├── components/
 │   ├── pages/           # page bodies, taking a `distro` (a system id)
-│   ├── layout/          # Header (systems bar), Footer, Sidebar
+│   ├── layout/          # Header (system tabs and pages), Footer, Sidebar
 │   └── docs/            # Content block renderers
 ├── layouts/
 │   └── BaseLayout.astro

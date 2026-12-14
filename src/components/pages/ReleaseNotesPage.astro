@@ -59,7 +59,7 @@ const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LAB
 ---
 
 <BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} ogImage={ogCardOf("download", distro)} article={datePublished ? { headline: title, datePublished, dateModified: dateModified ?? datePublished } : undefined}>
-	<Header distro={distro} overlay />
+	<Header distro={distro} />
 	<main id="main">
 		<div class="notes-hero">
 			<PhotoHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" labelledby="notes-title">
@@ -129,17 +129,17 @@ const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LAB
 <style>
 	/* A shorter photo hero than the download page's. */
 	.notes-hero :global(.photo-hero) {
-		min-height: 560px;
+		min-height: 431px;
 	}
 	.notes-hero :global(.photo-hero__inner) {
-		padding-block: 212px 56px;
+		padding-block: 96px 56px;
 	}
 	@media (max-width: 760px) {
 		.notes-hero :global(.photo-hero) {
-			min-height: 480px;
+			min-height: 343px;
 		}
 		.notes-hero :global(.photo-hero__inner) {
-			padding-block: 140px 104px;
+			padding-block: 38px 104px;
 		}
 	}
 	.hero-copy {

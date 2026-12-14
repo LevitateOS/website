@@ -1,5 +1,5 @@
-// What a person can get, in one list: each operating system, how it runs and how to get it. The systems
-// bar, the footer, the chooser, the comparison table, the download pages, llms.txt and the structured
+// What a person can get, in one list: each operating system, how it runs and how to get it. The system
+// tabs, the footer, the chooser, the comparison table, the download pages, llms.txt and the structured
 // data read this list. What a system is made of comes from src/lib/variants.ts.
 import { CONTAINER } from "./container"
 import { FLAVORS, href, type SystemId } from "./flavor"

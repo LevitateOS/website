@@ -1,4 +1,4 @@
-// The same page in another system: where the systems bar and the docs switch take a reader. Not every
+// The same page in another system: where the system tabs and the docs switch take a reader. Not every
 // system has every page, so a page without a twin leads to the nearest one that exists.
 import { docsStart, hasDocsPage } from "./docs"
 import { href, unprefixed, type SystemId } from "./flavor"

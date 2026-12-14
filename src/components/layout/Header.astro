@@ -1,6 +1,7 @@
 ---
-// Two rows on every page: the systems bar, which lists every system as a plain link, and the system's
-// own name with the main navigation.
+// Two rows on every page, in normal flow above the content. The first has a tab for each enabled system, in
+// that system's own accent, and the open system's tab is the page-coloured one. The second holds the open system's
+// own pages on the left and the pages every system shares on the right.
 import { docsStart } from "../../lib/docs"
 import { EDITIONS } from "../../lib/editions"
 import { releaseOf } from "../../lib/releases"
@@ -9,11 +10,9 @@ import { pageIn } from "../../lib/twin"
 
 interface Props {
 	distro?: SystemId
-	/** Sit transparent over a photo hero that starts at the top of the page (the home page). */
-	overlay?: boolean
 }
 
-const { distro = DEFAULT_DISTRO, overlay = false } = Astro.props
+const { distro = DEFAULT_DISTRO } = Astro.props
 const path = unprefixed(Astro.url.pathname, distro)
 
 function normalize(input: string): string {
@@ -30,24 +29,29 @@ function isCurrent(item: { path?: string; match?: string }): boolean {
 }
 
 // `path` is the LevitateOS (unprefixed) URL, used to tell which page is open.
-const compare = { path: "/systems/", href: href("/systems/", distro), label: "Compare" }
-const navItems = [
-	{ path: "/recipe/", href: href("/recipe/", distro), label: "Recipe" },
-	{ path: "/download/", href: href("/download/", distro), label: "Download" },
-	{ href: docsStart(distro), label: "Docs", match: "/docs" },
-	{ href: "https://github.com/LevitateOS/LevitateOS", label: "Source" },
+const ownPages = [
+	{ href: href("/", distro), label: "Overview", current: normalize(path) === "/" },
+	{ href: href("/download/", distro), label: "Download", current: isCurrent({ path: "/download/" }) },
+	{ href: docsStart(distro), label: "Docs", current: isCurrent({ match: "/docs" }) },
+]
+const sharedPages = [
+	{ href: href("/recipe/", distro), label: "Recipe", current: isCurrent({ path: "/recipe/" }) },
+	{ href: href("/systems/", distro), label: "Compare", current: isCurrent({ path: "/systems/" }) },
+	{ href: "https://github.com/LevitateOS/LevitateOS", label: "Source", current: false },
 ]
 
-// Each system links to this page as it is in that system. One without a release says so beside its form;
-// that follows the release data.
+// Each system's tab leads to this page as it is in that system, and the open system's own to its home. One
+// without a release says so beside its form; that follows the release data.
 const systems = EDITIONS.map(({ id, name, formLabel }) => {
-	const twin = pageIn(Astro.url.pathname, distro, id)
+	const current = id === distro
+	const target = current ? href("/", id) : pageIn(Astro.url.pathname, distro, id)
 	return {
+		id,
 		name,
 		formLabel,
-		href: twin,
-		current: id === distro,
-		page: twin === Astro.url.pathname,
+		href: target,
+		current,
+		page: target === Astro.url.pathname,
 		soon: releaseOf(id) === null,
 	}
 })
@@ -67,302 +71,240 @@ const marks: Record<DistroId, { fill: string; stroke?: string }> = {
 		stroke: "M5.2 21.1H18.8",
 	},
 }
-const mark = marks[sourceOf(distro).id]
+const markOf = (id: SystemId) => marks[sourceOf(id).id]
 ---
 
-<header class:list={["site-head", { "site-head--overlay": overlay }]}>
-	<div class="systems">
-		<nav class="systems__row" aria-label="Systems">
-			<ul class="systems__list">
-				{systems.map((system) => (
-					<li class:list={["system", { "system--current": system.current, "system--soon": system.soon }]}>
-						<a href={system.href} aria-current={system.page ? "page" : system.current ? "true" : undefined} aria-label={system.soon ? `${system.name}, ${system.formLabel.toLowerCase()}, coming soon` : undefined}>
-							<span class="system__name">{system.name}</span>
-							<span class="system__form">{system.formLabel}</span>
-							{system.soon && (
-								<>
-									<span class="system__dot" aria-hidden="true">·</span>
-									<span class="system__soon">Coming soon</span>
-									<span class="system__short">Soon</span>
-								</>
-							)}
+<header class="site-head" style={`--systems: ${systems.length}; --systems-rest: ${systems.length - 1}`}>
+	<nav class="systems" aria-label="Systems">
+		<div class="systems__inner">
+		<ul class="systems__list">
+			{systems.map((system) => {
+				const mark = markOf(system.id)
+				return (
+					<li class:list={["system", { "system--current": system.current }]} data-system={system.id}>
+						<a href={system.href} aria-current={system.page ? "page" : system.current ? "true" : undefined} aria-label={system.soon ? `${system.name} ${system.formLabel}, coming soon` : undefined}>
+							<svg class="system__mark" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
+								<path d={mark.fill} fill="currentColor" fill-rule="evenodd" />
+								{mark.stroke && <path d={mark.stroke} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />}
+							</svg>
+							<span class="system__text">
+								<span class="system__name">{system.name}</span>
+								<span class="system__form">{system.formLabel}{system.soon && <span class="system__soon">, coming soon</span>}</span>
+							</span>
 						</a>
 					</li>
-				))}
-			</ul>
-			<a class="systems__compare" href={compare.href} aria-label="Compare the systems" aria-current={isCurrent(compare) ? "page" : undefined}>{compare.label}</a>
-		</nav>
-	</div>
-	<div class="site-head__row">
-		<a class="brand" href={href("/", distro)} aria-label={`${osName} home`}>
-			<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
-				<path d={mark.fill} fill="currentColor" fill-rule="evenodd" />
-				{mark.stroke && <path d={mark.stroke} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />}
-			</svg>
-			<span class="brand__name">{osName}</span>
-		</a>
-		<nav class="site-nav" aria-label="Main">
-			{navItems.map((item) => (
-				<a class="site-nav__link" href={item.href} aria-current={isCurrent(item) ? "page" : undefined}>{item.label}</a>
+				)
+			})}
+		</ul>
+		</div>
+	</nav>
+	<nav class="pages" aria-label={osName}>
+		<div class="pages__group">
+			{ownPages.map((item) => (
+				<a class:list={["pages__link", { "pages__link--overview": item.label === "Overview" }]} href={item.href} aria-current={item.current ? "page" : undefined}>{item.label}</a>
 			))}
-			<a class="site-nav__link site-nav__compare" href={compare.href} aria-current={isCurrent(compare) ? "page" : undefined}>{compare.label}</a>
-		</nav>
-	</div>
+		</div>
+		<div class="pages__group pages__group--shared">
+			{sharedPages.map((item) => (
+				<a class="pages__link" href={item.href} aria-current={item.current ? "page" : undefined}>{item.label}</a>
+			))}
+		</div>
+	</nav>
 </header>
 
 <style>
 	.site-head {
-		--h-text: var(--fn-text);
-		--h-text2: var(--fn-text-secondary);
-		--h-accent: var(--fn-brand);
-		--h-rule: var(--fn-rule);
-		/* The focus ring follows the header's own accent, which stays light over a photo. */
-		--c-accent: var(--h-accent);
-		position: relative;
-		background: var(--fn-surface);
 		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
-		color: var(--h-text);
+		background: var(--fn-surface);
+		color: var(--fn-text);
+		/* The rings are drawn inside the tabs, which touch the top of the window. */
+		--c-accent: var(--fn-brand);
 	}
-	/* Over a photo the lettering stays light in both themes. */
-	.site-head--overlay {
-		--h-text: var(--fn-photo-text);
-		--h-text2: var(--fn-photo-text-secondary);
-		--h-accent: var(--fn-photo-accent);
-		--h-rule: var(--fn-photo-rule);
-		position: absolute;
-		inset: 0 0 auto;
-		z-index: 3;
-		background: transparent;
-		border-bottom: 0;
+	.system a:focus-visible {
+		outline-offset: -3px;
 	}
-	/* The bar touches the top of the window, so its rings are drawn inside the links. */
-	.site-head nav[aria-label="Systems"] a:focus-visible {
-		outline-offset: -2px;
-	}
-	.site-head__row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--fn-space-2) var(--fn-space-6);
-		max-width: var(--fn-page-max);
-		margin: 0 auto;
-		padding: 14px var(--fn-page-padding);
-	}
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		min-height: var(--fn-control-min);
-		color: var(--h-text);
-		text-decoration: none;
-		font-family: var(--fn-font-display);
-		font-weight: 500;
-		font-size: 22px;
-		letter-spacing: -0.01em;
-	}
-	.brand svg {
-		color: var(--h-accent);
-		flex: none;
-	}
-	.site-nav {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 26px;
-		margin-left: auto;
-	}
-	.site-nav__link {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--fn-control-min);
-		color: var(--h-text2);
-		font-size: 15px;
-		font-weight: 500;
-		text-decoration: none;
-		text-underline-offset: 7px;
-	}
-	.site-nav__link:hover,
-	.site-nav__link[aria-current="page"] {
-		color: var(--h-text);
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-	}
-	/* Wide screens have Compare in the systems bar. */
-	.site-nav__compare {
-		display: none;
+	.pages__link:focus-visible {
+		outline-offset: 4px;
 	}
 
-	/* ---------- The systems bar ---------- */
+	/* ---------- Row 1: a tab for each system ---------- */
 	.systems {
-		border-bottom: var(--fn-rule-width) solid var(--h-rule);
+		background: var(--fn-surface-sunken);
 	}
-	.systems__row {
+	.systems__inner {
+		max-width: var(--fn-page-max);
+		margin: 0 auto;
+		padding: 0 var(--fn-page-padding);
+		box-sizing: border-box;
+	}
+	/* The grid hangs outside the page padding, so the first tab's text lines up with the page's left edge. */
+	.systems__list {
+		display: grid;
+		grid-template-columns: repeat(var(--systems), minmax(0, 1fr));
+		margin: 0 -20px;
+		padding: 0;
+		list-style: none;
+	}
+	.system {
+		position: relative;
+	}
+	.system a {
+		color: inherit;
+		text-decoration: none;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		box-sizing: border-box;
+		height: 76px;
+		padding: 0 20px;
+	}
+	.system__mark {
+		flex: none;
+		color: var(--fn-system);
+	}
+	.system__name {
+		display: block;
+		font-family: var(--fn-font-display);
+		font-size: 21px;
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		white-space: nowrap;
+	}
+	.system__form {
+		display: block;
+		color: var(--fn-text-secondary);
+		font-size: var(--fn-text-small);
+		line-height: 1.3;
+		white-space: nowrap;
+	}
+	.system a:hover .system__name {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 5px;
+	}
+	.system--current {
+		background: var(--fn-surface);
+	}
+	.system--current::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 auto;
+		height: 3px;
+		background: var(--fn-system);
+	}
+	.system--current .system__form {
+		color: var(--fn-system);
+	}
+
+	/* ---------- Row 2: this system's pages, then the shared ones ---------- */
+	.pages {
 		display: flex;
 		justify-content: space-between;
 		gap: var(--fn-space-5);
 		max-width: var(--fn-page-max);
 		margin: 0 auto;
 		padding: 0 var(--fn-page-padding);
-		font-size: var(--fn-text-small);
-		line-height: 1.3;
+		box-sizing: border-box;
 	}
-	.systems__list {
+	.pages__group {
 		display: flex;
-		gap: 0 36px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
+		gap: 28px;
 	}
-	.systems a {
-		color: inherit;
-		text-decoration: none;
-	}
-	.system {
-		position: relative;
-		display: flex;
-	}
-	.system a,
-	.systems__compare {
+	.pages__link {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
-		min-height: var(--fn-control-min);
-		white-space: nowrap;
-	}
-	.system__name {
-		color: var(--h-text);
+		min-height: 52px;
+		font-size: var(--fn-text-support);
 		font-weight: 500;
+		white-space: nowrap;
+		color: inherit;
+		text-decoration: none;
+		text-underline-offset: 7px;
 	}
-	.system__form,
-	.system__dot,
-	.system__soon,
-	.system__short,
-	.systems .systems__compare {
-		color: var(--h-text2);
+	.pages__group--shared {
+		color: var(--fn-text-secondary);
 	}
-	.system--current .system__form {
-		color: var(--h-accent);
-	}
-	/* The current system's line lies on the bar's own rule. */
-	.system--current::after {
-		content: "";
-		position: absolute;
-		inset: auto 0 calc(-1 * var(--fn-rule-width));
-		height: 2px;
-		background: var(--h-accent);
-		pointer-events: none;
-	}
-	.system a:hover .system__name,
-	.systems .systems__compare:hover,
-	.systems .systems__compare[aria-current="page"] {
-		color: var(--h-text);
+	.pages__link:hover,
+	.pages__link[aria-current="page"] {
+		color: var(--fn-text);
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
-		text-underline-offset: 5px;
-	}
-	.system__short {
-		display: none;
 	}
 
-	/* Tighter: the gaps close up, and a system that is coming soon says only that beside its name. The
-	   link's label keeps the whole text for screen readers, here and below. */
-	@media (max-width: 1010px) {
+	@media (max-width: 900px) {
 		.systems__list {
-			gap: 0 24px;
-		}
-		.system--soon :is(.system__form, .system__dot) {
-			display: none;
-		}
-	}
-	/* Tighter still: "Soon". */
-	@media (max-width: 800px) {
-		.systems__row {
-			gap: 12px;
-		}
-		.systems__list {
-			gap: 0 16px;
+			margin-inline: -14px;
 		}
 		.system a {
-			gap: 6px;
+			gap: 10px;
+			padding: 0 14px;
+		}
+		.system__name {
+			font-size: 18px;
 		}
 		.system__soon {
 			display: none;
 		}
-		.system__short {
-			display: inline;
-		}
 	}
-
-	/* Narrow: each system is a column, its name over its form or "Coming soon"; the name of the system is in the
-	   bar, so the row below keeps only its mark beside the navigation. */
+	/* Phones: a tab stacks its mark, name and form, and the page's own name is the open tab's. */
 	@media (max-width: 640px) {
-		.systems__row {
-			display: block;
-		}
 		.systems__list {
-			gap: 0 12px;
-			justify-content: space-between;
+			grid-template-columns: 1.12fr repeat(var(--systems-rest), minmax(0, 1fr));
+			margin-inline: calc(-1 * var(--fn-page-padding));
 		}
 		.system a {
 			flex-direction: column;
 			align-items: flex-start;
 			justify-content: center;
-			gap: 1px;
-			min-height: 54px;
+			gap: 5px;
+			height: 88px;
+			padding: 0 4px 0 12px;
 		}
-		.system__form,
-		.system__soon,
-		.system__short {
-			font-size: 12.5px;
+		.system:first-child a {
+			padding-left: var(--fn-page-padding);
 		}
-		.system__soon {
-			display: inline;
+		.system__mark {
+			width: 22px;
+			height: 22px;
 		}
-		.system__short {
-			display: none;
+		.system__name {
+			font-size: var(--fn-text-action);
 		}
-		.systems__compare {
-			display: none;
+		.system__form {
+			font-size: var(--fn-text-label);
 		}
-		.site-head__row {
-			flex-wrap: nowrap;
-			gap: 14px;
-			padding-block: 4px;
+		.pages {
+			gap: 12px;
 		}
-		.brand__name {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
+		.pages__group {
+			gap: 16px;
 		}
-		.site-nav {
-			flex: 1;
-			flex-wrap: nowrap;
-			justify-content: space-between;
-			gap: 0 8px;
-			margin-left: 6px;
-		}
-		.site-nav__link {
+		.pages__link {
+			min-height: 48px;
 			font-size: var(--fn-text-small);
 		}
-		.site-nav__compare {
-			display: inline-flex;
-		}
-	}
-	/* The narrowest phones: four second lines of text need room between them, so "Soon" again. */
-	@media (max-width: 380px) {
-		.system__soon {
+		.pages__link--overview {
 			display: none;
 		}
-		.system__short {
-			display: inline;
+	}
+	@media (max-width: 380px) {
+		.system__name {
+			font-size: 15px;
 		}
 	}
 	@media (max-width: 350px) {
-		.site-nav__compare {
-			display: none;
+		.system__name {
+			font-size: 13.5px;
+		}
+		.system a {
+			padding-left: 8px;
+		}
+		.pages__group {
+			gap: 12px;
+		}
+		.pages__link {
+			font-size: var(--fn-text-label);
 		}
 	}
 </style>

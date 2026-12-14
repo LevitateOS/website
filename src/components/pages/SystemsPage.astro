@@ -42,7 +42,7 @@ const description = `${SYSTEM_NAMES} compared: what each runs on, what it is bui
 ---
 
 <BaseLayout title={`Compare ${SYSTEM_NAMES}`} description={description} distro={distro} canonicalPath="/systems/" softwareApp={EDITIONS}>
-	<Header distro={distro} overlay />
+	<Header distro={distro} />
 	<main id="main" class="compare">
 		<PhotoHero src={`/photos/${distro}/recipe-band.webp`} position="60% 50%" labelledby="systems-title">
 			<div class="hero-copy">
@@ -111,7 +111,7 @@ const description = `${SYSTEM_NAMES} compared: what each runs on, what it is bui
 
 <style>
 	.compare :global(.photo-hero) {
-		min-height: 620px;
+		min-height: 491px;
 	}
 	.hero-copy {
 		max-width: 900px;

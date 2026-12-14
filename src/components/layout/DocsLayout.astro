@@ -28,11 +28,10 @@ const pageTitle = `${title} · ${osName} docs`
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} distro={distro} canonicalPath={canonicalPath} ogImage={ogCardOf("docs", distro)} article={{ headline: title, datePublished: dates.datePublished, dateModified: dates.dateModified }} schema={schema}>
-	<div class="docs-strip">
+	<Header distro={distro} />
+	<div class="docs-strip" aria-hidden="true">
 		<img src={`/photos/${distro}/quiet.webp`} width="1920" height="1088" alt="" loading="eager" decoding="async" />
-		<div class="docs-strip__scrim" aria-hidden="true"></div>
-		<div class="docs-strip__fade" aria-hidden="true"></div>
-		<Header distro={distro} overlay />
+		<div class="docs-strip__fade"></div>
 	</div>
 	<div class="wrap docs-layout">
 		<DocsSidebar currentSlug={currentSlug} distro={distro} />
@@ -46,7 +45,7 @@ const pageTitle = `${title} · ${osName} docs`
 <style>
 	.docs-strip {
 		position: relative;
-		min-height: 220px;
+		height: 120px;
 		overflow: hidden;
 		background: var(--fn-photo-surface);
 	}
@@ -59,26 +58,16 @@ const pageTitle = `${title} · ${osName} docs`
 		object-fit: cover;
 		object-position: 50% 45%;
 	}
-	.docs-strip :global(.site-head--overlay) {
-		position: relative;
-		z-index: 2;
-	}
-	.docs-strip__scrim {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(180deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 55%, transparent 100%);
-		pointer-events: none;
-	}
 	.docs-strip__fade {
 		position: absolute;
 		inset: auto 0 0;
-		height: 110px;
+		height: 80px;
 		background: linear-gradient(0deg, var(--fn-surface) 0%, transparent 100%);
 		pointer-events: none;
 	}
 	@media (max-width: 640px) {
 		.docs-strip {
-			min-height: 150px;
+			height: 72px;
 		}
 	}
 </style>

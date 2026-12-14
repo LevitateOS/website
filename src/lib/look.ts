@@ -4,7 +4,7 @@
 // the site keeps no palette of its own. Site-only colours (the syntax colours of code
 // panels) live in styles/field-notes/tokens.json. AcornOCI wears the look of AcornOS, its source.
 //
-// Text that sits on a photograph (the home hero, the photo bands, the overlay header) must
+// Text that sits on a photograph (the home hero and the photo bands) must
 // stay light whatever the chosen theme, so the --fn-photo-* properties always take the dark
 // look; everything else follows the mode.
 import { sourceOf, type SystemId } from "./flavor"

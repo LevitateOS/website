@@ -14,10 +14,10 @@ const osName = distroName(distro)
 ---
 
 <BaseLayout distro={distro} noindex title={`Page not found · ${osName}`} description="Nothing lives at this address.">
+	<Header distro={distro} />
 	<div class="lost">
 		<img src={`/photos/${distro}/quiet.webp`} width="1920" height="1088" alt="" loading="eager" decoding="async" />
 		<div class="lost__scrim" aria-hidden="true"></div>
-		<Header distro={distro} overlay />
 		<main id="main" class="lost__main">
 			<div class="lost__copy">
 				<p class="code">404</p>
@@ -34,7 +34,7 @@ const osName = distroName(distro)
 </BaseLayout>
 
 <style>
-	/* The photograph sits behind the whole page, so the lettering is the light "on photo" set. */
+	/* The photograph sits behind the page under the header, so the lettering is the light "on photo" set. */
 	.lost {
 		--c-text: var(--fn-photo-text);
 		--c-text2: var(--fn-photo-text-secondary);
@@ -44,7 +44,7 @@ const osName = distroName(distro)
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		min-height: 900px;
+		min-height: 771px;
 		overflow: hidden;
 		background: var(--fn-photo-surface);
 		color: var(--fn-photo-text);
@@ -63,15 +63,6 @@ const osName = distroName(distro)
 		inset: 0;
 		background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 38%, transparent 66%);
 	}
-	.lost::before {
-		content: "";
-		position: absolute;
-		inset: 0 0 auto;
-		height: 220px;
-		z-index: 1;
-		background: linear-gradient(180deg, var(--fn-photo-scrim-soft) 0%, transparent 100%);
-		pointer-events: none;
-	}
 	.lost__main {
 		position: relative;
 		z-index: 1;
@@ -81,7 +72,7 @@ const osName = distroName(distro)
 		width: 100%;
 		max-width: var(--fn-page-max);
 		margin: 0 auto;
-		padding: 190px var(--fn-page-padding) 96px;
+		padding: 74px var(--fn-page-padding) 96px;
 		box-sizing: border-box;
 	}
 	.lost__copy {
@@ -114,13 +105,13 @@ const osName = distroName(distro)
 	}
 	@media (max-width: 760px) {
 		.lost {
-			min-height: 720px;
+			min-height: 583px;
 		}
 		.lost__scrim {
 			background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 100%);
 		}
 		.lost__main {
-			padding-block: 140px 72px;
+			padding-block: 38px 72px;
 		}
 	}
 </style>
