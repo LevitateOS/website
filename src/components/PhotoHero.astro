@@ -85,16 +85,30 @@ const { src, width = 1920, height = 1088, position = "72% 50%", labelledby, shif
 			padding-block: 64px 112px;
 		}
 	}
+	/* Narrow: the text first on the dark surface, then the photograph below it, cropped towards its subject,
+	   which sits on the right. */
 	@media (max-width: 760px) {
 		.photo-hero {
-			min-height: 583px;
-		}
-		/* Narrow: the text runs across the photograph, so the scrim covers it all. */
-		.photo-hero__scrim {
-			background: linear-gradient(90deg, var(--fn-photo-scrim) 0%, var(--fn-photo-scrim-soft) 100%);
+			flex-direction: column;
+			align-items: stretch;
+			min-height: 0;
 		}
 		.photo-hero__inner {
-			padding-block: 48px 72px;
+			order: -1;
+			padding-block: 48px 20px;
+		}
+		.photo-hero > img {
+			position: static;
+			height: auto;
+			aspect-ratio: 4 / 3;
+			object-position: 100% 50% !important;
+			mask-image: linear-gradient(180deg, transparent 0, #000 22%);
+		}
+		.photo-hero__scrim {
+			display: none;
+		}
+		.photo-hero__fade {
+			height: 48px;
 		}
 	}
 </style>
