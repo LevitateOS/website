@@ -175,11 +175,11 @@ const allVariants: Variant[] = [
 		strengths: [
 			"Runs on the computer you already have, beside its system, with no disk to partition",
 			"No kernel, firmware or boot files to keep up to date",
-			"Recipe and its catalog are in the image",
+			"Recipe and its catalog are in the image, without the compiler image",
 			"Userland built from Alpine Linux APK packages",
 		],
 		tradeoffs: [
-			`The image is ${CONTAINER.size}, of which ${CONTAINER.compilerSize} is the compiler image Recipe builds with`,
+			`The image is ${CONTAINER.size.replace(/^A/, "a")}. Recipe downloads its ${CONTAINER.compilerSize} compiler image when a recipe needs it`,
 			"Upstream glibc-only binaries do not run natively",
 			"We have not run it under Docker or Podman, and Recipe's builds are untested in a container",
 			"Not published: no registry has it, so today you build it yourself",

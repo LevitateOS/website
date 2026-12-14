@@ -23,7 +23,7 @@ function header(): string {
 		"Releases:",
 		...FLAVORS.map((d) => {
 			const release = releaseOf(d.id)
-			if (d.id === "acornoci") return `- **${d.name}**: coming soon, not released yet; no registry has an image. \`cargo xtask build container acorn\` builds \`${CONTAINER.archive}\` (${CONTAINER.size}) from source.`
+			if (d.id === "acornoci") return `- **${d.name}**: coming soon, not released yet; no registry has an image. \`cargo xtask build container acorn\` builds \`${CONTAINER.archive}\` (${CONTAINER.size.replace(/^A/, "a")}, calculated; not built yet) from source. It leaves out Recipe's ${CONTAINER.compilerSize} compiler image; Recipe downloads that when a recipe needs it; we have not tested that inside a container.`
 			if (!release) return `- **${d.name}**: coming soon, not released yet.`
 			return `- **${d.name}** ${release.version} (${RELEASE_LABEL}, ${release.date}): ISO ${isoFileName(release)} (${formatSize(release.iso.size)}), SHA-512 ${release.iso.sha512}, notes ${release.notes}`
 		}),

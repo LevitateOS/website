@@ -26,7 +26,7 @@ const sheet = [
 	["Userland", `${facts.libc} and ${facts.userland}`],
 	["Built from", facts.base],
 	["Kernel", facts.kernel],
-	["Size", `${CONTAINER.size}, of which ${CONTAINER.compilerSize} is Recipe's compiler image`],
+	["Size", CONTAINER.size],
 ] as const
 
 const buildNotes = [

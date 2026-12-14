@@ -1,5 +1,5 @@
 // The image AcornOCI comes as, as the site describes it. The facts come from
-// distro/builder/src/container.rs; the size is that of the image built on the date below.
+// distro/builder/src/container.rs; the size is calculated from the image built on the date below, minus the compiler image.
 // Nothing is published: there is no registry image, and the site never shows a command that pulls one.
 
 import { sourceOf } from "./flavor"
@@ -14,7 +14,7 @@ export const CONTAINER = {
 	archive: ARCHIVE,
 	digestFile: `${ARCHIVE}.digest`,
 	folder: FOLDER,
-	size: "1.4 GB",
+	size: "About 140 MB",
 	compilerSize: "1.3 GB",
 	measured: "13 December 2026",
 	platform: "linux/amd64",
@@ -23,7 +23,7 @@ export const CONTAINER = {
 
 export const CONTAINER_HAS = [
 	{ what: "A shell and busybox", text: "The default command is /bin/sh, with busybox for the everyday tools and musl as the C library." },
-	{ what: "Recipe and its catalog", text: "The package manager and the recipe collection of our systems, with the compiler image it builds software with." },
+	{ what: "Recipe and its catalog", text: "The package manager and the recipe collection of our systems, without its 1.3 GB compiler image. Recipe downloads that image the first time a recipe needs it." },
 	{ what: "The CA certificates", text: "Programs in the container can check HTTPS connections from the start." },
 	{ what: "Alpine packages", text: "The userland comes from Alpine Linux, the same packages AcornOS is built from." },
 ] as const
