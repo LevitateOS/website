@@ -1,0 +1,273 @@
+---
+// AcornOCI's home page: the system that runs in a container engine. The facts and commands are in
+// src/lib/container.ts; what is untested is said once, under "What we have not proven". How to build and
+// load the image is on its download page.
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import Header from "../layout/Header.astro"
+import Footer from "../layout/Footer.astro"
+import CodeBlock from "../CodeBlock.astro"
+import PhotoBand from "../PhotoBand.astro"
+import PhotoHero from "../PhotoHero.astro"
+import PhotoEnding from "../PhotoEnding.astro"
+import SystemChooser from "../SystemChooser.astro"
+import SystemsTable from "../SystemsTable.astro"
+import { CONTAINER, CONTAINER_COMMANDS, CONTAINER_HAS, CONTAINER_LACKS } from "../../lib/container"
+import { docsStart } from "../../lib/docs"
+import { editionOf } from "../../lib/editions"
+import { andList, capital, href, SYSTEM_COUNT, SYSTEM_NAMES } from "../../lib/flavor"
+import { SUPPLIERS, variantOf } from "../../lib/variants"
+
+const distro = "acornoci"
+const { meta, hero, name } = variantOf(distro)
+const photo = (file: string) => `/photos/${distro}/${file}.webp`
+
+const recipeCode = ["# the recipe, its sources and what it may reach", "recipe info ripgrep", "", "# install it for the user of the container", "recipe install ripgrep"].join("\n")
+
+const limits = [
+	`The image is ${CONTAINER.size}, measured on the one we built on ${CONTAINER.measured}. ${CONTAINER.compilerSize} of that is the compiler image Recipe builds software with.`,
+	"We have not run it under Docker or Podman. The commands on the download page follow those tools' own documentation.",
+	"Recipe builds software inside Ginux. We have not tested that inside a container, so treat installing from a recipe there as untested.",
+	"No registry has this image. You build it, and you give it a name when you load it.",
+]
+---
+
+<BaseLayout title={meta.title} description={meta.description} distro={distro} softwareApp={[editionOf(distro)]}>
+	<Header distro={distro} overlay />
+	<main id="main" class="home">
+		<PhotoHero src={photo("home-hero")} labelledby="hero-title">
+			<div class="hero-copy">
+				<h1 id="hero-title"><span>{hero.title.first}</span><span class="accent">{hero.title.second} {hero.title.emphasis}</span></h1>
+				<p class="hero-lead">{hero.deck}</p>
+				<div class="actions">
+					<a class="button button--large" href="#contents">See what is in it</a>
+					<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>
+				</div>
+				<p class="hero-note">Coming soon: there is no release to download yet.</p>
+			</div>
+		</PhotoHero>
+
+		<div class="wrap">
+			<section class="block block--first stack" id="where" aria-labelledby="where-title">
+				<h2 class="h2" id="where-title">Where will <span class="accent">it run?</span></h2>
+				<SystemChooser distro={distro} />
+			</section>
+
+			<section class="block stack" id="contents" aria-labelledby="contents-title">
+				<h2 class="h2" id="contents-title">What is in it, <span class="accent">and what is left out.</span></h2>
+				<div class="lists">
+					{[{ title: "In the image", items: CONTAINER_HAS }, { title: "Left out", items: CONTAINER_LACKS }].map((list) => (
+						<div class="list">
+							<h3>{list.title}</h3>
+							<dl>
+								{list.items.map((item) => <div><dt>{item.what}</dt><dd>{item.text}</dd></div>)}
+							</dl>
+						</div>
+					))}
+				</div>
+			</section>
+		</div>
+
+		<section class="block" id="software" aria-labelledby="software-title">
+			<PhotoBand src={photo("home-band")} position="60% 55%">
+				<h2 class="h2 h2--large" id="software-title">Recipe is <span class="accent">in the image.</span></h2>
+				<p class="body-2">Recipe is a package manager made for you and your own coding agent. A recipe is a short file you can read: it names its sources with their checksums, and says what a build may reach.</p>
+			</PhotoBand>
+			<div class="wrap split split--after-band">
+				<div class="split__text">
+					<p class="body-2">The catalog of recipes is in the image, and so is the compiler image Recipe builds software with. You can add your own folder of recipes as a source, and let your agent (Claude Code, Codex, Antigravity, OpenCode) write into it.</p>
+					<a class="text-action" href={href("/recipe/", distro)}>How Recipe works</a>
+				</div>
+				<CodeBlock code={recipeCode} language="bash" label="Reading a recipe, then installing it" source="not tested in a container by us yet" />
+			</div>
+		</section>
+
+		<div class="wrap">
+			<section class="block split" id="change" aria-labelledby="change-title">
+				<h2 class="h2" id="change-title">To change it, <span class="accent">build a new image.</span></h2>
+				<div class="split__text">
+					<p class="body-2">What you change in a running container is gone with that container. Put lasting changes in an image of your own on top of this one, or change what goes into {name} and build it again.</p>
+					<CodeBlock code={CONTAINER_COMMANDS.containerfile} language="docker" label="Containerfile" source="an example on top of the image" />
+					<p class="body-2">The kernel is the host's. Kernel updates, modules and hardware support come from the system that runs the container engine.</p>
+				</div>
+			</section>
+		</div>
+
+		<section class="block" id="digest" aria-labelledby="digest-title">
+			<PhotoBand src={photo("quiet")} position="60% 50%">
+				<h2 class="h2 h2--large" id="digest-title">One digest <span class="accent">names the image.</span></h2>
+				<p class="body-2">Beside the image the build writes the SHA-256 of its manifest. The manifest names the layer and the configuration by their own hashes, so this one value covers everything in the image.</p>
+			</PhotoBand>
+			<div class="wrap split split--after-band">
+				<p class="body-2">The files in the layer are in a fixed order, with a fixed date and numeric owners, so that the digest depends on the contents.</p>
+				<p class="body-2">Keep the digest with the image when you pass it on, and compare it before you use a copy.</p>
+			</div>
+		</section>
+
+		<div class="wrap">
+			<section class="block split" id="limits" aria-labelledby="limits-title">
+				<h2 class="h2" id="limits-title">What we have <span class="accent">not proven.</span></h2>
+				<ul class="rules">
+					{limits.map((item) => <li>{item}</li>)}
+				</ul>
+			</section>
+
+			<section class="block stack" id="variants" aria-labelledby="variants-title">
+				<div class="intro-block">
+					<h2 class="h2" id="variants-title">{capital(SYSTEM_COUNT)} independent systems, <span class="accent">one Recipe.</span></h2>
+					<p class="body-2">{SYSTEM_NAMES} are operating systems of their own. {SUPPLIERS.map(({ supplier, systems }) => `${andList(systems)} ${systems.length > 1 ? "take" : "takes"} packages from ${supplier.name}`).join("; ")}. Those distributions supply parts, and their package managers never run here.</p>
+				</div>
+				<SystemsTable distro={distro} />
+				<div class="actions actions--flush">
+					<a class="button" href={href("/systems/", distro)}>Compare the systems</a>
+				</div>
+			</section>
+		</div>
+
+		<PhotoEnding src={photo("download-hero")} id="releases" labelledby="releases-title" position="68% 50%">
+			<div class="ending__copy">
+				<h2 id="releases-title">{name}<br /><span class="accent">is coming soon.</span></h2>
+				<p>There is no image to download yet. The source is public, and you can build one from it.</p>
+			</div>
+			<div class="actions actions--flush">
+				<a class="button button--large" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>Release status</a>
+				<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">Browse the source</a>
+			</div>
+		</PhotoEnding>
+	</main>
+	<Footer distro={distro} />
+</BaseLayout>
+
+<style>
+	.hero-copy {
+		max-width: 720px;
+		display: flex;
+		flex-direction: column;
+		gap: 26px;
+	}
+	.hero-copy h1 {
+		font-size: var(--fn-text-hero);
+		font-weight: var(--fn-weight-hero);
+		line-height: var(--fn-leading-hero);
+		letter-spacing: var(--fn-tracking-hero);
+		color: var(--c-text);
+	}
+	.hero-copy h1 span {
+		display: block;
+	}
+	.hero-lead {
+		max-width: 540px;
+		font-size: var(--fn-text-lead);
+		line-height: 1.55;
+		color: var(--c-text2);
+	}
+	.hero-copy .actions {
+		margin-top: 4px;
+	}
+	.hero-note {
+		font-size: var(--fn-text-support);
+		color: var(--c-muted);
+	}
+	.actions--flush {
+		margin-top: 0;
+	}
+	.block {
+		padding: 0 0 var(--fn-section-gap);
+	}
+	.block--first {
+		padding-top: 56px;
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+	.intro-block {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		max-width: 760px;
+	}
+	.h2 {
+		font-size: var(--fn-text-section);
+		font-weight: var(--fn-weight-section);
+		line-height: var(--fn-leading-section);
+		letter-spacing: var(--fn-tracking-section);
+	}
+	.h2--large {
+		font-size: var(--fn-text-display);
+		font-weight: var(--fn-weight-display);
+		line-height: var(--fn-leading-display);
+		letter-spacing: var(--fn-tracking-display);
+	}
+	.body-2 {
+		color: var(--c-text2);
+	}
+	.body-2 a {
+		color: var(--fn-text);
+		text-underline-offset: 4px;
+	}
+	h3 {
+		font-size: 24px;
+		letter-spacing: -0.02em;
+	}
+
+	.lists {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 40px 64px;
+	}
+	.list h3 {
+		padding-bottom: 14px;
+		border-bottom: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	.list dl {
+		margin: 0;
+	}
+	.list dl > div {
+		padding: 16px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.list dt {
+		font-weight: 500;
+	}
+	.list dd {
+		margin: 4px 0 0;
+		font-size: 16px;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+
+	.split {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 24px 64px;
+		align-items: start;
+	}
+	.split--after-band {
+		padding-top: 48px;
+	}
+	.split__text {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		min-width: 0;
+	}
+	.rules {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.rules li {
+		padding: 16px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	@media (max-width: 860px) {
+		.lists,
+		.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

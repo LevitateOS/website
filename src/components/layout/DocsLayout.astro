@@ -3,7 +3,7 @@ import Header from "./Header.astro"
 import Footer from "./Footer.astro"
 import DocsSidebar from "./DocsSidebar.astro"
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { DEFAULT_DISTRO, distroName, href, type SystemId } from "../../lib/flavor"
 import { datesForDoc } from "../../lib/dates"
 import { isDistroPage } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
@@ -12,7 +12,7 @@ interface Props {
 	title: string
 	currentSlug: string
 	/** The flavour of the page. */
-	distro?: DistroId
+	distro?: SystemId
 	description?: string
 	/** Additional JSON-LD nodes (e.g. FAQPage on pages with Q&A blocks). */
 	schema?: Record<string, unknown>[]

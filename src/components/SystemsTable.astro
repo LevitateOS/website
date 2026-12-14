@@ -1,34 +1,30 @@
 ---
-// Every edition side by side. Wide: one table, with the system as a spanning header over its forms.
-// Narrow: one ruled block per edition, so nothing scrolls sideways. The Markdown copy of a page
-// (scripts/markdown-integration.ts) keeps the blocks: Markdown tables have no spanning headers.
-import { EDITIONS, editionsOf, FACT_LABELS, type FactId } from "../lib/editions"
-import { FLAVORS, type DistroId } from "../lib/flavor"
+// Every system side by side. Wide: one table. Narrow: one ruled block per system, so nothing scrolls
+// sideways. The Markdown copy of a page (scripts/markdown-integration.ts) keeps the blocks.
+import { EDITIONS, FACT_LABELS, type FactId } from "../lib/editions"
+import type { SystemId } from "../lib/flavor"
 
 interface Props {
 	/** The flavour of the page it is on. */
-	distro: DistroId
+	distro: SystemId
 }
 
 const { distro } = Astro.props
 const rows = Object.entries(FACT_LABELS) as [FactId, string][]
-const systems = FLAVORS.map(({ id, osName }) => ({ id, name: osName, forms: editionsOf(id) }))
 ---
 
 <table class="systems-table" data-markdown="skip">
-	<caption class="sr-only">The systems and their forms compared</caption>
-	<colgroup><col class="systems-table__labels" /></colgroup>
-	{systems.map((system) => <colgroup span={system.forms.length} />)}
+	<caption class="sr-only">The systems compared</caption>
+	<colgroup><col class="systems-table__labels" /><col span={EDITIONS.length} /></colgroup>
 	<thead>
-		<tr class="systems-table__systems">
+		<tr>
 			<td></td>
-			{systems.map((system) => (
-				<th scope="colgroup" colspan={system.forms.length} data-system={system.id} aria-current={system.id === distro ? "true" : undefined}>{system.name}</th>
+			{EDITIONS.map((edition) => (
+				<th scope="col" data-system={edition.id} aria-current={edition.id === distro ? "true" : undefined}>
+					<a href={edition.path}>{edition.name}</a>
+					<span>{edition.formLabel}</span>
+				</th>
 			))}
-		</tr>
-		<tr class="systems-table__forms">
-			<td></td>
-			{EDITIONS.map((edition) => <th scope="col"><a href={edition.path} aria-label={edition.form === "container" ? edition.name : `${edition.name} ${edition.formLabel.toLowerCase()}`}>{edition.formLabel}</a></th>)}
 		</tr>
 	</thead>
 	<tbody>
@@ -43,8 +39,8 @@ const systems = FLAVORS.map(({ id, osName }) => ({ id, name: osName, forms: edit
 
 <div class="systems-blocks">
 	{EDITIONS.map((edition) => (
-		<section data-system={edition.distro} aria-labelledby={`facts-${edition.id}`}>
-			<h3 id={`facts-${edition.id}`}><a href={edition.path}>{edition.name}</a> {edition.beside && <span>{edition.beside}</span>}</h3>
+		<section data-system={edition.id} aria-labelledby={`facts-${edition.id}`}>
+			<h3 id={`facts-${edition.id}`}><a href={edition.path}>{edition.name}</a> <span>{edition.formLabel}</span></h3>
 			<dl>
 				{rows.map(([id, label]) => (
 					<div>
@@ -84,41 +80,26 @@ const systems = FLAVORS.map(({ id, osName }) => ({ id, name: osName, forms: edit
 		color: var(--fn-text-muted);
 	}
 	.systems-table thead :is(th, td) {
-		border-bottom: 0;
+		padding-block: 0 10px;
+		border-bottom-color: var(--fn-rule);
 	}
-	.systems-table__systems th {
-		padding-bottom: 0;
+	.systems-table thead a {
+		display: flex;
+		align-items: center;
+		min-height: var(--fn-control-min);
 		font-family: var(--fn-font-display);
 		font-size: 28px;
 		font-weight: 500;
 		line-height: 1.15;
 		letter-spacing: -0.02em;
-	}
-	.systems-table__forms :is(th, td) {
-		padding-block: 0 8px;
-	}
-	.systems-table thead .systems-table__forms :is(th, td) {
-		border-bottom: var(--fn-rule-width) solid var(--fn-rule);
-	}
-	.systems-table__forms a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--fn-control-min);
-		font-weight: 500;
-		color: var(--fn-text);
+		text-decoration-thickness: 1px;
 		text-underline-offset: 5px;
 	}
-	[data-system="levitate"],
-	[data-system="levitate"] h3 a {
-		color: var(--fn-levitate) !important;
+	.systems-table thead span {
+		color: var(--fn-text-muted);
 	}
-	[data-system="acorn"],
-	[data-system="acorn"] h3 a {
-		color: var(--fn-acorn) !important;
-	}
-	[data-system="ember"],
-	[data-system="ember"] h3 a {
-		color: var(--fn-ember) !important;
+	[data-system] a {
+		color: var(--fn-system);
 	}
 
 	.systems-blocks {

@@ -2,27 +2,23 @@
 // distro/variants/<id>/distro.toml; @levitate/docs-content/distros carries them. This file
 // turns the current flavour's two looks into the --fn-* colour custom properties, so
 // the site keeps no palette of its own. Site-only colours (the syntax colours of code
-// panels) live in styles/field-notes/tokens.json.
+// panels) live in styles/field-notes/tokens.json. AcornOCI wears the look of AcornOS, its source.
 //
 // Text that sits on a photograph (the home hero, the photo bands, the overlay header) must
 // stay light whatever the chosen theme, so the --fn-photo-* properties always take the dark
 // look; everything else follows the mode.
-import { DISTROS, type DistroId } from "@levitate/docs-content/distros"
+import { sourceOf, type SystemId } from "./flavor"
 
 type Mode = "light" | "dark"
 
-function distro(id: DistroId) {
-	return DISTROS.find((d) => d.id === id)!
-}
-
 /** The mode a flavour's pages open in. */
-export function defaultAppearance(id: DistroId): Mode {
-	return distro(id).profile.appearance
+export function defaultAppearance(id: SystemId): Mode {
+	return sourceOf(id).profile.appearance
 }
 
 /** The page surface of a flavour in a mode, for <meta name="theme-color">. */
-export function surfaceOf(id: DistroId, mode: Mode): string {
-	return distro(id).look[mode].surface
+export function surfaceOf(id: SystemId, mode: Mode): string {
+	return sourceOf(id).look[mode].surface
 }
 
 /** "#rrggbb" as rgba(), for scrims made from a look colour. */
@@ -31,10 +27,10 @@ function rgba(hex: string, alpha: number): string {
 	return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
 }
 
-function declarations(id: DistroId, mode: Mode): string {
-	const look = distro(id).look[mode]
-	const code = distro(id).look.dark // code panels stay dark in both modes
-	const accent = (other: DistroId) => distro(other).look[mode].accent
+function declarations(id: SystemId, mode: Mode): string {
+	const look = sourceOf(id).look[mode]
+	const code = sourceOf(id).look.dark // code panels stay dark in both modes
+	const accent = (other: SystemId) => sourceOf(other).look[mode].accent
 	const props: Record<string, string> = {
 		"color-scheme": mode,
 		"--fn-surface": look.surface,
@@ -85,7 +81,7 @@ function declarations(id: DistroId, mode: Mode): string {
  * The colour custom properties of `id`'s pages: both modes, chosen by data-theme on
  * <html> ("light", "dark", or "system" following the OS).
  */
-export function lookCss(id: DistroId): string {
+export function lookCss(id: SystemId): string {
 	const system = ':root[data-theme="system"]'
 	return [
 		`:root[data-theme="light"]{${declarations(id, "light")}}`,

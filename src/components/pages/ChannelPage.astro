@@ -5,9 +5,8 @@
 import LegalLayout from "./LegalLayout.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { datesForFile, monthYear } from "../../lib/dates"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { DEFAULT_DISTRO, distroName, href, sourceOf, type DistroId } from "../../lib/flavor"
 import { osKey } from "../../lib/releases"
-import { DISTROS } from "@levitate/docs-content/distros"
 
 interface Props {
 	distro?: DistroId
@@ -17,7 +16,7 @@ const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
 const osId = osKey(distro)
 // The system's own administrator tool: `sudo` or `doas`, both run `<tool> env VAR=1 command`.
-const privilege = DISTROS.find((d) => d.id === distro)!.profile.privilege
+const privilege = sourceOf(distro).profile.privilege
 const repo = "https://github.com/LevitateOS/LevitateOS"
 const keysFolder = `${repo}/tree/master/distro/keys/release`
 const rawKeys = "https://raw.githubusercontent.com/LevitateOS/LevitateOS/master/distro/keys/release"

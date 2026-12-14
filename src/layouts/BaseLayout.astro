@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css"
-import { DEFAULT_DISTRO, distroName, type DistroId } from "../lib/flavor"
+import { DEFAULT_DISTRO, distroName, sourceOf, type SystemId } from "../lib/flavor"
 import { defaultAppearance, lookCss, surfaceOf } from "../lib/look"
 import type { Edition } from "../lib/editions"
 import { variantOf } from "../lib/variants"
@@ -21,8 +21,8 @@ interface SoftwareAppMeta {
 interface Props {
 	title?: string
 	description?: string
-	/** The flavour of the page; AcornOS pages sit under /acorn. */
-	distro?: DistroId
+	/** The flavour of the page: which system it is about. */
+	distro?: SystemId
 	/** The canonical URL's path when it is not this page's own, e.g. the LevitateOS twin of a shared page. */
 	canonicalPath?: string
 	/** Preload the display face when the page opens with a large heading (all but the text pages). */
@@ -60,7 +60,9 @@ const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, siteBase)
 const osName = distroName(distro)
 const appearance = defaultAppearance(distro)
 const surfaces = { light: surfaceOf(distro, "light"), dark: surfaceOf(distro, "dark") }
-const suffix = distro === DEFAULT_DISTRO ? "" : `-${distro}`
+/** The icons are those of the distro a system is built from: AcornOCI has the acorn. */
+const icons = sourceOf(distro).id
+const suffix = icons === DEFAULT_DISTRO ? "" : `-${icons}`
 const markdownURL = noindex ? undefined : new URL(Astro.url.pathname === "/" ? "/index.md" : `${Astro.url.pathname.replace(/\/$/, "")}.md`, siteBase)
 const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 

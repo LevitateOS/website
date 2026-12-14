@@ -15,40 +15,35 @@ import { homedir, tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { DISTROS, type DistroId } from "@levitate/docs-content/distros"
-import { DEFAULT_DISTRO, distroName, FLAVORS } from "../src/lib/flavor"
+import { DEFAULT_DISTRO, distroName, FLAVORS, href, sourceOf, type SystemId } from "../src/lib/flavor"
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..")
 const pub = (path: string) => pathToFileURL(join(root, "public", path)).href
 const outDir = join(root, "public", "og")
-
-const looks = Object.fromEntries(DISTROS.map((d) => [d.id, d.look.dark])) as Record<DistroId, (typeof DISTROS)[number]["look"]["dark"]>
-
-const marks: Record<DistroId, string> = {
-	levitate: "brand/levitate-lockup-paper.svg",
-	acorn: "brand/acorn-lockup-paper.svg",
-	ember: "brand/ember-lockup-paper.svg",
-}
 
 // ---------- real content ----------
 
 // src/lib/releases.ts needs Vite (import.meta.glob), so its inputs are read directly.
 const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, { version: string; date: string } | null>
 const RELEASE_LABEL = readFileSync(join(root, "src/lib/releases.ts"), "utf8").match(/RELEASE_LABEL = "([^"]+)"/)?.[1] ?? "preview"
-const releaseOf = (distro: DistroId) => releaseData[DISTROS.find((d) => d.id === distro)!.osId]
+/** AcornOCI has none: the file holds ISO releases. */
+const releaseOf = (system: SystemId) => (system === "acornoci" ? null : releaseData[sourceOf(system).osId])
 
-/** The hero titles of src/lib/variants.ts, by distro: [first line, rest of the title]. */
+/** The hero titles of src/lib/variants.ts, by system: [first line, rest of the title]. */
 const heroTitles = new Map(
-	[...readFileSync(join(root, "src/lib/variants.ts"), "utf8").matchAll(/id: "(\w+)",\n\t\tname:[\s\S]*?title: \{ first: "([^"]*)", second: "([^"]*)", emphasis: "([^"]*)" \}/g)].map(
+	[...readFileSync(join(root, "src/lib/variants.ts"), "utf8").matchAll(/id: "(\w+)",\n\t\ttagline:[\s\S]*?title: \{ first: "([^"]*)", second: "([^"]*)", emphasis: "([^"]*)" \}/g)].map(
 		(m) => [m[1], [m[2]!, [m[3], m[4]].filter(Boolean).join(" ")] as [string, string]] as const,
 	),
 )
 
-/** The home card of each distro: how large its headline can be, and its supporting line. */
-const homeCard: Record<DistroId, { size: number; line: string }> = {
-	levitate: { size: 62, line: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots." },
-	acorn: { size: 100, line: "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots." },
-	ember: { size: 62, line: "Independent headless Linux built from Rocky Linux 10 packages, with Recipe, Ginux isolation, and two A/B roots." },
+/** What each system's own cards say: how large the home headline can be, and the supporting lines. */
+const AB_DOCS = "Install the system, manage software with Recipe, and work across two A/B roots."
+const UNRELEASED_ISO = "A live x86_64 UEFI ISO, not released yet."
+const texts: Record<SystemId, { size: number; home: string; unreleased: string; docs: string }> = {
+	levitate: { size: 62, home: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots.", unreleased: UNRELEASED_ISO, docs: AB_DOCS },
+	ember: { size: 62, home: "Independent headless Linux built from Rocky Linux 10 packages, with Recipe, Ginux isolation, and two A/B roots.", unreleased: UNRELEASED_ISO, docs: AB_DOCS },
+	acornoci: { size: 60, home: "A shell, busybox, musl and Recipe in an OCI image. Coming soon.", unreleased: "An OCI image for x86_64, not released yet.", docs: "Build the image, load it into a container engine, and manage software with Recipe." },
+	acorn: { size: 100, home: "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots.", unreleased: UNRELEASED_ISO, docs: AB_DOCS },
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -59,8 +54,8 @@ const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStrin
 
 interface Card {
 	file: string
-	distro: DistroId
-	/** The mark at the top: a distro lockup, or the Recipe mark with its name. */
+	system: SystemId
+	/** The mark at the top: the system's lockup, or the Recipe mark with its name. */
 	brand: "distro" | "recipe"
 	photo: string
 	/** The two headline lines: the second is in the accent colour. */
@@ -71,25 +66,27 @@ interface Card {
 }
 
 const cards: Card[] = []
-for (const { id: distro } of FLAVORS) {
-	const suffix = distro === DEFAULT_DISTRO ? "" : `-${distro}`
-	const name = distroName(distro)
-	const domain = distro === DEFAULT_DISTRO ? "levitateos.org" : `levitateos.org/${distro}`
-	const release = releaseOf(distro)
-	const photo = (n: string) => `photos/${distro}/${n}.webp`
+for (const { id: system } of FLAVORS) {
+	const suffix = system === DEFAULT_DISTRO ? "" : `-${system}`
+	const name = distroName(system)
+	const text = texts[system]
+	const domain = `levitateos.org${href("", system)}`
+	const release = releaseOf(system)
+	const photo = (n: string) => `photos/${system}/${n}.webp`
 
 	cards.push({
-		file: `${distro}.png`,
-		distro,
+		file: `${system}.png`,
+		system,
 		brand: "distro",
 		photo: photo("home-hero"),
-		headline: heroTitles.get(distro)!,
-		...homeCard[distro],
+		headline: heroTitles.get(system)!,
+		size: text.size,
+		line: text.home,
 		url: domain,
 	})
 	cards.push({
 		file: `recipe${suffix}.png`,
-		distro,
+		system,
 		brand: "recipe",
 		photo: photo("recipe-hero"),
 		headline: ["Read the recipe.", "Isolate the build."],
@@ -99,44 +96,32 @@ for (const { id: distro } of FLAVORS) {
 	})
 	cards.push({
 		file: `download${suffix}.png`,
-		distro,
+		system,
 		brand: "distro",
 		photo: photo("download-hero"),
 		headline: [release ? `${name} ${release.version}` : name, release ? `${RELEASE_LABEL}.` : "coming soon."],
 		size: 92,
-		line: release ? `Live x86_64 UEFI ISO. Published ${longDate(release.date)}.` : "A live x86_64 UEFI ISO, not released yet.",
+		line: release ? `Live x86_64 UEFI ISO. Published ${longDate(release.date)}.` : text.unreleased,
 		url: `${domain}/download`,
 	})
 	cards.push({
 		file: `docs${suffix}.png`,
-		distro,
+		system,
 		brand: "distro",
 		photo: photo("quiet"),
 		headline: ["The", "docs."],
 		size: 112,
-		line: "Install the system, manage software with Recipe, and work across two A/B roots.",
+		line: text.docs,
 		url: `${domain}/docs`,
 	})
 }
 
-// AcornOS's second form has a page, and a card, of its own.
-cards.push({
-	file: "acorn-container.png",
-	distro: "acorn",
-	brand: "distro",
-	photo: "photos/acorn/quiet.webp",
-	headline: ["AcornOS,", "in a container."],
-	size: 84,
-	line: "The base of AcornOS as an OCI image, with musl, busybox and Recipe.",
-	url: "levitateos.org/acorn/container",
-})
-
 function render(card: Card): string {
-	const look = looks[card.distro]
+	const look = sourceOf(card.system).look.dark
 	const brand =
 		card.brand === "recipe"
 			? `<div class="brand recipe"><img src="${pub("brand/recipe-paper.svg")}" alt=""><b>Recipe</b></div>`
-			: `<div class="brand"><img src="${pub(marks[card.distro])}" alt=""></div>`
+			: `<div class="brand"><img src="${pub(`brand/${card.system}-lockup-paper.svg`)}" alt=""></div>`
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:"Bricolage Grotesque";src:url("${pub("fonts/bricolage-grotesque.woff2")}") format("woff2");font-weight:200 800}
 @font-face{font-family:"Inter";src:url("${pub("fonts/inter.woff2")}") format("woff2");font-weight:100 900}

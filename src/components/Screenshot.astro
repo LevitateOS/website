@@ -1,10 +1,10 @@
 ---
 import { screenshot, type ScreenshotId } from "../lib/screenshots"
-import type { DistroId } from "../lib/flavor"
+import { sourceOf, type SystemId } from "../lib/flavor"
 
 interface Props {
 	id: ScreenshotId
-	distro: DistroId
+	distro: SystemId
 	priority?: boolean
 	showStatus?: boolean
 	/** No caption under the image (the page's own text says what it shows); the description moves into the alt text. */
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { id, distro, priority = false, showStatus = true, bare = false } = Astro.props
-const image = screenshot(id, distro)
+const image = screenshot(id, sourceOf(distro).id)
 ---
 
 <figure class:list={["screenshot", { "screenshot--bare": bare }]}>

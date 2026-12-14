@@ -56,6 +56,18 @@
 		font-weight: 400;
 	}
 
+	/* A system's own colour, where several are named on one page. AcornOCI wears AcornOS's. */
+	[data-system="levitate"] {
+		--fn-system: var(--fn-levitate);
+	}
+	[data-system="ember"] {
+		--fn-system: var(--fn-ember);
+	}
+	[data-system="acornoci"],
+	[data-system="acorn"] {
+		--fn-system: var(--fn-acorn);
+	}
+
 	img,
 	svg {
 		display: block;

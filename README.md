@@ -1,6 +1,6 @@
 # LevitateOS Website
 
-The public site of LevitateOS and AcornOS (and of EmberOS, announced as coming soon), built with Astro. It has a home page and a download page per system, a page that compares the systems, a page for the AcornOS container, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the systems are independent operating systems whose userlands are built from packages of Fedora, Alpine and Rocky Linux, and it does not call any of them "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
+The public site of LevitateOS, EmberOS, AcornOCI and AcornOS (EmberOS and AcornOCI are announced as coming soon), built with Astro. It has a home page and a download page per system, a page that compares the systems, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the systems are independent operating systems whose userlands are built from packages of Fedora, Rocky Linux and Alpine, and it does not call any of them "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
 
 ## Status
 
@@ -54,10 +54,10 @@ Prerequisites:
 
 ## Visual identity
 
-Each system has its own photographs and colours (pine for LevitateOS, brown and
-sand for AcornOS, satin red for EmberOS), Bricolage for headings and Inter for
-reading and controls. `DESIGN_RULES.md` holds the rules for new work. EmberOS is
-announced as coming soon and has no release yet: see "Feature flags" below.
+Each system has its own photographs and colours (pine for LevitateOS, satin red for
+EmberOS, brown and sand for AcornOCI and AcornOS, which share the acorn mark),
+Bricolage for headings and Inter for reading and controls. `DESIGN_RULES.md` holds
+the rules for new work.
 
 - `design/field-notes-v3/` holds the identity kit's handoff, its tokens as
   delivered, the font sources and the original frame artwork with its
@@ -76,10 +76,10 @@ announced as coming soon and has no release yet: see "Feature flags" below.
 - Every surface sets its own foreground. Light lettering appears only on the red
   action and the ending band and footer, which keep the flavour's band colour in
   both appearances.
-- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; each card is a full-bleed photo from `public/photos/<distro>/`, a left-to-right scrim, the distro mark, a Bricolage headline and the URL; one card per distro for the home page, Recipe, downloads and docs, and one for the AcornOS container, chosen by `ogImage` in `BaseLayout.astro`).
+- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; each card is a full-bleed photo from `public/photos/<system>/`, a left-to-right scrim, the system's lockup, a Bricolage headline and the URL; one card per system for the home page, Recipe, downloads and docs, chosen by `ogImage` in `BaseLayout.astro`).
   `BaseLayout.astro` also picks the
   favicons (`favicon-acorn.svg/.ico`, `favicon-acorn-<n>x<n>.png`, `apple-touch-icon-acorn.png`,
-  made from `brand/acorn-micro-ink.svg`) per flavour. `manifest.json` is a single static file
+  made from `brand/acorn-micro-ink.svg`) per flavour; AcornOCI uses those of AcornOS. `manifest.json` is a single static file
   and stays LevitateOS's.
 - `public/brand/` holds the selected marks (standard and micro) and the outlined
   monochrome lockups: `-ink` on paper, `-paper` on dark surfaces. Use them as
@@ -93,40 +93,48 @@ announced as coming soon and has no release yet: see "Feature flags" below.
   all of them today). A choice of Light, Dark or System in the footer
   is kept in `localStorage` and applied before first paint on every flavour.
 
-## Systems, forms and URLs
+## Systems and URLs
 
-A flavour is one operating system: LevitateOS, AcornOS, and EmberOS, which is
-announced as coming soon and has no release yet. A system comes in one or more forms: AcornOS is a desktop and a container image, and the
-container is a form of AcornOS with a page of its own. `src/lib/editions.ts` lists every
-system and form once, with its facts and release status; the header, the footer, the
-home page's chooser, the comparison table, the download pages, `llms.txt` and the
-structured data read that list. To add a form, add it there.
+A flavour is one operating system. They are named in this order everywhere: LevitateOS,
+EmberOS, AcornOCI, AcornOS. EmberOS and AcornOCI are announced as coming soon and have
+no release yet. `src/lib/flavor.ts` has the one table of them. AcornOCI is built from
+AcornOS's source, so it is not in the generated `DISTROS`; the table names the distro
+whose palette, C library, packages and version it uses.
+
+`src/lib/editions.ts` adds how each system runs, its facts and its release status; the
+header, the footer, the home page's chooser, the comparison table, the download pages,
+`llms.txt` and the structured data read that list.
 
 The bar at the top of every page shows all systems at once, as plain links to the same
 page in that system. The flavour is part of the URL, so everything is static.
 
-| Page | LevitateOS | AcornOS | EmberOS (coming soon) |
-|------|------------|---------|-------------------|
-| Home | `/` | `/acorn/` | `/ember/` |
-| Recipe | `/recipe/` | `/acorn/recipe/` | `/ember/recipe/` |
-| Docs page | `/docs/<slug>/` | `/acorn/docs/<slug>/` | `/ember/docs/<slug>/` |
-| Downloads | `/download/` | `/acorn/download/` | `/ember/download/` |
-| Container | | `/acorn/container/` | |
-| Comparison | `/systems/` | `/acorn/systems/` | `/ember/systems/` |
-| Privacy | `/privacy/` | `/acorn/privacy/` | `/ember/privacy/` |
+| Page | LevitateOS | EmberOS | AcornOCI | AcornOS |
+|------|------------|---------|----------|---------|
+| Home | `/` | `/ember/` | `/acornoci/` | `/acorn/` |
+| Recipe | `/recipe/` | `/ember/recipe/` | `/acornoci/recipe/` | `/acorn/recipe/` |
+| Docs page | `/docs/<slug>/` | `/ember/docs/<slug>/` | `/acornoci/docs/<slug>/` | `/acorn/docs/<slug>/` |
+| Downloads | `/download/` | `/ember/download/` | `/acornoci/download/` | `/acorn/download/` |
+| Comparison | `/systems/` | `/ember/systems/` | `/acornoci/systems/` | `/acorn/systems/` |
+| Privacy | `/privacy/` | `/ember/privacy/` | `/acornoci/privacy/` | `/acorn/privacy/` |
+| Update channel | `/security/channel/` | `/ember/security/channel/` | | `/acorn/security/channel/` |
 
-Each docs tree renders `docsFor(<distro>)` for every slug: distro pages (nav items
+AcornOCI has its own home and download page components (`AcornociHomePage.astro`,
+`AcornociDownloadPage.astro`) and only the docs pages that are true of a container:
+`docsNavOf` in `src/lib/docs.ts` picks them, and `/acornoci/docs/` opens its own page.
+A link in its pages to a docs page it lacks goes to AcornOS's copy.
+
+Each docs tree renders `pagesOf(<system>)` for every slug: distro pages (nav items
 with `distro: true`) come out in that distro's version, shared pages are
 identical, and their copies under the other systems name the LevitateOS URL as canonical.
 The same goes for `/systems/`.
-`src/lib/flavor.ts` owns the prefixes (`href`, and `pageIn` for the same page in another
-system, with a fallback where it has no twin); the per-flavour
+`src/lib/flavor.ts` owns the prefixes (`href`), and `src/lib/twin.ts` has `pageIn` for the
+same page in another system, with a fallback where it has no twin; the per-flavour
 homepage copy is on each variant in `src/lib/variants.ts`. The old
 `/docs/levitate/*`, `/docs/acorn/*` and `/docs/ember/*` URLs redirect through
 `public/_redirects`; the EmberOS lines are added by `scripts/ember-feature.ts`
 unless the flag is off.
 
-Each flavour has its own 404 page (`/404.html`, `/acorn/404.html`, and
+Each flavour has its own 404 page (`/404.html`, `/acornoci/404.html`, `/acorn/404.html`, and
 `/ember/404.html` unless the EmberOS flag is off; the build hooks move them into place, since
 Cloudflare Pages serves the nearest `404.html` up the tree). The sitemap lists
 only canonical pages.
@@ -163,19 +171,22 @@ src/
 ├── pages/
 │   ├── index.astro, systems.astro, download.astro, recipe.astro, privacy.astro, docs/[slug].astro
 │   ├── llms.txt.ts, llms-full.txt.ts   # the site as plain text for language models
-│   └── acorn/           # the same routes for AcornOS, and container.astro
+│   ├── acornoci/        # the routes of AcornOCI; its docs are the pages that apply to a container
+│   └── acorn/           # the same routes for AcornOS
 ├── ember/               # the EmberOS routes, injected unless PUBLIC_FEATURE_EMBER=false
 ├── components/
-│   ├── pages/           # page bodies, taking a `distro`
+│   ├── pages/           # page bodies, taking a `distro` (a system id)
 │   ├── layout/          # Header (systems bar), Footer, Sidebar
 │   └── docs/            # Content block renderers
 ├── layouts/
 │   └── BaseLayout.astro
 ├── lib/
 │   ├── features.ts      # the build-time feature flags (EmberOS is on unless PUBLIC_FEATURE_EMBER=false)
-│   ├── flavor.ts        # flavour names, prefixes and the same page in another system
-│   ├── editions.ts      # every system and form, with its facts and status
-│   ├── container.ts     # facts and commands of the AcornOS container
+│   ├── flavor.ts        # the systems: order, names, prefixes and the distro each is built from
+│   ├── twin.ts          # the same page in another system
+│   ├── docs.ts          # which docs pages each system has, and their URLs
+│   ├── editions.ts      # every system, with its facts and status
+│   ├── container.ts     # facts and commands of the AcornOCI image
 │   ├── variants.ts      # per-flavour homepage copy, filtered by the flags
 │   └── look.ts          # a flavour's looks as `--fn-*` colour properties
 └── styles/

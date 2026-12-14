@@ -1,7 +1,7 @@
 ---
 // The download page of one flavour: that flavour's OS first, with one download button,
 // then how to check the file, what it needs and lacks, how to install it, and every other
-// system and form at the end. The release facts come from src/data/releases.json (lib/releases).
+// system at the end. AcornOCI, which has no ISO, has its own page (AcornociDownloadPage.astro). The release facts come from src/data/releases.json (lib/releases).
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
@@ -10,12 +10,11 @@ import PhotoBand from "../PhotoBand.astro"
 import CodeBlock from "../CodeBlock.astro"
 import EditionRows from "../EditionRows.astro"
 import FactSheet from "../FactSheet.astro"
-import { DISTROS } from "@levitate/docs-content/distros"
 import { HARDWARE, ramFor } from "@levitate/docs-content/pages"
 import { docLink } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
-import { EDITIONS, editionsOf } from "../../lib/editions"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { EDITIONS, editionOf } from "../../lib/editions"
+import { DEFAULT_DISTRO, distroName, href, sourceOf, type DistroId } from "../../lib/flavor"
 import { allLimitTexts, formatSize, inline, isoFileName, longDate, notesFor, notesPath, osKey, RELEASE_LABEL, releaseOf, verifyCommand, type Release } from "../../lib/releases"
 
 interface Props {
@@ -24,11 +23,9 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
-const { profile } = DISTROS.find((d) => d.id === distro)!
-// The page is about the form that installs from an ISO; a system's other forms are a choice at the top.
-const forms = editionsOf(distro)
-const edition = forms[0]!
-const others = EDITIONS.filter((e) => e.id !== edition.id)
+const { profile } = sourceOf(distro)
+const edition = editionOf(distro)
+const others = EDITIONS.filter((e) => e.id !== distro)
 const glance = [
 	["Interface", edition.facts.interface],
 	["Userland", `${edition.facts.libc}, ${edition.facts.init}, ${edition.facts.userland}`],
@@ -86,13 +83,6 @@ const description = release
 			<PhotoHero src={photo("download-hero")} labelledby="download-title">
 				<div class="hero-row">
 					<div class="hero-copy">
-						{forms.length > 1 && (
-							<nav class="forms" aria-label={`Forms of ${osName}`}>
-								{forms.map((form) => (
-									<a href={form.id === edition.id ? Astro.url.pathname : form.getPath} aria-current={form.id === edition.id ? "page" : undefined}>{form.form === "container" ? "Container image" : "Desktop ISO"}</a>
-								))}
-							</nav>
-						)}
 						{release ? (
 							<>
 								<h1 id="download-title"><span>{osName} {release.version}</span><span class="accent">{RELEASE_LABEL}.</span></h1>
@@ -210,7 +200,7 @@ const description = release
 
 		<div class="wrap">
 			<section class="block block--last stack" id="others" aria-labelledby="others-title">
-				<h2 class="h2" id="others-title">The other <span class="accent">systems and forms.</span></h2>
+				<h2 class="h2" id="others-title">The other <span class="accent">systems.</span></h2>
 				<EditionRows editions={others} />
 				<div class="actions actions--flush">
 					<a class="button" href={href("/systems/", distro)}>Compare all systems</a>
@@ -261,30 +251,6 @@ const description = release
 		margin-top: 0;
 	}
 	/* Two forms of one system: the open one is underlined in the accent colour. */
-	.forms {
-		display: flex;
-		align-self: flex-start;
-		gap: 28px;
-		border-bottom: var(--fn-rule-width) solid var(--fn-photo-rule);
-	}
-	.forms a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--fn-control-min);
-		margin-bottom: calc(-1 * var(--fn-rule-width));
-		border-bottom: 2px solid transparent;
-		color: var(--c-text2);
-		font-weight: 500;
-		text-decoration: none;
-	}
-	.forms a:hover {
-		color: var(--c-text);
-		border-bottom-color: var(--fn-photo-rule);
-	}
-	.forms a[aria-current="page"] {
-		color: var(--c-text);
-		border-bottom-color: var(--c-accent);
-	}
 	.button__size {
 		margin-left: 14px;
 		font-weight: 500;

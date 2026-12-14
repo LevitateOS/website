@@ -1,56 +1,47 @@
 // One description of each variant, used by the homepage entries and the downloads page.
 // Keep status honest: a variant is released only when src/data/releases.json has its entry.
-// The hardware both need is the docs' one baseline.
-// The stack, init, privilege tool, desktop and kernel come from the generated DISTROS
+// The init, privilege tool, desktop and kernel come from the generated DISTROS
 // (`cargo xtask gen`); the base release is typed here until the generator emits it.
-import { DISTROS } from "@levitate/docs-content/distros"
+import { CONTAINER } from "./container"
 import { desktopOn, INIT_NAME, KERNEL_LINE_NAME } from "@levitate/docs-content/pages"
-import { flavorEnabled } from "./flavor"
+import { FLAVORS, sourceOf, systemOf, type DistroId, type SystemId } from "./flavor"
 import { notesFor, osKey, releaseOf, RELEASE_LABEL } from "./releases"
 
-export type ReleaseStatus = "available" | "in-development" | "planned"
+export interface Supplier {
+	name: string
+	href: string
+	packages: string
+	thanks: string
+}
 
 export interface Variant {
-	id: "levitate" | "acorn" | "ember"
+	id: SystemId
 	name: string
-	lockup: { light: string; dark: string; width: number }
-	/** The mark alone, for the header switch on compact widths and the hero. */
-	mark: { light: string; dark: string }
 	/** One line under the name, in the footer. */
 	tagline: string
 	/** The homepage's meta tags; the title is also the default of a page that names none. */
 	meta: { title: string; description: string }
 	/** The homepage's opening: the headline in two spans (the second ends in an emphasised phrase) and the deck. */
 	hero: { title: { first: string; second: string; emphasis: string }; deck: string }
-	/** What the system looks like to the person who runs it: its desktop, or a server's web console. */
-	desktopStory: { title: string; text: string }
+	/** What the system looks like to the person who runs it: its desktop, or a server's web console. A container has neither. */
+	desktopStory?: { title: string; text: string }
 	/** Who supplies the packages its userland is built from. */
-	supplier: { name: string; href: string; packages: string; thanks: string }
-	role: string
-	description: string
-	stack: string
+	supplier: Supplier
 	base: string
 	libc: string
 	init: string
 	admin: string
 	desktop: string
 	kernel: string
-	status: ReleaseStatus
-	statusLabel: string
+	/** "1.0 preview", "Coming soon". */
 	release: string
-	architectures: string
 	strengths: string[]
 	tradeoffs: string[]
 }
 
-const distro = (id: Variant["id"]) => DISTROS.find((d) => d.id === id)!
-const stack = (id: Variant["id"], userland: string) => {
-	const { profile } = distro(id)
-	return `${profile.libc} · ${INIT_NAME[profile.init]} · ${userland}`
-}
-// The package base of each system in the current source, with how its packages are described.
+// The package base of each distro in the current source, with how its packages are described.
 // Typed here until the generator emits it.
-const SOURCE_BASE: Record<Variant["id"], { name: string; packages: string }> = {
+const SOURCE_BASE: Record<DistroId, { name: string; packages: string }> = {
 	levitate: { name: "Fedora 45", packages: "RPM packages, signed and locked" },
 	acorn: { name: "Alpine Linux 3.25", packages: "APK packages" },
 	ember: { name: "Rocky Linux 10", packages: "RPM packages, signed and locked" },
@@ -58,47 +49,46 @@ const SOURCE_BASE: Record<Variant["id"], { name: string; packages: string }> = {
 
 /**
  * The base and the kernel a system is shown with. The one place that chooses: when the system has a
- * published release, what that release shipped (from its notes); otherwise, and for the container, which
- * is built from current source, what the current source has. The kernel keeps its line name in brackets.
+ * published release, what that release shipped (from its notes); otherwise what the current source has.
+ * The kernel keeps its line name in brackets.
  */
-export function shownFacts(id: Variant["id"], from: "release" | "source" = "release"): { base: string; kernel: string } {
-	const d = distro(id)
-	const release = from === "release" ? releaseOf(id) : null
-	const shipped = release ? notesFor(osKey(id), release.version)?.shipped : undefined
+function shownFacts(id: SystemId): { base: string; kernel: string } {
+	const d = sourceOf(id)
+	const release = releaseOf(id)
+	const shipped = release ? notesFor(osKey(d.id), release.version)?.shipped : undefined
 	if (release && !shipped) throw new Error(`the release ${release.version} of ${id} has no notes with "shipped"; add them to src/releases`)
-	const base = shipped?.base ?? SOURCE_BASE[id].name
+	const base = shipped?.base ?? SOURCE_BASE[d.id].name
 	const kernel = shipped?.kernel ?? d.kernel.version
 	return {
-		base: `${base} ${SOURCE_BASE[id].packages}`,
+		base: `${base} ${SOURCE_BASE[d.id].packages}`,
 		kernel: `${kernel} (${KERNEL_LINE_NAME[d.profile.kernel_line]})`,
 	}
 }
 
-const derived = (id: Variant["id"]) => {
-	const d = distro(id)
+const derived = (id: SystemId) => {
+	const d = sourceOf(id)
+	const release = releaseOf(id)
 	return {
+		name: systemOf(id).name,
 		libc: d.profile.libc,
 		init: INIT_NAME[d.profile.init],
 		admin: d.profile.privilege,
 		desktop: desktopOn(d.profile.desktop),
 		...shownFacts(id),
+		release: release ? `${release.version} ${RELEASE_LABEL}` : "Coming soon",
 	}
 }
 
-/** The status of a variant, from its release entry. */
-const releaseStatus = (id: Variant["id"]): Pick<Variant, "status" | "statusLabel" | "release"> => {
-	const release = releaseOf(id)
-	return release
-		? { status: "available", statusLabel: "Available", release: `${release.version} ${RELEASE_LABEL}` }
-		: { status: "in-development", statusLabel: "Coming soon", release: "Coming soon" }
+const ALPINE: Supplier = {
+	name: "Alpine Linux",
+	href: "https://alpinelinux.org",
+	packages: "Alpine Linux APK packages",
+	thanks: "For the signed APK packages, musl, and busybox that supply the AcornOCI and AcornOS userlands.",
 }
 
 const allVariants: Variant[] = [
 	{
 		id: "levitate",
-		name: "LevitateOS",
-		lockup: { light: "/brand/levitate-lockup-ink.svg", dark: "/brand/levitate-lockup-paper.svg", width: 213.026 },
-		mark: { light: "/brand/levitate-ink.svg", dark: "/brand/levitate-paper.svg" },
 		tagline: "Let your agent build. Keep your system intact.",
 		meta: {
 			title: "LevitateOS, let your agent build and keep your system intact",
@@ -119,13 +109,7 @@ const allVariants: Variant[] = [
 			packages: "signed Fedora 45 RPM packages",
 			thanks: "For the signed, maintained RPM packages that supply the LevitateOS userland.",
 		},
-		role: "Broad Linux compatibility on glibc, systemd, GNU tools, and KDE Plasma, with a userland built from signed Fedora 45 RPM packages.",
-		description:
-			"An independent x86_64 Linux system pairing glibc, systemd, GNU tools, and KDE Plasma. Its userland is built from signed Fedora 45 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick LevitateOS when you want broad binary compatibility across upstream Linux software.",
-		stack: stack("levitate", "GNU"),
 		...derived("levitate"),
-		...releaseStatus("levitate"),
-		architectures: "x86_64",
 		strengths: [
 			"glibc userland that runs most upstream Linux binaries; 32-bit libraries are an optional Recipe package, written and not yet run",
 			"Userland built from signed Fedora 45 RPM packages",
@@ -135,54 +119,7 @@ const allVariants: Variant[] = [
 		tradeoffs: ["Larger rootfs footprint", "Higher idle memory use than musl", "Slower cold boot than OpenRC"],
 	},
 	{
-		id: "acorn",
-		name: "AcornOS",
-		lockup: { light: "/brand/acorn-lockup-ink.svg", dark: "/brand/acorn-lockup-paper.svg", width: 180.947 },
-		mark: { light: "/brand/acorn-ink.svg", dark: "/brand/acorn-paper.svg" },
-		tagline: "Minimal base, real walls.",
-		meta: {
-			title: "AcornOS, minimal base with real walls",
-			description:
-				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine Linux packages, with Recipe, Ginux isolation, and A/B roots.",
-		},
-		hero: {
-			title: { first: "Minimal base,", second: "real", emphasis: "walls." },
-			deck: "A lean musl, OpenRC, and busybox system with the same containment model as LevitateOS. Point your own coding agent (Claude Code, Codex, Antigravity, OpenCode) at your Recipe folder, isolate its builds inside Ginux, and let system changes land in the unlocked other root while your running system stays locked.",
-		},
-		desktopStory: {
-			title: "LXQt over musl, OpenRC, and busybox, removable like any other package.",
-			text: "AcornOS keeps the base image minimal: kernel, OpenRC, busybox, Recipe, and Recab. LXQt, Firefox, audio, networking, and fonts are installed through Recipe with full receipts. You keep a small memory and disk footprint, and you or your agent can replace the desktop or drop to a bare text login without fighting baked-in image layers.",
-		},
-		supplier: {
-			name: "Alpine Linux",
-			href: "https://alpinelinux.org",
-			packages: "Alpine Linux APK packages",
-			thanks: "For the signed APK packages, musl, and busybox that supply the AcornOS userland.",
-		},
-		role: "A lean system on musl, OpenRC, busybox, and LXQt, with a userland built from Alpine Linux APK packages.",
-		description:
-			"An independent x86_64 Linux system pairing musl, OpenRC, busybox, and LXQt. Its userland is built from Alpine Linux APK packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick AcornOS if you prefer a smaller, simpler userland and do not depend on glibc-only binaries.",
-		stack: stack("acorn", "busybox"),
-		...derived("acorn"),
-		...releaseStatus("acorn"),
-		architectures: "x86_64",
-		strengths: [
-			"Fast boot and low idle memory under musl and OpenRC",
-			"Small rootfs footprint on disk",
-			"Simple, readable OpenRC init scripts",
-			"Userland built from Alpine Linux APK packages",
-		],
-		tradeoffs: [
-			"Upstream glibc-only binaries (such as Steam) do not run natively",
-			"Some source builds require musl compatibility patches",
-			"Smaller compatible prebuilt catalog than glibc",
-		],
-	},
-	{
 		id: "ember",
-		name: "EmberOS",
-		lockup: { light: "/brand/ember-lockup-ink.svg", dark: "/brand/ember-lockup-paper.svg", width: 176 },
-		mark: { light: "/brand/ember-ink.svg", dark: "/brand/ember-paper.svg" },
 		tagline: "Headless server, locked boots, unlocked changes.",
 		meta: {
 			title: "EmberOS, a headless server with locked boots and unlocked changes",
@@ -203,13 +140,7 @@ const allVariants: Variant[] = [
 			packages: "signed Rocky Linux 10 RPM packages",
 			thanks: "For the signed RPM packages that supply the EmberOS userland.",
 		},
-		role: "A headless server on glibc and systemd, with a userland built from signed Rocky Linux 10 RPM packages and no desktop environment.",
-		description:
-			"An independent headless x86_64 Linux server pairing glibc and systemd with the long-term-support kernel. Its userland is built from signed Rocky Linux 10 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick EmberOS for a machine that is administered over SSH and runs services, with no desktop to maintain.",
-		stack: stack("ember", "GNU"),
 		...derived("ember"),
-		...releaseStatus("ember"),
-		architectures: "x86_64",
 		strengths: [
 			"No desktop, login screen or graphical stack to patch or remove",
 			"recweb, a web console: Recipe, recab, recupdate, services, logs and disks in a browser, on port 9090",
@@ -223,9 +154,75 @@ const allVariants: Variant[] = [
 			"First release not yet published; updates are unproven until a recorded run proves them",
 		],
 	},
+	{
+		id: "acornoci",
+		tagline: "One system, carried in a container.",
+		meta: {
+			title: "AcornOCI, a system you carry into a container engine",
+			description:
+				"An independent x86_64 Linux system packed as an OCI image: a shell, busybox, musl and Recipe, built from Alpine Linux packages. Coming soon.",
+		},
+		hero: {
+			title: { first: "A whole system", second: "in one", emphasis: "container image." },
+			deck: "AcornOCI is an operating system packed as an OCI image. It holds a shell, busybox, musl and Recipe, and nothing that boots: it starts inside the container engine you already run, on the kernel you already have.",
+		},
+		supplier: ALPINE,
+		...derived("acornoci"),
+		init: "None is started",
+		admin: "None: the shell starts as root",
+		desktop: CONTAINER.command,
+		kernel: "The host's",
+		strengths: [
+			"Runs on the computer you already have, beside its system, with no disk to partition",
+			"No kernel, firmware or boot files to keep up to date",
+			"Recipe and its catalog are in the image",
+			"Userland built from Alpine Linux APK packages",
+		],
+		tradeoffs: [
+			`The image is ${CONTAINER.size}, of which ${CONTAINER.compilerSize} is the compiler image Recipe builds with`,
+			"Upstream glibc-only binaries do not run natively",
+			"We have not run it under Docker or Podman, and Recipe's builds are untested in a container",
+			"Not published: no registry has it, so today you build it yourself",
+		],
+	},
+	{
+		id: "acorn",
+		tagline: "Minimal base, real walls.",
+		meta: {
+			title: "AcornOS, minimal base with real walls",
+			description:
+				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine Linux packages, with Recipe, Ginux isolation, and A/B roots.",
+		},
+		hero: {
+			title: { first: "Minimal base,", second: "real", emphasis: "walls." },
+			deck: "A lean musl, OpenRC, and busybox system with the same containment model as LevitateOS. Point your own coding agent (Claude Code, Codex, Antigravity, OpenCode) at your Recipe folder, isolate its builds inside Ginux, and let system changes land in the unlocked other root while your running system stays locked.",
+		},
+		desktopStory: {
+			title: "LXQt over musl, OpenRC, and busybox, removable like any other package.",
+			text: "AcornOS keeps the base image minimal: kernel, OpenRC, busybox, Recipe, and Recab. LXQt, Firefox, audio, networking, and fonts are installed through Recipe with full receipts. You keep a small memory and disk footprint, and you or your agent can replace the desktop or drop to a bare text login without fighting baked-in image layers.",
+		},
+		supplier: ALPINE,
+		...derived("acorn"),
+		strengths: [
+			"Fast boot and low idle memory under musl and OpenRC",
+			"Small rootfs footprint on disk",
+			"Simple, readable OpenRC init scripts",
+			"Userland built from Alpine Linux APK packages",
+		],
+		tradeoffs: [
+			"Upstream glibc-only binaries (such as Steam) do not run natively",
+			"Some source builds require musl compatibility patches",
+			"Smaller compatible prebuilt catalog than glibc",
+		],
+	},
 ]
 
-/** The variants the site shows: a flavour whose feature flag is off is left out. */
-export const variants: Variant[] = allVariants.filter((v) => flavorEnabled(v.id))
+export const variantOf = (id: SystemId) => allVariants.find((v) => v.id === id)!
 
-export const variantOf = (id: Variant["id"]) => allVariants.find((v) => v.id === id)!
+/** The variants the site shows, in its order: a flavour whose feature flag is off is left out. */
+export const variants: Variant[] = FLAVORS.map(({ id }) => variantOf(id))
+
+/** Who supplies the packages, once each, with the systems built from them. */
+export const SUPPLIERS: readonly { supplier: Supplier; systems: string[] }[] = [...new Set(variants.map((v) => v.supplier))].map(
+	(supplier) => ({ supplier, systems: variants.filter((v) => v.supplier === supplier).map((v) => v.name) }),
+)

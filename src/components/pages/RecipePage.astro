@@ -9,8 +9,7 @@ import PhotoEnding from "../PhotoEnding.astro"
 import Screenshot from "../Screenshot.astro"
 import { docLink } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
-import { andList, DEFAULT_DISTRO, distroName, FLAVORS, href, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
-import { DISTROS } from "@levitate/docs-content/distros"
+import { andList, DEFAULT_DISTRO, distroName, FLAVORS, href, sourceOf, SYSTEM_NAMES, type SystemId } from "../../lib/flavor"
 
 // The recipe-pm version that is published on https://github.com/LevitateOS/recipe/releases.
 // null hides the "Get Recipe on another Linux" section and its links. The published release is 0.2.0 (2026-11-17);
@@ -19,18 +18,20 @@ import { DISTROS } from "@levitate/docs-content/distros"
 const STANDALONE_RELEASE: string | null = "0.2.0"
 
 interface Props {
-	distro?: DistroId
+	distro?: SystemId
 	badge?: boolean
 }
 
 const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
-const { profile } = DISTROS.find((d) => d.id === distro)!
+const { profile } = sourceOf(distro)
 const osName = distroName(distro)
 const admin = profile.privilege
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
 const headless = profile.desktop === "none"
-// The enabled flavours plus plain Linux, as "LevitateOS, AcornOS and x86_64 Linux".
-const recipeTargets = andList([...FLAVORS.map((d) => d.osName), "x86_64 Linux"])
+/** A container has one root, no installer and no graphical app, so the sections about those are left out. */
+const container = distro === "acornoci"
+// The enabled flavours plus plain Linux, as "LevitateOS, EmberOS, AcornOCI, AcornOS and x86_64 Linux".
+const recipeTargets = andList([...FLAVORS.map((d) => d.name), "x86_64 Linux"])
 /** What the installer adds to the base image, all of it Recipe groups. */
 const shipped = headless
 	? "Networking, the firewall, the manuals and the filesystem tools are Recipe groups installed from the release's signed parts during setup. Because every group has a Recipe receipt, you can remove or replace each one cleanly."
@@ -79,7 +80,7 @@ const recipeNotes = [
 const steps = [
 	{ title: "Fetch", text: "Downloads only URLs listed in SOURCES and verifies every byte against its pinned SHA-256 hash before unpacking." },
 	{ title: "Build", text: "Runs compilation inside a Ginux domain bounded by NEEDS. Prebuilt binary recipes skip this step completely." },
-	{ title: "Install", text: "Activates outputs into your personal store (~/.local/share/recipe) or into the unlocked system root, writing a full file receipt." },
+	{ title: "Install", text: `Activates outputs into your personal store (~/.local/share/recipe)${container ? "" : " or into the unlocked system root"}, writing a full file receipt.` },
 	{ title: "Clean up", text: "Deletes downloaded archives, unpacked source trees, and build artifacts automatically so only the installed package remains." },
 ]
 
@@ -87,14 +88,14 @@ const diskFacts = [
 	{ what: "After install", text: "Only the installed package and its receipt stay on disk; downloads and build trees are deleted automatically." },
 	{ what: "Keeping build trees", text: "Off by default. Pass --keep or enable caching only when you are iterating on a source build." },
 	{ what: "Clean removal", text: "Removing a package deletes its tracked files and reclaims space immediately, with no pile of old versions kept behind your back." },
-	{ what: "Storage audit", text: "The Storage view lists every cache, download, and package Recipe holds, with exact sizes and direct cleanup." },
+	{ what: "Storage audit", text: `${container ? "The command recipe storage" : "The Storage view"} lists every cache, download, and package Recipe holds, with exact sizes${container ? "" : " and direct cleanup"}.` },
 ]
 
 const notDone = [
 	{ lead: "No embedded AI.", text: "Recipe never bundles an LLM, an agent picker, or a fix-it loop. When a build fails, copy the raw error output into Claude Code, Codex, Antigravity, OpenCode, or whatever tool you already use." },
 	{ lead: "No silent updates.", text: "Nothing polls the network, fetches new recipes, or replaces installed binaries until you explicitly run an update." },
-	{ lead: "No hidden version stack.", text: "A package is installed or it is removed. System safety comes from the two A/B roots, not from hoarding stale package trees." },
-	{ lead: "No opaque cache.", text: "Every byte Recipe keeps on disk is accounted for in the Storage view and removable on demand." },
+	{ lead: "No hidden version stack.", text: container ? "A package is installed or it is removed. Recipe does not hoard stale package trees." : "A package is installed or it is removed. System safety comes from the two A/B roots, not from hoarding stale package trees." },
+	{ lead: "No opaque cache.", text: `Every byte Recipe keeps on disk is accounted for in ${container ? "the output of recipe storage" : "the Storage view"} and removable on demand.` },
 ]
 
 const wallOutside = ["Your home directory and dotfiles", "Any network when NEEDS grants no port", "Host devices and raw sockets", "Listening sockets and host services"]
@@ -107,6 +108,7 @@ const grantPoints = [
 ]
 
 const ginuxLimits = [
+	...(container ? ["We have not tested Ginux inside a container. Until we have, treat building and installing with Recipe in AcornOCI as untested."] : []),
 	"Ginux is not a virtual machine. As its own README states, the host kernel remains trusted and Ginux is a narrow research project.",
 	"Recipes that cannot launch external programs run on the host under Recipe's own path, network, and syscall confinement rather than inside Ginux.",
 	"A network grant is a TCP port, not a host: an entry such as github.com:443 opens port 443 to every address, with no cap on connections or bytes, and does not separate services behind the same port. Recipe's own downloads, which fetch and hash-check the declared sources, do reach only the declared hosts at their pinned addresses.",
@@ -180,7 +182,7 @@ const beforePoints = [
 					<a class="button button--large" href={docLink("recipe-format", distro)}>Read the recipe format</a>
 					{release && <a class="text-action text-action--large" href="#get">Install on another Linux</a>}
 				</div>
-				<p class="hero-note">Preinstalled on {SYSTEM_NAMES}, and packaged as recipe-pm for other x86_64 Linux hosts.</p>
+				<p class="hero-note">{container ? `In the ${osName} image from the start. We have not tested its builds inside a container yet.` : `Preinstalled on ${SYSTEM_NAMES}, and packaged as recipe-pm for other x86_64 Linux hosts.`}</p>
 			</div>
 		</PhotoHero>
 
@@ -241,6 +243,8 @@ const beforePoints = [
 		</section>
 
 		<div class="wrap">
+			{!container && (
+			<>
 			<section class="block stack stack--head" id="software" aria-labelledby="software-title">
 				<div class="intro-block intro-block--wide">
 					<h2 class="h2" id="software-title">Inspect the real <code class="inline-code">.rhai</code> source <em>before anything runs.</em></h2>
@@ -308,6 +312,8 @@ const beforePoints = [
 					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Software guide</a>
 				</div>
 			</section>
+			</>
+			)}
 		</div>
 
 		<section class="block" id="sources" aria-labelledby="sources-title">
@@ -359,7 +365,7 @@ const beforePoints = [
 					<li>Every proprietary recipe must declare a <code class="inline-code">license</code> starting with <code class="inline-code">proprietary</code>, and Recipe flags it clearly before installation begins.</li>
 					<li>Vendor binaries are fetched directly from the vendor's upstream servers rather than redistributed by us whenever vendor terms require it.</li>
 					<li>Proprietary licensing keeps software out of the base OS image, never out of your personal Recipe workflow.</li>
-					<li>Steam is offered on LevitateOS only: it fetches from Valve and depends on 32-bit glibc libraries that AcornOS's musl userland cannot run. The recipe is written and awaiting real-hardware verification.</li>
+					{!container && <li>Steam is offered on LevitateOS only: it fetches from Valve and depends on 32-bit glibc libraries that AcornOS's musl userland cannot run. The recipe is written and awaiting real-hardware verification.</li>}
 				</ul>
 				</div>
 			</section>
@@ -482,7 +488,7 @@ const beforePoints = [
 					</div>
 					<div class="row row--top row--code">
 					<div class="row__copy row__copy--wide">
-						<p class="body-2">On {osName}, Recipe is already part of the base system. On Fedora, Debian, Ubuntu, Alpine, Arch, Void, or any other x86_64 Linux distro, install <code class="inline-code">recipe-pm</code> to get the <code class="inline-code">recipe</code> CLI and Ginux sandbox.</p>
+						<p class="body-2">On {osName}, Recipe is already part of {container ? "the image" : "the base system"}. On Fedora, Debian, Ubuntu, Alpine, Arch, Void, or any other x86_64 Linux distro, install <code class="inline-code">recipe-pm</code> to get the <code class="inline-code">recipe</code> CLI and Ginux sandbox.</p>
 						<ul class="rules rules--plain">
 							{installNeeds.map((item) => <li>{item}</li>)}
 						</ul>
@@ -515,7 +521,7 @@ const beforePoints = [
 								<dd>Extract <code class="inline-code">{`recipe-pm-${v}-x86_64.tar.zst`}</code> and run <code class="inline-code">sudo sh install.sh</code> to install into <code class="inline-code">/usr/local</code>. <code class="inline-code">uninstall.sh</code> removes it cleanly.</dd>
 							</div>
 						</dl>
-						<p class="body-2">The tarball ships the CLI only. The desktop front end (<code class="inline-code">recipe-gui</code>) is packaged separately where the host's Qt stack supports it.</p>
+						{!container && <p class="body-2">The tarball ships the CLI only. The desktop front end (<code class="inline-code">recipe-gui</code>) is packaged separately where the host's Qt stack supports it.</p>}
 					</div>
 					</div>
 				</section>
@@ -525,7 +531,7 @@ const beforePoints = [
 		<PhotoEnding src={photo("download-hero")} labelledby="recipe-end-title" position="65% 50%">
 			<h2 id="recipe-end-title">One Recipe engine on <em>{SYSTEM_NAMES}, and on other Linux.</em></h2>
 			<div class="actions actions--flush">
-				{FLAVORS.map((d) => <a class="text-action" href={href("/", d.id)}>{d.osName}</a>)}
+				{FLAVORS.map((d) => <a class="text-action" href={href("/", d.id)}>{d.name}</a>)}
 				<a class="text-action" href={href("/download/", distro)}>Download</a>
 			</div>
 		</PhotoEnding>

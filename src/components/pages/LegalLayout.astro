@@ -4,10 +4,10 @@
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
-import { href, type DistroId } from "../../lib/flavor"
+import { href, type SystemId } from "../../lib/flavor"
 
 interface Props {
-	distro: DistroId
+	distro: SystemId
 	current: "licences" | "privacy" | "channel"
 	canonicalPath: string
 	title: string
@@ -20,7 +20,8 @@ const { distro, current, canonicalPath, title, description, datePublished, dateM
 const pages = [
 	{ id: "licences", label: "Licenses", href: href("/licenses/", distro) },
 	{ id: "privacy", label: "Privacy", href: href("/privacy/", distro) },
-	{ id: "channel", label: "Update channel", href: href("/security/channel/", distro) },
+	// AcornOCI follows no update channel.
+	...(distro === "acornoci" ? [] : [{ id: "channel", label: "Update channel", href: href("/security/channel/", distro) }]),
 ]
 const article = datePublished && dateModified ? { headline: title, datePublished, dateModified } : undefined
 ---

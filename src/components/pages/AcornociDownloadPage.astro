@@ -1,0 +1,221 @@
+---
+// AcornOCI's download page: there is no release yet, so it says how to build the image from source, load
+// it into a container engine and check its digest. The facts and commands are in src/lib/container.ts.
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import Header from "../layout/Header.astro"
+import Footer from "../layout/Footer.astro"
+import CodeBlock from "../CodeBlock.astro"
+import EditionRows from "../EditionRows.astro"
+import FactSheet from "../FactSheet.astro"
+import PhotoHero from "../PhotoHero.astro"
+import { CONTAINER, CONTAINER_COMMANDS } from "../../lib/container"
+import { docLink, docsStart } from "../../lib/docs"
+import { EDITIONS, editionOf } from "../../lib/editions"
+import { distroName, href } from "../../lib/flavor"
+import { ogCardOf } from "../../lib/og"
+
+const distro = "acornoci"
+const osName = distroName(distro)
+const edition = editionOf(distro)
+const others = EDITIONS.filter((e) => e.id !== distro)
+const { facts } = edition
+
+const sheet = [
+	["Format", `${facts.format}, ${CONTAINER.platform}`],
+	["Starts", CONTAINER.command],
+	["Userland", `${facts.libc} and ${facts.userland}`],
+	["Built from", facts.base],
+	["Kernel", facts.kernel],
+	["Size", `${CONTAINER.size}, of which ${CONTAINER.compilerSize} is Recipe's compiler image`],
+] as const
+
+const buildNotes = [
+	{ line: 1, text: "Run this in a checkout of the source repository." },
+	{ line: 4, text: "The image is written here, with the file that holds its digest." },
+	{ line: 7, text: "Prints the digest of the image's manifest." },
+]
+const buildCode = CONTAINER_COMMANDS.build.split("\n").join("\n\n\n")
+---
+
+<BaseLayout
+	title={`Download ${osName}`}
+	description={`${osName} is coming soon. Build the OCI image from source, load it into Docker or Podman, and check it by its digest.`}
+	distro={distro}
+	ogImage={ogCardOf("download", distro)}
+	softwareApp={[edition]}
+>
+	<Header distro={distro} overlay />
+	<main id="main" class="download">
+		<PhotoHero src={`/photos/${distro}/download-hero.webp`} labelledby="download-title">
+			<div class="hero-row">
+				<div class="hero-copy">
+					<h1 id="download-title"><span>{osName}</span><span class="accent">is coming soon.</span></h1>
+					<p class="hero-lead">It will be an OCI image for a container engine. Until the first release, build it from the public source with <code class="inline-code">cargo xtask build container acorn</code>.</p>
+					<div class="actions">
+						<a class="button button--large" href="#build">Build from source</a>
+						<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">Browse the source</a>
+					</div>
+				</div>
+				<FactSheet rows={sheet} />
+			</div>
+		</PhotoHero>
+
+		<div class="wrap">
+			<section class="block block--first stack" id="build" aria-labelledby="build-title">
+				<div class="intro-block">
+					<h2 class="h2" id="build-title">Build it <span class="accent">from source.</span></h2>
+					<p class="body-2">The build makes <code class="inline-code">{CONTAINER.archive}</code>, an uncompressed OCI image layout with one layer. The last word of the command names the source it is built from. The docs say <a href={docLink("getting-started", distro)}>how to get a checkout</a> and what a build needs.</p>
+				</div>
+				<CodeBlock code={buildCode} copyText={CONTAINER_COMMANDS.build} language="bash" label="Build the image" notes={buildNotes} />
+			</section>
+
+			<section class="block stack" id="load" aria-labelledby="load-title">
+				<div class="intro-block">
+					<h2 class="h2" id="load-title">Load it, <span class="accent">then run it.</span></h2>
+					<p class="body-2">We have not tested these commands yet. They follow the documentation of the tools they use. <a href={docsStart(distro)}>The docs page</a> has the same steps and everything that is not proven.</p>
+				</div>
+				<div class="pair">
+					<div class="pair__item">
+						<h3>With Docker</h3>
+						<p class="body-2">skopeo copies the image into Docker and gives it a name.</p>
+						<CodeBlock code={CONTAINER_COMMANDS.docker} language="bash" label="Load and run with Docker" source="not tested by us yet" />
+					</div>
+					<div class="pair__item">
+						<h3>With Podman</h3>
+						<p class="body-2">The archive has no name inside, so tag the image id the first command prints.</p>
+						<CodeBlock code={CONTAINER_COMMANDS.podman} language="bash" label="Load and run with Podman" source="not tested by us yet" />
+					</div>
+				</div>
+			</section>
+
+			<section class="block split" id="digest" aria-labelledby="digest-title">
+				<h2 class="h2" id="digest-title">Check it <span class="accent">by its digest.</span></h2>
+				<div class="split__text">
+					<p class="body-2">Beside the archive the build writes <code class="inline-code">{CONTAINER.digestFile}</code>, the SHA-256 of the image's manifest. The manifest names the layer and the configuration by their own hashes, so this one value covers everything in the image.</p>
+					<p class="body-2">Keep the digest with the image when you pass it on, and compare it before you use a copy.</p>
+				</div>
+			</section>
+
+			<section class="block stack" id="others" aria-labelledby="others-title">
+				<h2 class="h2" id="others-title">The other <span class="accent">systems.</span></h2>
+				<EditionRows editions={others} />
+				<div class="actions actions--flush">
+					<a class="button" href={href("/systems/", distro)}>Compare all systems</a>
+				</div>
+			</section>
+		</div>
+	</main>
+	<Footer distro={distro} />
+</BaseLayout>
+
+<style>
+	.hero-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 48px 64px;
+	}
+	.hero-copy {
+		flex: 999 1 520px;
+		max-width: 640px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 26px;
+	}
+	.hero-copy h1 {
+		font-size: var(--fn-text-hero);
+		font-weight: var(--fn-weight-hero);
+		line-height: var(--fn-leading-hero);
+		letter-spacing: var(--fn-tracking-hero);
+		color: var(--c-text);
+	}
+	.hero-copy h1 span {
+		display: block;
+	}
+	.hero-lead {
+		max-width: 540px;
+		font-size: var(--fn-text-lead);
+		line-height: 1.55;
+		color: var(--c-text2);
+	}
+	.hero-copy .actions {
+		margin-top: 4px;
+	}
+	.actions--flush {
+		margin-top: 0;
+	}
+	.block {
+		padding: 0 0 var(--fn-section-gap);
+	}
+	.block--first {
+		padding-top: 56px;
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+	.intro-block {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		max-width: 760px;
+	}
+	.h2 {
+		font-size: var(--fn-text-section);
+		font-weight: var(--fn-weight-section);
+		line-height: var(--fn-leading-section);
+		letter-spacing: var(--fn-tracking-section);
+	}
+	.body-2 {
+		color: var(--c-text2);
+	}
+	.body-2 a {
+		color: var(--fn-text);
+		text-underline-offset: 4px;
+	}
+	h3 {
+		font-size: 24px;
+		letter-spacing: -0.02em;
+	}
+
+	.pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 40px 24px;
+	}
+	.pair__item {
+		display: grid;
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+		gap: 12px;
+		min-width: 0;
+	}
+	.pair__item .body-2 {
+		margin-bottom: 8px;
+	}
+
+	.split {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 24px 64px;
+		align-items: start;
+	}
+	.split__text {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		min-width: 0;
+	}
+	@media (max-width: 860px) {
+		.pair,
+		.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.pair__item {
+			grid-row: auto;
+			grid-template-rows: none;
+		}
+	}
+</style>

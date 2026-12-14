@@ -1,13 +1,13 @@
 ---
-import { docLink } from "../../lib/docs"
-import { notesPath, osKey, releaseOf } from "../../lib/releases"
+import { docLink, docsStart } from "../../lib/docs"
+import { notesPath, releaseOf } from "../../lib/releases"
 import { EDITIONS } from "../../lib/editions"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { DEFAULT_DISTRO, distroName, href, sourceOf, type SystemId } from "../../lib/flavor"
 import { variantOf } from "../../lib/variants"
 
 interface Props {
-	distro?: DistroId
-	badge?: DistroId | "recipe"
+	distro?: SystemId
+	badge?: SystemId | "recipe"
 }
 
 const { distro = DEFAULT_DISTRO, badge } = Astro.props
@@ -17,7 +17,7 @@ const release = releaseOf(distro)
 // The image is a copy served from this site, so a visitor's browser makes no request to shippibility.com;
 // only the link goes there. The three badges share one image.
 const BADGE_IMAGE = "/brand/shippibility/badge-light.svg"
-const badges: Partial<Record<DistroId | "recipe", { href: string; src: string; alt: string }>> = {
+const badges: Partial<Record<SystemId | "recipe", { href: string; src: string; alt: string }>> = {
 	levitate: {
 		href: "https://shippibility.com/levitateos?ref=badge&utm_source=badge&utm_medium=embed",
 		src: BADGE_IMAGE,
@@ -48,8 +48,8 @@ const columns = [
 		title: osName,
 		links: [
 			{ href: href("/download/", distro), label: "Download" },
-			...(release ? [{ href: notesPath(osKey(distro), release.version), label: "Release notes" }] : []),
-			{ href: docLink("getting-started", distro), label: "Docs" },
+			...(release ? [{ href: notesPath(sourceOf(distro).osId, release.version), label: "Release notes" }] : []),
+			{ href: docsStart(distro), label: "Docs" },
 			{ href: "/blog", label: "Blog" },
 		],
 	},

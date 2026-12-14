@@ -1,18 +1,20 @@
 ---
 import { toAnchor } from "../../lib/anchor"
-import { docsHref, docsNav, pagesOf } from "../../lib/docs"
-import { DEFAULT_DISTRO, FLAVORS, pageIn, type DistroId } from "../../lib/flavor"
+import { docsHref, docsNavOf, pagesOf } from "../../lib/docs"
+import { DEFAULT_DISTRO, FLAVORS, type SystemId } from "../../lib/flavor"
+import { pageIn } from "../../lib/twin"
 
 interface Props {
 	currentSlug: string
 	/** The flavour the reader is in. */
-	distro?: DistroId
+	distro?: SystemId
 }
 
 const { currentSlug, distro = DEFAULT_DISTRO } = Astro.props
-const pages = pagesOf(distro) as Record<string, { sections: { title: string; level?: 2 | 3 }[] }>
+const pages = pagesOf(distro)
+const nav = docsNavOf(distro)
 const currentTitle =
-	docsNav.flatMap((section) => section.items).find((item) => item.slug === currentSlug)?.title || "Documentation"
+	nav.flatMap((section) => section.items).find((item) => item.slug === currentSlug)?.title || "Documentation"
 
 // Only long pages get an in-page contents list under their nav entry.
 const MIN_SECTIONS_FOR_CONTENTS = 4
@@ -20,17 +22,17 @@ const MIN_SECTIONS_FOR_CONTENTS = 4
 
 {/* One navigation, rendered twice: a column on wide screens, a disclosure before the article on compact ones. */}
 {[false, true].map((compact) => {
-	const nav = (
+	const list = (
 		<nav class="docs-nav" aria-label={compact ? "Documentation (compact)" : "Documentation"}>
 			<section class="docs-nav__systems">
 				<h2>Docs for</h2>
 				<ul>
-					{FLAVORS.map(({ id, osName }) => (
-						<li><a href={pageIn(Astro.url.pathname, distro, id)} aria-current={id === distro ? "true" : undefined}>{osName}</a></li>
+					{FLAVORS.map(({ id, name }) => (
+						<li><a href={pageIn(Astro.url.pathname, distro, id)} aria-current={id === distro ? "true" : undefined}>{name}</a></li>
 					))}
 				</ul>
 			</section>
-			{docsNav.map((section) => (
+			{nav.map((section) => (
 				<section>
 					<h2>{section.title}</h2>
 					<ul>
@@ -59,7 +61,7 @@ const MIN_SECTIONS_FOR_CONTENTS = 4
 	return compact ? (
 		<details class="docs-nav-compact">
 			<summary><span>Docs: {currentTitle}</span></summary>
-			{nav}
+			{list}
 		</details>
-	) : nav
+	) : list
 })}

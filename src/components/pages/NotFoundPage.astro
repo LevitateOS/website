@@ -2,11 +2,11 @@
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
-import { docLink } from "../../lib/docs"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { docsStart } from "../../lib/docs"
+import { DEFAULT_DISTRO, distroName, href, type SystemId } from "../../lib/flavor"
 
 interface Props {
-	distro?: DistroId
+	distro?: SystemId
 }
 
 const { distro = DEFAULT_DISTRO } = Astro.props
@@ -25,7 +25,7 @@ const osName = distroName(distro)
 				<p class="line">Nothing lives at this address. It may have moved, or the link may have a typo.</p>
 				<div class="actions">
 					<a class="button button--large" href={href("/", distro)}>Back to {osName}</a>
-					<a class="text-action text-action--large" href={docLink("getting-started", distro)}>Read the docs</a>
+					<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>
 				</div>
 			</div>
 		</main>

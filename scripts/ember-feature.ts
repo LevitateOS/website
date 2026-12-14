@@ -46,6 +46,10 @@ const assets = [
 const redirects = [
 	"/ember/docs /ember/docs/getting-started/ 301",
 	"/ember/docs/ /ember/docs/getting-started/ 301",
+	"/ember/docs/acornos-container /ember/docs/acornoci/ 301",
+	"/ember/docs/acornos-container/ /ember/docs/acornoci/ 301",
+	"/ember/docs/acornos-container.md /ember/docs/acornoci.md 301",
+	"/ember/docs/acornos-container.txt /ember/docs/acornoci.txt 301",
 	"/docs/ember/* /ember/docs/:splat 301",
 ].join("\n")
 

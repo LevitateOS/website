@@ -4,8 +4,8 @@
 // src/releases/limits.json.
 import data from "../data/releases.json"
 import limitsData from "../releases/limits.json"
-import { DISTROS, distroByOsId } from "@levitate/docs-content/distros"
-import { flavorEnabled, type DistroId } from "./flavor"
+import { distroByOsId } from "@levitate/docs-content/distros"
+import { flavorEnabled, sourceOf, type DistroId, type SystemId } from "./flavor"
 import type { Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
 
 export interface Release {
@@ -18,7 +18,7 @@ export interface Release {
 }
 
 /** The key of a flavour in releases.json and in the notes URLs: the os-release ID. */
-export const osKey = (distro: DistroId): OsKey => DISTROS.find((d) => d.id === distro)!.osId
+export const osKey = (distro: DistroId): OsKey => sourceOf(distro).osId
 
 export const distroOfOs = (os: string): DistroId | undefined => distroByOsId(os)?.id
 
@@ -27,8 +27,8 @@ export const RELEASE_LABEL = "preview"
 
 const releases = data as Record<OsKey, Release | null>
 
-/** The distro's release, or null when it has none yet. */
-export const releaseOf = (distro: DistroId): Release | null => releases[osKey(distro)]
+/** The system's release, or null when it has none yet. AcornOCI has none: releases.json holds ISO releases. */
+export const releaseOf = (system: SystemId): Release | null => (system === "acornoci" ? null : releases[osKey(system)])
 
 /** A byte count for people: 1.1 GiB, 640 MiB. */
 export function formatSize(bytes: number): string {

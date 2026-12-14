@@ -11,10 +11,10 @@ const { editions } = Astro.props
 
 <ul class="edition-rows">
 	{editions.map((edition) => (
-		<li data-system={edition.distro}>
+		<li data-system={edition.id}>
 			<img src={edition.photo} width="1920" height="1088" alt="" loading="lazy" decoding="async" />
 			<div class="edition-rows__text">
-				<h3>{edition.name} {edition.beside && <span>{edition.beside}</span>}</h3>
+				<h3>{edition.name} <span>{edition.formLabel}</span></h3>
 				<p>{edition.summary}</p>
 			</div>
 			<div class="edition-rows__get">
@@ -62,14 +62,8 @@ const { editions } = Astro.props
 		letter-spacing: 0;
 		color: var(--fn-text-muted);
 	}
-	[data-system="levitate"] h3 {
-		color: var(--fn-levitate);
-	}
-	[data-system="acorn"] h3 {
-		color: var(--fn-acorn);
-	}
-	[data-system="ember"] h3 {
-		color: var(--fn-ember);
+	[data-system] h3 {
+		color: var(--fn-system);
 	}
 	.edition-rows__text p {
 		max-width: 56ch;

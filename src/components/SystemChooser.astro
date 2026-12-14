@@ -1,16 +1,15 @@
 ---
 // "Where will it run?": the editions grouped by the place they run in. Each group is a ruled column
 // group; the desktop group is the one with a real choice, so it has two entries side by side.
-import { editionsOf, EDITIONS, PLACES } from "../lib/editions"
-import type { DistroId } from "../lib/flavor"
+import { EDITIONS, PLACES } from "../lib/editions"
+import type { SystemId } from "../lib/flavor"
 
 interface Props {
 	/** The flavour of the page it is on. */
-	distro: DistroId
+	distro: SystemId
 }
 
 const { distro } = Astro.props
-const here = editionsOf(distro)[0]!
 const places = PLACES.map((place) => ({ ...place, editions: EDITIONS.filter((edition) => edition.form === place.form) })).filter((place) => place.editions.length > 0)
 const columns = EDITIONS.length
 ---
@@ -21,11 +20,11 @@ const columns = EDITIONS.length
 			<h3 id={`place-${place.form}`}>{place.heading}</h3>
 			<ul class="place__entries">
 				{place.editions.map((edition) => (
-					<li class="choice" data-system={edition.distro}>
+					<li class="choice" data-system={edition.id}>
 						<h4>{edition.name}</h4>
 						<p class="choice__text">{edition.summary}</p>
 						<p class="choice__status">{edition.status}</p>
-						{edition.id === here.id ? (
+						{edition.id === distro ? (
 							<p class="choice__here">You are here</p>
 						) : (
 							<a class="text-action" href={edition.path}>About {edition.name}</a>
@@ -84,14 +83,8 @@ const columns = EDITIONS.length
 		line-height: 1.1;
 		letter-spacing: -0.02em;
 	}
-	[data-system="levitate"] h4 {
-		color: var(--fn-levitate);
-	}
-	[data-system="acorn"] h4 {
-		color: var(--fn-acorn);
-	}
-	[data-system="ember"] h4 {
-		color: var(--fn-ember);
+	[data-system] h4 {
+		color: var(--fn-system);
 	}
 	.choice__text {
 		margin-bottom: 14px;

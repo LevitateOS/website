@@ -1,5 +1,5 @@
 ---
-// Every system and form side by side: what they share, the comparison table, what speaks for and
+// Every system side by side: what they share, the comparison table, what speaks for and
 // against each, a few plain questions with answers, and how to get each one.
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
@@ -9,29 +9,27 @@ import SystemsTable from "../SystemsTable.astro"
 import EditionRows from "../EditionRows.astro"
 import { docLink } from "../../lib/docs"
 import { EDITIONS } from "../../lib/editions"
-import { andList, capital, DEFAULT_DISTRO, FLAVORS, href, SYSTEM_COUNT, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
+import { andList, capital, DEFAULT_DISTRO, href, INSTALLED_NAMES, SYSTEM_COUNT, SYSTEM_NAMES, type SystemId } from "../../lib/flavor"
 import { variants } from "../../lib/variants"
 
 interface Props {
-	distro?: DistroId
+	distro?: SystemId
 }
 
 const { distro = DEFAULT_DISTRO } = Astro.props
-const server = EDITIONS.find((edition) => edition.form === "server")
-const container = EDITIONS.find((edition) => edition.form === "container")!
 
 const shared = [
 	{ what: "Recipe", text: "One package manager and one catalog. A recipe is a short file you can read, and everything it installs has a receipt.", href: href("/recipe/", distro), link: "How Recipe works" },
-	{ what: "Two A/B roots", text: "The root you booted is locked, and changes go into the other one. This is the default on every installed system; the container has one root.", href: docLink("atomic-updates", distro), link: "How the two roots work" },
-	{ what: "The same installer", text: "The ISO boots to a root shell beside the installation guide, with the same steps and the same commands on each system.", href: docLink("installation", distro), link: "Installation guide" },
+	{ what: "Two A/B roots", text: `The root you booted is locked, and changes go into the other one. This is the default on the systems that install: ${INSTALLED_NAMES}. AcornOCI has one root.`, href: docLink("atomic-updates", distro), link: "How the two roots work" },
+	{ what: "The same installer", text: `The ISOs of ${INSTALLED_NAMES} boot to a root shell beside the installation guide, with the same steps and the same commands. AcornOCI needs no installer.`, href: docLink("installation", distro), link: "Installation guide" },
 	{ what: "No telemetry", text: "None of them sends usage data. The privacy page lists every connection a system makes by itself.", href: `${href("/privacy/", distro)}#connections`, link: "Those connections" },
 ]
 
 const questions = [
 	{ q: "I want a desktop that runs most Linux programs as they are.", a: "LevitateOS. It uses glibc, which most programs are built for.", go: "levitate" },
-	{ q: "I want few and simple parts, and I do not need Steam or other glibc programs.", a: "AcornOS. It uses musl, OpenRC and busybox, with LXQt as the desktop.", go: "acorn" },
 	{ q: "I have a server and no screen on it.", a: "EmberOS. It has no desktop, and you administer it over SSH or with the recweb web console.", go: "ember" },
-	{ q: "I want to keep the Linux I have and try AcornOS beside it.", a: "The AcornOS container. You build the image from source, and it runs on your own kernel.", go: "acorn-container" },
+	{ q: "I want to keep the Linux I have and run a system beside it.", a: "AcornOCI. It runs in a container engine on the kernel you already have. Until its first release you build the image from source.", go: "acornoci" },
+	{ q: "I want few and simple parts, and I do not need Steam or other glibc programs.", a: "AcornOS. It uses musl, OpenRC and busybox, with LXQt as the desktop.", go: "acorn" },
 	{ q: "I only want Recipe.", a: "You do not need any of the systems. Recipe installs on other x86_64 Linux systems by itself.", href: `${href("/recipe/", distro)}#get`, link: "Get Recipe" },
 ].flatMap((item) => {
 	if (!item.go) return [{ ...item, href: item.href!, link: item.link! }]
@@ -49,7 +47,7 @@ const description = `${SYSTEM_NAMES} compared: what each runs on, what it is bui
 		<PhotoHero src={`/photos/${distro}/recipe-band.webp`} position="60% 50%" labelledby="systems-title">
 			<div class="hero-copy">
 				<h1 id="systems-title"><span>{title},</span><span class="accent">one way of working.</span></h1>
-				<p class="hero-lead">{server ? `${andList(FLAVORS.map((d) => d.osName))} are independent operating systems: two for a computer with a screen, one for a server.` : `${SYSTEM_NAMES} are independent operating systems for a desktop or laptop.`} {container.name.replace(" container", "")} also comes as a container image.</p>
+				<p class="hero-lead">{capital(SYSTEM_COUNT)} independent operating systems: {andList(EDITIONS.map((edition) => `${edition.name} for ${edition.runsOn}`))}.</p>
 			</div>
 		</PhotoHero>
 
@@ -199,14 +197,8 @@ const description = `${SYSTEM_NAMES} compared: what each runs on, what it is bui
 	.side h3 {
 		font-size: 28px;
 	}
-	[data-system="levitate"] h3 {
-		color: var(--fn-levitate);
-	}
-	[data-system="acorn"] h3 {
-		color: var(--fn-acorn);
-	}
-	[data-system="ember"] h3 {
-		color: var(--fn-ember);
+	[data-system] h3 {
+		color: var(--fn-system);
 	}
 	.side h4 {
 		margin-bottom: 6px;

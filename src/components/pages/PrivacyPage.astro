@@ -1,19 +1,21 @@
 ---
 import LegalLayout from "./LegalLayout.astro"
 import { datesForFile, monthYear } from "../../lib/dates"
-import { DISTROS } from "@levitate/docs-content/distros"
-import { andList, DEFAULT_DISTRO, distroName, FLAVORS, flavorEnabled, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
+import { CONTAINER } from "../../lib/container"
+import { andList, DEFAULT_DISTRO, distroName, flavorEnabled, INSTALLED, SYSTEM_NAMES, type DistroId, type SystemId } from "../../lib/flavor"
 
 interface Props {
-	distro?: DistroId
+	distro?: SystemId
 }
 
 const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
-/** The time servers each system's chrony.conf names: the package's own file, unchanged in 1.0. */
-const TIME_SERVERS: Record<DistroId, string> = { levitate: "2.fedora.pool.ntp.org", acorn: "pool.ntp.org", ember: "2.rocky.pool.ntp.org" }
-const desktops = andList(FLAVORS.filter((d) => d.profile.desktop !== "none").map((d) => d.osName), "or")
-const ember = flavorEnabled("ember") ? DISTROS.find((d) => d.id === "ember") : undefined
+/** AcornOCI starts nothing but a shell, so the connections of an installed system do not apply to it. */
+const container = distro === "acornoci"
+/** The time servers each installed system's chrony.conf names: the package's own file, unchanged in 1.0. */
+const TIME_SERVERS: Record<DistroId, string> = { levitate: "2.fedora.pool.ntp.org", ember: "2.rocky.pool.ntp.org", acorn: "pool.ntp.org" }
+const desktops = andList(INSTALLED.filter((d) => d.source.profile.desktop !== "none").map((d) => d.name), "or")
+const ember = flavorEnabled("ember")
 const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 ---
 
@@ -43,9 +45,17 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 			<h2>The operating systems</h2>
 			<p>{SYSTEM_NAMES} contain zero telemetry. <code class="inline-code">recipe</code> and the system tools run locally, and no usage data is sent to our servers because we do not run telemetry servers.</p>
 	</section>
+	{container ? (
+		<section id="connections">
+			<h2>Connections the system makes by itself</h2>
+			<p>{osName} makes none. A container starts only <code>{CONTAINER.command}</code>, with no init system and no services, so nothing in it looks for a new release, sets a clock or announces the computer. The clock is the host's. Your container engine and the system it runs on have connections of their own.</p>
+			<p>Nothing goes online until you act. Recipe fetches its catalog and a program's sources only when you ask. They reach GitHub and the addresses a recipe names.</p>
+		</section>
+	) : (
+	<>
 	<section id="connections">
 			<h2>Connections the system makes by itself</h2>
-			<p>A few parts of the system use the network without you asking. None of them sends usage data, an account, a machine id or anything you made: each one fetches something public, or announces the computer on your local network. They are not telemetry, but every server they reach sees your IP address and the time, and the services below are run by others. This is the full list.</p>
+			<p>A few parts of the system use the network without you asking. None of them sends usage data, an account, a machine id or anything you made: each one fetches something public, or announces the computer on your local network. They are not telemetry, but every server they reach sees your IP address and the time, and the services below are run by others. This is the full list for the systems that install on a computer. AcornOCI starts only a shell, so none of it applies there.</p>
 			<dl class="connections">
 				<div>
 					<dt>Release check</dt>
@@ -56,7 +66,7 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 				<div>
 					<dt>Time sync</dt>
 					<dd><p><strong>Sent:</strong> NTP time queries.</p>
-					<p><strong>To:</strong> {FLAVORS.map((d, index) => <>{index > 0 && ", "}<code>{TIME_SERVERS[d.id]}</code> on {d.osName}</>)}. These are volunteer servers of the NTP Pool Project. <strong>When:</strong> all the time while you are online.</p>
+					<p><strong>To:</strong> {INSTALLED.map((d, index) => <>{index > 0 && ", "}<code>{TIME_SERVERS[d.source.id]}</code> on {d.name}</>)}. These are volunteer servers of the NTP Pool Project. <strong>When:</strong> all the time while you are online.</p>
 					<p><strong>Turn it off or change it:</strong> put your own <code>server</code> lines in <code>/etc/chrony.conf</code>. On an A/B install of 1.0, <code>/etc</code> is read-only: make the change in the other root, as the <a href="#release-check-off">A/B steps below</a> do. A release update may write this file again, so check it after updating.</p></dd>
 				</div>
 				<div>
@@ -87,7 +97,7 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 			<h2>Turning the release check off</h2>
 			<p>The check only tells you that a newer release exists; it never installs anything. The lasting way is one line in <code>/etc/recupdate.conf</code>; the commands after it are for LevitateOS 1.0 and AcornOS 1.0, whose <code>recupdate</code> does not read that file yet. A release update writes the system's own files again, so each command may come back: check after updating.</p>
 			<ul class="steps">
-				<li><strong>LevitateOS 1.1 and AcornOS 1.1, and later releases{ember && `; every ${ember.osName} release`}:</strong> put <code>check = off</code> in <code>/etc/recupdate.conf</code>. The daily job then stops before it touches the network. After its next run, if a report exists from an earlier check, the Updater and Recab apps say "Automatic checks are off"; on a fresh system with no report they say nothing has checked yet. <code>recupdate check</code> still asks whenever you run it. A release update keeps this file, as does <code>recab copy</code>, so the setting lasts. On an A/B install whose <code>/etc</code> is read-only, write the file in the other root as the A/B steps below do.</li>
+				<li><strong>LevitateOS 1.1 and AcornOS 1.1, and later releases{ember && `; every EmberOS release`}:</strong> put <code>check = off</code> in <code>/etc/recupdate.conf</code>. The daily job then stops before it touches the network. After its next run, if a report exists from an earlier check, the Updater and Recab apps say "Automatic checks are off"; on a fresh system with no report they say nothing has checked yet. <code>recupdate check</code> still asks whenever you run it. A release update keeps this file, as does <code>recab copy</code>, so the setting lasts. On an A/B install whose <code>/etc</code> is read-only, write the file in the other root as the A/B steps below do.</li>
 				<li><strong>LevitateOS 1.0, mutable install:</strong> <code>systemctl disable --now recupdate-notice.timer</code></li>
 				<li><strong>LevitateOS 1.0, A/B install, until the next restart:</strong> <code>systemctl mask --runtime --now recupdate-notice.timer</code>. It writes only <code>/run</code>, so it works while <code>/etc</code> is read-only.</li>
 				<li><strong>LevitateOS 1.0, A/B install, lasting:</strong> run <code>recab copy</code>, then <code>systemctl --root=/run/recab/other disable recupdate-notice.timer</code>, then <code>recab boot-other</code>, and restart. Once that root finishes starting, later <code>recab copy</code> and <code>recab update</code> carry the change forward.</li>
@@ -95,6 +105,8 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 				<li><strong>AcornOS 1.0, A/B install:</strong> run <code>recab copy</code>, then <code>chmod -x /run/recab/other/etc/periodic/daily/recupdate-notice</code>, then <code>recab boot-other</code>, and restart.</li>
 			</ul>
 	</section>
+	</>
+	)}
 	<section>
 			<h2>Third-party hosting</h2>
 			<p>This website is hosted on Cloudflare Pages. Cloudflare may keep standard server logs (IP addresses, request timestamps) as part of its infrastructure. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a> for details.</p>

@@ -3,30 +3,29 @@ import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
-import AcornForms from "../AcornForms.astro"
 import SystemChooser from "../SystemChooser.astro"
 import SystemsTable from "../SystemsTable.astro"
 import PhotoHero from "../PhotoHero.astro"
 import PhotoBand from "../PhotoBand.astro"
 import PhotoEnding from "../PhotoEnding.astro"
 import Screenshot from "../Screenshot.astro"
-import { variantOf, variants } from "../../lib/variants"
-import { editionsOf } from "../../lib/editions"
+import { SUPPLIERS, variantOf } from "../../lib/variants"
+import { editionOf } from "../../lib/editions"
 import { releaseOf, RELEASE_LABEL } from "../../lib/releases"
 import { docLink } from "../../lib/docs"
-import { andList, capital, DEFAULT_DISTRO, distroName, href, SYSTEM_COUNT, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
-import { DISTROS } from "@levitate/docs-content/distros"
+import { andList, capital, DEFAULT_DISTRO, distroName, href, sourceOf, SYSTEM_COUNT, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
 import { commands, EXAMPLE_DISK, EXAMPLE_SETUP } from "@levitate/docs-content/install"
 
 interface Props {
+	/** A system that installs from an ISO; AcornOCI has its own home page. */
 	distro?: DistroId
 	badge?: boolean
 }
 
 const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
 const variant = variantOf(distro)
-const record = DISTROS.find((d) => d.id === distro)!
-const { profile } = record
+const story = variant.desktopStory!
+const { profile } = sourceOf(distro)
 const headless = profile.desktop === "none"
 const osName = distroName(distro)
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
@@ -34,7 +33,6 @@ const photo = (name: string) => `/photos/${distro}/${name}.webp`
 const { title } = variant.hero
 const titleRest = [title.second, title.emphasis].filter(Boolean).join(" ")
 const release = releaseOf(distro)
-const editions = editionsOf(distro)
 // What the page calls the machine's own section, and what stands for it.
 const look = headless ? { id: "server", explore: "Explore the server" } : { id: "desktop", explore: "Explore the desktop" }
 
@@ -109,7 +107,7 @@ const updatePoints = [
 
 const acknowledgments = [
 	{ name: "Arch Linux", href: "https://archlinux.org", text: "For establishing the manual, transparent installation model and user-owned packaging culture." },
-	...variants.map(({ supplier }) => ({ name: supplier.name, href: supplier.href, text: supplier.thanks })),
+	...SUPPLIERS.map(({ supplier }) => ({ name: supplier.name, href: supplier.href, text: supplier.thanks })),
 	{ name: "Nix", href: "https://nixos.org", text: "For pushing declarative dependency graphs and build reproducibility into everyday Linux tooling." },
 	{ name: "Gentoo", href: "https://gentoo.org", text: "For proving that source-driven customization and readable package definitions belong in users' hands." },
 	{ name: "Universal Blue", href: "https://universal-blue.org", text: "For proving image-level atomic delivery works on real desktop hardware." },
@@ -131,7 +129,7 @@ const websiteSchema =
 		: []
 ---
 
-<BaseLayout title={variant.meta.title} description={variant.meta.description} distro={distro} softwareApp={editions} schema={websiteSchema}>
+<BaseLayout title={variant.meta.title} description={variant.meta.description} distro={distro} softwareApp={[editionOf(distro)]} schema={websiteSchema}>
 	<Header distro={distro} overlay />
 	<main id="main" class="home">
 		<PhotoHero src={photo("home-hero")} labelledby="hero-title">
@@ -152,23 +150,13 @@ const websiteSchema =
 				<SystemChooser distro={distro} />
 			</section>
 
-			{editions.length > 1 && (
-				<section class="block stack" id="forms" aria-labelledby="forms-title">
-					<div class="intro-block intro-block--wide">
-						<h2 class="h2" id="forms-title">One system, <span class="accent">two forms.</span></h2>
-						<p class="body-2">{osName} installs on a computer as a desktop, and runs in a container engine as an image. Both are made from the same base tree and use the same Recipe.</p>
-					</div>
-					<AcornForms />
-				</section>
-			)}
-
 			<section class="block stack stack--head" id={look.id} aria-labelledby="desktop-title">
 				<div class="intro-block intro-block--wide">
-					<h2 class="h2" id="desktop-title">{variant.desktopStory.title}</h2>
+					<h2 class="h2" id="desktop-title">{story.title}</h2>
 				</div>
 				<div class:list={["row", { "row--top": headless }]}>
 					<div class="row__copy">
-						<p class="body-2">{variant.desktopStory.text}</p>
+						<p class="body-2">{story.text}</p>
 						{headless && <CodeBlock code={consoleCode} language="bash" label="Reaching the server" />}
 						<p class="small">Preview screenshots shown with sample data.</p>
 					</div>
@@ -257,7 +245,7 @@ const websiteSchema =
 		<section class="block" id="variants" aria-labelledby="variants-title">
 			<PhotoBand src={photo("quiet")} position="60% 50%">
 				<h2 class="h2 h2--large" id="variants-title">{capital(SYSTEM_COUNT)} independent systems, <span class="accent">one Recipe.</span></h2>
-				<p class="body-2">{SYSTEM_NAMES} are operating systems of their own. Their userlands are built from {andList(variants.map((v) => v.supplier.packages))}; {andList(variants.map((v) => v.supplier.name))} supply those parts, and their package managers never run here. The kernels, the installer, the rec* tools, A/B booting and Recipe are ours.</p>
+				<p class="body-2">{SYSTEM_NAMES} are operating systems of their own. Their userlands are built from {andList(SUPPLIERS.map(({ supplier }) => supplier.packages))}; {andList(SUPPLIERS.map(({ supplier }) => supplier.name))} supply those parts, and their package managers never run here. The kernels, the installer, the rec* tools, A/B booting and Recipe are ours.</p>
 			</PhotoBand>
 			<div class="wrap stack stack--after-band">
 				<SystemsTable distro={distro} />

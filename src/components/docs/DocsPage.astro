@@ -6,15 +6,15 @@ import RenderBlock from "./RenderBlock.astro"
 import Screenshot from "../Screenshot.astro"
 import { docsScreenshots, type ScreenshotId } from "../../lib/screenshots"
 import { toAnchor } from "../../lib/anchor"
-import { docsHref, docsNav, plainBlockText } from "../../lib/docs"
-import { DEFAULT_DISTRO, type DistroId } from "../../lib/flavor"
-import { DISTROS } from "@levitate/docs-content/distros"
+import { docsHref, docsNavOf, plainBlockText } from "../../lib/docs"
+import { DEFAULT_DISTRO, type SystemId } from "../../lib/flavor"
+import { editionOf } from "../../lib/editions"
 
 interface Props {
 	content: DocsContent
 	slug: string
 	/** The flavour this version of the page is for. */
-	distro?: DistroId
+	distro?: SystemId
 }
 
 const { content, slug, distro = DEFAULT_DISTRO } = Astro.props
@@ -75,12 +75,12 @@ const qaEntries = content.sections.flatMap((section) =>
 const faqSchema: Record<string, unknown>[] =
 	qaEntries.length > 0 ? [{ "@type": "FAQPage", mainEntity: qaEntries }] : []
 
-const pages = docsNav.flatMap((section) => section.items)
+const pages = docsNavOf(distro).flatMap((section) => section.items)
 const at = pages.findIndex((page) => page.slug === slug)
 const previous = at > 0 ? pages[at - 1] : undefined
 const next = at >= 0 ? pages[at + 1] : undefined
-/** A headless flavour has no desktop screenshots: its pages carry no illustrations. */
-const hasDesktop = DISTROS.find((d) => d.id === distro)?.profile.desktop !== "none"
+/** The server and the container have no desktop, so their pages carry no screenshots. */
+const hasDesktop = editionOf(distro).form === "desktop"
 const illustrations: Record<string, readonly ScreenshotId[]> = hasDesktop ? (docsScreenshots[slug as keyof typeof docsScreenshots] ?? {}) : {}
 ---
 
