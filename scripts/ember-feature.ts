@@ -20,6 +20,7 @@ const routes = [
 	{ pattern: "/ember/recipe", entrypoint: "./src/ember/recipe.astro" },
 	{ pattern: "/ember/releases/emberos/[version]", entrypoint: "./src/ember/releases/emberos/[version].astro" },
 	{ pattern: "/ember/security/channel", entrypoint: "./src/ember/security/channel.astro" },
+	{ pattern: "/ember/systems", entrypoint: "./src/ember/systems.astro" },
 ]
 
 /** Files under public/ that only the EmberOS flavour uses. */
@@ -38,6 +39,7 @@ const assets = [
 	"og/ember.png",
 	"og/recipe-ember.png",
 	"photos/ember",
+	"screenshots/ember",
 ]
 
 /** The redirects that only make sense while /ember exists. */

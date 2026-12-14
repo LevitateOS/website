@@ -10,7 +10,7 @@ import { docsNav } from "@levitate/docs-content"
 
 const site = "https://levitateos.org"
 
-/** Docs pages that are shared by both flavours (their nav item is not a distro page). */
+/** Docs pages that are shared by every flavour (their nav item is not a distro page). */
 const sharedSlugs = new Set(docsNav.flatMap((section) => section.items.filter((item) => !item.distro).map((item) => item.slug)))
 
 /** The non-default flavour whose 404 has to move from `<flavor>/404/index.html` to `<flavor>/404.html`.
@@ -24,7 +24,7 @@ function listed(page: string): boolean {
 	const secondary = /^\/(acorn|ember)(\/.*)$/.exec(pathname)
 	if (!secondary) return true
 	const rest = secondary[2]!
-	if (["/404/", "/docs/", "/privacy/", "/licenses/", "/recipe/", "/security/channel/"].includes(rest)) return false
+	if (["/404/", "/docs/", "/privacy/", "/licenses/", "/recipe/", "/security/channel/", "/systems/"].includes(rest)) return false
 	if (rest.startsWith("/releases/")) return false
 	const slug = /^\/docs\/([^/]+)\/$/.exec(rest)?.[1]
 	return !(slug && sharedSlugs.has(slug))

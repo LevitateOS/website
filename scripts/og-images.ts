@@ -16,7 +16,7 @@ import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { DISTROS, type DistroId } from "@levitate/docs-content/distros"
-import { FEATURES } from "../src/lib/features"
+import { DEFAULT_DISTRO, distroName, FLAVORS } from "../src/lib/flavor"
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..")
 const pub = (path: string) => pathToFileURL(join(root, "public", path)).href
@@ -35,14 +35,21 @@ const marks: Record<DistroId, string> = {
 // src/lib/releases.ts needs Vite (import.meta.glob), so its inputs are read directly.
 const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, { version: string; date: string } | null>
 const RELEASE_LABEL = readFileSync(join(root, "src/lib/releases.ts"), "utf8").match(/RELEASE_LABEL = "([^"]+)"/)?.[1] ?? "preview"
-const releaseOf = (distro: DistroId) => releaseData[distro === "levitate" ? "levitateos" : distro === "acorn" ? "acornos" : "emberos"]
-const distroName = (distro: DistroId) => DISTROS.find((d) => d.id === distro)!.osName
+const releaseOf = (distro: DistroId) => releaseData[DISTROS.find((d) => d.id === distro)!.osId]
 
-/** The hero titles of src/lib/variants.ts, in distro order (levitate, acorn, ember): [first line, rest of the title]. */
-const heroTitles = [...readFileSync(join(root, "src/lib/variants.ts"), "utf8").matchAll(/title: \{ first: "([^"]*)", second: "([^"]*)", emphasis: "([^"]*)" \}/g)].map(
-	(m) => [m[1], [m[2], m[3]].filter(Boolean).join(" ")] as const,
+/** The hero titles of src/lib/variants.ts, by distro: [first line, rest of the title]. */
+const heroTitles = new Map(
+	[...readFileSync(join(root, "src/lib/variants.ts"), "utf8").matchAll(/id: "(\w+)",\n\t\tname:[\s\S]*?title: \{ first: "([^"]*)", second: "([^"]*)", emphasis: "([^"]*)" \}/g)].map(
+		(m) => [m[1], [m[2]!, [m[3], m[4]].filter(Boolean).join(" ")] as [string, string]] as const,
+	),
 )
-const heroTitle = (distro: DistroId) => heroTitles[distro === "levitate" ? 0 : distro === "acorn" ? 1 : 2]
+
+/** The home card of each distro: how large its headline can be, and its supporting line. */
+const homeCard: Record<DistroId, { size: number; line: string }> = {
+	levitate: { size: 62, line: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots." },
+	acorn: { size: 100, line: "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots." },
+	ember: { size: 88, line: "Independent headless Linux built from Rocky Linux 10 packages, with Recipe, Ginux isolation, and two A/B roots." },
+}
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
@@ -64,27 +71,20 @@ interface Card {
 }
 
 const cards: Card[] = []
-const distros = FEATURES.ember ? (["levitate", "acorn", "ember"] as const) : (["levitate", "acorn"] as const)
-for (const distro of distros) {
-	const suffix = distro === "levitate" ? "" : `-${distro}`
+for (const { id: distro } of FLAVORS) {
+	const suffix = distro === DEFAULT_DISTRO ? "" : `-${distro}`
 	const name = distroName(distro)
-	const domain = distro === "levitate" ? "levitateos.org" : `levitateos.org/${distro}`
+	const domain = distro === DEFAULT_DISTRO ? "levitateos.org" : `levitateos.org/${distro}`
 	const release = releaseOf(distro)
 	const photo = (n: string) => `photos/${distro}/${n}.webp`
 
 	cards.push({
-		file: distro === "levitate" ? "levitate.png" : `${distro}.png`,
+		file: `${distro}.png`,
 		distro,
 		brand: "distro",
 		photo: photo("home-hero"),
-		headline: [heroTitle(distro)[0], heroTitle(distro)[1]],
-		size: distro === "acorn" ? 100 : distro === "ember" ? 88 : 62,
-		line:
-			distro === "acorn"
-				? "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots."
-				: distro === "ember"
-					? "Independent headless Linux built from Rocky Linux 10 packages, with Recipe, Ginux isolation, and two A/B roots."
-					: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
+		headline: heroTitles.get(distro)!,
+		...homeCard[distro],
 		url: domain,
 	})
 	cards.push({
@@ -118,6 +118,18 @@ for (const distro of distros) {
 		url: `${domain}/docs`,
 	})
 }
+
+// AcornOS's second form has a page, and a card, of its own.
+cards.push({
+	file: "acorn-container.png",
+	distro: "acorn",
+	brand: "distro",
+	photo: "photos/acorn/quiet.webp",
+	headline: ["AcornOS,", "in a container."],
+	size: 84,
+	line: "The base of AcornOS as an OCI image, with musl, busybox and Recipe.",
+	url: "levitateos.org/acorn/container",
+})
 
 function render(card: Card): string {
 	const look = looks[card.distro]

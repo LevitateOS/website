@@ -136,9 +136,9 @@ const allVariants: Variant[] = [
 		},
 		role: "A lean system on musl, OpenRC, busybox, and LXQt, with a userland built from Alpine 3.25 APK packages.",
 		description:
-			"An independent x86_64 Linux system pairing musl, OpenRC, busybox, and LXQt. Its userland is built from Alpine Linux 3.24 APK packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick AcornOS if you prefer a smaller, simpler userland and do not depend on glibc-only binaries.",
+			"An independent x86_64 Linux system pairing musl, OpenRC, busybox, and LXQt. Its userland is built from Alpine Linux 3.25 APK packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick AcornOS if you prefer a smaller, simpler userland and do not depend on glibc-only binaries.",
 		stack: stack("acorn", "busybox"),
-		base: "Alpine Linux 3.24 APK packages",
+		base: "Alpine Linux 3.25 APK packages",
 		...derived("acorn"),
 		...releaseStatus("acorn"),
 		architectures: "x86_64",
