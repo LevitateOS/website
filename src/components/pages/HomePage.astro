@@ -103,7 +103,7 @@ const install = annotate([
 
 const updatePoints = [
 	"The booted root and its block device stay locked read-only. The other root is mounted read-write and completely unlocked.",
-	"System changes from you, your coding agent, or Recipe --system land only in the unlocked other root.",
+	"System changes from you, your coding agent, or recipe --system land only in the unlocked other root.",
 	"Boot into the other root and the roles swap: the root you just started locks, and the root you came from opens for change.",
 	"If the other root fails to start, the computer goes back to the root that last started: by itself after a crash, or when startup does not finish within 30 minutes. If it stops at an error screen or freezes, restart it, and the previous root starts. A root that finishes starting with some services failed still becomes the default; to go back, run recab boot-other and restart. Once a changed root has started and you overwrite the other root, that older copy is gone.",
 	"Signed OS releases (1.0, 1.1, ...) update the unlocked other root the same way. A daily check only notifies you and never updates automatically.",

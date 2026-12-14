@@ -48,7 +48,7 @@ const heroTitles = new Map(
 const homeCard: Record<DistroId, { size: number; line: string }> = {
 	levitate: { size: 62, line: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots." },
 	acorn: { size: 100, line: "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots." },
-	ember: { size: 88, line: "Independent headless Linux built from Rocky Linux 10 packages, with Recipe, Ginux isolation, and two A/B roots." },
+	ember: { size: 62, line: "Independent headless Linux built from Rocky Linux 10 packages, with Recipe, Ginux isolation, and two A/B roots." },
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")

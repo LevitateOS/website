@@ -5,7 +5,7 @@
 import { CONTAINER } from "./container"
 import { flavorEnabled, href, type DistroId } from "./flavor"
 import { formatSize, longDate, RELEASE_LABEL, releaseOf } from "./releases"
-import { variantOf } from "./variants"
+import { shownFacts, variantOf } from "./variants"
 
 export type EditionId = "levitate" | "acorn" | "acorn-container" | "ember"
 export type Form = "desktop" | "container" | "server"
@@ -148,7 +148,7 @@ const all: Edition[] = [
 		statusLong: `Not published yet. The image builds from source and is ${CONTAINER.size}.`,
 		facts: {
 			runsOn: "Container engine",
-			base: acorn.base,
+			base: shownFacts("acorn", "source").base,
 			libc: acorn.libc,
 			init: "None is started",
 			userland: USERLAND.acorn,

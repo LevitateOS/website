@@ -6,7 +6,7 @@
 import { DISTROS } from "@levitate/docs-content/distros"
 import { desktopOn, INIT_NAME, KERNEL_LINE_NAME } from "@levitate/docs-content/pages"
 import { flavorEnabled } from "./flavor"
-import { releaseOf, RELEASE_LABEL } from "./releases"
+import { notesFor, osKey, releaseOf, RELEASE_LABEL } from "./releases"
 
 export type ReleaseStatus = "available" | "in-development" | "planned"
 
@@ -48,6 +48,32 @@ const stack = (id: Variant["id"], userland: string) => {
 	const { profile } = distro(id)
 	return `${profile.libc} · ${INIT_NAME[profile.init]} · ${userland}`
 }
+// The package base of each system in the current source, with how its packages are described.
+// Typed here until the generator emits it.
+const SOURCE_BASE: Record<Variant["id"], { name: string; packages: string }> = {
+	levitate: { name: "Fedora 45", packages: "RPM packages, signed and locked" },
+	acorn: { name: "Alpine Linux 3.25", packages: "APK packages" },
+	ember: { name: "Rocky Linux 10", packages: "RPM packages, signed and locked" },
+}
+
+/**
+ * The base and the kernel a system is shown with. The one place that chooses: when the system has a
+ * published release, what that release shipped (from its notes); otherwise, and for the container, which
+ * is built from current source, what the current source has. The kernel keeps its line name in brackets.
+ */
+export function shownFacts(id: Variant["id"], from: "release" | "source" = "release"): { base: string; kernel: string } {
+	const d = distro(id)
+	const release = from === "release" ? releaseOf(id) : null
+	const shipped = release ? notesFor(osKey(id), release.version)?.shipped : undefined
+	if (release && !shipped) throw new Error(`the release ${release.version} of ${id} has no notes with "shipped"; add them to src/releases`)
+	const base = shipped?.base ?? SOURCE_BASE[id].name
+	const kernel = shipped?.kernel ?? d.kernel.version
+	return {
+		base: `${base} ${SOURCE_BASE[id].packages}`,
+		kernel: `${kernel} (${KERNEL_LINE_NAME[d.profile.kernel_line]})`,
+	}
+}
+
 const derived = (id: Variant["id"]) => {
 	const d = distro(id)
 	return {
@@ -55,7 +81,7 @@ const derived = (id: Variant["id"]) => {
 		init: INIT_NAME[d.profile.init],
 		admin: d.profile.privilege,
 		desktop: desktopOn(d.profile.desktop),
-		kernel: `${d.kernel.version} (${KERNEL_LINE_NAME[d.profile.kernel_line]})`,
+		...shownFacts(id),
 	}
 }
 
@@ -97,7 +123,6 @@ const allVariants: Variant[] = [
 		description:
 			"An independent x86_64 Linux system pairing glibc, systemd, GNU tools, and KDE Plasma. Its userland is built from signed Fedora 45 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick LevitateOS when you want broad binary compatibility across upstream Linux software.",
 		stack: stack("levitate", "GNU"),
-		base: "Fedora 45 RPM packages, signed and locked",
 		...derived("levitate"),
 		...releaseStatus("levitate"),
 		architectures: "x86_64",
@@ -118,7 +143,7 @@ const allVariants: Variant[] = [
 		meta: {
 			title: "AcornOS, minimal base with real walls",
 			description:
-				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine 3.25 packages, with Recipe, Ginux isolation, and A/B roots.",
+				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine Linux packages, with Recipe, Ginux isolation, and A/B roots.",
 		},
 		hero: {
 			title: { first: "Minimal base,", second: "real", emphasis: "walls." },
@@ -131,14 +156,13 @@ const allVariants: Variant[] = [
 		supplier: {
 			name: "Alpine Linux",
 			href: "https://alpinelinux.org",
-			packages: "Alpine 3.25 APK packages",
+			packages: "Alpine Linux APK packages",
 			thanks: "For the signed APK packages, musl, and busybox that supply the AcornOS userland.",
 		},
-		role: "A lean system on musl, OpenRC, busybox, and LXQt, with a userland built from Alpine 3.25 APK packages.",
+		role: "A lean system on musl, OpenRC, busybox, and LXQt, with a userland built from Alpine Linux APK packages.",
 		description:
-			"An independent x86_64 Linux system pairing musl, OpenRC, busybox, and LXQt. Its userland is built from Alpine Linux 3.25 APK packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick AcornOS if you prefer a smaller, simpler userland and do not depend on glibc-only binaries.",
+			"An independent x86_64 Linux system pairing musl, OpenRC, busybox, and LXQt. Its userland is built from Alpine Linux APK packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick AcornOS if you prefer a smaller, simpler userland and do not depend on glibc-only binaries.",
 		stack: stack("acorn", "busybox"),
-		base: "Alpine Linux 3.25 APK packages",
 		...derived("acorn"),
 		...releaseStatus("acorn"),
 		architectures: "x86_64",
@@ -146,7 +170,7 @@ const allVariants: Variant[] = [
 			"Fast boot and low idle memory under musl and OpenRC",
 			"Small rootfs footprint on disk",
 			"Simple, readable OpenRC init scripts",
-			"Userland built from Alpine 3.25 APK packages",
+			"Userland built from Alpine Linux APK packages",
 		],
 		tradeoffs: [
 			"Upstream glibc-only binaries (such as Steam) do not run natively",
@@ -183,7 +207,6 @@ const allVariants: Variant[] = [
 		description:
 			"An independent headless x86_64 Linux server pairing glibc and systemd with the long-term-support kernel. Its userland is built from signed Rocky Linux 10 RPM packages, while the kernel, installer, rec* tools, A/B booting, and Recipe are our own. Pick EmberOS for a machine that is administered over SSH and runs services, with no desktop to maintain.",
 		stack: stack("ember", "GNU"),
-		base: "Rocky Linux 10 RPM packages, signed and locked",
 		...derived("ember"),
 		...releaseStatus("ember"),
 		architectures: "x86_64",

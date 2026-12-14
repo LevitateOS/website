@@ -27,6 +27,8 @@ export interface SecurityFix {
 export interface ReleaseNotes {
 	os: OsKey
 	version: string
+	/** What the release shipped: the package base (name and version) and the kernel version, as published. Not read from current source. */
+	shipped: { base: string; kernel: string }
 	/** What the release is, in order: independence first, then where its userland comes from. */
 	what: string[]
 	/** What is new since the previous release, in plain words. Optional. */

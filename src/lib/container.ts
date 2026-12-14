@@ -2,8 +2,13 @@
 // distro/builder/src/container.rs; the size is that of the image built on the date below.
 // Nothing is published: there is no registry image, and the site never shows a command that pulls one.
 
+import { DISTROS } from "@levitate/docs-content/distros"
+
 const ARCHIVE = "acornos-container.oci.tar"
 const FOLDER = ".artifacts/prepared/acorn/container"
+
+/** The image is labelled with the AcornOS version in the source it is built from. */
+const TAG = `acornos:${DISTROS.find((d) => d.id === "acorn")!.osVersion}`
 
 export const CONTAINER = {
 	archive: ARCHIVE,
@@ -20,7 +25,7 @@ export const CONTAINER_HAS = [
 	{ what: "A shell and busybox", text: "The default command is /bin/sh, with busybox for the everyday tools and musl as the C library." },
 	{ what: "Recipe and its catalog", text: "The same package manager and the same recipes as on the desktop form, with the compiler image it builds software with." },
 	{ what: "The CA certificates", text: "Programs in the container can check HTTPS connections from the start." },
-	{ what: "The same Alpine 3.25 packages", text: "It is the base tree the desktop ISO installs, filtered when the image is made." },
+	{ what: "The same Alpine packages", text: "It is the base tree the desktop ISO installs, filtered when the image is made." },
 ] as const
 
 export const CONTAINER_LACKS = [
@@ -33,7 +38,7 @@ export const CONTAINER_LACKS = [
 /** Building the image, and loading it into Docker or Podman. The import commands are not tested by us yet. */
 export const CONTAINER_COMMANDS = {
 	build: ["cargo xtask build container acorn", `cd ${FOLDER}`, `cat ${ARCHIVE}.digest`].join("\n"),
-	docker: [`skopeo copy oci-archive:${ARCHIVE} \\`, "  docker-daemon:acornos:1.0", "docker run --rm -it acornos:1.0"].join("\n"),
-	podman: [`podman pull oci-archive:${ARCHIVE}`, "podman tag IMAGE_ID acornos:1.0", "podman run --rm -it acornos:1.0"].join("\n"),
-	containerfile: ["FROM acornos:1.0", "COPY report.sh /usr/local/bin/report.sh", 'CMD ["/usr/local/bin/report.sh"]'].join("\n"),
+	docker: [`skopeo copy oci-archive:${ARCHIVE} \\`, `  docker-daemon:${TAG}`, `docker run --rm -it ${TAG}`].join("\n"),
+	podman: [`podman pull oci-archive:${ARCHIVE}`, `podman tag IMAGE_ID ${TAG}`, `podman run --rm -it ${TAG}`].join("\n"),
+	containerfile: [`FROM ${TAG}`, "COPY report.sh /usr/local/bin/report.sh", 'CMD ["/usr/local/bin/report.sh"]'].join("\n"),
 } as const

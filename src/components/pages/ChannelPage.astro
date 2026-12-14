@@ -7,6 +7,7 @@ import CodeBlock from "../CodeBlock.astro"
 import { datesForFile, monthYear } from "../../lib/dates"
 import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
 import { osKey } from "../../lib/releases"
+import { DISTROS } from "@levitate/docs-content/distros"
 
 interface Props {
 	distro?: DistroId
@@ -15,6 +16,8 @@ interface Props {
 const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
 const osId = osKey(distro)
+// The system's own administrator tool: `sudo` or `doas`, both run `<tool> env VAR=1 command`.
+const privilege = DISTROS.find((d) => d.id === distro)!.profile.privilege
 const repo = "https://github.com/LevitateOS/LevitateOS"
 const keysFolder = `${repo}/tree/master/distro/keys/release`
 const rawKeys = "https://raw.githubusercontent.com/LevitateOS/LevitateOS/master/distro/keys/release"
@@ -97,7 +100,7 @@ const dates = datesForFile("src/components/pages/ChannelPage.astro")
 	</section>
 	<section id="skip-revocation-check">
 		<h2>The --skip-revocation-check override</h2>
-		<p>When the list of withdrawn keys cannot be checked, <code>recupdate apply --skip-revocation-check</code> and <code>recupdate fetch --skip-revocation-check</code> go on anyway. For <code>recab update</code>, set it in the environment instead: <code>sudo env RECUPDATE_SKIP_REVOCATION_CHECK=1 recab update</code>. The system then uses the lists it already has: the one that came with your installed release and the newest one it fetched before. It prints a warning with the date of the list it used.</p>
+		<p>When the list of withdrawn keys cannot be checked, <code>recupdate apply --skip-revocation-check</code> and <code>recupdate fetch --skip-revocation-check</code> go on anyway. For <code>recab update</code>, set it in the environment instead: <code>{privilege} env RECUPDATE_SKIP_REVOCATION_CHECK=1 recab update</code>. The system then uses the lists it already has: the one that came with your installed release and the newest one it fetched before. It prints a warning with the date of the list it used.</p>
 		<p>The risk: a key we withdrew after that date still counts on your computer. If that key was stolen, a release signed with it would be installed. Use the override only when you know why the check failed, such as no network or GitHub being down, and only for a release you can check by hand as above. Never use it because a message, a web page or a person you do not know tells you to.</p>
 	</section>
 </LegalLayout>

@@ -1,6 +1,7 @@
 {
 	"os": "levitateos",
 	"version": "1.1",
+	"shipped": { "base": "Fedora 45", "kernel": "7.3.8" },
 	"what": [
 		"DRAFT. LevitateOS 1.1 is not released. These notes describe what is in the repository now and may change. Nothing on this page can be downloaded yet.",
 		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",

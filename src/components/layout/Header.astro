@@ -122,6 +122,8 @@ const mark = marks[distro]
 		--h-text2: var(--fn-text-secondary);
 		--h-accent: var(--fn-brand);
 		--h-rule: var(--fn-rule);
+		/* The focus ring follows the header's own accent, which stays light over a photo. */
+		--c-accent: var(--h-accent);
 		position: relative;
 		background: var(--fn-surface);
 		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
@@ -138,6 +140,10 @@ const mark = marks[distro]
 		z-index: 3;
 		background: transparent;
 		border-bottom: 0;
+	}
+	/* The bar touches the top of the window, so its rings are drawn inside the links. */
+	.site-head nav[aria-label="Systems"] a:focus-visible {
+		outline-offset: -2px;
 	}
 	.site-head__row {
 		display: flex;

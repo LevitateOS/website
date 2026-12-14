@@ -6,6 +6,7 @@
 // as in the superproject's `cargo xtask check` (through the `typecheck` script). It fails when:
 //   - a release in src/data/releases.json has no notes file src/releases/<os>-<version>.json;
 //   - a notes file names a limit that src/releases/limits.json lacks, or that has no text for its OS;
+//   - the notes of a published release lack "shipped" (the base and kernel it shipped);
 //   - the notes of a published release have an empty `tested` or no `tested_source` (`tested` is
 //     written by `cargo xtask release site <distro>` from the recorded scenario runs). Notes of a
 //     version that is not in src/data/releases.json yet are a draft: the page says "Not published
@@ -66,6 +67,10 @@ for (const name of readdirSync(releasesDir).filter((n) => /^[a-z]+-[0-9][0-9.]*\
 		}
 	}
 	const isPublished = Object.values(published).some((release) => release?.version && `${notes.os}-${release.version}.json` === name)
+	const shipped = (notes as { shipped?: { base?: unknown; kernel?: unknown } }).shipped
+	if (isPublished && (typeof shipped?.base !== "string" || typeof shipped?.kernel !== "string")) {
+		failures.push(`${name}: "shipped" must give the "base" and "kernel" this release shipped, as published (the site shows them beside the release status)`)
+	}
 	if (isPublished && (!Array.isArray(notes.tested) || notes.tested.length === 0)) {
 		failures.push(`${name}: "tested" is empty, so the notes would claim no tests. Run \`cargo xtask release site <distro>\` to record the scenario runs of this release, or pass it --tested-from FILE with a hand-checked list`)
 	}
