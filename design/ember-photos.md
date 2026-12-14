@@ -19,7 +19,7 @@ Two identical brick kilns side by side on a low ridge, the left one sealed shut 
 
 ## download-hero
 
-A lidded clay fire pot with pierced holes, carrying live embers, set on the end of a wooden jetty over still dark water, its red light reflected.
+A row of five identical lidded clay fire pots with pierced holes, each carrying live embers, standing evenly spaced along a long low wooden jetty over still dark water. The jetty enters from the right edge and ends just right of the centre of the frame; the nearest and largest pot stands at that end, its centre at 54 percent of the width and half way down the frame, about a tenth of the frame wide, and the others follow it to the right, smaller with distance. Each pot's red light is reflected in the water below it. The left 45 percent is only dark water and dark sky.
 
 ## quiet
 
