@@ -1,6 +1,6 @@
 # LevitateOS Website
 
-The public site of LevitateOS and AcornOS, built with Astro. It has a home page, a download page, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the two systems are independent operating systems whose userlands are built from Fedora and Alpine packages, and it does not call either one "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
+The public site of LevitateOS and AcornOS (and of EmberOS, behind a build-time flag), built with Astro. It has a home page and a download page per system, a page that compares the systems, a page for the AcornOS container, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the systems are independent operating systems whose userlands are built from packages of Fedora, Alpine and Rocky Linux, and it does not call any of them "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
 
 ## Status
 
@@ -12,7 +12,6 @@ The public site of LevitateOS and AcornOS, built with Astro. It has a home page,
 | System / Light / Dark appearance | Search |
 | Syntax highlighting | |
 | Mobile-first responsive design | |
-| Mobile hamburger navigation | |
 | Mobile docs navigation dropdown | |
 
 ## Usage
@@ -55,13 +54,10 @@ Prerequisites:
 
 ## Visual identity
 
-The site uses Field Notes v3 for LevitateOS and AcornOS: warm paper and a dark
-night, each flavour in its own colours (pine for LevitateOS, brown and sand for
-AcornOS), Newsreader for statements and headings,
-Instrument Sans for reading and controls, and a native monospace for code. The
-homepage opens inside a dark botanical frame; red is kept for the one primary
-action per page and the occasional note. Square corners throughout. The EmberOS
-flavour (satin red) is built but off by default: see “Feature flags” below.
+Each system has its own photographs and colours (pine for LevitateOS, brown and
+sand for AcornOS, satin red for EmberOS), Bricolage for headings and Inter for
+reading and controls. `DESIGN_RULES.md` holds the rules for new work. EmberOS is
+built but off by default: see "Feature flags" below.
 
 - `design/field-notes-v3/` holds the identity kit's handoff, its tokens as
   delivered, the font sources and the original frame artwork with its
@@ -70,8 +66,7 @@ flavour (satin red) is built but off by default: see “Feature flags” below.
   `distro/variants/<id>/distro.toml`, generated into `@levitate/docs-content/distros`
   (`DISTROS[].look`, `profile.appearance`). `src/lib/look.ts` turns the current
   flavour's looks into the `--fn-*` colour properties, emitted in a `<style>` by
-  `BaseLayout.astro`. Both flavours open in dark, LevitateOS in green and AcornOS in brown; a stored footer
-  choice applies on both.
+  `BaseLayout.astro`. Every flavour opens in dark; a stored footer choice applies on all of them.
 - `src/styles/field-notes/tokens.json` is the site's source for type, shape,
   spacing, layout, frame, motion and the site-only colours (the red action and the
   syntax colours). After editing it, run `python3 scripts/export-tokens.py` to
@@ -81,7 +76,7 @@ flavour (satin red) is built but off by default: see “Feature flags” below.
 - Every surface sets its own foreground. Light lettering appears only on the red
   action and the ending band and footer, which keep the flavour's band colour in
   both appearances.
-- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; each card is a full-bleed photo from `public/photos/<distro>/`, a left-to-right scrim, the distro mark, a Bricolage headline and the URL; one card per distro for the home page, Recipe, downloads and docs, chosen by `ogImage` in `BaseLayout.astro`).
+- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; each card is a full-bleed photo from `public/photos/<distro>/`, a left-to-right scrim, the distro mark, a Bricolage headline and the URL; one card per distro for the home page, Recipe, downloads and docs, and one for the AcornOS container, chosen by `ogImage` in `BaseLayout.astro`).
   `BaseLayout.astro` also picks the
   favicons (`favicon-acorn.svg/.ico`, `favicon-acorn-<n>x<n>.png`, `apple-touch-icon-acorn.png`,
   made from `brand/acorn-micro-ink.svg`) per flavour. `manifest.json` is a single static file
@@ -95,19 +90,20 @@ flavour (satin red) is built but off by default: see “Feature flags” below.
   (`src/components/PageIndex.astro`); the entry for the section in view is
   marked in the brand colour with an underline.
 - `data-theme` on `<html>` is the flavour's default appearance (`dark` for
-  both today). A choice of Light, Dark or System in the footer
-  is kept in `localStorage` and applied before first paint on both flavours.
+  all of them today). A choice of Light, Dark or System in the footer
+  is kept in `localStorage` and applied before first paint on every flavour.
 
-## Flavours and URLs
+## Systems, forms and URLs
 
-The site has two live flavours, LevitateOS and AcornOS, chosen by the logos in the top
-bar. A third, EmberOS, is fully written but disabled behind its feature flag; when
-enabled it adds `/ember/` and the same routes under it. Beside the flavour links,
-after a thin rule, is a smaller third entry, Recipe: it is not a
-flavour but a link to the Recipe page of the current flavour (a one-colour mark,
-`public/brand/recipe-ink.svg`, drawn as a CSS mask so it takes the text colour, and the
-name as live text; on narrow screens it shrinks to its mark). The flavour is part of the URL, so everything is static and the switch is a
-plain link to the same page in the other flavour.
+A flavour is one operating system: LevitateOS, AcornOS, and EmberOS behind its feature
+flag. A system comes in one or more forms: AcornOS is a desktop and a container image, and the
+container is a form of AcornOS with a page of its own. `src/lib/editions.ts` lists every
+system and form once, with its facts and release status; the header, the footer, the
+home page's chooser, the comparison table, the download pages, `llms.txt` and the
+structured data read that list. To add a form, add it there.
+
+The bar at the top of every page shows all systems at once, as plain links to the same
+page in that system. The flavour is part of the URL, so everything is static.
 
 | Page | LevitateOS | AcornOS | EmberOS (flagged) |
 |------|------------|---------|-------------------|
@@ -115,12 +111,16 @@ plain link to the same page in the other flavour.
 | Recipe | `/recipe/` | `/acorn/recipe/` | `/ember/recipe/` |
 | Docs page | `/docs/<slug>/` | `/acorn/docs/<slug>/` | `/ember/docs/<slug>/` |
 | Downloads | `/download/` | `/acorn/download/` | `/ember/download/` |
+| Container | | `/acorn/container/` | |
+| Comparison | `/systems/` | `/acorn/systems/` | `/ember/systems/` |
 | Privacy | `/privacy/` | `/acorn/privacy/` | `/ember/privacy/` |
 
 Each docs tree renders `docsFor(<distro>)` for every slug: distro pages (nav items
 with `distro: true`) come out in that distro's version, shared pages are
-identical, and their AcornOS copies name the LevitateOS URL as canonical.
-`src/lib/flavor.ts` owns the prefixes (`href`, `siblingHref`); the per-flavour
+identical, and their copies under the other systems name the LevitateOS URL as canonical.
+The same goes for `/systems/`.
+`src/lib/flavor.ts` owns the prefixes (`href`, and `pageIn` for the same page in another
+system, with a fallback where it has no twin); the per-flavour
 homepage copy is on each variant in `src/lib/variants.ts`. The old
 `/docs/levitate/*`, `/docs/acorn/*` and `/docs/ember/*` URLs redirect through
 `public/_redirects`; the EmberOS lines are added by `scripts/ember-feature.ts`
@@ -158,19 +158,21 @@ ending band. Everything about the new Recipe is marked as written, not built or 
 ```
 src/
 ├── pages/
-│   ├── index.astro, download.astro, recipe.astro, privacy.astro, docs/[slug].astro
+│   ├── index.astro, systems.astro, download.astro, recipe.astro, privacy.astro, docs/[slug].astro
 │   ├── llms.txt.ts, llms-full.txt.ts   # the site as plain text for language models
-│   └── acorn/           # the same routes for AcornOS
+│   └── acorn/           # the same routes for AcornOS, and container.astro
 ├── ember/               # the EmberOS routes, injected only with PUBLIC_FEATURE_EMBER=true
 ├── components/
-│   ├── pages/           # Home, Download, Recipe, Privacy and 404 bodies, taking a `distro`
-│   ├── layout/          # Header (flavour switch), Footer, Sidebar
+│   ├── pages/           # page bodies, taking a `distro`
+│   ├── layout/          # Header (systems bar), Footer, Sidebar
 │   └── docs/            # Content block renderers
 ├── layouts/
 │   └── BaseLayout.astro
 ├── lib/
 │   ├── features.ts      # the build-time feature flags (EmberOS is off by default)
-│   ├── flavor.ts        # flavour prefixes and the switch's target
+│   ├── flavor.ts        # flavour names, prefixes and the same page in another system
+│   ├── editions.ts      # every system and form, with its facts and status
+│   ├── container.ts     # facts and commands of the AcornOS container
 │   ├── variants.ts      # per-flavour homepage copy, filtered by the flags
 │   └── look.ts          # a flavour's looks as `--fn-*` colour properties
 └── styles/
@@ -214,10 +216,10 @@ The site follows **mobile-first design principles**:
 
 - Base styles target mobile devices
 - Progressive enhancement via `sm:`, `md:`, `lg:` breakpoints
-- Hamburger menu for mobile header navigation
+- On a phone the header is two rows: every system in equal columns, then the page links
 - Dropdown navigation for docs pages on mobile
 - Horizontally scrollable code blocks
-- Responsive download cards and requirements table
+- The comparison table becomes one definition list per system under 760px
 
 ## License
 

@@ -51,9 +51,12 @@ function localHref(link: string, distro: DistroId): string {
 
 function localText<T extends string | RichText>(text: T, distro: DistroId): T {
 	if (typeof text === "string") return text
-	return text.map((node) =>
-		typeof node !== "string" && node.type === "link" ? { ...node, href: localHref(node.href, distro) } : node,
-	) as T
+	return text.map((node) => {
+		if (typeof node === "string" || node.type !== "link") return node
+		// The page is not built while its flag is off, so a link to it would lead nowhere.
+		if (!FEATURES.ember && /^\/docs\/emberos(?![\w-])/.test(node.href)) return node.text
+		return { ...node, href: localHref(node.href, distro) }
+	}) as T
 }
 
 function localBlock(block: ContentBlock, distro: DistroId): ContentBlock {

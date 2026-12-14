@@ -174,7 +174,7 @@ const websiteSchema =
 						<p class="small">Preview screenshots shown with sample data.</p>
 					</div>
 					<div class="row__media">
-						<Screenshot id={headless ? "console-overview" : "desktop-recipe"} distro={distro} bare />
+						<Screenshot id={headless ? "console-services" : "desktop-recipe"} distro={distro} bare />
 					</div>
 				</div>
 			</section>
@@ -428,6 +428,9 @@ const websiteSchema =
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 64px;
 		}
+	}
+	.row__copy > :global(.code-specimen) {
+		width: 100%;
 	}
 	.row__copy .inline-code,
 	.install-copy .inline-code {

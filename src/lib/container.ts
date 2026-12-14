@@ -33,7 +33,7 @@ export const CONTAINER_LACKS = [
 /** Building the image, and loading it into Docker or Podman. The import commands are not tested by us yet. */
 export const CONTAINER_COMMANDS = {
 	build: ["cargo xtask build container acorn", `cd ${FOLDER}`, `cat ${ARCHIVE}.digest`].join("\n"),
-	docker: [`skopeo copy oci-archive:${ARCHIVE} docker-daemon:acornos:1.0`, "docker run --rm -it acornos:1.0"].join("\n"),
+	docker: [`skopeo copy oci-archive:${ARCHIVE} \\`, "  docker-daemon:acornos:1.0", "docker run --rm -it acornos:1.0"].join("\n"),
 	podman: [`podman pull oci-archive:${ARCHIVE}`, "podman tag IMAGE_ID acornos:1.0", "podman run --rm -it acornos:1.0"].join("\n"),
 	containerfile: ["FROM acornos:1.0", "COPY report.sh /usr/local/bin/report.sh", 'CMD ["/usr/local/bin/report.sh"]'].join("\n"),
 } as const

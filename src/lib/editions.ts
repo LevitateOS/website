@@ -32,6 +32,8 @@ export interface Edition {
 	distro: DistroId
 	/** "AcornOS container"; a system's first form carries the system's own name. */
 	name: string
+	/** The form, for beside the name in a list; empty when the name already says it. */
+	beside: string
 	form: Form
 	formLabel: string
 	/** What it runs on, for a sentence: "a desktop or laptop". */
@@ -83,6 +85,7 @@ function installed(own: Own): Edition {
 		runsOn,
 		summary,
 		name: variant.name,
+		beside: FORM_LABEL[form],
 		formLabel: FORM_LABEL[form],
 		path: href("/", distro),
 		getPath: href("/download/", distro),
@@ -90,7 +93,7 @@ function installed(own: Own): Edition {
 		photo: `/photos/${distro}/home-hero.webp`,
 		format,
 		status,
-		statusLong: release ? `${release.version} ${RELEASE_LABEL}, ${longDate(release.date)}, ${formatSize(release.iso.size)} ISO` : `${status}. The ISO builds from source.`,
+		statusLong: release ? `${release.version} ${RELEASE_LABEL}, ${longDate(release.date)}, ${formatSize(release.iso.size)}`.replace(" GiB", "\u00a0GiB") : `${status}. The ISO builds from source.`,
 		download: release ? { url: release.iso.url, version: release.version, size: release.iso.size } : undefined,
 		facts: {
 			runsOn: runsOn.replace(/^an? /, "").replace(/^./, (c) => c.toUpperCase()),
@@ -124,13 +127,14 @@ const all: Edition[] = [
 		distro: "acorn",
 		form: "desktop",
 		runsOn: "a desktop or laptop",
-		summary: "Fewer and simpler parts (musl, OpenRC and busybox) with the LXQt desktop. Programs that need glibc, such as Steam, do not run on it.",
+		summary: "Fewer and simpler parts (musl, OpenRC and busybox) with the LXQt desktop. Programs that need glibc, such as Steam, do not run.",
 		interface: acorn.desktop,
 	}),
 	{
 		id: "acorn-container",
 		distro: "acorn",
 		name: "AcornOS container",
+		beside: "",
 		form: "container",
 		formLabel: FORM_LABEL.container,
 		runsOn: "a container engine",

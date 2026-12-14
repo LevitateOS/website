@@ -485,7 +485,7 @@ const description = release
 	/* ---------- Install steps ---------- */
 	.steps {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 24px;
 		margin: 0;
 		padding: 0;
@@ -516,6 +516,16 @@ const description = release
 		margin-top: auto;
 	}
 
+	@media (max-width: 1080px) {
+		.steps {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 560px) {
+		.steps {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 	@media (max-width: 760px) {
 		.hero-row {
 			gap: 32px;

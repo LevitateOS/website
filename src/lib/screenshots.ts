@@ -83,6 +83,12 @@ const images = {
 		title: "The web console.",
 		caption: "recweb in a browser: the server's state on one page, with its other pages in the menu on the left.",
 	},
+	"console-services": {
+		width: 1440,
+		height: 900,
+		title: "Services in the web console.",
+		caption: "recweb in a browser: the server's services, with the console's other pages in the menu on the left.",
+	},
 	"console-recipe": {
 		width: 1440,
 		height: 900,

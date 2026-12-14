@@ -18,7 +18,6 @@ import { ogCardOf } from "../../lib/og"
 const distro = "acorn"
 const desktop = editionsOf(distro).find((edition) => edition.form === "desktop")!
 const container = editionsOf(distro).find((edition) => edition.form === "container")!
-const source = "https://github.com/LevitateOS/LevitateOS"
 const { facts } = container
 
 const sheet = [
@@ -61,7 +60,7 @@ const limits = [
 					<p class="hero-lead">The same base AcornOS installs from its ISO, packed as an OCI image. It runs in a container engine on the Linux you already have. It is not published yet, so you build it from source.</p>
 					<div class="actions">
 						<a class="button button--large" href="#build">Build the image</a>
-						<a class="text-action text-action--large" href={source}>Browse the source</a>
+						<a class="text-action text-action--large" href={docLink("acornos-container", distro)}>Read the docs page</a>
 					</div>
 				</div>
 				<FactSheet rows={sheet} />
@@ -247,7 +246,8 @@ const limits = [
 	}
 	.pair__item {
 		display: grid;
-		grid-template-rows: auto 1fr auto;
+		grid-row: span 3;
+		grid-template-rows: subgrid;
 		gap: 12px;
 		min-width: 0;
 	}
@@ -284,6 +284,10 @@ const limits = [
 		.pair,
 		.split {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.pair__item {
+			grid-row: auto;
+			grid-template-rows: none;
 		}
 	}
 </style>

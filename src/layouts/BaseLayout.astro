@@ -60,7 +60,7 @@ const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, siteBase)
 const osName = distroName(distro)
 const appearance = defaultAppearance(distro)
 const surfaces = { light: surfaceOf(distro, "light"), dark: surfaceOf(distro, "dark") }
-const suffix = distro === "levitate" ? "" : `-${distro}`
+const suffix = distro === DEFAULT_DISTRO ? "" : `-${distro}`
 const markdownURL = noindex ? undefined : new URL(Astro.url.pathname === "/" ? "/index.md" : `${Astro.url.pathname.replace(/\/$/, "")}.md`, siteBase)
 const ogImageURL = new URL(`/og/${ogImage}.png`, siteBase)
 

@@ -158,12 +158,11 @@ const columns = [
 		padding: 72px var(--fn-page-padding) 40px;
 	}
 	.foot-grid {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr));
 		gap: 48px 40px;
 	}
 	.foot-brand {
-		flex: 2 1 280px;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
@@ -190,9 +189,6 @@ const columns = [
 		display: block;
 		max-width: 100%;
 		height: auto;
-	}
-	.foot-grid nav {
-		flex: 1 1 140px;
 	}
 	.foot-grid h2 {
 		margin: 0 0 8px;
@@ -263,16 +259,22 @@ const columns = [
 		background: var(--fn-surface-raised);
 		color: var(--fn-text);
 	}
+	@media (max-width: 1080px) {
+		.foot-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+		.foot-brand {
+			grid-column: 1 / -1;
+		}
+	}
 	@media (max-width: 640px) {
 		.site-foot__inner {
 			padding-top: 48px;
 			gap: 40px;
 		}
 		.foot-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 32px 24px;
-		}
-		.foot-brand {
-			flex-basis: 100%;
 		}
 	}
 </style>

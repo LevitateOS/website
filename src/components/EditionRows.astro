@@ -14,7 +14,7 @@ const { editions } = Astro.props
 		<li data-system={edition.distro}>
 			<img src={edition.photo} width="1920" height="1088" alt="" loading="lazy" decoding="async" />
 			<div class="edition-rows__text">
-				<h3>{edition.name} <span>{edition.formLabel}</span></h3>
+				<h3>{edition.name} {edition.beside && <span>{edition.beside}</span>}</h3>
 				<p>{edition.summary}</p>
 			</div>
 			<div class="edition-rows__get">
@@ -78,6 +78,7 @@ const { editions } = Astro.props
 		text-wrap: pretty;
 	}
 	.edition-rows__get p {
+		text-wrap: balance;
 		font-size: var(--fn-text-small);
 		color: var(--fn-text-muted);
 	}

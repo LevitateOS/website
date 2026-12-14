@@ -44,7 +44,7 @@ const systems = FLAVORS.map(({ id, osName }) => ({ id, name: osName, forms: edit
 <div class="systems-blocks">
 	{EDITIONS.map((edition) => (
 		<section data-system={edition.distro} aria-labelledby={`facts-${edition.id}`}>
-			<h3 id={`facts-${edition.id}`}><a href={edition.path}>{edition.name}</a> <span>{edition.formLabel}</span></h3>
+			<h3 id={`facts-${edition.id}`}><a href={edition.path}>{edition.name}</a> {edition.beside && <span>{edition.beside}</span>}</h3>
 			<dl>
 				{rows.map(([id, label]) => (
 					<div>

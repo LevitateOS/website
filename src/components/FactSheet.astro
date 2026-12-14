@@ -18,6 +18,7 @@ const { rows } = Astro.props
 	.sheet {
 		flex: 1 1 320px;
 		max-width: 400px;
+		margin-left: auto;
 		min-width: 0;
 		padding: 8px 28px;
 		border: var(--fn-rule-width) solid var(--fn-photo-rule);
@@ -54,6 +55,7 @@ const { rows } = Astro.props
 	}
 	@media (max-width: 760px) {
 		.sheet {
+			margin-left: 0;
 			padding-inline: 20px;
 		}
 	}

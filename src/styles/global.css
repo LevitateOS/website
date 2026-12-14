@@ -1,5 +1,5 @@
 /*
- * The LevitateOS / AcornOS website styles (the photo design).
+ * The website styles of every system (the photo design).
  * Type, space, shape and layout come from field-notes/tokens.json, exported to tokens.css by
  * scripts/export-tokens.py; colours come from the distro looks through src/lib/look.ts.
  * Components use the --fn-* role tokens only. Text that sits on a photograph uses the
