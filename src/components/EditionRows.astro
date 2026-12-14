@@ -1,0 +1,104 @@
+---
+// Editions as ruled rows that lead to how to get each one: photograph, name, sentence, status, link.
+import type { Edition } from "../lib/editions"
+
+interface Props {
+	editions: readonly Edition[]
+}
+
+const { editions } = Astro.props
+---
+
+<ul class="edition-rows">
+	{editions.map((edition) => (
+		<li data-system={edition.distro}>
+			<img src={edition.photo} width="1920" height="1088" alt="" loading="lazy" decoding="async" />
+			<div class="edition-rows__text">
+				<h3>{edition.name} <span>{edition.formLabel}</span></h3>
+				<p>{edition.summary}</p>
+			</div>
+			<div class="edition-rows__get">
+				<p>{edition.statusLong}</p>
+				<a class="text-action" href={edition.getPath}>{edition.getLabel}</a>
+			</div>
+		</li>
+	))}
+</ul>
+
+<style>
+	.edition-rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.edition-rows li {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr) 260px;
+		align-items: center;
+		gap: 16px 40px;
+		padding: 24px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.edition-rows img {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		object-position: 72% 50%;
+		border-radius: var(--fn-radius-panel);
+	}
+	h3 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 12px;
+		margin-bottom: 8px;
+		font-size: 28px;
+	}
+	h3 span {
+		font-family: var(--fn-font-ui);
+		font-size: var(--fn-text-support);
+		font-weight: 400;
+		letter-spacing: 0;
+		color: var(--fn-text-muted);
+	}
+	[data-system="levitate"] h3 {
+		color: var(--fn-levitate);
+	}
+	[data-system="acorn"] h3 {
+		color: var(--fn-acorn);
+	}
+	[data-system="ember"] h3 {
+		color: var(--fn-ember);
+	}
+	.edition-rows__text p {
+		max-width: 56ch;
+		font-size: 16px;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.edition-rows__get p {
+		font-size: var(--fn-text-small);
+		color: var(--fn-text-muted);
+	}
+	@media (max-width: 900px) {
+		.edition-rows li {
+			grid-template-columns: 160px minmax(0, 1fr);
+			align-items: start;
+		}
+		.edition-rows__get {
+			grid-column: 2;
+		}
+	}
+	@media (max-width: 560px) {
+		.edition-rows li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.edition-rows img {
+			aspect-ratio: 5 / 2;
+		}
+		.edition-rows__get {
+			grid-column: 1;
+		}
+	}
+</style>

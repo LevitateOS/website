@@ -3,16 +3,18 @@ import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
-import ProductEntry from "../ProductEntry.astro"
+import AcornForms from "../AcornForms.astro"
+import SystemChooser from "../SystemChooser.astro"
+import SystemsTable from "../SystemsTable.astro"
 import PhotoHero from "../PhotoHero.astro"
 import PhotoBand from "../PhotoBand.astro"
 import PhotoEnding from "../PhotoEnding.astro"
 import Screenshot from "../Screenshot.astro"
 import { variantOf, variants } from "../../lib/variants"
-import { FEATURES } from "../../lib/features"
-import { releaseOf, released } from "../../lib/releases"
+import { editionsOf } from "../../lib/editions"
+import { releaseOf, RELEASE_LABEL } from "../../lib/releases"
 import { docLink } from "../../lib/docs"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { andList, capital, DEFAULT_DISTRO, distroName, href, SYSTEM_COUNT, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
 import { DISTROS } from "@levitate/docs-content/distros"
 import { commands, EXAMPLE_DISK, EXAMPLE_SETUP } from "@levitate/docs-content/install"
 
@@ -32,21 +34,9 @@ const photo = (name: string) => `/photos/${distro}/${name}.webp`
 const { title } = variant.hero
 const titleRest = [title.second, title.emphasis].filter(Boolean).join(" ")
 const release = releaseOf(distro)
-const releasedNames = released().map((id) => `${variantOf(id).name} ${releaseOf(id)!.version}`)
-
-// The family section and acknowledgments follow the flavours the site shows. EmberOS stays
-// out while its feature flag is off.
-const family = FEATURES.ember
-	? {
-			count: "Three",
-			all: "All three",
-			text: "LevitateOS, AcornOS and EmberOS are independent operating systems, not Fedora, Alpine or Rocky Linux respins. We pull signed Fedora 45 RPMs, Alpine 3.25 APKs and Rocky Linux 10 RPMs strictly as upstream userland parts; dnf and apk never run here. The kernel, installer, rec* tools, A/B booting, and Recipe are all ours.",
-		}
-	: {
-			count: "Two",
-			all: "Both",
-			text: "LevitateOS and AcornOS are independent operating systems, not Fedora or Alpine respins. We pull signed Fedora 45 RPMs and Alpine 3.25 APKs strictly as upstream userland parts; neither dnf nor apk runs here. The kernel, installer, rec* tools, A/B booting, and Recipe are all ours.",
-		}
+const editions = editionsOf(distro)
+// What the page calls the machine's own section, and what stands for it.
+const look = headless ? { id: "server", explore: "Explore the server" } : { id: "desktop", explore: "Explore the desktop" }
 
 /** An annotated example: groups of lines with blank lines between them; each group's note points at one of its lines. */
 function annotate(groups: { lines: string[]; note: string; at?: number; gap?: number }[]) {
@@ -79,6 +69,20 @@ const update = annotate([
 	{ lines: ["recab status"], note: "Once B finishes starting, B becomes locked and default; A becomes the unlocked root." },
 ])
 
+// A server without a desktop: how it is reached, and how its disk is read.
+const consoleCode = [
+	"ssh you@SERVER",
+	"# allow the web console through the firewall",
+	"sudo firewall-cmd --permanent --add-service=recweb",
+	"sudo firewall-cmd --reload",
+	"# then open https://SERVER:9090",
+].join("\n")
+const storage = annotate([
+	{ lines: ["recipe storage"], note: "What each installed program holds on disk." },
+	{ lines: ["sudo du -xhd1 / | sort -h"], note: "Every folder of the booted root by size, largest last. Add a path to look inside one." },
+	{ lines: ["sudo recab compare"], note: "How the two roots differ." },
+])
+
 // The install commands, from the install procedure the guide and the install screen use.
 // Each group gets a margin note on its first line.
 const example = EXAMPLE_DISK.target
@@ -107,11 +111,7 @@ const updatePoints = [
 
 const acknowledgments = [
 	{ name: "Arch Linux", href: "https://archlinux.org", text: "For establishing the manual, transparent installation model and user-owned packaging culture." },
-	{ name: "Fedora", href: "https://fedoraproject.org", text: "For the signed, maintained RPM packages that supply the LevitateOS userland." },
-	{ name: "Alpine Linux", href: "https://alpinelinux.org", text: "For the signed APK packages, musl, and busybox that supply the AcornOS userland." },
-	...(FEATURES.ember
-		? [{ name: "Rocky Linux", href: "https://rockylinux.org", text: "For the signed RPM packages that supply the EmberOS userland." }]
-		: []),
+	...variants.map(({ supplier }) => ({ name: supplier.name, href: supplier.href, text: supplier.thanks })),
 	{ name: "Nix", href: "https://nixos.org", text: "For pushing declarative dependency graphs and build reproducibility into everyday Linux tooling." },
 	{ name: "Gentoo", href: "https://gentoo.org", text: "For proving that source-driven customization and readable package definitions belong in users' hands." },
 	{ name: "Universal Blue", href: "https://universal-blue.org", text: "For proving image-level atomic delivery works on real desktop hardware." },
@@ -133,7 +133,7 @@ const websiteSchema =
 		: []
 ---
 
-<BaseLayout title={variant.meta.title} description={variant.meta.description} distro={distro} softwareApp schema={websiteSchema}>
+<BaseLayout title={variant.meta.title} description={variant.meta.description} distro={distro} softwareApp={editions} schema={websiteSchema}>
 	<Header distro={distro} overlay />
 	<main id="main" class="home">
 		<PhotoHero src={photo("home-hero")} labelledby="hero-title">
@@ -141,28 +141,40 @@ const websiteSchema =
 				<h1 id="hero-title"><span>{title.first}</span><span class="accent">{titleRest}</span></h1>
 				<p class="hero-lead">{variant.hero.deck}</p>
 				<div class="actions">
-					<a class="button button--large" href={release ? href("/download/", distro) : "#desktop"} data-event={release ? "download_cta_click" : undefined} data-event-group={distro}>{release ? `Download ${osName}` : headless ? "Explore the server" : "Explore the desktop"}</a>
+					<a class="button button--large" href={release ? href("/download/", distro) : `#${look.id}`} data-event={release ? "download_cta_click" : undefined} data-event-group={distro}>{release ? `Download ${osName}` : look.explore}</a>
 					<a class="text-action text-action--large" href={docLink("getting-started", distro)}>Read the docs</a>
 				</div>
 			</div>
 		</PhotoHero>
 
 		<div class="wrap">
-			<section class="block block--tight stack stack--head" id="desktop" aria-labelledby="desktop-title">
+			<section class="block block--tight stack" id="where" aria-labelledby="where-title">
+				<h2 class="h2" id="where-title">Where will <span class="accent">it run?</span></h2>
+				<SystemChooser distro={distro} />
+			</section>
+
+			{editions.length > 1 && (
+				<section class="block stack" id="forms" aria-labelledby="forms-title">
+					<div class="intro-block intro-block--wide">
+						<h2 class="h2" id="forms-title">One system, <span class="accent">two forms.</span></h2>
+						<p class="body-2">{osName} installs on a computer as a desktop, and runs in a container engine as an image. Both are made from the same base tree and use the same Recipe.</p>
+					</div>
+					<AcornForms />
+				</section>
+			)}
+
+			<section class="block stack stack--head" id={look.id} aria-labelledby="desktop-title">
 				<div class="intro-block intro-block--wide">
 					<h2 class="h2" id="desktop-title">{variant.desktopStory.title}</h2>
 				</div>
-				<div class="row">
+				<div class:list={["row", { "row--top": headless }]}>
 					<div class="row__copy">
 						<p class="body-2">{variant.desktopStory.text}</p>
+						{headless && <CodeBlock code={consoleCode} language="bash" label="Reaching the server" />}
 						<p class="small">Preview screenshots shown with sample data.</p>
 					</div>
 					<div class="row__media">
-						{headless ? (
-						<CodeBlock code={"# the whole desktop, on a server\nssh you@emberos.local\nsystemctl status sshd\nsudo recipe --system install ripgrep"} language="bash" label="Administering EmberOS" />
-					) : (
-						<Screenshot id="desktop-recipe" distro={distro} bare />
-					)}
+						<Screenshot id={headless ? "console-overview" : "desktop-recipe"} distro={distro} bare />
 					</div>
 				</div>
 			</section>
@@ -174,11 +186,7 @@ const websiteSchema =
 					</div>
 					<p class="head-row__text body-2">Maintaining your own PKGBUILDs or ebuilds used to eat your weekends. With Recipe, you point your own coding agent (Claude Code, Codex, Antigravity, OpenCode) at a local recipe folder, read the short Rhai file and static NEEDS grants it wrote, and let Ginux isolate the build. Recipe never embeds an AI; you bring your own.</p>
 				</div>
-				{headless ? (
-					<CodeBlock code={"recipe list\nrecipe info ripgrep\nsudo recipe --system install ripgrep\nrecipe installed"} language="bash" label="Recipe from the shell" />
-				) : (
-					<Screenshot id="recipe-browse" distro={distro} bare />
-				)}
+				<Screenshot id={headless ? "console-recipe" : "recipe-browse"} distro={distro} bare />
 				<div class="actions actions--flush">
 					<a class="button" href={href("/recipe/", distro)}>How Recipe works</a>
 					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Software guide</a>
@@ -197,11 +205,9 @@ const websiteSchema =
 						<p class="body-2">When a system install or agent edit goes sideways, your running root was never touched. If a changed root crashes or does not finish starting within 30 minutes, the computer goes back to the root that last started; if it stops at an error screen or freezes, restart it and the previous root starts. To discard a bad state in the unlocked root, run one command to make the other root a clean copy of the booted root.</p>
 						<a class="text-action" href={docLink("atomic-updates", distro)}>Read the A/B root contract</a>
 					</div>
-					{!headless && (
-						<div class="row__media">
-							<Screenshot id="recab-ready" distro={distro} bare />
-						</div>
-					)}
+					<div class="row__media">
+						<Screenshot id={headless ? "console-roots" : "recab-ready"} distro={distro} bare />
+					</div>
 				</div>
 				<ol class="numbered numbered--grid">
 					{updatePoints.map((point, index) => (
@@ -215,18 +221,20 @@ const websiteSchema =
 		<div class="wrap">
 			<section class="block stack stack--head" id="storage" aria-labelledby="storage-title">
 				<div class="intro-block intro-block--wide">
-					<h2 class="h2" id="storage-title">Compare both roots and see <span class="accent">where disk space goes.</span></h2>
+					<h2 class="h2" id="storage-title">{headless ? "See from the shell " : "Compare both roots and see "}<span class="accent">where disk space goes.</span></h2>
 				</div>
-				<div class="row">
+				<div class:list={["row", { "row--top": headless }]}>
 				<div class="row__copy">
-					<p class="body-2">Recipe deletes source archives and build directories as soon as an install finishes, leaving only the installed package and its receipt. {headless ? "On a headless server there is no graphical disk map: `du -xhd1 /` shows where the space went." : "Recdirstat maps the rest of your storage by size and lets you compare roots A and B directly, so you can see exactly what a system change added before you boot into it."}</p>
+					<p class="body-2">Recipe deletes source archives and build directories as soon as an install finishes, leaving only the installed package and its receipt. {headless ? "Its storage report lists what each program still holds. For everything else on the disk, du lists the folders by size, and recab compare shows what a system change added to the other root before you boot into it." : "Recdirstat maps the rest of your storage by size and lets you compare roots A and B directly, so you can see exactly what a system change added before you boot into it."}</p>
 					<a class="text-action" href={`${docLink("post-installation", distro)}#disk-usage`}>Disk usage guide</a>
 				</div>
-				{!headless && (
-					<div class="row__media">
+				<div class="row__media">
+					{headless ? (
+						<CodeBlock code={storage.code} language="bash" label="What uses the disk" notes={storage.notes} />
+					) : (
 						<Screenshot id="disk-browse" distro={distro} bare />
-					</div>
-				)}
+					)}
+				</div>
 				</div>
 			</section>
 
@@ -249,13 +257,13 @@ const websiteSchema =
 
 		<section class="block" id="variants" aria-labelledby="variants-title">
 			<PhotoBand src={photo("quiet")} position="60% 50%">
-				<h2 class="h2 h2--large" id="variants-title">{family.count} independent systems. <span class="accent">Independent, built from packages.</span></h2>
-				<p class="body-2">{family.text}</p>
+				<h2 class="h2 h2--large" id="variants-title">{capital(SYSTEM_COUNT)} independent systems, <span class="accent">one Recipe.</span></h2>
+				<p class="body-2">{SYSTEM_NAMES} are operating systems of their own. Their userlands are built from {andList(variants.map((v) => v.supplier.packages))}; {andList(variants.map((v) => v.supplier.name))} supply those parts, and their package managers never run here. The kernels, the installer, the rec* tools, A/B booting and Recipe are ours.</p>
 			</PhotoBand>
 			<div class="wrap stack stack--after-band">
-				<div class="entries">
-					<ProductEntry variant={variant} distro={distro} />
-					{variants.filter((v) => v.id !== distro).map((v) => <ProductEntry variant={v} distro={distro} />)}
+				<SystemsTable distro={distro} />
+				<div class="actions actions--flush">
+					<a class="button" href={href("/systems/", distro)}>Compare the systems</a>
 				</div>
 			</div>
 		</section>
@@ -278,20 +286,20 @@ const websiteSchema =
 
 		<PhotoEnding src={photo("download-hero")} id="releases" labelledby="releases-title" position="68% 50%">
 			<div class="ending__copy">
-				{releasedNames.length > 0 ? (
+				{release ? (
 					<>
-						<h2 id="releases-title">{releasedNames.join(" and ")} <span class="accent">preview.</span></h2>
-						<p>Live x86_64 UEFI ISOs, currently verified in libvirt virtual machines only. The download page carries the SHA-512 checksums, release signatures, hardware baseline, and every known limit.</p>
+						<h2 id="releases-title">{osName} {release.version} <span class="accent">{RELEASE_LABEL}.</span></h2>
+						<p>A live x86_64 UEFI ISO, tested in libvirt virtual machines only so far. The download page has the SHA-512 checksum, the release signature, what hardware it needs, and every known limit.</p>
 					</>
 				) : (
 					<>
-						<h2 id="releases-title">Not released <span class="accent">yet.</span></h2>
-						<p>{family.all} target x86_64 UEFI first. The source is public now, and the download page tracks release status.</p>
+						<h2 id="releases-title">{osName} is not released <span class="accent">yet.</span></h2>
+						<p>The source is public now, and you can build the ISO from it. The download page says when there is a release.</p>
 					</>
 				)}
 			</div>
 			<div class="actions actions--flush">
-				<a class="button button--large" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>{releasedNames.length > 0 ? `Download ${osName}` : "Downloads & status"}</a>
+				<a class="button button--large" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>{release ? `Download ${osName}` : "Release status"}</a>
 				<a class="text-action text-action--large" href="https://github.com/LevitateOS/LevitateOS">Browse the source</a>
 			</div>
 		</PhotoEnding>
@@ -518,12 +526,6 @@ const websiteSchema =
 		font-family: var(--fn-font-code);
 		font-size: var(--fn-text-small);
 		color: var(--fn-brand);
-	}
-
-	.entries {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-		gap: 24px;
 	}
 
 	.ack-list {

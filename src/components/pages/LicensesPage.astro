@@ -1,7 +1,8 @@
 ---
 import LegalLayout from "./LegalLayout.astro"
 import { datesForFile, monthYear } from "../../lib/dates"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
+import { andList, DEFAULT_DISTRO, distroName, FLAVORS, href, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
+import { variants } from "../../lib/variants"
 
 interface Props {
 	distro?: DistroId
@@ -9,29 +10,33 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
+/** "LevitateOS from signed Fedora 45 RPM packages and AcornOS from ..." */
+const userlands = andList(variants.map((v) => `${v.name} from ${v.supplier.packages}`))
+// RPM packages carry their own licence files; Alpine's do not, so AcornOS collects them from the sources.
+const rpm = FLAVORS.filter((d) => d.profile.packages === "rpm").map((d) => ({ name: d.osName, supplier: variants.find((v) => v.id === d.id)!.supplier.name }))
 const repo = "https://github.com/LevitateOS/LevitateOS"
 const dates = datesForFile("src/components/pages/LicensesPage.astro")
 ---
 
-<LegalLayout distro={distro} canonicalPath="/licenses/" title={`Licenses · ${osName}`} description="Licenses for LevitateOS and AcornOS: our own code, third-party software in the ISOs, and our GPL/LGPL source code offer." current="licences" datePublished={dates.datePublished} dateModified={dates.dateModified}>
+<LegalLayout distro={distro} canonicalPath="/licenses/" title={`Licenses · ${osName}`} description={`Licenses for ${SYSTEM_NAMES}: our own code, third-party software in the ISOs, and our GPL/LGPL source code offer.`} current="licences" datePublished={dates.datePublished} dateModified={dates.dateModified}>
 	<header class="page-head">
 		<p class="updated">Last updated <time datetime={dates.dateModified.slice(0, 10)}>{monthYear(dates.dateModified)}</time></p>
 		<h1>Licenses</h1>
 	</header>
 	<section>
 			<h2>Our own code</h2>
-			<p>The source code of LevitateOS and AcornOS (the installer, the rec* tools, Recipe, the build system, and this website) is dual-licensed under your choice of the <a href={`${repo}/blob/master/LICENSE-MIT`}>MIT license</a> or the <a href={`${repo}/blob/master/LICENSE-APACHE`}>Apache-2.0 license</a>. Contributions are accepted under the same terms. See the <a href={`${repo}/blob/master/LICENSE`}>LICENSE file</a> in the repository for the component list.</p>
+			<p>The source code of {SYSTEM_NAMES} (the installer, the rec* tools, Recipe, the build system, and this website) is dual-licensed under your choice of the <a href={`${repo}/blob/master/LICENSE-MIT`}>MIT license</a> or the <a href={`${repo}/blob/master/LICENSE-APACHE`}>Apache-2.0 license</a>. Contributions are accepted under the same terms. See the <a href={`${repo}/blob/master/LICENSE`}>LICENSE file</a> in the repository for the component list.</p>
 			<p>The same licence covers the desktop apps (<a href="https://github.com/LevitateOS/desktop-apps">LevitateOS/desktop-apps</a>), the recipe catalog (<a href="https://github.com/LevitateOS/recipes">LevitateOS/recipes</a>) and the terminal apps, the install screens among them (<a href="https://github.com/LevitateOS/tui-root">LevitateOS/tui-root</a>), for every commit. The desktop apps use Qt 6 under the LGPL-3.0, linked dynamically from the system's own Qt libraries, which you may replace with your own build; their notice is in <code class="inline-code">/usr/share/licenses/desktop-apps</code>. The <code class="inline-code">license</code> field inside a recipe names the licence of the program it installs, not of the recipe.</p>
 	</section>
 	<section>
 			<h2>Names and logos</h2>
-			<p>The code licence does not cover the names "LevitateOS" and "AcornOS" or their logos. You may share unchanged copies under their own names; a changed system needs its own name and logos. <a href={`${repo}/blob/master/TRADEMARKS.md`}>TRADEMARKS.md</a> says what is allowed.</p>
+			<p>The code licence does not cover the names {SYSTEM_NAMES} or their logos. You may share unchanged copies under their own names; a changed system needs its own name and logos. <a href={`${repo}/blob/master/TRADEMARKS.md`}>TRADEMARKS.md</a> says what is allowed.</p>
 	</section>
 	<section>
 			<h2>Third-party software</h2>
-			<p>The ISOs and installed systems also include third-party software, each under its own license. The Linux kernel is GPL-2.0-only, and much of the userland is under the GPL, LGPL, MIT, BSD, or Apache-2.0. Because LevitateOS's userland is built from Fedora 45 RPM packages and AcornOS's from Alpine Linux 3.24 APK packages, those packages' licenses apply to the programs they contain.</p>
-			<p>License texts for installed software live under <code class="inline-code">/usr/share/licenses</code> inside each image. LevitateOS carries each Fedora package's license folder directly. AcornOS takes each package's own license files (COPYING, LICENSE, NOTICE, WHENCE and the like) from its source package: <code class="inline-code">/usr/share/licenses/&lt;origin&gt;/</code>, with the generic texts of the declared licenses in <code class="inline-code">/usr/share/licenses/common/</code> and one line per installed package in <code class="inline-code">/usr/share/licenses/INDEX.txt</code>.</p>
-			<p>The project's own programs carry a notice of everything they link: <code class="inline-code">/usr/share/licenses/levitate-tools/THIRD-PARTY-LICENSES.txt</code> for the rec* tools, Recipe and the installer, and <code class="inline-code">/usr/share/licenses/ginux/</code> for Ginux (Apache-2.0, with its NOTICE). A 1.0 system gets these files with its first update. The third-party notice and the complete mirrored source list come with the 1.1 release work: <code class="inline-code">THIRD-PARTY-LICENSES.txt</code> and <code class="inline-code">SOURCES-MIRROR.txt</code> are added as assets of the release they describe, and 1.1's <code class="inline-code">SOURCES.txt</code> names every source with its hash and mirror address. The 1.0 release pages as published have no such assets; for 1.0, the written offer below and the <code class="inline-code">SOURCES.txt</code> that release published are the record.</p>
+			<p>The ISOs and installed systems also include third-party software, each under its own license. The Linux kernel is GPL-2.0-only, and much of the userland is under the GPL, LGPL, MIT, BSD, or Apache-2.0. The userlands are built from packages ({userlands}), and those packages' licenses apply to the programs they contain.</p>
+			<p>License texts for installed software live under <code class="inline-code">/usr/share/licenses</code> inside each image. {rpm.map((d) => `${d.name} carries each ${d.supplier} package's license folder directly.`).join(" ")} AcornOS takes each package's own license files (COPYING, LICENSE, NOTICE, WHENCE and the like) from its source package: <code class="inline-code">/usr/share/licenses/&lt;origin&gt;/</code>, with the generic texts of the declared licenses in <code class="inline-code">/usr/share/licenses/common/</code> and one line per installed package in <code class="inline-code">/usr/share/licenses/INDEX.txt</code>.</p>
+			<p>The project's own programs carry a notice of everything they link: <code class="inline-code">/usr/share/licenses/levitate-tools/THIRD-PARTY-LICENSES.txt</code> for the rec* tools, Recipe and the installer, and <code class="inline-code">/usr/share/licenses/ginux/</code> for Ginux (Apache-2.0, with its NOTICE). LevitateOS 1.0 and AcornOS 1.0 get these files with their first update. The third-party notice and the complete mirrored source list come with the 1.1 release work: <code class="inline-code">THIRD-PARTY-LICENSES.txt</code> and <code class="inline-code">SOURCES-MIRROR.txt</code> are added as assets of the release they describe, and 1.1's <code class="inline-code">SOURCES.txt</code> names every source with its hash and mirror address. The 1.0 release pages as published have no such assets; for 1.0, the written offer below and the <code class="inline-code">SOURCES.txt</code> that release published are the record.</p>
 	</section>
 	<section class="panel">
 			<h2 id="source">Source code offer</h2>

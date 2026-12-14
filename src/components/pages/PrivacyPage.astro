@@ -1,7 +1,8 @@
 ---
 import LegalLayout from "./LegalLayout.astro"
 import { datesForFile, monthYear } from "../../lib/dates"
-import { DEFAULT_DISTRO, distroName, type DistroId } from "../../lib/flavor"
+import { DISTROS } from "@levitate/docs-content/distros"
+import { andList, DEFAULT_DISTRO, distroName, FLAVORS, flavorEnabled, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
 
 interface Props {
 	distro?: DistroId
@@ -9,10 +10,14 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
+/** The time servers each system's chrony.conf names: the package's own file, unchanged in 1.0. */
+const TIME_SERVERS: Record<DistroId, string> = { levitate: "2.fedora.pool.ntp.org", acorn: "pool.ntp.org", ember: "2.rocky.pool.ntp.org" }
+const desktops = andList(FLAVORS.filter((d) => d.profile.desktop !== "none").map((d) => d.osName), "or")
+const ember = flavorEnabled("ember") ? DISTROS.find((d) => d.id === "ember") : undefined
 const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 ---
 
-<LegalLayout distro={distro} canonicalPath="/privacy/" title={`Privacy · ${osName}`} description="LevitateOS and AcornOS privacy policy: no cookies, no operating system telemetry, and cookieless visit counting on this website." current="privacy" datePublished={dates.datePublished} dateModified={dates.dateModified}>
+<LegalLayout distro={distro} canonicalPath="/privacy/" title={`Privacy · ${osName}`} description={`Privacy policy of ${SYSTEM_NAMES}: no cookies, no operating system telemetry, and cookieless visit counting on this website.`} current="privacy" datePublished={dates.datePublished} dateModified={dates.dateModified}>
 	<header class="page-head">
 		<p class="updated">Last updated <time datetime={dates.dateModified.slice(0, 10)}>{monthYear(dates.dateModified)}</time></p>
 		<h1>Privacy</h1>
@@ -36,7 +41,7 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 	</section>
 	<section>
 			<h2>The operating systems</h2>
-			<p>LevitateOS and AcornOS contain zero telemetry. <code class="inline-code">recipe</code> and the system tools run locally, and no usage data is sent to our servers because we do not run telemetry servers.</p>
+			<p>{SYSTEM_NAMES} contain zero telemetry. <code class="inline-code">recipe</code> and the system tools run locally, and no usage data is sent to our servers because we do not run telemetry servers.</p>
 	</section>
 	<section id="connections">
 			<h2>Connections the system makes by itself</h2>
@@ -51,11 +56,11 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 				<div>
 					<dt>Time sync</dt>
 					<dd><p><strong>Sent:</strong> NTP time queries.</p>
-					<p><strong>To:</strong> <code>2.fedora.pool.ntp.org</code> on LevitateOS, <code>pool.ntp.org</code> on AcornOS. These are volunteer servers of the NTP Pool Project. <strong>When:</strong> all the time while you are online.</p>
+					<p><strong>To:</strong> {FLAVORS.map((d, index) => <>{index > 0 && ", "}<code>{TIME_SERVERS[d.id]}</code> on {d.osName}</>)}. These are volunteer servers of the NTP Pool Project. <strong>When:</strong> all the time while you are online.</p>
 					<p><strong>Turn it off or change it:</strong> put your own <code>server</code> lines in <code>/etc/chrony.conf</code>. On an A/B install of 1.0, <code>/etc</code> is read-only: make the change in the other root, as the <a href="#release-check-off">A/B steps below</a> do. A release update may write this file again, so check it after updating.</p></dd>
 				</div>
 				<div>
-					<dt>Local network announcements</dt>
+					<dt>Local network announcements (desktop)</dt>
 					<dd><p><strong>Sent:</strong> the computer's name and the services it offers, announced by avahi (mDNS) so that printers and shared folders can be found.</p>
 					<p><strong>To:</strong> other devices on your local network only. Nothing leaves the local network. <strong>When:</strong> while you are connected.</p>
 					<p><strong>Turn it off:</strong> disable the <code>avahi-daemon</code> service.</p></dd>
@@ -70,7 +75,7 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 					<dt>Firefox's own services (desktop)</dt>
 					<dd><p><strong>Sent:</strong> the requests Firefox makes on any system: safe-browsing lists, security and add-on blocklist updates, and captive-portal detection.</p>
 					<p><strong>To:</strong> Mozilla, and Google for the safe-browsing lists. <strong>When:</strong> while Firefox runs.</p>
-					<p><strong>Turn it off:</strong> in Firefox's settings. Firefox telemetry, studies and Firefox's own updater are already off by policy; Firefox gets security updates with each signed LevitateOS or AcornOS release, not between them.</p></dd>
+					<p><strong>Turn it off:</strong> in Firefox's settings. Firefox telemetry, studies and Firefox's own updater are already off by policy; Firefox gets security updates with each signed {desktops} release, not between them.</p></dd>
 				</div>
 				<div>
 					<dt>Anything else</dt>
@@ -82,7 +87,7 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 			<h2>Turning the release check off</h2>
 			<p>The check only tells you that a newer release exists; it never installs anything. The lasting way is one line in <code>/etc/recupdate.conf</code>; the commands after it are for LevitateOS 1.0 and AcornOS 1.0, whose <code>recupdate</code> does not read that file yet. A release update writes the system's own files again, so each command may come back: check after updating.</p>
 			<ul class="steps">
-				<li><strong>LevitateOS 1.1 and AcornOS 1.1, and later releases:</strong> put <code>check = off</code> in <code>/etc/recupdate.conf</code>. The daily job then stops before it touches the network. After its next run, if a report exists from an earlier check, the Updater and Recab apps say "Automatic checks are off"; on a fresh system with no report they say nothing has checked yet. <code>recupdate check</code> still asks whenever you run it. A release update keeps this file, as does <code>recab copy</code>, so the setting lasts. On an A/B install whose <code>/etc</code> is read-only, write the file in the other root as the A/B steps below do.</li>
+				<li><strong>LevitateOS 1.1 and AcornOS 1.1, and later releases{ember && `; every ${ember.osName} release`}:</strong> put <code>check = off</code> in <code>/etc/recupdate.conf</code>. The daily job then stops before it touches the network. After its next run, if a report exists from an earlier check, the Updater and Recab apps say "Automatic checks are off"; on a fresh system with no report they say nothing has checked yet. <code>recupdate check</code> still asks whenever you run it. A release update keeps this file, as does <code>recab copy</code>, so the setting lasts. On an A/B install whose <code>/etc</code> is read-only, write the file in the other root as the A/B steps below do.</li>
 				<li><strong>LevitateOS 1.0, mutable install:</strong> <code>systemctl disable --now recupdate-notice.timer</code></li>
 				<li><strong>LevitateOS 1.0, A/B install, until the next restart:</strong> <code>systemctl mask --runtime --now recupdate-notice.timer</code>. It writes only <code>/run</code>, so it works while <code>/etc</code> is read-only.</li>
 				<li><strong>LevitateOS 1.0, A/B install, lasting:</strong> run <code>recab copy</code>, then <code>systemctl --root=/run/recab/other disable recupdate-notice.timer</code>, then <code>recab boot-other</code>, and restart. Once that root finishes starting, later <code>recab copy</code> and <code>recab update</code> carry the change forward.</li>

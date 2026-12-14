@@ -74,6 +74,8 @@ function convert(html: string, pageUrl: string, td: TurndownService, base: { url
 	const main = document.querySelector("main")
 	if (!main) return undefined
 	for (const el of main.querySelectorAll('[aria-hidden="true"], svg, button, script, style, noscript, .code-marks, .code-head__kind, .code-notes__n, .numbered__n')) el.remove()
+	// The same facts follow as a description list, which Markdown can carry.
+	for (const el of main.querySelectorAll('[data-markdown="skip"]')) el.remove()
 	for (const img of main.querySelectorAll("img")) if (!(img.getAttribute("alt") ?? "").trim()) img.remove()
 	// Shiki highlights Rhai with the Rust grammar; a .rhai file label says what it really is.
 	for (const specimen of main.querySelectorAll(".code-specimen")) {

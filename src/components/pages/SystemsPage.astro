@@ -1,0 +1,278 @@
+---
+// Every system and form side by side: what they share, the comparison table, what speaks for and
+// against each, a few plain questions with answers, and how to get each one.
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import Header from "../layout/Header.astro"
+import Footer from "../layout/Footer.astro"
+import PhotoHero from "../PhotoHero.astro"
+import SystemsTable from "../SystemsTable.astro"
+import EditionRows from "../EditionRows.astro"
+import { docLink } from "../../lib/docs"
+import { EDITIONS } from "../../lib/editions"
+import { andList, capital, DEFAULT_DISTRO, distroName, FLAVORS, href, SYSTEM_COUNT, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
+import { variants } from "../../lib/variants"
+
+interface Props {
+	distro?: DistroId
+}
+
+const { distro = DEFAULT_DISTRO } = Astro.props
+const server = EDITIONS.find((edition) => edition.form === "server")
+const container = EDITIONS.find((edition) => edition.form === "container")!
+
+const shared = [
+	{ what: "Recipe", text: "One package manager and one catalog. A recipe is a short file you can read, and everything it installs has a receipt.", href: href("/recipe/", distro), link: "How Recipe works" },
+	{ what: "Two A/B roots", text: "The root you booted is locked, and changes go into the other one. This is the default on every installed system; the container has one root.", href: docLink("atomic-updates", distro), link: "How the two roots work" },
+	{ what: "The same installer", text: "The ISO boots to a root shell beside the installation guide, with the same steps and the same commands on each system.", href: docLink("installation", distro), link: "Installation guide" },
+	{ what: "No telemetry", text: "None of them sends usage data. The privacy page lists every connection a system makes by itself.", href: `${href("/privacy/", distro)}#connections`, link: "Those connections" },
+]
+
+const questions = [
+	{ q: "I want a desktop that runs most Linux programs as they are.", a: "LevitateOS. It uses glibc, which most programs are built for.", go: "levitate" },
+	{ q: "I want few and simple parts, and I do not need Steam or other glibc programs.", a: "AcornOS. It uses musl, OpenRC and busybox, with LXQt as the desktop.", go: "acorn" },
+	{ q: "I have a server and no screen on it.", a: "EmberOS. It has no desktop, and you administer it over SSH or with the recweb web console.", go: "ember" },
+	{ q: "I want to keep the Linux I have and try AcornOS beside it.", a: "The AcornOS container. You build the image from source, and it runs on your own kernel.", go: "acorn-container" },
+	{ q: "I only want Recipe.", a: "You do not need any of the systems. Recipe installs on other x86_64 Linux systems by itself.", href: `${href("/recipe/", distro)}#get`, link: "Get Recipe" },
+].flatMap((item) => {
+	if (!item.go) return [{ ...item, href: item.href!, link: item.link! }]
+	const edition = EDITIONS.find((e) => e.id === item.go)
+	return edition ? [{ ...item, href: edition.path, link: `About ${edition.name}` }] : []
+})
+
+const title = `${capital(SYSTEM_COUNT)} systems`
+const description = `${SYSTEM_NAMES} compared: what each runs on, what it is built from, its desktop or interface, kernel, system changes, strengths, trade-offs and release status.`
+---
+
+<BaseLayout title={`Compare ${SYSTEM_NAMES}`} description={description} distro={distro} canonicalPath="/systems/" softwareApp={EDITIONS}>
+	<Header distro={distro} overlay />
+	<main id="main" class="compare">
+		<PhotoHero src={`/photos/${distro}/recipe-band.webp`} position="60% 50%" labelledby="systems-title">
+			<div class="hero-copy">
+				<h1 id="systems-title"><span>{title},</span><span class="accent">one way of working.</span></h1>
+				<p class="hero-lead">{server ? `${andList(FLAVORS.map((d) => d.osName))} are independent operating systems: two for a computer with a screen, one for a server.` : `${SYSTEM_NAMES} are independent operating systems for a desktop or laptop.`} {container.name.replace(" container", "")} also comes as a container image.</p>
+			</div>
+		</PhotoHero>
+
+		<div class="wrap">
+			<section class="block block--first stack" aria-labelledby="shared-title">
+				<h2 class="h2" id="shared-title">What they <span class="accent">have in common.</span></h2>
+				<dl class="shared">
+					{shared.map((item) => (
+						<div>
+							<dt>{item.what}</dt>
+							<dd><p>{item.text}</p><a class="text-action" href={item.href}>{item.link}</a></dd>
+						</div>
+					))}
+				</dl>
+			</section>
+
+			<section class="block stack" id="table" aria-labelledby="table-title">
+				<h2 class="h2" id="table-title">Where they <span class="accent">differ.</span></h2>
+				<SystemsTable distro={distro} />
+			</section>
+
+			<section class="block stack" id="strengths" aria-labelledby="strengths-title">
+				<h2 class="h2" id="strengths-title">What speaks for each, <span class="accent">and against.</span></h2>
+				<div class="sides">
+					{variants.map((variant) => (
+						<section class="side" data-system={variant.id} aria-labelledby={`side-${variant.id}`}>
+							<h3 id={`side-${variant.id}`}>{variant.name}</h3>
+							<div>
+								<h4>Strengths</h4>
+								<ul>{variant.strengths.map((item) => <li>{item}</li>)}</ul>
+							</div>
+							<div>
+								<h4>Trade-offs</h4>
+								<ul>{variant.tradeoffs.map((item) => <li>{item}</li>)}</ul>
+							</div>
+						</section>
+					))}
+				</div>
+			</section>
+
+			<section class="block stack" id="which" aria-labelledby="which-title">
+				<h2 class="h2" id="which-title">Which one <span class="accent">fits you?</span></h2>
+				<dl class="which">
+					{questions.map((item) => (
+						<div>
+							<dt>{item.q}</dt>
+							<dd>{item.a} <a href={item.href}>{item.link}</a></dd>
+						</div>
+					))}
+				</dl>
+			</section>
+
+			<section class="block stack" id="get" aria-labelledby="get-title">
+				<h2 class="h2" id="get-title">How to <span class="accent">get each one.</span></h2>
+				<EditionRows editions={EDITIONS} />
+			</section>
+		</div>
+	</main>
+	<Footer distro={distro} />
+</BaseLayout>
+
+<style>
+	.compare :global(.photo-hero) {
+		min-height: 620px;
+	}
+	.hero-copy {
+		max-width: 720px;
+		display: flex;
+		flex-direction: column;
+		gap: 26px;
+	}
+	.hero-copy h1 {
+		font-size: var(--fn-text-hero);
+		font-weight: var(--fn-weight-hero);
+		line-height: var(--fn-leading-hero);
+		letter-spacing: var(--fn-tracking-hero);
+		color: var(--c-text);
+	}
+	.hero-copy h1 span {
+		display: block;
+	}
+	.hero-lead {
+		max-width: 540px;
+		font-size: var(--fn-text-lead);
+		line-height: 1.55;
+		color: var(--c-text2);
+	}
+	.block {
+		padding: 0 0 var(--fn-section-gap);
+	}
+	.block--first {
+		padding-top: 56px;
+	}
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+	.h2 {
+		font-size: var(--fn-text-section);
+		font-weight: var(--fn-weight-section);
+		line-height: var(--fn-leading-section);
+		letter-spacing: var(--fn-tracking-section);
+	}
+
+	.shared {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 32px 40px;
+		margin: 0;
+	}
+	.shared > div {
+		display: flex;
+		flex-direction: column;
+		padding-top: 18px;
+		border-top: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	.shared dt {
+		margin-bottom: 10px;
+		font-family: var(--fn-font-display);
+		font-size: 22px;
+		font-weight: 500;
+		letter-spacing: -0.015em;
+	}
+	.shared dd {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 8px;
+		margin: 0;
+		font-size: 16px;
+		color: var(--fn-text-secondary);
+	}
+
+	.side {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+		gap: 20px 40px;
+		padding: 28px 0;
+		border-top: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	.side:last-child {
+		border-bottom: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	.side h3 {
+		font-size: 28px;
+	}
+	[data-system="levitate"] h3 {
+		color: var(--fn-levitate);
+	}
+	[data-system="acorn"] h3 {
+		color: var(--fn-acorn);
+	}
+	[data-system="ember"] h3 {
+		color: var(--fn-ember);
+	}
+	.side h4 {
+		margin-bottom: 6px;
+		font-size: var(--fn-text-small);
+		color: var(--fn-text-muted);
+	}
+	.side ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.side li {
+		padding: 8px 0;
+		font-size: 16px;
+		line-height: 1.5;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.side li + li {
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+
+	.which {
+		margin: 0;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.which > div {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 6px 64px;
+		padding: 18px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.which dt {
+		font-weight: 500;
+		text-wrap: pretty;
+	}
+	.which dd {
+		margin: 0;
+		color: var(--fn-text-secondary);
+	}
+	.which a {
+		color: var(--fn-text);
+		text-underline-offset: 4px;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 1000px) {
+		.shared {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.side {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.side h3 {
+			grid-column: 1 / -1;
+		}
+	}
+	@media (max-width: 640px) {
+		.shared,
+		.side,
+		.which > div {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.shared {
+			gap: 24px;
+		}
+	}
+</style>

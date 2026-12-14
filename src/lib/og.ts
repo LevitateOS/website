@@ -1,5 +1,5 @@
 // The link-preview cards in public/og, drawn by scripts/og-images.ts, and what each shows.
-import type { DistroId } from "./flavor"
+import { DEFAULT_DISTRO, type DistroId } from "./flavor"
 
 export type OgCard =
 	| "levitate"
@@ -43,7 +43,8 @@ export const OG_ALT: Record<OgCard, string> = {
 }
 
 /** The card of a kind of page in a flavour. Pages without a card of their own use "home". */
-export function ogCardOf(kind: "home" | "recipe" | "download" | "docs", distro: DistroId): OgCard {
-	const base = kind === "home" ? distro : kind
-	return (distro !== "levitate" && kind !== "home" ? `${base}-${distro}` : base) as OgCard
+export function ogCardOf(kind: "home" | "recipe" | "download" | "docs" | "container", distro: DistroId): OgCard {
+	if (kind === "home") return distro
+	if (kind === "container") return `${distro}-container` as OgCard
+	return (distro === DEFAULT_DISTRO ? kind : `${kind}-${distro}`) as OgCard
 }

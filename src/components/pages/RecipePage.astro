@@ -9,8 +9,7 @@ import PhotoEnding from "../PhotoEnding.astro"
 import Screenshot from "../Screenshot.astro"
 import { docLink } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
-import { DEFAULT_DISTRO, distroName, href, type DistroId } from "../../lib/flavor"
-import { variants } from "../../lib/variants"
+import { andList, DEFAULT_DISTRO, distroName, FLAVORS, href, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
 import { DISTROS } from "@levitate/docs-content/distros"
 
 // The recipe-pm version that is published on https://github.com/LevitateOS/recipe/releases.
@@ -29,10 +28,13 @@ const { profile } = DISTROS.find((d) => d.id === distro)!
 const osName = distroName(distro)
 const admin = profile.privilege
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
-// Headless flavours carry no desktop screenshots; reuse the default desktop capture for the GUI sections.
-const screenshotDistro: DistroId = profile.desktop === "none" ? DEFAULT_DISTRO : distro
-// The enabled flavours plus plain Linux, as "LevitateOS, AcornOS, and x86_64 Linux".
-const recipeTargets = [...variants.map((v) => v.name), "x86_64 Linux"].join(", ").replace(/, ([^,]*)$/, ", and $1")
+const headless = profile.desktop === "none"
+// The enabled flavours plus plain Linux, as "LevitateOS, AcornOS and x86_64 Linux".
+const recipeTargets = andList([...FLAVORS.map((d) => d.osName), "x86_64 Linux"])
+/** What the installer adds to the base image, all of it Recipe groups. */
+const shipped = headless
+	? "Networking, the firewall, the manuals and the filesystem tools are Recipe groups installed from the release's signed parts during setup. Because every group has a Recipe receipt, you can remove or replace each one cleanly."
+	: "The desktop environment, Firefox, audio, networking, Bluetooth, printing, firewall, and fonts are Recipe groups installed from the release's signed parts during setup. Because every group has a Recipe receipt, you can remove or swap the entire desktop environment cleanly (removing the last desktop leaves a text login)."
 
 // ripgrep as the specification shows it (tools/recipe/docs/recipe-format.md, 9.1), without ABOUT,
 // the notes an app shows. Line numbers of the notes follow the code.
@@ -178,7 +180,7 @@ const beforePoints = [
 					<a class="button button--large" href={docLink("recipe-format", distro)}>Read the recipe format</a>
 					{release && <a class="text-action text-action--large" href="#get">Install on another Linux</a>}
 				</div>
-				<p class="hero-note">Preinstalled on {osName} and its sibling, and packaged as recipe-pm for other x86_64 Linux hosts.</p>
+				<p class="hero-note">Preinstalled on {SYSTEM_NAMES}, and packaged as recipe-pm for other x86_64 Linux hosts.</p>
 			</div>
 		</PhotoHero>
 
@@ -249,7 +251,7 @@ const beforePoints = [
 					<p class="small">Preview screenshots shown with sample catalog data.</p>
 				</div>
 				<div class="row__media">
-					<Screenshot id="recipe-browse" distro={screenshotDistro} bare />
+					<Screenshot id={headless ? "console-recipe" : "recipe-browse"} distro={distro} bare />
 				</div>
 				</div>
 			</section>
@@ -260,7 +262,11 @@ const beforePoints = [
 				</div>
 				<div class="row row--reverse">
 				<div class="row__media">
-					<Screenshot id="recipe-before-install" distro={screenshotDistro} bare />
+					{headless ? (
+						<CodeBlock code={"# the recipe, its sources and what it may reach\nrecipe info ripgrep\n\n# the authority it declares, with its inputs and outputs\nrecipe inspect ripgrep\n\n# for everyone, in the other root\nsudo recipe --system install ripgrep"} language="bash" label="Reading a recipe before an install" />
+					) : (
+						<Screenshot id="recipe-before-install" distro={distro} bare />
+					)}
 				</div>
 				<div class="row__copy">
 					<p class="body-2">Starting an install presents the exact execution plan up front: where files will be placed, whether the recipe runs inside Ginux or host-confined, and every port, path, and resource limit declared in NEEDS.</p>
@@ -295,7 +301,7 @@ const beforePoints = [
 				<CodeBlock code={scopeCode} language="bash" label="Two scopes" source="tools/recipe/README.md" />
 				<div class="two-text">
 					<p class="body-2">Resetting the unlocked other root with <code class="inline-code">recab copy</code> wipes any pending system changes Recipe had written there. Recipe records pending root writes in shared state, detects the reset automatically, and re-applies only the missing system parts without redoing full builds or touching personal "For me" packages. Until that retry succeeds, Recipe will not report the system part as complete.</p>
-					<p class="body-2">The software shipped with {osName} uses the exact same mechanism. The base image carries only the kernel, init, core userland, rec* tools, and Recipe. The desktop environment, Firefox, audio, networking, Bluetooth, printing, firewall, and fonts are Recipe groups installed from the release's signed parts during setup. Because every group has a Recipe receipt, you can remove or swap the entire desktop environment cleanly (removing the last desktop leaves a text login).</p>
+					<p class="body-2">The software shipped with {osName} uses the exact same mechanism. The base image carries only the kernel, init, core userland, rec* tools, and Recipe. {shipped}</p>
 				</div>
 				<div class="actions actions--flush">
 					<a class="text-action" href={docLink("atomic-updates", distro)}>Read the A/B root contract</a>
@@ -347,7 +353,7 @@ const beforePoints = [
 				</div>
 				<div class="row row--top">
 				<div class="row__copy">
-					<p class="body-2">Neither LevitateOS nor AcornOS bakes proprietary software into its shipped image. Proprietary programs reach your machine only when you explicitly choose to install them through Recipe.</p>
+					<p class="body-2">{SYSTEM_NAMES} ship no proprietary programs in their images. Proprietary programs reach your machine only when you explicitly choose to install them through Recipe.</p>
 				</div>
 				<ul class="row__media rules">
 					<li>Every proprietary recipe must declare a <code class="inline-code">license</code> starting with <code class="inline-code">proprietary</code>, and Recipe flags it clearly before installation begins.</li>
@@ -363,7 +369,7 @@ const beforePoints = [
 					<h2 class="h2 h2--medium" id="fits-title">Checked against your libc <em>before anything downloads.</em></h2>
 				</div>
 				<div class="prose-stack measure">
-					<p class="body-2">{osName} and its sibling run the exact same Recipe engine, not an artificially identical app catalog. {osName} runs {profile.libc}. Recipes declare which C libraries their binaries support, and Recipe checks that compatibility before fetching a single byte.</p>
+					<p class="body-2">{SYSTEM_NAMES} run the same Recipe engine. What they can install differs. {osName} runs {profile.libc}. Recipes declare which C libraries their binaries support, and Recipe checks that compatibility before fetching a single byte.</p>
 					<p class="body-2">If a recipe targets a different libc, Recipe reports the mismatch and stops instead of giving you a "successful" install that fails at dynamic linking. If you are testing or porting, <code class="inline-code">--any-libc</code> overrides the guard explicitly.</p>
 					<p class="body-2">When a package bundles its own C library, the recipe declares it so Recipe can tell you which libc it was verified on.</p>
 				</div>
@@ -517,10 +523,9 @@ const beforePoints = [
 		)}
 
 		<PhotoEnding src={photo("download-hero")} labelledby="recipe-end-title" position="65% 50%">
-			<h2 id="recipe-end-title">One Recipe engine across <em>both systems and standalone Linux.</em></h2>
+			<h2 id="recipe-end-title">One Recipe engine on <em>{SYSTEM_NAMES}, and on other Linux.</em></h2>
 			<div class="actions actions--flush">
-				<a class="text-action" href={href("/", "levitate")}>LevitateOS</a>
-				<a class="text-action" href={href("/", "acorn")}>AcornOS</a>
+				{FLAVORS.map((d) => <a class="text-action" href={href("/", d.id)}>{d.osName}</a>)}
 				<a class="text-action" href={href("/download/", distro)}>Download</a>
 			</div>
 		</PhotoEnding>
