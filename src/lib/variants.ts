@@ -11,7 +11,6 @@ export interface Supplier {
 	name: string
 	href: string
 	packages: string
-	thanks: string
 }
 
 export interface Variant {
@@ -21,10 +20,8 @@ export interface Variant {
 	tagline: string
 	/** The homepage's meta tags; the title is also the default of a page that names none. */
 	meta: { title: string; description: string }
-	/** The homepage's opening: the headline in two spans (the second ends in an emphasised phrase) and the deck. */
-	hero: { title: { first: string; second: string; emphasis: string }; deck: string }
-	/** What the system looks like to the person who runs it: its desktop, or a server's web console. A container has neither. */
-	desktopStory?: { title: string; text: string }
+	/** The homepage's opening: the headline in two lines (the second is in the accent colour) and the first paragraph. */
+	hero: { title: [string, string]; lead: string }
 	/** Who supplies the packages its userland is built from. */
 	supplier: Supplier
 	base: string
@@ -35,8 +32,6 @@ export interface Variant {
 	kernel: string
 	/** "1.0 preview", "Coming soon". */
 	release: string
-	strengths: string[]
-	tradeoffs: string[]
 }
 
 // The package base of each distro in the current source, with how its packages are described.
@@ -83,88 +78,47 @@ const ALPINE: Supplier = {
 	name: "Alpine Linux",
 	href: "https://alpinelinux.org",
 	packages: "Alpine Linux APK packages",
-	thanks: "For the signed APK packages, musl, and busybox that supply the AcornOCI and AcornOS userlands.",
 }
 
 const allVariants: Variant[] = [
 	{
 		id: "levitate",
-		tagline: "Let your agent build. Keep your system intact.",
+		tagline: "Change anything. Keep what works.",
 		meta: {
-			title: "LevitateOS, let your agent build and keep your system intact",
-			description:
-				"An independent x86_64 Linux system built from signed Fedora 45 packages, with Recipe, Ginux build isolation, and locked/unlocked A/B roots.",
+			title: "LevitateOS: let your agent change your system",
+			description: "A Linux desktop that keeps two copies of itself. Changes go into the copy you aren't using, so the one that works is still there.",
 		},
 		hero: {
-			title: { first: "Let your agent build.", second: "Keep your system", emphasis: "intact." },
-			deck: "Your own coding agent (Claude Code, Codex, Antigravity, OpenCode, or whatever you run) can now maintain your personal package manager. It will also break things. LevitateOS isolates agent-written builds in Ginux domains and keeps your booted root locked while system changes land in the other root.",
+			title: ["Let your agent change your system.", "Keep the one that works."],
+			lead: "LevitateOS is a Linux desktop that keeps two copies of itself. You use one, and changes go into the other. If the changed copy won't start, you still have the one you were using.",
 		},
-		desktopStory: {
-			title: "A standard KDE Plasma desktop that is not burned into the image.",
-			text: "KDE Plasma, Firefox, audio, networking, printing, and fonts are installed as Recipe packages rather than baked permanently into the base image. The minimal base only needs enough to boot and run Recipe and Recab. If you or your agent want to strip out the desktop, swap it for another session, or replace individual pieces, Recipe tracks every receipt cleanly.",
-		},
-		supplier: {
-			name: "Fedora",
-			href: "https://fedoraproject.org",
-			packages: "signed Fedora 45 RPM packages",
-			thanks: "For the signed, maintained RPM packages that supply the LevitateOS userland.",
-		},
+		supplier: { name: "Fedora", href: "https://fedoraproject.org", packages: "signed Fedora 45 RPM packages" },
 		...derived("levitate"),
-		strengths: [
-			"glibc userland that runs most upstream Linux binaries; 32-bit libraries are an optional Recipe package, written and not yet run",
-			"Userland built from signed Fedora 45 RPM packages",
-			"Standard systemd service management",
-			"GNU userland and KDE Plasma installed as swappable Recipe groups",
-		],
-		tradeoffs: ["Larger rootfs footprint", "Higher idle memory use than musl", "Slower cold boot than OpenRC"],
 	},
 	{
 		id: "ember",
-		tagline: "Headless server, locked boots, unlocked changes.",
+		tagline: "Change the server. Keep the one that runs.",
 		meta: {
-			title: "EmberOS, a headless server with locked boots and unlocked changes",
-			description:
-				"An independent headless x86_64 Linux server built from signed Rocky Linux 10 packages, with systemd, Recipe, SSH access, and locked A/B roots.",
+			title: "EmberOS: change a server without betting it on the change",
+			description: "A Linux server that keeps two copies of itself. Changes go into the copy that isn't running. Coming soon.",
 		},
 		hero: {
-			title: { first: "A server that boots", second: "quietly, locks fast,", emphasis: "changes safely." },
-			deck: "No desktop, no login screen, no graphical apps: EmberOS boots to a text login and is administered over SSH. Its userland is built from signed Rocky Linux 10 packages (a parts supplier, nothing more), software comes through Recipe with receipts, and system changes land in the unlocked other root while the booted root stays locked.",
+			title: ["Update your server.", "Keep the one that works."],
+			lead: "EmberOS is a Linux server that keeps two copies of itself. Your services keep running on one while changes go into the other. You choose when to restart into it.",
 		},
-		desktopStory: {
-			title: "Run it over SSH, or from a browser.",
-			text: "EmberOS comes with recweb, a web console with pages for Recipe, the two roots, updates, services, logs, disks, the network and the firewall, and a terminal. It starts with the first connection to port 9090 and stops again when nobody uses it. Everything it shows is also a command, so SSH and the shell are enough on their own.",
-		},
-		supplier: {
-			name: "Rocky Linux",
-			href: "https://rockylinux.org",
-			packages: "signed Rocky Linux 10 RPM packages",
-			thanks: "For the signed RPM packages that supply the EmberOS userland.",
-		},
+		supplier: { name: "Rocky Linux", href: "https://rockylinux.org", packages: "signed Rocky Linux 10 RPM packages" },
 		...derived("ember"),
-		strengths: [
-			"No desktop, login screen or graphical stack to patch or remove",
-			"recweb, a web console: Recipe, recab, recupdate, services, logs and disks in a browser, on port 9090",
-			"Userland built from signed Rocky Linux 10 RPM packages",
-			"System changes land in the unlocked other root; a failed boot returns to the last working boot",
-			"glibc userland: the generic command-line Recipe catalog runs here as on LevitateOS",
-		],
-		tradeoffs: [
-			"No graphical applications at all; administration is SSH, the shell and recweb",
-			"Rocky Linux 10 has no htop or ntfs-3g package, so those come from Recipe source builds or not at all",
-			"First release not yet published; updates are unproven until a recorded run proves them",
-		],
 	},
 	{
 		id: "acornoci",
-		tagline: "One system, carried in a container.",
+		tagline: "A computer of its own, for your agent.",
 		meta: {
-			title: "AcornOCI, a system you carry into a container engine",
-			description:
-				"An independent x86_64 Linux system packed as an OCI image: a shell, busybox, musl and Recipe, built from Alpine Linux packages. Coming soon.",
+			title: "AcornOCI: give your agent a computer of its own",
+			description: "A small, complete Linux system in a container. Put your coding agent in it and let it work away from your own system. Coming soon.",
 		},
 		hero: {
-			title: { first: "A whole system", second: "in one", emphasis: "container image." },
-			deck: "AcornOCI is an operating system packed as an OCI image. It holds a shell, busybox, musl and Recipe, and nothing that boots: it starts inside the container engine you already run, on the kernel you already have.",
+			title: ["Give your agent", "a computer of its own."],
+			lead: "AcornOCI is a small, complete Linux system in a container. Put your coding agent in it and let it install, try and break things there. It only sees the folders you share.",
 		},
 		supplier: ALPINE,
 		...derived("acornoci"),
@@ -172,48 +126,20 @@ const allVariants: Variant[] = [
 		admin: "None: the shell starts as root",
 		desktop: CONTAINER.command,
 		kernel: "The host's",
-		strengths: [
-			"Runs on the computer you already have, beside its system, with no disk to partition",
-			"No kernel, firmware or boot files to keep up to date",
-			"Recipe and its catalog are in the image, without the compiler image",
-			"Userland built from Alpine Linux APK packages",
-		],
-		tradeoffs: [
-			`The image is ${CONTAINER.size}. It leaves out Recipe's ${CONTAINER.compilerSize} compiler image, so recipes that build from source do not work in it yet`,
-			"Upstream glibc-only binaries do not run natively",
-			"Run under Podman 6.1.4; we have not tried Docker or Railway",
-			"Not published: no registry has it, so today you build it yourself",
-		],
 	},
 	{
 		id: "acorn",
-		tagline: "Minimal base, real walls.",
+		tagline: "Small enough to get to know.",
 		meta: {
-			title: "AcornOS, minimal base with real walls",
-			description:
-				"An independent x86_64 musl, OpenRC, and busybox Linux system built from Alpine Linux packages, with Recipe, Ginux isolation, and A/B roots.",
+			title: "AcornOS: a Linux desktop small enough to get to know",
+			description: "A light Linux desktop made of few, simple parts. It keeps two copies of itself, so you can change it and go back.",
 		},
 		hero: {
-			title: { first: "Minimal base,", second: "real", emphasis: "walls." },
-			deck: "A lean musl, OpenRC, and busybox system with the same containment model as LevitateOS. Point your own coding agent (Claude Code, Codex, Antigravity, OpenCode) at your Recipe folder, isolate its builds inside Ginux, and let system changes land in the unlocked other root while your running system stays locked.",
-		},
-		desktopStory: {
-			title: "LXQt over musl, OpenRC, and busybox, removable like any other package.",
-			text: "AcornOS keeps the base image minimal: kernel, OpenRC, busybox, Recipe, and Recab. LXQt, Firefox, audio, networking, and fonts are installed through Recipe with full receipts. You keep a small memory and disk footprint, and you or your agent can replace the desktop or drop to a bare text login without fighting baked-in image layers.",
+			title: ["A desktop small enough", "to get to know."],
+			lead: "AcornOS is a light Linux desktop made of few, simple parts. Look inside, change what you like, and keep the copy that works while you learn.",
 		},
 		supplier: ALPINE,
 		...derived("acorn"),
-		strengths: [
-			"Fast boot and low idle memory under musl and OpenRC",
-			"Small rootfs footprint on disk",
-			"Simple, readable OpenRC init scripts",
-			"Userland built from Alpine Linux APK packages",
-		],
-		tradeoffs: [
-			"Upstream glibc-only binaries (such as Steam) do not run natively",
-			"Some source builds require musl compatibility patches",
-			"Smaller compatible prebuilt catalog than glibc",
-		],
 	},
 ]
 

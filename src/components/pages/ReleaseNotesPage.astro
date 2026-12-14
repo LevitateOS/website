@@ -5,7 +5,7 @@ import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import PhotoHero from "../PhotoHero.astro"
 import { href, distroName, type DistroId } from "../../lib/flavor"
-import { addedAfterRelease, formatSize, inline, isoFileName, limitText, longDate, notesPath, originalLimits, RELEASE_LABEL, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
+import { addedAfterRelease, formatSize, inline, isoFileName, limitAnchor, limitText, longDate, notesPath, originalLimits, RELEASE_LABEL, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
 import { ogCardOf } from "../../lib/og"
 import type { ReleaseNotes } from "../../releases/types"
 
@@ -32,7 +32,7 @@ const securityFixes = notes.security.map(({ name, from, to, ids }) => {
 	const advisories = ids.length > 0 ? ` (${ids.join(", ")})` : ""
 	return `${name}: ${change}${advisories}.`
 })
-const sections = [
+const sections: { id: string; title: string; items: string[]; list: boolean; ordered?: boolean; ids?: string[] }[] = [
 	{ id: "what", title: "Overview", items: notes.what, list: false },
 	...(notes.new?.length ? [{ id: "new", title: "What is new", items: notes.new, list: true }] : []),
 	...(notes.fixed?.length ? [{ id: "fixed", title: "What was fixed", items: notes.fixed, list: true }] : []),
@@ -43,8 +43,8 @@ const sections = [
 	...(securityFixes.length > 0 ? [{ id: "security", title: "Security fixes", items: securityFixes, list: true }] : []),
 	// What recorded scenario runs proved, then the fixed line on where they ran.
 	{ id: "tested", title: "What was tested", items: [tested ?? "No recorded test run covers this build.", limitText("vm-only", notes.os)], list: true },
-	...added.map((group, index) => ({ id: index === 0 ? "found-after" : `found-after-${group.date}`, title: `Known issues found after release (added ${longDate(group.date)})`, items: limitsOf(group.ids), list: true })),
-	{ id: "limits", title: "Known limits", items: limitsOf(originalLimits(notes)), list: true },
+	...added.map((group, index) => ({ id: index === 0 ? "found-after" : `found-after-${group.date}`, title: `Known issues found after release (added ${longDate(group.date)})`, items: limitsOf(group.ids), ids: group.ids, list: true })),
+	{ id: "limits", title: "Known limits", items: limitsOf(originalLimits(notes)), ids: originalLimits(notes), list: true },
 ]
 const raised = new Set(sections.filter((section) => section.id === "limits" || section.id.startsWith("found-after")).map((section) => section.id))
 const toc = [
@@ -87,7 +87,7 @@ const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LAB
 							section.ordered ? (
 								<ol class="rows rows--numbered">{section.items.map((item, index) => <li><span class="rows__n">{String(index + 1).padStart(2, "0")}</span><span>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</span></li>)}</ol>
 							) : (
-								<ul class:list={["rows", { "rows--bullets": raised.has(section.id) }]}>{section.items.map((item) => <li>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</li>)}</ul>
+								<ul class:list={["rows", { "rows--bullets": raised.has(section.id) }]}>{section.items.map((item, index) => <li id={section.ids?.[index] && limitAnchor(section.ids[index])}>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</li>)}</ul>
 							)
 						) : (
 							section.items.map((item) => <p>{inline(item).map((piece) => piece.code ? <code class="inline-code">{piece.text}</code> : piece.text)}</p>)

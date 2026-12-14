@@ -1,20 +1,29 @@
 ---
 // Every system side by side. Wide: one table. Narrow: one ruled block per system, so nothing scrolls
 // sideways. The Markdown copy of a page (scripts/markdown-integration.ts) keeps the blocks.
-import { EDITIONS, FACT_LABELS, type FactId } from "../lib/editions"
+import { EDITIONS, type Edition } from "../lib/editions"
 import type { SystemId } from "../lib/flavor"
 
 interface Props {
 	/** The flavour of the page it is on. */
 	distro: SystemId
+	/** The rows, as the label of each and the field of an edition it comes from. */
+	labels: Record<string, string>
+	rows: "facts" | "compare"
+	/** Makes the ids of its blocks unique on the page. */
+	id: string
+	/** What the table is called, for screen readers. */
+	caption: string
 }
 
-const { distro } = Astro.props
-const rows = Object.entries(FACT_LABELS) as [FactId, string][]
+const { distro, labels, rows: source, id: tableId, caption } = Astro.props
+const rows = Object.entries(labels)
+const cell = (edition: Edition, id: string): string => (edition[source] as Record<string, string>)[id]!
+const idOf = (id: string) => `${tableId}-${id}`
 ---
 
 <table class="systems-table" data-markdown="skip">
-	<caption class="sr-only">The systems compared</caption>
+	<caption class="sr-only">{caption}</caption>
 	<colgroup><col class="systems-table__labels" /><col span={EDITIONS.length} /></colgroup>
 	<thead>
 		<tr>
@@ -31,7 +40,7 @@ const rows = Object.entries(FACT_LABELS) as [FactId, string][]
 		{rows.map(([id, label]) => (
 			<tr>
 				<th scope="row">{label}</th>
-				{EDITIONS.map((edition) => <td>{edition.facts[id]}</td>)}
+				{EDITIONS.map((edition) => <td>{cell(edition, id)}</td>)}
 			</tr>
 		))}
 	</tbody>
@@ -39,13 +48,13 @@ const rows = Object.entries(FACT_LABELS) as [FactId, string][]
 
 <div class="systems-blocks">
 	{EDITIONS.map((edition) => (
-		<section data-system={edition.id} aria-labelledby={`facts-${edition.id}`}>
-			<h3 id={`facts-${edition.id}`}><a href={edition.path}>{edition.name}</a> <span>{edition.formLabel}</span></h3>
+		<section data-system={edition.id} aria-labelledby={idOf(edition.id)}>
+			<h3 id={idOf(edition.id)}><a href={edition.path}>{edition.name}</a> <span>{edition.formLabel}</span></h3>
 			<dl>
 				{rows.map(([id, label]) => (
 					<div>
 						<dt>{label}</dt>
-						<dd>{edition.facts[id]}</dd>
+						<dd>{cell(edition, id)}</dd>
 					</div>
 				))}
 			</dl>

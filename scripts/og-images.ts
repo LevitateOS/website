@@ -24,26 +24,26 @@ const outDir = join(root, "public", "og")
 // ---------- real content ----------
 
 // src/lib/releases.ts needs Vite (import.meta.glob), so its inputs are read directly.
-const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, { version: string; date: string } | null>
+const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, { version: string; date: string; serial: number } | null>
 const RELEASE_LABEL = readFileSync(join(root, "src/lib/releases.ts"), "utf8").match(/RELEASE_LABEL = "([^"]+)"/)?.[1] ?? "preview"
 /** AcornOCI has none: the file holds ISO releases. */
 const releaseOf = (system: SystemId) => (system === "acornoci" ? null : releaseData[sourceOf(system).osId])
 
-/** The hero titles of src/lib/variants.ts, by system: [first line, rest of the title]. */
+/** The hero titles of src/lib/variants.ts, by system: [first line, second line]. */
 const heroTitles = new Map(
-	[...readFileSync(join(root, "src/lib/variants.ts"), "utf8").matchAll(/id: "(\w+)",\n\t\ttagline:[\s\S]*?title: \{ first: "([^"]*)", second: "([^"]*)", emphasis: "([^"]*)" \}/g)].map(
-		(m) => [m[1], [m[2]!, [m[3], m[4]].filter(Boolean).join(" ")] as [string, string]] as const,
+	[...readFileSync(join(root, "src/lib/variants.ts"), "utf8").matchAll(/id: "(\w+)",\n\t\ttagline:[\s\S]*?title: \["([^"]*)", "([^"]*)"\]/g)].map(
+		(m) => [m[1], [m[2]!, m[3]!] as [string, string]] as const,
 	),
 )
 
 /** What each system's own cards say: how large the home headline can be, and the supporting lines. */
-const AB_DOCS = "Install the system, manage software with Recipe, and work across two A/B roots."
-const UNRELEASED_ISO = "A live x86_64 UEFI ISO, not released yet."
+const AB_DOCS = "Install the system, manage software with Recipe, and work across two copies of the system."
+const NO_RELEASE = "There's no release to download yet."
 const texts: Record<SystemId, { size: number; home: string; unreleased: string; docs: string }> = {
-	levitate: { size: 62, home: "Independent Linux with Recipe, Ginux build isolation, and locked/unlocked A/B roots.", unreleased: UNRELEASED_ISO, docs: AB_DOCS },
-	ember: { size: 62, home: "Independent headless Linux built from Rocky Linux 10 packages, with Recipe, Ginux isolation, and two A/B roots.", unreleased: UNRELEASED_ISO, docs: AB_DOCS },
-	acornoci: { size: 60, home: "A shell, busybox, musl and Recipe in an OCI image. Coming soon.", unreleased: "An OCI image for x86_64, not released yet.", docs: "Build the image, load it into a container engine, and manage software with Recipe." },
-	acorn: { size: 100, home: "Independent musl, OpenRC, and busybox Linux with Recipe, Ginux isolation, and two A/B roots.", unreleased: UNRELEASED_ISO, docs: AB_DOCS },
+	levitate: { size: 50, home: "A Linux desktop that keeps two copies of itself.", unreleased: NO_RELEASE, docs: AB_DOCS },
+	ember: { size: 64, home: "A Linux server that keeps two copies of itself.", unreleased: NO_RELEASE, docs: AB_DOCS },
+	acornoci: { size: 64, home: "A small, complete Linux system in a container.", unreleased: "There's no ready-made image yet.", docs: "Build the image, load it into a container engine, and manage software with Recipe." },
+	acorn: { size: 64, home: "A light Linux desktop made of few, simple parts.", unreleased: NO_RELEASE, docs: AB_DOCS },
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -89,9 +89,9 @@ for (const { id: system } of FLAVORS) {
 		system,
 		brand: "recipe",
 		photo: photo("recipe-hero"),
-		headline: ["Read the recipe.", "Isolate the build."],
-		size: 80,
-		line: "Personal package manager for you and your coding agent.",
+		headline: ["Not packaged?", "Your agent can fix that."],
+		size: 64,
+		line: "Recipe is a package manager for you and your coding agent.",
 		url: `${domain}/recipe`,
 	})
 	cards.push({
@@ -99,9 +99,9 @@ for (const { id: system } of FLAVORS) {
 		system,
 		brand: "distro",
 		photo: photo("download-hero"),
-		headline: [release ? `${name} ${release.version}` : name, release ? `${RELEASE_LABEL}.` : "coming soon."],
-		size: 92,
-		line: release ? `Live x86_64 UEFI ISO. Published ${longDate(release.date)}.` : text.unreleased,
+		headline: release ? [`Try ${name}`, release.version] : [name, "is coming soon."],
+		size: 80,
+		line: release ? `A ${release.serial === 1 ? "first " : ""}${RELEASE_LABEL}, released on ${longDate(release.date)}.` : text.unreleased,
 		url: `${domain}/download`,
 	})
 	cards.push({
@@ -134,9 +134,9 @@ html,body{width:1200px;height:630px;overflow:hidden;background:${look.surfaceSun
 .brand img{height:44px;width:auto;display:block}
 .brand.recipe img{height:34px;margin-right:12px}
 .brand.recipe b{font:500 40px/1 "Bricolage Grotesque",serif;letter-spacing:-.01em;color:${look.text}}
-.body{flex:1;display:flex;flex-direction:column;justify-content:center;width:660px}
-h1{font:500 ${card.size}px/.96 "Bricolage Grotesque",serif;letter-spacing:-.04em;color:${look.text}}
-h1 span{display:block;white-space:nowrap}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;width:600px}
+h1{font:500 ${card.size}px/.98 "Bricolage Grotesque",serif;letter-spacing:-.035em;color:${look.text};text-wrap:balance}
+h1 span{display:block}
 h1 .accent{color:${look.accent}}
 .line{margin-top:26px;font-size:28px;line-height:1.35;color:${look.textSecondary};max-width:560px}
 .url{font-size:24px;font-weight:500;letter-spacing:.02em;color:${look.textSecondary}}

@@ -6,6 +6,7 @@
 // as in the superproject's `cargo xtask check` (through the `typecheck` script). It fails when:
 //   - a release in src/data/releases.json has no notes file src/releases/<os>-<version>.json;
 //   - a notes file names a limit that src/releases/limits.json lacks, or that has no text for its OS;
+//   - a limit's `before` line links a phrase its text lacks, or names a limit that does not exist;
 //   - the notes of a published release lack "shipped" (the base and kernel it shipped);
 //   - the notes of a published release have an empty `tested` or no `tested_source` (`tested` is
 //     written by `cargo xtask release site <distro>` from the recorded scenario runs). Notes of a
@@ -31,8 +32,20 @@ const readJson = (path: string): unknown => {
 	}
 }
 
-type Limit = { os?: string[]; text?: string | Record<string, string> }
+type Before = { lead?: string; text?: string; link?: string; with?: Record<string, unknown> }
+type Limit = { os?: string[]; text?: string | Record<string, string>; before?: Before | Record<string, Before> }
 const limits = (readJson(join(releasesDir, "limits.json")) ?? {}) as Record<string, Limit>
+
+// A limit's line before the install links a phrase that its own text has, and names limits that exist.
+for (const [id, limit] of Object.entries(limits)) {
+	const before = limit.before as (Before & { order?: number }) | undefined
+	if (!before) continue
+	const lines = typeof before.order === "number" ? [before] : (Object.values(before) as Before[])
+	for (const line of lines) {
+		if (line.link && !line.text?.includes(line.link)) failures.push(`limits.json: the line of "${id}" links "${line.link}", which its text does not have`)
+		for (const other of Object.keys(line.with ?? {})) if (!limits[other]) failures.push(`limits.json: the line of "${id}" names the limit "${other}", which does not exist`)
+	}
+}
 
 // Every published release has notes.
 const published = (readJson(join(root, "src/data/releases.json")) ?? {}) as Record<string, { version?: string } | null>

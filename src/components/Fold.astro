@@ -1,0 +1,61 @@
+---
+// A fold-out: a titled line that opens to show more. Closed by default.
+interface Props {
+	title: string
+	id?: string
+}
+
+const { title, id } = Astro.props
+---
+
+<details class="fold" id={id}>
+	<summary>{title}</summary>
+	<div class="fold__body">
+		<slot />
+	</div>
+</details>
+
+<style>
+	.fold {
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.fold summary {
+		display: flex;
+		align-items: center;
+		gap: var(--fn-space-3);
+		min-height: 52px;
+		font-size: var(--fn-text-action);
+		font-weight: 500;
+		cursor: pointer;
+		list-style: none;
+	}
+	.fold summary::-webkit-details-marker {
+		display: none;
+	}
+	.fold summary::before {
+		content: "+";
+		flex: none;
+		width: 14px;
+		font-family: var(--fn-font-code);
+		text-align: center;
+		color: var(--fn-brand);
+	}
+	.fold[open] summary::before {
+		content: "−";
+	}
+	.fold summary:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.3em;
+	}
+	.fold__body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fn-space-4);
+		padding-block: var(--fn-space-3) var(--fn-space-5);
+	}
+	.fold__body > :global(p) {
+		font-size: var(--fn-text-support);
+		color: var(--fn-text-secondary);
+	}
+</style>

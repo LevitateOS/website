@@ -1,0 +1,68 @@
+---
+// The opening of a page: the photograph, the headline in two lines (the second in the accent colour), the
+// first paragraph and the actions. The actions and a line of notes under them come as slots.
+import PhotoHero from "./PhotoHero.astro"
+
+interface Props {
+	src: string
+	/** The two lines of the headline; the second is in the accent colour. */
+	title: readonly [string, string]
+	lead?: string
+	position?: string
+	/** How far right the photograph starts from 1024 px up, in percent (see PhotoHero). */
+	shift?: number
+}
+
+const { src, title, lead, position, shift } = Astro.props
+---
+
+<PhotoHero src={src} position={position} shift={shift} labelledby="hero-title">
+	<div class="hero-copy">
+		<h1 id="hero-title"><span>{title[0]}</span><span class="accent">{title[1]}</span></h1>
+		{lead && <p class="hero-lead">{lead}</p>}
+		<slot />
+	</div>
+</PhotoHero>
+
+<style>
+	.hero-copy {
+		max-width: 820px;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+	}
+	.hero-copy h1 {
+		font-size: clamp(40px, 4.8vw, 68px);
+		font-weight: var(--fn-weight-hero);
+		line-height: var(--fn-leading-hero);
+		letter-spacing: var(--fn-tracking-hero);
+		color: var(--c-text);
+	}
+	.hero-copy h1 span {
+		display: block;
+	}
+	.hero-lead {
+		max-width: 540px;
+		font-size: var(--fn-text-lead);
+		line-height: 1.55;
+		color: var(--c-text2);
+	}
+	.hero-copy :global(.actions) {
+		margin-top: 8px;
+	}
+	.hero-copy :global(.hero-note) {
+		font-size: var(--fn-text-support);
+		color: var(--c-muted);
+	}
+	/* The text column ends left of the photograph's subject. */
+	@media (min-width: 1024px) {
+		.hero-copy {
+			max-width: min(46vw, 760px);
+		}
+	}
+	@media (max-width: 760px) {
+		.hero-copy {
+			gap: 20px;
+		}
+	}
+</style>

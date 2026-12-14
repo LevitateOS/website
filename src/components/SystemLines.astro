@@ -1,0 +1,74 @@
+---
+// The four systems in one line each under their heading, at the bottom of the home, download and Recipe pages. The page's own system is
+// not a link. The colours follow where it sits: on the page, or on a photograph.
+import { EDITIONS } from "../lib/editions"
+import type { SystemId } from "../lib/flavor"
+
+interface Props {
+	/** The system of the page it is on. */
+	distro: SystemId
+	/** The id of the heading that screen readers read out. */
+	headingId?: string
+}
+
+const { distro, headingId } = Astro.props
+---
+
+<div class="lines">
+	<h2 class="lines__title" id={headingId}>Our four <span class="accent">systems</span></h2>
+	<ul>
+		{EDITIONS.map((edition) => (
+			<li>
+				<p>
+					{edition.id === distro ? <span class="lines__name" aria-current="page">{edition.name}</span> : <a class="lines__name" href={edition.path}>{edition.name}</a>}<span class="lines__text">: {edition.line}</span>
+				</p>
+			</li>
+		))}
+	</ul>
+</div>
+
+<style>
+	.lines {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+	}
+	.lines__title {
+		font-size: var(--fn-text-section);
+		font-weight: var(--fn-weight-section);
+		line-height: var(--fn-leading-section);
+		letter-spacing: var(--fn-tracking-section);
+		color: var(--c-text);
+	}
+	.lines ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		max-width: 720px;
+		border-top: var(--fn-rule-width) solid color-mix(in srgb, var(--c-text) 24%, transparent);
+	}
+	.lines li {
+		border-bottom: var(--fn-rule-width) solid color-mix(in srgb, var(--c-text) 24%, transparent);
+	}
+	.lines p {
+		padding-block: 16px;
+		font-size: var(--fn-text-lead);
+		line-height: 1.4;
+		color: var(--c-text2);
+		text-wrap: pretty;
+	}
+	.lines__name {
+		font-family: var(--fn-font-display);
+		font-size: 26px;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		color: var(--c-text);
+	}
+	a.lines__name {
+		text-decoration-thickness: 1px;
+		text-underline-offset: 6px;
+	}
+	span.lines__name {
+		color: var(--c-muted);
+	}
+</style>

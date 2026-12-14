@@ -1,14 +1,15 @@
 // What a person can get, in one list: each operating system, how it runs and how to get it. The system
-// tabs, the footer, the chooser, the comparison table, the download pages, llms.txt and the structured
+// tabs, the footer, the one-line descriptions, the comparison table, llms.txt and the structured
 // data read this list. What a system is made of comes from src/lib/variants.ts.
 import { CONTAINER } from "./container"
 import { FLAVORS, href, type SystemId } from "./flavor"
-import { formatSize, longDate, RELEASE_LABEL, releaseOf } from "./releases"
+import { memoryOf } from "./hardware"
+import { formatSize, releaseOf } from "./releases"
 import { variantOf } from "./variants"
 
 export type Form = "desktop" | "container" | "server"
 
-/** The rows of the comparison table, in order. */
+/** The rows of the technical details under the comparison table, in order. */
 export const FACT_LABELS = {
 	runsOn: "Runs on",
 	base: "Built from",
@@ -20,10 +21,21 @@ export const FACT_LABELS = {
 	admin: "Administrator tool",
 	changes: "System changes",
 	format: "Format",
+} as const
+
+/** The rows of the comparison table, in order. */
+export const COMPARE_LABELS = {
+	goodFor: "Good for",
+	sees: "What you see",
+	glibc: "Runs programs made for glibc",
+	twoCopies: "Two copies of the system",
+	memory: "Memory",
+	size: "Download size",
 	status: "Status",
 } as const
 
 export type FactId = keyof typeof FACT_LABELS
+export type CompareId = keyof typeof COMPARE_LABELS
 
 export interface Edition {
 	id: SystemId
@@ -32,30 +44,22 @@ export interface Edition {
 	formLabel: string
 	/** What it runs on, for a sentence: "a desktop or laptop". */
 	runsOn: string
-	/** One sentence that helps a reader choose between it and its neighbours. */
+	/** What it is, in a sentence or two. */
 	summary: string
-	/** Its page, and the page that says how to get it. */
+	/** Its one-line description, after its name: "a desktop for every day." */
+	line: string
+	/** Its page. */
 	path: string
-	getPath: string
-	getLabel: string
-	/** The photograph that stands for it in lists. */
-	photo: string
 	format: string
 	/** "1.0 preview", "Coming soon". */
 	status: string
-	/** The status with its date and size, where there is one. */
-	statusLong: string
 	/** The published download, when there is one. */
 	download?: { url: string; version: string; size: number }
+	/** The rows of the technical details. */
 	facts: Record<FactId, string>
+	/** The rows of the comparison table. */
+	compare: Record<CompareId, string>
 }
-
-/** Where each system runs, as the chooser's headings, in the chooser's order. */
-export const PLACES: readonly { form: Form; heading: string }[] = [
-	{ form: "desktop", heading: "On a desktop or laptop" },
-	{ form: "server", heading: "On a server" },
-	{ form: "container", heading: "In a container" },
-]
 
 const FORM_LABEL: Record<Form, string> = { desktop: "Desktop", container: "Container", server: "Server" }
 
@@ -63,15 +67,15 @@ const FORM_LABEL: Record<Form, string> = { desktop: "Desktop", container: "Conta
 const INSTALLS = {
 	format: "Live UEFI ISO",
 	changes: "Two A/B roots, changed with recab; one mutable root is opt-in",
-	unreleased: "The ISO builds from source.",
 } as const
 
-type Own = Pick<Edition, "form" | "runsOn" | "summary" | "format"> & {
+type Own = Pick<Edition, "form" | "runsOn" | "summary" | "line" | "format"> & {
 	userland: string
 	interface: string
 	changes: string
-	/** What can be had before the first release, after "Coming soon." */
-	unreleased: string
+	/** The first two rows of the comparison table. */
+	goodFor: string
+	sees: string
 }
 
 const OWN: Record<SystemId, Own> = {
@@ -79,7 +83,10 @@ const OWN: Record<SystemId, Own> = {
 		...INSTALLS,
 		form: "desktop",
 		runsOn: "a desktop or laptop",
-		summary: "Runs most Linux programs as they are shipped, because it uses glibc, with KDE Plasma as its desktop.",
+		summary: "A Linux desktop that keeps two copies of itself. You use one, and changes go into the other.",
+		line: "a desktop for every day.",
+		goodFor: "People who use Linux every day and work with a coding agent",
+		sees: "KDE Plasma desktop",
 		userland: "GNU tools",
 		interface: variantOf("levitate").desktop,
 	},
@@ -87,51 +94,55 @@ const OWN: Record<SystemId, Own> = {
 		...INSTALLS,
 		form: "server",
 		runsOn: "a server",
-		summary: "No desktop at all. You administer it over SSH, or in a browser with the recweb web console.",
+		summary: "A Linux server that keeps two copies of itself. Your services keep running on one while changes go into the other.",
+		line: "a server you can change safely.",
+		goodFor: "People who look after their own servers",
+		sees: "A web console in your browser, or SSH",
 		userland: "GNU tools",
 		interface: "SSH, the shell, and the recweb web console on port 9090",
 	},
 	acornoci: {
 		form: "container",
 		runsOn: "a container engine",
-		summary: "A shell, busybox, musl and Recipe in an OCI image, for a container engine on a computer you already have.",
+		summary: "A small, complete Linux system in a container. Put your coding agent in it and let it install, try and break things there.",
+		line: "a computer for your agent.",
+		goodFor: "People who want an agent to work somewhere other than on their own system",
+		sees: "A shell in a container",
 		userland: "busybox",
 		interface: CONTAINER.command,
 		format: "OCI image archive (tar)",
 		changes: "One root; build a new image",
-		unreleased: "The image builds from source.",
 	},
 	acorn: {
 		...INSTALLS,
 		form: "desktop",
 		runsOn: "a desktop or laptop",
-		summary: "Fewer and simpler parts (musl, OpenRC and busybox) with the LXQt desktop. Programs that need glibc, such as Steam, do not run.",
+		summary: "A light Linux desktop made of few, simple parts. Look inside, change what you like, and keep the copy that works while you learn.",
+		line: "a small desktop you can get to know.",
+		goodFor: "People who want to understand the whole machine",
+		sees: "LXQt desktop",
 		userland: "busybox",
 		interface: variantOf("acorn").desktop,
 	},
 }
 
 function edition(id: SystemId): Edition {
-	const { form, runsOn, summary, format, ...own } = OWN[id]
+	const { form, runsOn, summary, line, format, goodFor, sees, ...own } = OWN[id]
 	const variant = variantOf(id)
 	const release = releaseOf(id)
 	const status = variant.release
+	const container = form === "container"
 	return {
 		id,
 		form,
 		runsOn,
 		summary,
+		line,
 		name: variant.name,
 		formLabel: FORM_LABEL[form],
 		path: href("/", id),
-		getPath: href("/download/", id),
-		getLabel: release ? `Download ${variant.name}` : "Download page",
-		photo: `/photos/${id}/home-hero.webp`,
 		format,
 		status,
-		statusLong: release
-			? `${release.version} ${RELEASE_LABEL}, ${longDate(release.date)}, ${formatSize(release.iso.size)}`.replace(" GiB", "\u00a0GiB")
-			: `${status}. ${own.unreleased}`,
 		download: release ? { url: release.iso.url, version: release.version, size: release.iso.size } : undefined,
 		facts: {
 			runsOn: runsOn.replace(/^an? /, "").replace(/^./, (c) => c.toUpperCase()),
@@ -144,6 +155,14 @@ function edition(id: SystemId): Edition {
 			admin: variant.admin,
 			changes: own.changes,
 			format,
+		},
+		compare: {
+			goodFor,
+			sees,
+			glibc: variant.libc === "glibc" ? "Yes" : "No",
+			twoCopies: container ? "No" : "Yes",
+			memory: container ? "Shared with your computer" : memoryOf(id),
+			size: release ? formatSize(release.iso.size) : container ? `${CONTAINER.size} image, not released yet` : "Not released yet",
 			status,
 		},
 	}

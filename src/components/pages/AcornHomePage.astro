@@ -1,0 +1,63 @@
+---
+// AcornOS's home page: a small system, what comes with it, learning by changing it, and who it is for.
+import HomeLayout from "../HomeLayout.astro"
+import PageHero from "../PageHero.astro"
+import HeroActions from "../HeroActions.astro"
+import Section from "../Section.astro"
+import Fit from "../Fit.astro"
+import Screenshot from "../Screenshot.astro"
+import { DISK, memoryOf } from "../../lib/hardware"
+import { hasLimit, notesFor, osKey, previewOf, RELEASE_LABEL, releaseOf } from "../../lib/releases"
+import { href, sourceOf } from "../../lib/flavor"
+import { variantOf } from "../../lib/variants"
+
+const distro = "acorn"
+const { hero, supplier } = variantOf(distro)
+const release = releaseOf(distro)
+const notes = release ? notesFor(osKey(distro), release.version) : undefined
+const packages = `${sourceOf(distro).profile.packages === "rpm" ? "signed " : ""}${supplier.name} packages`
+const good = [
+	...(release ? [`${release.version} is our ${previewOf(release)}. Try it on a spare computer or in a virtual machine.`] : []),
+	`It needs a 64-bit Intel or AMD computer with ${memoryOf(distro)} of memory and ${DISK} of disk.`,
+	...(hasLimit(notes, "lxqt-english") ? [`The desktop is in English only${hasLimit(notes, "no-bluetooth-audio") ? ", and Bluetooth audio doesn't work yet" : ""}.`] : []),
+	`It's an independent system, built from ${packages} with its own kernel, installer and package manager.`,
+	"It sends us no usage data.",
+]
+---
+
+<HomeLayout distro={distro} badge>
+	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} shift={10} title={hero.title} lead={hero.lead}>
+		<HeroActions distro={distro} />
+	</PageHero>
+
+	<Section id="small" title="Less to learn," accent="less in the way">
+		<p>Services start from short scripts you can open and read. The everyday commands come from one small program, BusyBox. When something isn't right, there are fewer places to look.</p>
+	</Section>
+
+	<Section id="desktop" title="Everything you need" accent="to get going" layout="beside">
+		<p>The light LXQt desktop, Firefox, Wi-Fi, sound and printing are set up while you install. Don't need one of them? Remove it like any other program.</p>
+		<Screenshot slot="media" id="desktop" distro={distro} bare sample />
+	</Section>
+
+	<Section id="change" title="Learn by" accent="changing things" layout="beside" flip>
+		<p>AcornOS keeps two copies of itself. You use one, and changes go into the other. If the changed copy crashes while starting, the computer goes back to the old one. If it freezes, restart it.</p>
+		<p>So try the thing you aren't sure about, or let your agent try it. Your documents are the same in both copies, so keep backing those up.</p>
+		<Screenshot slot="media" id="recab-ready" distro={distro} bare />
+	</Section>
+
+	<Section id="agent" title="Bring" accent="your agent">
+		<p>Claude Code, Codex and OpenCode are in the catalogue for AcornOS. Ask one for a program that's missing: it writes a short recipe, you read it, and Recipe installs it.</p>
+		<a class="text-action" href={href("/recipe/", distro)}>What Recipe can do</a>
+	</Section>
+
+	<Fit
+		title="AcornOS or"
+		accent="LevitateOS?"
+		yes={{ lead: "Choose AcornOS if", text: "you like a small system and want to know how it works." }}
+		no={{ lead: "Choose LevitateOS if", text: "you want the widest choice of programs. Some programs, such as Steam, are made for a different C library (glibc) and don't run on AcornOS." }}
+		good={good}
+	>
+		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {RELEASE_LABEL}</a>}
+		<a class="text-action" href={href("/systems/", distro)}>Compare our four systems</a>
+	</Fit>
+</HomeLayout>

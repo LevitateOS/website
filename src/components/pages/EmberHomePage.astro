@@ -1,0 +1,70 @@
+---
+// EmberOS's home page: a server that keeps two copies of itself, its web console, and who it is for.
+import HomeLayout from "../HomeLayout.astro"
+import PageHero from "../PageHero.astro"
+import HeroActions from "../HeroActions.astro"
+import Section from "../Section.astro"
+import Fit from "../Fit.astro"
+import Screenshot from "../Screenshot.astro"
+import { DISK, memoryOf } from "../../lib/hardware"
+import { href, sourceOf } from "../../lib/flavor"
+import { variantOf } from "../../lib/variants"
+
+const distro = "ember"
+const { hero, supplier } = variantOf(distro)
+const packages = `${sourceOf(distro).profile.packages === "rpm" ? "signed " : ""}${supplier.name} packages`
+const good = [
+	"There's no release to download yet. You can build it from the source.",
+	`It will need a 64-bit Intel or AMD machine with ${memoryOf(distro)} of memory and ${DISK} of disk.`,
+	`It's an independent system, built from ${packages} with its own kernel, installer and package manager.`,
+	"It sends us no usage data.",
+]
+---
+
+<HomeLayout distro={distro}>
+	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} shift={8} title={hero.title} lead={hero.lead}>
+		<HeroActions distro={distro} />
+	</PageHero>
+
+	<Section id="change" title="Change it on Tuesday." accent="Restart on Sunday.">
+		<p>Install, update and rearrange while people are using the server. The running copy isn't touched, so the only interruption is the restart, at a time you pick.</p>
+		<p>If the new copy crashes while starting, the server goes back to the old one by itself. If it freezes, restart it and the old one comes up.</p>
+	</Section>
+
+	<Section id="console" title="Look after it" accent="from your browser" layout="beside" flip>
+		<p>Open the web console to see your services, logs, disks, network and firewall. Install software there, compare the two copies, or open a terminal.</p>
+		<p>Prefer SSH? Everything in the console is also a command. That also makes it easy to let your agent help.</p>
+		<Screenshot slot="media" id="console-services" distro={distro} bare sample />
+	</Section>
+
+	<div class="pair">
+		<Section id="quiet" title="Nothing running that" accent="you didn't ask for" layout="stack" small>
+			<p>There's no desktop and no login screen to keep up to date. The web console starts when you open it and stops when you leave.</p>
+		</Section>
+		<Section id="agent" title="Missing a tool?" accent="Ask your agent." layout="stack" small>
+			<p>Your agent writes a short recipe, you read it, and Recipe installs the tool. When you remove it, its files go too.</p>
+			<a class="text-action" href={href("/recipe/", distro)}>What Recipe can do</a>
+		</Section>
+	</div>
+
+	<Fit
+		title="Is it"
+		accent="for you?"
+		yes={{ lead: "Yes, if", text: "you look after your own server, at home or at work, and a bad update has ever cost you an evening." }}
+		no={{ lead: "Not if", text: "you want a screen and a mouse on it. LevitateOS and AcornOS are our desktops." }}
+		good={good}
+	/>
+</HomeLayout>
+
+<style>
+	.pair {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0 64px;
+	}
+	@media (min-width: 960px) {
+		.pair {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>

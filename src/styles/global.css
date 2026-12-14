@@ -264,7 +264,7 @@
 	}
 
 	/* On a photograph the lettering is light in both themes, so the chip stays dark. */
-	:is(.photo-hero, .photo-band, .photo-ending) :not(h1, h2, h3) > .inline-code {
+	:is(.photo-hero, .photo-ending) :not(h1, h2, h3) > .inline-code {
 		background: var(--fn-photo-surface);
 	}
 
@@ -330,62 +330,6 @@
 		align-items: center;
 		gap: var(--fn-space-3) 28px;
 		margin-top: var(--fn-space-6);
-	}
-
-	/* ---------- The ending band ---------- */
-
-	.ending {
-		--c-text: var(--fn-on-ending);
-		--c-text2: var(--fn-on-ending-secondary);
-		--c-muted: var(--fn-on-ending-secondary);
-		--c-accent: var(--fn-photo-accent);
-		background: var(--fn-ending);
-		color: var(--fn-on-ending);
-	}
-
-	.ending__row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: var(--fn-space-6) 64px;
-		max-width: var(--fn-page-max);
-		margin: 0 auto;
-		padding: 88px var(--fn-page-padding);
-	}
-
-	.ending__copy {
-		flex: 1 1 520px;
-		display: flex;
-		flex-direction: column;
-		gap: var(--fn-space-4);
-	}
-
-	.ending h2 {
-		font-size: clamp(36px, 4.4vw, 60px);
-		font-weight: 500;
-		line-height: 1.04;
-		letter-spacing: -0.025em;
-		color: var(--fn-on-ending);
-	}
-
-	.ending :is(h2, p) em {
-		color: var(--c-accent);
-	}
-
-	.ending p {
-		max-width: 620px;
-		color: var(--fn-on-ending);
-	}
-
-	.ending .actions {
-		margin-top: 0;
-	}
-
-	/* The action on the band is the band's lettering colour, turned over. */
-	.ending .button {
-		background: var(--fn-on-ending);
-		color: var(--fn-ending);
 	}
 
 	/* ---------- Code: a sunken rounded panel; the notes sit beside each group ---------- */
@@ -1167,10 +1111,6 @@
 	@media (max-width: 760px) {
 		.wall {
 			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.ending__row {
-			padding-block: 64px;
 		}
 
 		.facts {

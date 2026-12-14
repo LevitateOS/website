@@ -19,35 +19,33 @@ export type OgCard =
 	| "docs-acorn"
 	| "docs-ember"
 
+const RECIPE_ALT = "Not packaged? Your agent can fix that. Recipe is a package manager for you and your coding agent."
+
 export const OG_ALT: Record<OgCard, string> = {
 	levitate:
-		"LevitateOS over a full-width dark green photograph: Let your agent build. Keep your system intact. Independent Linux with Recipe, Ginux build isolation, and two A/B roots.",
+		"LevitateOS over a full-width dark green photograph: Let your agent change your system. Keep the one that works. A Linux desktop that keeps two copies of itself.",
 	acornoci:
-		"AcornOCI over a full-width dark brown photograph: A whole system in one container image. A shell, busybox, musl and Recipe in an OCI image. Coming soon.",
+		"AcornOCI over a full-width dark brown photograph: Give your agent a computer of its own. A small, complete Linux system in a container.",
 	acorn:
-		"AcornOS over a full-width dark brown photograph: Minimal base, real walls. Independent musl, OpenRC, and busybox Linux with Recipe, Ginux build isolation, and two A/B roots.",
+		"AcornOS over a full-width dark brown photograph: A desktop small enough to get to know. A light Linux desktop made of few, simple parts.",
 	ember:
-		"EmberOS over a full-width dark red photograph: A server that boots quietly, locks fast, changes safely. Independent headless Linux built from Rocky Linux 10 packages, with Recipe and two A/B roots.",
-	recipe:
-		"Recipe over a full-width dark green photograph: Read the recipe. Isolate the build. Personal package manager for you and your coding agent.",
-	"recipe-acornoci":
-		"Recipe over a full-width dark brown photograph: Read the recipe. Isolate the build. Personal package manager for you and your coding agent.",
-	"recipe-acorn":
-		"Recipe over a full-width dark brown photograph: Read the recipe. Isolate the build. Personal package manager for you and your coding agent.",
-	"recipe-ember":
-		"Recipe over a full-width dark red photograph: Read the recipe. Isolate the build. Personal package manager for you and your coding agent.",
+		"EmberOS over a full-width dark red photograph: Update your server. Keep the one that works. A Linux server that keeps two copies of itself.",
+	recipe: `Recipe over a full-width dark green photograph: ${RECIPE_ALT}`,
+	"recipe-acornoci": `Recipe over a full-width dark brown photograph: ${RECIPE_ALT}`,
+	"recipe-acorn": `Recipe over a full-width dark brown photograph: ${RECIPE_ALT}`,
+	"recipe-ember": `Recipe over a full-width dark red photograph: ${RECIPE_ALT}`,
 	download:
-		"Download LevitateOS over a full-width dark green photograph: the current preview release number and publication date.",
+		"Try LevitateOS over a full-width dark green photograph: the current preview release number and its publication date.",
 	"download-acornoci":
-		"Download AcornOCI over a full-width dark brown photograph: AcornOCI is coming soon, an OCI image for x86_64 that is not released yet.",
+		"AcornOCI is coming soon, over a full-width dark brown photograph: there's no ready-made image yet.",
 	"download-acorn":
-		"Download AcornOS over a full-width dark brown photograph: the current preview release number and publication date.",
+		"Try AcornOS over a full-width dark brown photograph: the current preview release number and its publication date.",
 	"download-ember":
-		"Download EmberOS over a full-width dark red photograph: EmberOS is coming soon, a live x86_64 UEFI ISO that is not released yet.",
-	docs: "The LevitateOS docs over a full-width dark green photograph: install the system, manage software with Recipe, and work across two A/B roots.",
+		"EmberOS is coming soon, over a full-width dark red photograph: there's no release to download yet.",
+	docs: "The LevitateOS docs over a full-width dark green photograph: install the system, manage software with Recipe, and work across two copies of the system.",
 	"docs-acornoci": "The AcornOCI docs over a full-width dark brown photograph: build the image, load it into a container engine, and manage software with Recipe.",
-	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install the system, manage software with Recipe, and work across two A/B roots.",
-	"docs-ember": "The EmberOS docs over a full-width dark red photograph: install the headless server, manage software with Recipe, and work across two A/B roots.",
+	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install the system, manage software with Recipe, and work across two copies of the system.",
+	"docs-ember": "The EmberOS docs over a full-width dark red photograph: install the headless server, manage software with Recipe, and work across two copies of the system.",
 }
 
 /** The card of a kind of page in a flavour. Pages without a card of their own use "home". */

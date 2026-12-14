@@ -55,9 +55,27 @@ export interface ReleaseNotes {
 	tested_source: "runs" | "hand-checked"
 }
 
-/** One limit in limits.json: its text (one for every OS, or one per OS), and the release that removes it per OS (null: not yet). */
+/**
+ * How a limit reads in the short list "Before you install" on the download page: a bold lead and the
+ * rest. `{version}` is the release's version. A limit without one has no line there; it is only in the notes.
+ */
+export interface Before {
+	/** Where the line stands in the list. */
+	order: number
+	lead?: string
+	text?: string
+	/** A phrase in `text` that links to this limit in the release notes. */
+	link?: string
+	/** The line is not its own: its text goes into the line "Installing erases the disk you choose." */
+	extends?: "erases"
+	/** What to say instead when these other limits are listed too: they then have no line of their own. */
+	with?: Record<string, { lead: string; text?: string }>
+}
+
+/** One limit in limits.json: its text (one for every OS, or one per OS), its line before the install, and the release that removes it per OS (null: not yet). */
 export interface Limit {
 	os: OsKey[]
 	text: string | Partial<Record<OsKey, string>>
+	before?: Before | Partial<Record<OsKey, Before>>
 	fixed_in: Partial<Record<OsKey, string | null>>
 }

@@ -1,0 +1,136 @@
+---
+// One section of a calm page: a heading (the last part in the accent colour) and its text, with room around
+// it. The text can stand beside the heading ("text"), under it ("stack", for two sections side by side), or
+// with a picture beside it ("beside") or across the page ("wide"). Slots: the text, `media` for the picture
+// and `wide` for what runs the width of the page between the text and the picture.
+interface Props {
+	id: string
+	title: string
+	/** The last part of the heading, in the accent colour. */
+	accent?: string
+	layout?: "text" | "stack" | "beside" | "wide"
+	/** The picture on the left of the text. */
+	flip?: boolean
+	/** A smaller heading, for sections that share a row. */
+	small?: boolean
+}
+
+const { id, title, accent, layout = "text", flip = false, small = false } = Astro.props
+const titleId = `${id}-title`
+const hasMedia = Astro.slots.has("media")
+---
+
+<section class:list={["sect", `sect--${layout}`, { "sect--flip": flip, "sect--small": small }]} id={id} aria-labelledby={titleId}>
+	<div class="sect__main">
+		<div class="sect__head">
+			<h2 class="sect__title" id={titleId}>{title}{accent && <> <span class="accent">{accent}</span></>}</h2>
+		</div>
+		<div class="sect__text">
+			<slot />
+		</div>
+	</div>
+	{Astro.slots.has("wide") && (
+		<div class="sect__wide">
+			<slot name="wide" />
+		</div>
+	)}
+	{hasMedia && (
+		<div class="sect__media">
+			<slot name="media" />
+		</div>
+	)}
+</section>
+
+<style>
+	.sect {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 32px;
+		padding-block: 0 var(--fn-section-gap);
+	}
+	.sect__title {
+		font-size: var(--fn-text-section);
+		font-weight: var(--fn-weight-section);
+		line-height: var(--fn-leading-section);
+		letter-spacing: var(--fn-tracking-section);
+	}
+	.sect--small .sect__title {
+		font-size: var(--fn-text-headline);
+		font-weight: var(--fn-weight-headline);
+		line-height: var(--fn-leading-headline);
+		letter-spacing: var(--fn-tracking-headline);
+	}
+	.sect__text {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
+		max-width: 65ch;
+		min-width: 0;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.sect__text :global(.inline-code) {
+		white-space: nowrap;
+	}
+	.sect__text :global(.text-action) {
+		color: var(--fn-text);
+	}
+	.sect__wide,
+	.sect__media {
+		min-width: 0;
+	}
+
+	/* The heading and the text are one group: beside the picture, or under each other. */
+	.sect__main {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		min-width: 0;
+	}
+
+	@media (min-width: 960px) {
+		/* The heading on the left, the text on the right. */
+		.sect--text,
+		.sect--wide {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			column-gap: 64px;
+			align-items: start;
+		}
+		.sect--text .sect__main,
+		.sect--wide .sect__main {
+			display: contents;
+		}
+		.sect--wide > :is(.sect__wide, .sect__media) {
+			grid-column: 1 / -1;
+		}
+		/* The picture beside the heading and the text. */
+		.sect--beside {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			column-gap: 64px;
+			align-items: center;
+		}
+		.sect--beside.sect--flip {
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		}
+		.sect--beside.sect--flip .sect__main {
+			grid-column: 2;
+			grid-row: 1;
+		}
+		.sect--beside.sect--flip .sect__media {
+			grid-column: 1;
+			grid-row: 1;
+		}
+	}
+	@media (max-width: 959px) {
+		.sect {
+			padding-bottom: 88px;
+		}
+	}
+	@media (max-width: 560px) {
+		.sect {
+			gap: 24px;
+			padding-bottom: 72px;
+		}
+	}
+</style>

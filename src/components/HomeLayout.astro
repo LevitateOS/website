@@ -1,0 +1,49 @@
+---
+// The frame of a home page: header, the sections it is given, the four systems in one line each over a
+// photograph, and the footer. Each system's home page fills the sections with its own words.
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Header from "./layout/Header.astro"
+import Footer from "./layout/Footer.astro"
+import PhotoEnding from "./PhotoEnding.astro"
+import SystemLines from "./SystemLines.astro"
+import { editionOf } from "../lib/editions"
+import type { SystemId } from "../lib/flavor"
+import { variantOf } from "../lib/variants"
+
+interface Props {
+	distro: SystemId
+	/** The shippibility badge in the footer. */
+	badge?: boolean
+	schema?: Record<string, unknown>[]
+}
+
+const { distro, badge = false, schema } = Astro.props
+const { meta } = variantOf(distro)
+---
+
+<BaseLayout title={meta.title} description={meta.description} distro={distro} softwareApp={[editionOf(distro)]} schema={schema}>
+	<Header distro={distro} />
+	<main id="main" class="home">
+		<slot name="hero" />
+		<div class="wrap home__sections">
+			<slot />
+		</div>
+		<PhotoEnding src={`/photos/${distro}/download-hero.webp`} labelledby="systems-title" position="68% 50%">
+			<div class="ending__copy">
+				<SystemLines distro={distro} headingId="systems-title" />
+			</div>
+		</PhotoEnding>
+	</main>
+	<Footer distro={distro} badge={badge ? distro : undefined} />
+</BaseLayout>
+
+<style>
+	.home__sections {
+		padding-top: 96px;
+	}
+	@media (max-width: 560px) {
+		.home__sections {
+			padding-top: 72px;
+		}
+	}
+</style>

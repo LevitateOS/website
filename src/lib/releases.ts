@@ -6,7 +6,7 @@ import data from "../data/releases.json"
 import limitsData from "../releases/limits.json"
 import { distroByOsId } from "@levitate/docs-content/distros"
 import { flavorEnabled, sourceOf, type DistroId, type SystemId } from "./flavor"
-import type { Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
+import type { Before, Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
 
 export interface Release {
 	version: string
@@ -29,6 +29,9 @@ const releases = data as Record<OsKey, Release | null>
 
 /** The system's release, or null when it has none yet. AcornOCI has none: releases.json holds ISO releases. */
 export const releaseOf = (system: SystemId): Release | null => (system === "acornoci" ? null : releases[osKey(system)])
+
+/** What a release is called in a sentence: the very first one is "first preview". */
+export const previewOf = (release: Release): string => (release.serial === 1 ? `first ${RELEASE_LABEL}` : RELEASE_LABEL)
 
 /** A byte count for people: 1.1 GiB, 640 MiB. */
 export function formatSize(bytes: number): string {
@@ -63,6 +66,58 @@ export function limitText(id: string, os: OsKey): string {
 	return text
 }
 
+/** One line of "Before you install": a lead, the rest, and the limit in the release notes that a phrase of the rest links to. */
+export interface BeforeLine {
+	lead: string
+	text: string
+	link?: { phrase: string; href: string }
+}
+
+/** What a limit says before the install on one OS, when it says anything. */
+function beforeOf(id: string, os: OsKey): Before | undefined {
+	const before = limits[id]?.before
+	return before && "order" in before ? before : (before as Partial<Record<OsKey, Before>> | undefined)?.[os]
+}
+
+/** The anchor of a limit in the release notes. */
+export const limitAnchor = (id: string): string => `limit-${id}`
+
+/**
+ * The short list before the install, from the limits this release lists: a line disappears with its
+ * limit. The first line always stands; limits that extend it add their sentences.
+ */
+export function beforeLines(notes: ReleaseNotes): BeforeLine[] {
+	const notesHref = notesPath(notes.os, notes.version)
+	const listed = new Set(notes.limits)
+	const fill = (text: string) => text.replaceAll("{version}", notes.version)
+	const own = notes.limits.flatMap((id) => {
+		const before = beforeOf(id, notes.os)
+		return before ? [{ id, ...before }] : []
+	})
+	const covered = new Set<string>()
+	const lines = own.map((item) => {
+		let { lead, text } = item
+		for (const [other, said] of Object.entries(item.with ?? {})) {
+			if (!listed.has(other)) continue
+			;({ lead, text } = said)
+			covered.add(other)
+		}
+		return { ...item, lead, text }
+	})
+	const extra = lines.filter((line) => line.extends === "erases").map((line) => line.text!)
+	const erases: BeforeLine = { lead: "Installing erases the disk you choose.", text: ["Back up first.", ...extra].map(fill).join(" ") }
+	const rest = lines
+		.filter((line) => !line.extends && !covered.has(line.id))
+		.sort((a, b) => a.order - b.order)
+		.map((line): BeforeLine => {
+			const text = fill(line.text ?? "")
+			const phrase = line.link
+			if (phrase && !text.includes(phrase)) throw new Error(`the line of the limit "${line.id}" links "${phrase}", which its text does not have`)
+			return { lead: fill(line.lead ?? ""), text, link: phrase ? { phrase, href: `${notesHref}#${limitAnchor(line.id)}` } : undefined }
+		})
+	return [erases, ...rest]
+}
+
 /** The ids added after the release, with the date they were added, newest date first. */
 export function addedAfterRelease(notes: ReleaseNotes): { date: string; ids: string[] }[] {
 	return Object.entries(notes.added_after_release ?? {})
@@ -75,12 +130,6 @@ export function originalLimits(notes: ReleaseNotes): string[] {
 	const added = new Set(Object.values(notes.added_after_release ?? {}).flat())
 	return notes.limits.filter((id) => !added.has(id))
 }
-
-/** Every limit of a release as text, those added after the release first. */
-export const allLimitTexts = (notes: ReleaseNotes): string[] => [
-	...addedAfterRelease(notes).flatMap((group) => group.ids),
-	...originalLimits(notes),
-].map((id) => limitText(id, notes.os))
 
 const SCENARIO_ORDER = ["install", "test-installed-boot", "automated-login", "runtime", "login", "other-root", "desktop-boot"]
 const SCENARIO_NAMES: Record<string, string> = { "test-installed-boot": "installed boot" }
@@ -113,6 +162,9 @@ export const notesFor = (os: string, version: string): ReleaseNotes | undefined 
 
 /** The route of one release's notes, in a flavour. */
 export const notesPath = (os: string, version: string) => `/releases/${os}/${version}/`
+
+/** Whether a release's notes list a limit. */
+export const hasLimit = (notes: ReleaseNotes | undefined, id: string): boolean => notes?.limits.includes(id) ?? false
 
 /** A text with `code` between backticks, split into plain and code pieces. */
 export function inline(text: string): { code: boolean; text: string }[] {

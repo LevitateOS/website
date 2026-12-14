@@ -1,18 +1,22 @@
 ---
+// The Recipe page, the same text on every system apart from its links and photographs. The wall's details
+// (modes, grants, limits) are in the docs; the page links to them.
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
-import PhotoHero from "../PhotoHero.astro"
-import PhotoBand from "../PhotoBand.astro"
-import PhotoEnding from "../PhotoEnding.astro"
-import Screenshot from "../Screenshot.astro"
+import PageHero from "../PageHero.astro"
+import Section from "../Section.astro"
+import Steps from "../Steps.astro"
+import Fold from "../Fold.astro"
+import SystemLines from "../SystemLines.astro"
 import { docLink } from "../../lib/docs"
 import { ogCardOf } from "../../lib/og"
-import { andList, DEFAULT_DISTRO, distroName, FLAVORS, href, sourceOf, SYSTEM_NAMES, type SystemId } from "../../lib/flavor"
+import { inline } from "../../lib/releases"
+import { DEFAULT_DISTRO, type SystemId } from "../../lib/flavor"
 
 // The recipe-pm version that is published on https://github.com/LevitateOS/recipe/releases.
-// null hides the "Get Recipe on another Linux" section and its links. The published release is 0.2.0 (2026-11-17);
+// null hides the install section and the links to it. The published release is 0.2.0 (2026-11-17);
 // this constant is updated at each release, and the site must not point at downloads that do not exist.
 // At release time: set the version here (for example "0.2.0"), then deploy the site.
 const STANDALONE_RELEASE: string | null = "0.2.0"
@@ -23,22 +27,13 @@ interface Props {
 }
 
 const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
-const { profile } = sourceOf(distro)
-const osName = distroName(distro)
-const admin = profile.privilege
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
-const headless = profile.desktop === "none"
-/** A container has one root, no installer and no graphical app, so the sections about those are left out. */
-const container = distro === "acornoci"
-// The enabled flavours plus plain Linux, as "LevitateOS, EmberOS, AcornOCI, AcornOS and x86_64 Linux".
-const recipeTargets = andList([...FLAVORS.map((d) => d.name), "x86_64 Linux"])
-/** What the installer adds to the base image, all of it Recipe groups. */
-const shipped = headless
-	? "Networking, the firewall, the manuals and the filesystem tools are Recipe groups installed from the release's signed parts during setup. Because every group has a Recipe receipt, you can remove or replace each one cleanly."
-	: "The desktop environment, Firefox, audio, networking, Bluetooth, printing, firewall, and fonts are Recipe groups installed from the release's signed parts during setup. Because every group has a Recipe receipt, you can remove or swap the entire desktop environment cleanly (removing the last desktop leaves a text login)."
+// How far right each system's photograph starts, so its subject sits right of the headline.
+const photoShift: Partial<Record<SystemId, number>> = { levitate: 14, acorn: 30 }
+const wallDocs = `${docLink("how-recipe-keeps-a-build-contained", distro)}#what-the-wall-does-and-doesnt-do`
 
 // ripgrep as the specification shows it (tools/recipe/docs/recipe-format.md, 9.1), without ABOUT,
-// the notes an app shows. Line numbers of the notes follow the code.
+// the text a front end shows. The notes point at NEEDS (line 2), SOURCES (line 15) and FILES (line 22).
 const recipeCode = `const RECIPE_API = 1;
 const NEEDS = #{
     outputs: #{ "package": "directory" },
@@ -71,69 +66,24 @@ const FILES = [
 const UPSTREAM = #{ github: "BurntSushi/ripgrep" };`
 
 const recipeNotes = [
-	{ line: 9, text: "PACKAGE: package name, pinned version, and summary." },
-	{ line: 15, text: "SOURCES: exact URLs and SHA-256 checksums. Nothing unlisted can be fetched." },
-	{ line: 22, text: "FILES: declarative install map of source paths, destinations, and file modes." },
-	{ line: 30, text: "UPSTREAM: release feed Recipe queries when you explicitly ask for newer versions." },
+	{ line: 2, text: "What it may use. Network, memory and time, with limits." },
+	{ line: 15, text: "Where it comes from. The exact download, with a checksum. A different file is refused." },
+	{ line: 22, text: "What you get. Every file it installs, and where it goes." },
 ]
 
 const steps = [
-	{ title: "Fetch", text: "Downloads only URLs listed in SOURCES and verifies every byte against its pinned SHA-256 hash before unpacking." },
-	{ title: "Build", text: "Runs compilation inside a Ginux domain bounded by NEEDS. Prebuilt binary recipes skip this step completely." },
-	{ title: "Install", text: `Activates outputs into your personal store (~/.local/share/recipe)${container ? "" : " or into the unlocked system root"}, writing a full file receipt.` },
-	{ title: "Clean up", text: "Deletes downloaded archives, unpacked source trees, and build artifacts automatically so only the installed package remains." },
+	{ lead: "Ask.", text: "Give your own agent a folder and the name of a program. Claude Code, Codex, OpenCode: use whichever you like." },
+	{ lead: "Read.", text: "A recipe says where the program comes from, what gets installed and what the build may use. Most fit on a screen or two." },
+	{ lead: "Install.", text: "Recipe downloads the program, checks it's the right file, builds it and puts it in place." },
 ]
 
-const diskFacts = [
-	{ what: "After install", text: "Only the installed package and its receipt stay on disk; downloads and build trees are deleted automatically." },
-	{ what: "Keeping build trees", text: "Off by default. Pass --keep or enable caching only when you are iterating on a source build." },
-	{ what: "Clean removal", text: "Removing a package deletes its tracked files and reclaims space immediately, with no pile of old versions kept behind your back." },
-	{ what: "Storage audit", text: `${container ? "The command recipe storage" : "The Storage view"} lists every cache, download, and package Recipe holds, with exact sizes${container ? "" : " and direct cleanup"}.` },
+const goodToKnow = [
+	"Some recipes install software that isn't open source. The Recipe app tells you before you install it.",
+	"A recipe says which systems it works on, and Recipe checks that before it downloads anything.",
+	"Building a program needs an account that can use `sudo`. Most ready-made programs install from any account.",
+	"There's no AI inside Recipe. You use your own agent, or none at all.",
+	"In AcornOCI, Recipe installs ready-made programs. Recipes that build from source don't work there yet.",
 ]
-
-const notDone = [
-	{ lead: "No embedded AI.", text: "Recipe never bundles an LLM, an agent picker, or a fix-it loop. When a build fails, copy the raw error output into Claude Code, Codex, Antigravity, OpenCode, or whatever tool you already use." },
-	{ lead: "No silent updates.", text: "Nothing polls the network, fetches new recipes, or replaces installed binaries until you explicitly run an update." },
-	{ lead: "No hidden version stack.", text: container ? "A package is installed or it is removed. Recipe does not hoard stale package trees." : "A package is installed or it is removed. System safety comes from the two A/B roots, not from hoarding stale package trees." },
-	{ lead: "No opaque cache.", text: `Every byte Recipe keeps on disk is accounted for in ${container ? "the output of recipe storage" : "the Storage view"} and removable on demand.` },
-]
-
-const wallOutside = ["Your home directory and dotfiles", "Any network when NEEDS grants no port", "Host devices and raw sockets", "Listening sockets and host services"]
-const wallInside = ["Declared inputs, mounted read-only", "Dedicated scratch and output directories", "Only the TCP ports declared in NEEDS", "Hard caps on memory, storage, and wall-clock time"]
-
-const grantPoints = [
-	{ lead: "Inspectable before execution", text: "Because NEEDS is static data with no variables or helper calls, Recipe displays every declared port, input, and resource cap before anything runs." },
-	{ lead: "Enforced at runtime", text: "An agent-written build script cannot raise its own memory limit, and a recipe that grants no port has no network at all. A grant is a TCP port, so a build can reach any address on a port NEEDS names. You can narrow grants at install time; nothing can widen them." },
-	{ lead: "Checksum-pinned inputs", text: "Every downloaded file must match its pinned SHA-256 hash before it is mounted into the build domain." },
-]
-
-const ginuxLimits = [
-	...(container ? ["In AcornOCI, Recipe installs ready-made programs. Recipes that build from source, which run inside Ginux, do not work in the container yet: Recipe refuses them."] : []),
-	"Ginux is not a virtual machine. As its own README states, the host kernel remains trusted and Ginux is a narrow research project.",
-	"Recipes that cannot launch external programs run on the host under Recipe's own path, network, and syscall confinement rather than inside Ginux.",
-	"A network grant is a TCP port, not a host: an entry such as github.com:443 opens port 443 to every address, with no cap on connections or bytes, and does not separate services behind the same port. Recipe's own downloads, which fetch and hash-check the declared sources, do reach only the declared hosts at their pinned addresses.",
-	"Isolation covers building and installing the package. Once installed, the resulting program runs with your normal user or system privileges.",
-	"Descriptive fields in ABOUT are unverified author text. Only NEEDS is enforced by the engine.",
-]
-
-const scopeCode = `# For me (default): installs into ~/.local/share/recipe, no root needed
-recipe install ripgrep
-
-# For everyone: writes into the unlocked other root on A/B systems
-${admin} recipe --system install ripgrep`
-
-const needsCode = `const NEEDS = #{
-    inputs: #{ source: "directory" },
-    outputs: #{ program: "file" },
-    network: ["publisher.example:443"],
-    memory_mib: 4096,
-    timeout_secs: 3600,
-};`
-
-const sourceCode = `recipe source add https://github.com/OWNER/recipes    # remote Git repository
-recipe source add --path ~/my-recipes                 # local folder your agent edits
-recipe source list
-recipe install SOURCE:NAME                            # disambiguate when two sources share a name`
 
 const release = STANDALONE_RELEASE as string | null
 const v = release ?? ""
@@ -149,24 +99,11 @@ const installFormats = [
 	{ family: "Debian, Ubuntu", command: `sudo apt install ./recipe-pm_${v}-1_amd64.deb` },
 	{ family: "Alpine", command: `sudo apk add ./recipe-pm-${v}-r0.x86_64.apk` },
 ]
-
-const installNeeds = [
-	"An x86_64 Linux host.",
-	"Linux kernel 6.10 or newer (tested target; older kernels are untested).",
-	"On Ubuntu, AppArmor restricts unprivileged user namespaces; the .deb package installs a profile for Recipe's sandbox automatically.",
-	"The first sandboxed build downloads a ~330 MB compiler image once and caches it locally.",
-]
-
-const beforePoints = [
-	"Select personal scope (\"For me\", default) or system-wide scope (\"For everyone\", written into the unlocked other root on A/B).",
-	"Review the static NEEDS grants: allowed network ports (any address on a granted port), read-only inputs, memory cap, and timeout.",
-	"Confirm the run so Recipe executes the build strictly inside those declared limits.",
-]
 ---
 
 <BaseLayout
-	title={`Recipe, read the recipe and isolate the build · ${osName}`}
-	description={`Recipe is a personal package manager for ${recipeTargets}: auditable Rhai recipes, static NEEDS grants, and Ginux isolation.`}
+	title="Recipe: when a program isn't packaged, your agent can do it"
+	description="A package manager for you and your coding agent. Your agent writes a short recipe, you read it, and Recipe builds and installs the program."
 	distro={distro}
 	canonicalPath="/recipe/"
 	ogImage={ogCardOf("recipe", distro)}
@@ -174,774 +111,134 @@ const beforePoints = [
 >
 	<Header distro={distro} />
 	<main id="main" class="recipe">
-		<PhotoHero src={photo("recipe-hero")} position="70% 55%" labelledby="hero-title">
-			<div class="hero-copy">
-				<h1 id="hero-title"><span>Read the recipe.</span><span class="accent">Isolate the build.</span></h1>
-				<p class="hero-lead">Recipe is a personal package manager built for maintaining your own software alongside your own coding agent (Claude Code, Codex, Antigravity, OpenCode). Every package is a short, auditable Rhai file, and every recipe that runs external build commands executes behind a Ginux wall.</p>
-				<div class="actions">
-					<a class="button button--large" href={docLink("recipe-format", distro)}>Read the recipe format</a>
-					{release && <a class="text-action text-action--large" href="#get">Install on another Linux</a>}
-				</div>
-				<p class="hero-note">{container ? `In the ${osName} image from the start. It installs ready-made programs; recipes that build from source do not work there yet.` : `Preinstalled on ${SYSTEM_NAMES}, and packaged as recipe-pm for other x86_64 Linux hosts.`}</p>
+		<PageHero src={photo("recipe-hero")} position="70% 55%" shift={photoShift[distro]} title={["Not packaged?", "Your agent can fix that."]} lead="Recipe is a package manager for you and your coding agent. Name the program you want. Your agent writes a short recipe, you read it, and Recipe builds and installs it.">
+			<div class="actions">
+				{release && <a class="button button--large" href="#get">Get Recipe for your Linux</a>}
+				<a class="text-action text-action--large" href={docLink("recipe-format", distro)}>Read the docs</a>
 			</div>
-		</PhotoHero>
+			<p class="hero-note">It's already in all our systems.</p>
+		</PageHero>
 
-		<div class="wrap">
-			<section class="block stack stack--head" id="write" aria-labelledby="write-title">
-				<div class="intro-block intro-block--wide">
-					<h2 class="h2" id="write-title">Short enough to audit, <em>structured enough for an agent.</em></h2>
-				</div>
-				<div class="row row--top row--code">
-				<div class="row__copy">
-					<p class="body-2">Traditional packaging formats bury simple installs inside hundreds of lines of shell hooks and distro-specific macros. A Recipe file declares static facts first: package identity, checksum-pinned sources, a file map, and explicit NEEDS. Recipe handles fetching, verification, extraction, placement, and cleanup itself, so code only appears when a build genuinely needs custom steps. Your coding agent can draft or bump a recipe in seconds, and you can read every line before running it.</p>
-					<div class="actions actions--flush">
-						<a class="text-action" href={docLink("recipe-format", distro)}>Recipe format</a>
-						<a class="text-action" href={docLink("helpers-overview", distro)}>Rhai helpers</a>
-						<a class="text-action" href={docLink("cli-reference", distro)}>CLI reference</a>
-					</div>
-				</div>
-				<div class="row__media row__media--code">
-					<CodeBlock code={recipeCode} language="rhai" label="ripgrep.rhai" source="shortened example (without ABOUT metadata)" notes={recipeNotes} />
-				</div>
-				</div>
-			</section>
+		<div class="wrap recipe__sections">
+			<Section id="steps" title={'From "I want that"'} accent="to installed" layout="wide">
+				<Steps slot="wide" steps={steps} />
+			</Section>
 
-			<section class="block stack" id="steps" aria-labelledby="steps-title">
-				<div class="head-row">
-					<div class="head-row__title">
-						<h2 class="h2 h2--large" id="steps-title">Four explicit stages, <em>run together or alone.</em></h2>
-					</div>
-					<p class="head-row__text body-2">Running install executes all four stages in order and skips any stage whose output is already current. When you or your agent are debugging a build, run fetch, build, install, or cleanup individually without redoing earlier work.</p>
-				</div>
-				<ol class="cards cards--steps">
-					{steps.map((step, index) => (
-						<li class="card">
-							<span class="card__n" aria-hidden="true">{index + 1}</span>
-							<h3>{step.title}</h3>
-							<p>{step.text}</p>
-						</li>
-					))}
-				</ol>
-			</section>
-		</div>
+			<Section id="recipe" title="Here's what a" accent="recipe looks like" layout="wide">
+				<CodeBlock slot="wide" code={recipeCode} language="rhai" label="ripgrep.rhai" notes={recipeNotes} />
+			</Section>
 
-		<section class="block" id="disk" aria-labelledby="disk-title">
-			<PhotoBand src={photo("recipe-band")} position="50% 50%">
-				<h2 class="h2 h2--large" id="disk-title">Build trees vanish <em>as soon as install succeeds.</em></h2>
-				<p class="body-2">A source build can burn gigabytes of scratch space to produce a few megabytes of binaries. Recipe deletes downloads, unpacked sources, and intermediate build objects automatically on success, keeping only the installed output and its receipt unless you explicitly ask to retain them.</p>
-			</PhotoBand>
-			<div class="wrap stack stack--after-band">
-				<dl class="facts">
-					{diskFacts.map((item) => (
-						<div>
-							<dt>{item.what}</dt>
-							<dd>{item.text}</dd>
+			<Section id="wall" title="A build can't wander" accent="through your files">
+				<p>Building a program means running someone else's scripts. Recipe runs them behind a wall, away from your home folder. They get the files, network ports, memory and time the recipe lists, and you see that list before you start.</p>
+				<p>The wall protects you while a program is being built. Once it's installed, it runs with your rights like any other program, so install what you trust.</p>
+				<p>The wall is <a href="https://github.com/gmkurtzer/ginux">Ginux</a>, created and led by Greg Kurtzer. It's a young project, and it isn't a virtual machine.</p>
+				<a class="text-action" href={wallDocs}>What the wall does and doesn't do</a>
+			</Section>
+
+			<div class="pairs">
+				<Section id="disk" title="Your disk" accent="stays yours" layout="stack" small>
+					<p>Downloads and build files are deleted once the program is installed. When you remove a program, its files go too. The Storage page shows what's left and how big it is.</p>
+				</Section>
+				<Section id="updates" title="Nothing changes" accent="behind your back" layout="stack" small>
+					<p>Recipe looks for new versions when you ask, and updates one program at a time. If there's a newer version without a recipe, let your agent update the recipe.</p>
+				</Section>
+				<Section id="scopes" title="Just for you," accent="or for everyone" layout="stack" small>
+					<p>Programs you install for yourself go in your home folder and leave the system alone. On LevitateOS, EmberOS and AcornOS, programs for everyone go into the copy of the system you aren't using, so the running one isn't touched.</p>
+				</Section>
+				<Section id="sources" title="Share" accent="your recipes" layout="stack" small>
+					<p>Keep your recipes in a folder or a Git repository. Add a friend's or your team's, and install from it the same way.</p>
+				</Section>
+			</div>
+
+			{release && (
+				<Section id="get" title="Try it on" accent="the Linux you have" layout="wide">
+					<p>There are packages for Fedora, Debian, Ubuntu and Alpine, and an archive for Arch and other 64-bit Intel or AMD systems. You need Linux 6.10 or newer. The first program you build from source also downloads a 330 MB set of compilers, once.</p>
+					<div slot="wide" class="install">
+						<CodeBlock code={installOneLiner} language="bash" />
+						<div class="folds">
+							<Fold title="Want to see the script before you run it? Here's how.">
+								<CodeBlock code={installReadCode} language="bash" />
+							</Fold>
+							<Fold title="Manual packages" id="packages">
+								<dl class="commands">
+									{installFormats.map((item) => (
+										<div>
+											<dt>{item.family}</dt>
+											<dd><code>{item.command}</code></dd>
+										</div>
+									))}
+									<div>
+										<dt>Void</dt>
+										<dd>Build with <code class="inline-code">xbps-src</code> from the <code class="inline-code">recipe-pm</code> template (proposed to <code class="inline-code">void-packages</code>, not yet in the official repository).</dd>
+									</div>
+									<div>
+										<dt>Arch and other 64-bit Linux</dt>
+										<dd>Extract <code class="inline-code">{`recipe-pm-${v}-x86_64.tar.zst`}</code> and run <code class="inline-code">sudo sh install.sh</code> to install into <code class="inline-code">/usr/local</code>. <code class="inline-code">uninstall.sh</code> removes it cleanly.</dd>
+									</div>
+								</dl>
+								<p><a class="text-action" href="https://github.com/LevitateOS/recipe/releases">GitHub release page</a></p>
+							</Fold>
 						</div>
-					))}
-				</dl>
-			</div>
-		</section>
-
-		<div class="wrap">
-			{!container && (
-			<>
-			<section class="block stack stack--head" id="software" aria-labelledby="software-title">
-				<div class="intro-block intro-block--wide">
-					<h2 class="h2" id="software-title">Inspect the real <code class="inline-code">.rhai</code> source <em>before anything runs.</em></h2>
-				</div>
-				<div class="row">
-				<div class="row__copy">
-					<p class="body-2">Search by name or browse by category. Selecting any entry shows the exact recipe file Recipe will execute, along with which source folder or repository supplied it, in a built-in read-only source viewer. It is built for auditing what is about to run, not for turning your package manager into an IDE.</p>
-					<p class="small">Preview screenshots shown with sample catalog data.</p>
-				</div>
-				<div class="row__media">
-					<Screenshot id={headless ? "console-recipe" : "recipe-browse"} distro={distro} bare />
-				</div>
-				</div>
-			</section>
-
-			<section class="block stack stack--head" id="before-install" aria-labelledby="before-title">
-				<div class="intro-block intro-block--wide">
-					<h2 class="h2" id="before-title">Review scope and grants <em>before the first byte downloads.</em></h2>
-				</div>
-				<div class="row row--reverse">
-				<div class="row__media">
-					{headless ? (
-						<CodeBlock code={"# the recipe, its sources and what it may reach\nrecipe info ripgrep\n\n# the authority it declares, with its inputs and outputs\nrecipe inspect ripgrep\n\n# for everyone, in the other root\nsudo recipe --system install ripgrep"} language="bash" label="Reading a recipe before an install" />
-					) : (
-						<Screenshot id="recipe-before-install" distro={distro} bare />
-					)}
-				</div>
-				<div class="row__copy">
-					<p class="body-2">Starting an install presents the exact execution plan up front: where files will be placed, whether the recipe runs inside Ginux or host-confined, and every port, path, and resource limit declared in NEEDS.</p>
-					<ol class="numbered">
-						{beforePoints.map((point, index) => (
-							<li><span class="numbered__n">{String(index + 1).padStart(2, "0")}</span><span>{point}</span></li>
-						))}
-					</ol>
-				</div>
-				</div>
-			</section>
-
-			<section class="block stack" id="scopes" aria-labelledby="scopes-title">
-				<div class="intro-block intro-block--wide">
-					<h2 class="h2 h2--large" id="scopes-title">Personal store by default, <em>unlocked other root for system changes.</em></h2>
-					<p class="body-2">Personal installs ("For me") are the default and need no root privileges. System-wide installs ("For everyone") follow your OS root layout automatically and never touch a locked running root.</p>
-				</div>
-				<div class="cards cards--scopes">
-					<div class="card card--raised">
-						<h3>For me (default)</h3>
-						<p>Installs into <code class="inline-code">~/.local/share/recipe</code> under your own account. Fast, isolated to your user, and requires no privilege escalation.</p>
 					</div>
-					<div class="card card--raised">
-						<h3>For everyone (A/B)</h3>
-						<p>Writes system packages into the unlocked other root mounted at <code class="inline-code">/run/recab/other</code> while your booted root stays locked read-only. Active after you boot that root.</p>
-					</div>
-					<div class="card card--raised">
-						<h3>For everyone (mutable)</h3>
-						<p>On an opt-in single-root mutable install (where Recab is installed, but its A/B commands and services do not run), <code class="inline-code">--system</code> writes directly into the running root with full receipts.</p>
-					</div>
-				</div>
-				<CodeBlock code={scopeCode} language="bash" label="Two scopes" source="tools/recipe/README.md" />
-				<div class="two-text">
-					<p class="body-2">Resetting the unlocked other root with <code class="inline-code">recab copy</code> wipes any pending system changes Recipe had written there. Recipe records pending root writes in shared state, detects the reset automatically, and re-applies only the missing system parts without redoing full builds or touching personal "For me" packages. Until that retry succeeds, Recipe will not report the system part as complete.</p>
-					<p class="body-2">The software shipped with {osName} uses the exact same mechanism. The base image carries only the kernel, init, core userland, rec* tools, and Recipe. {shipped}</p>
-				</div>
-				<div class="actions actions--flush">
-					<a class="text-action" href={docLink("atomic-updates", distro)}>Read the A/B root contract</a>
-					<a class="text-action" href={`${docLink("post-installation", distro)}#software-with-recipe`}>Software guide</a>
-				</div>
-			</section>
-			</>
+				</Section>
 			)}
+
+			<Section id="know" title="Good to know">
+				<ul class="know">
+					{goodToKnow.map((item) => <li>{inline(item).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</li>)}
+				</ul>
+			</Section>
+
+			<div class="systems">
+				<SystemLines distro={distro} headingId="systems-title" />
+			</div>
 		</div>
-
-		<section class="block" id="sources" aria-labelledby="sources-title">
-			<PhotoBand src={photo("home-band")} position="55% 50%">
-				<h2 class="h2 h2--large" id="sources-title">Point your agent at a folder, <em>add it as a source.</em></h2>
-				<p class="body-2">A Recipe source is either a Git repository or a plain directory on your disk. {osName} ships the official catalog out of the box; create your own folder, let Claude Code, Codex, Antigravity, or OpenCode write recipes into it, and register that folder so Recipe reads your edits live.</p>
-			</PhotoBand>
-			<div class="wrap stack stack--after-band">
-				<ul class="points">
-					<li>Local folders are read directly from disk with zero build-index ceremony. Edit a recipe by hand or with your agent and install from it immediately.</li>
-					<li>Remote sources on GitHub or GitLab publish a hashed index. Recipe caches the index locally and fetches a recipe's files only when you install it.</li>
-					<li>Every remote file is checked against its SHA-256 hash in the index. Any mismatch aborts the install before any code runs.</li>
-				</ul>
-				<CodeBlock code={sourceCode} language="bash" label="Adding sources" source="tools/recipe/README.md" />
-			</div>
-		</section>
-
-		<div class="wrap">
-			<section class="block stack stack--head" id="updates" aria-labelledby="updates-title">
-				<div class="intro-block intro-block--wide">
-					<h2 class="h2" id="updates-title">Explicit checks, <em>one package at a time.</em></h2>
-				</div>
-				<div class="row row--top">
-				<div class="row__copy">
-					<p class="body-2">Recipe checks for newer versions only when you ask, updates one package at a time, and never silently mutates a recipe file. When upstream moves ahead of your catalog, Recipe flags the new version so you or your coding agent can update the recipe and verify the new hash deliberately.</p>
-				</div>
-				<div class="row__media cards cards--pair">
-					<div class="card card--raised">
-						<h3>Recipe update</h3>
-						<p>A fetched source already pins a newer version than the one installed. One action builds and installs that pinned recipe.</p>
-					</div>
-					<div class="card card--raised">
-						<h3>Newer upstream</h3>
-						<p>Upstream tagged a release that no recipe pins yet. Recipe surfaces the release so you or your agent can bump the recipe and update its checksum.</p>
-					</div>
-				</div>
-				</div>
-			</section>
-
-			<section class="block stack stack--head" id="proprietary" aria-labelledby="proprietary-title">
-				<div class="intro-block intro-block--wide">
-					<h2 class="h2" id="proprietary-title">Proprietary software stays <em>out of the base image.</em></h2>
-				</div>
-				<div class="row row--top">
-				<div class="row__copy">
-					<p class="body-2">{SYSTEM_NAMES} ship no proprietary programs in their images. Proprietary programs reach your machine only when you explicitly choose to install them through Recipe.</p>
-				</div>
-				<ul class="row__media rules">
-					<li>Every proprietary recipe must declare a <code class="inline-code">license</code> starting with <code class="inline-code">proprietary</code>, and Recipe flags it clearly before installation begins.</li>
-					<li>Vendor binaries are fetched directly from the vendor's upstream servers rather than redistributed by us whenever vendor terms require it.</li>
-					<li>Proprietary licensing keeps software out of the base OS image, never out of your personal Recipe workflow.</li>
-					{!container && <li>Steam is offered on LevitateOS only: it fetches from Valve and depends on 32-bit glibc libraries that AcornOS's musl userland cannot run. The recipe is written and awaiting real-hardware verification.</li>}
-				</ul>
-				</div>
-			</section>
-
-			<section class="block stack stack--head" id="fits" aria-labelledby="fits-title">
-				<div class="intro-block intro-block--wide">
-					<h2 class="h2 h2--medium" id="fits-title">Checked against your libc <em>before anything downloads.</em></h2>
-				</div>
-				<div class="prose-stack measure">
-					<p class="body-2">{SYSTEM_NAMES} run the same Recipe engine. What they can install differs. {osName} runs {profile.libc}. Recipes declare which C libraries their binaries support, and Recipe checks that compatibility before fetching a single byte.</p>
-					<p class="body-2">If a recipe targets a different libc, Recipe reports the mismatch and stops instead of giving you a "successful" install that fails at dynamic linking. If you are testing or porting, <code class="inline-code">--any-libc</code> overrides the guard explicitly.</p>
-					<p class="body-2">When a package bundles its own C library, the recipe declares it so Recipe can tell you which libc it was verified on.</p>
-				</div>
-			</section>
-
-			<section class="block stack" id="notdo" aria-labelledby="notdo-title">
-				<div class="intro-block">
-					<h2 class="h2 h2--large" id="notdo-title">What Recipe <em>refuses to do.</em></h2>
-				</div>
-				<ul class="points points--four">
-					{notDone.map((item) => (
-						<li>
-							<strong>{item.lead}</strong>
-							<span>{item.text}</span>
-						</li>
-					))}
-				</ul>
-			</section>
-		</div>
-
-		<section class="block" id="ginux" aria-labelledby="ginux-title">
-			<PhotoBand src={photo("quiet")} position="60% 50%">
-				<h2 class="h2 h2--large" id="ginux-title">Agent-written builds run <em>inside Ginux.</em></h2>
-				<p class="body-2">When an agent writes a build recipe for you, running make, cmake, or shell scripts directly on your host is asking for trouble. Recipe isolates every recipe that launches programs inside a Ginux domain, enforcing the grants declared in NEEDS.</p>
-			</PhotoBand>
-
-			<div class="wrap stack stack--after-band">
-				<div class="wall">
-					<div class="wall__part">
-						<p class="wall__label">Your host</p>
-						<h3>Kept outside</h3>
-						<ul>
-							{wallOutside.map((item) => <li>{item}</li>)}
-						</ul>
-					</div>
-					<div class="wall__part wall__part--ginux">
-						<p class="wall__label">The wall</p>
-						<h3>Ginux</h3>
-						<p>A userspace kernel running as an ordinary Linux process between the build and your host kernel. Every system call is emulated internally, narrowly checked, or denied outright.</p>
-					</div>
-					<div class="wall__part">
-						<p class="wall__label">The domain</p>
-						<h3>What the build gets</h3>
-						<ul>
-							{wallInside.map((item) => <li>{item}</li>)}
-						</ul>
-					</div>
-				</div>
-
-				<aside class="credit" aria-label="About Ginux">
-					<p>Ginux is created and led by Greg Kurtzer at <a href="https://github.com/gmkurtzer/ginux">gmkurtzer/ginux</a>. We did not invent it; Recipe uses it as its isolation layer. We maintain a <a href="https://github.com/LevitateOS/ginux">fork</a> for Recipe-specific launcher requirements while tracking upstream.</p>
-				</aside>
-
-				<div class="stack stack--tight">
-					<div class="intro-block intro-block--wide">
-						<h3 class="h3">Static execution-mode selection</h3>
-						<p class="body-2">Before executing anything, Recipe analyzes the recipe AST statically to see whether it can spawn child processes and selects the tightest execution boundary. Run <code class="inline-code">recipe info NAME</code> to inspect which mode applies and why.</p>
-					</div>
-					<div class="cards cards--pair">
-						<div class="card card--raised">
-							<p class="card__label">Can spawn programs</p>
-							<h3>Inside a Ginux domain</h3>
-							<p>Applies to recipes that run compilers, git, make, cmake, or shell commands. Each build dependency gets its own isolated domain with its own NEEDS grants.</p>
-						</div>
-						<div class="card card--raised">
-							<p class="card__label">Declarative files only</p>
-							<h3>Host-confined by Recipe</h3>
-							<p>Applies to recipes that only fetch, hash-check, extract, and map files. They can reach only their run directories and declared hosts, while a filter blocks process execution.</p>
-						</div>
-					</div>
-				</div>
-
-				<div class="row row--top row--code">
-					<div class="row__copy row__copy--wide">
-						<h3 class="h3">Grants are static data, not executable code</h3>
-						<p class="body-2">Everything a recipe may reach is declared in a static <code class="inline-code">NEEDS</code> map made of literal values only, with no helper calls and no runtime variables.</p>
-						<ul class="points points--stacked">
-							{grantPoints.map((item) => (
-								<li>
-									<strong>{item.lead}</strong>
-									<span>{item.text}</span>
-								</li>
-							))}
-						</ul>
-					</div>
-					<div class="row__media row__media--code">
-						<CodeBlock code={needsCode} language="rhai" label="NEEDS" source="static capability declaration" />
-					</div>
-				</div>
-
-				<div class="stack stack--tight">
-					<h3 class="h3">Honest boundaries of the wall</h3>
-					<ul class="rules">
-						{ginuxLimits.map((item) => <li>{item}</li>)}
-					</ul>
-					<p class="closing">Inside a Ginux domain a build gets only the ports, paths and resources its recipe grants — a port grant reaches any address on that port. <em>It does not make untrusted software safe once you run it.</em></p>
-					<div class="actions actions--flush">
-						<a class="text-action" href="https://github.com/gmkurtzer/ginux">Ginux upstream</a>
-						<a class="text-action" href={docLink("faq", distro)}>Architecture FAQ</a>
-					</div>
-				</div>
-			</div>
-		</section>
-
-		{release && (
-			<div class="wrap">
-				<section class="block stack stack--head" id="get" aria-labelledby="get-title">
-					<div class="intro-block intro-block--wide">
-						<h2 class="h2" id="get-title">Run Recipe {release} <em>on any x86_64 Linux.</em></h2>
-					</div>
-					<div class="row row--top row--code">
-					<div class="row__copy row__copy--wide">
-						<p class="body-2">On {osName}, Recipe is already part of {container ? "the image" : "the base system"}. On Fedora, Debian, Ubuntu, Alpine, Arch, Void, or any other x86_64 Linux distro, install <code class="inline-code">recipe-pm</code> to get the <code class="inline-code">recipe</code> CLI and Ginux sandbox.</p>
-						<ul class="rules rules--plain">
-							{installNeeds.map((item) => <li>{item}</li>)}
-						</ul>
-					</div>
-					<div class="row__media prose-stack prose-stack--wide">
-						<CodeBlock code={installOneLiner} language="bash" label="Quick install" source="run as your regular user" />
-						<p class="body-2">The script detects your distro and installs the native package where available (RPM for Fedora, RHEL, and openSUSE; <code class="inline-code">.deb</code> for Debian and Ubuntu; APK for Alpine) or falls back to a tarball under <code class="inline-code">/usr/local</code>. It verifies SHA-256 hashes and elevates to root only for package installation.</p>
-						<p class="body-2">Prefer to inspect it first? Download and read the script before running it:</p>
-						<CodeBlock code={installReadCode} language="bash" label="Download, read, then run" />
-
-						<h3 class="h3">Manual packages by distribution</h3>
-						<p class="body-2">All release artifacts and <code class="inline-code">SHA256SUMS</code> are published on the <a href="https://github.com/LevitateOS/recipe/releases">GitHub release page</a>.</p>
-						<dl class="commands">
-							{installFormats.map((item) => (
-								<div>
-									<dt>{item.family}</dt>
-									<dd><code>{item.command}</code></dd>
-								</div>
-							))}
-							<div>
-								<dt>Arch family</dt>
-								<dd>Install <code class="inline-code">recipe-pm</code> from the AUR.</dd>
-							</div>
-							<div>
-								<dt>Void</dt>
-								<dd>Build with <code class="inline-code">xbps-src</code> from the <code class="inline-code">recipe-pm</code> template (proposed to <code class="inline-code">void-packages</code>, not yet in the official repository).</dd>
-							</div>
-							<div>
-								<dt>Other x86_64 Linux</dt>
-								<dd>Extract <code class="inline-code">{`recipe-pm-${v}-x86_64.tar.zst`}</code> and run <code class="inline-code">sudo sh install.sh</code> to install into <code class="inline-code">/usr/local</code>. <code class="inline-code">uninstall.sh</code> removes it cleanly.</dd>
-							</div>
-						</dl>
-						{!container && <p class="body-2">The tarball ships the CLI only. The desktop front end (<code class="inline-code">recipe-gui</code>) is packaged separately where the host's Qt stack supports it.</p>}
-					</div>
-					</div>
-				</section>
-			</div>
-		)}
-
-		<PhotoEnding src={photo("download-hero")} labelledby="recipe-end-title" position="65% 50%">
-			<h2 id="recipe-end-title">One Recipe engine on <em>{SYSTEM_NAMES}, and on other Linux.</em></h2>
-			<div class="actions actions--flush">
-				{FLAVORS.map((d) => <a class="text-action" href={href("/", d.id)}>{d.name}</a>)}
-				<a class="text-action" href={href("/download/", distro)}>Download</a>
-			</div>
-		</PhotoEnding>
 	</main>
 	<Footer distro={distro} badge={badge ? "recipe" : undefined} />
 </BaseLayout>
 
 <style>
-	/* The Recipe page's own layout; shared pieces (buttons, code panel) are in global.css. */
-	.hero-copy {
-		max-width: 720px;
-		display: flex;
-		flex-direction: column;
-		gap: 26px;
+	.recipe__sections {
+		padding-top: 96px;
+		padding-bottom: 96px;
 	}
-	.hero-copy h1 {
-		font-size: var(--fn-text-hero);
-		font-weight: var(--fn-weight-hero);
-		line-height: var(--fn-leading-hero);
-		letter-spacing: var(--fn-tracking-hero);
-		color: var(--c-text);
-	}
-	.hero-copy h1 span {
-		display: block;
-	}
-	.hero-lead {
-		max-width: 540px;
-		font-size: var(--fn-text-lead);
-		line-height: 1.55;
-		color: var(--c-text2);
-	}
-	.hero-copy .actions {
-		margin-top: 6px;
-	}
-	.hero-note {
-		font-size: var(--fn-text-support);
-		color: var(--c-muted);
-	}
-	@media (max-width: 760px) {
-		.hero-copy {
-			gap: 20px;
-		}
-	}
-
-	.block {
-		padding: 64px 0 var(--fn-section-gap);
-	}
-	#write {
+	.systems {
 		padding-top: 24px;
 	}
-	section.block:has(> .photo-band) {
-		padding-top: 0;
-	}
-	.stack {
-		display: flex;
-		flex-direction: column;
-		gap: 40px;
-	}
-	.stack--tight {
-		gap: 24px;
-	}
-	.stack--after-band {
-		padding-top: 48px;
-	}
-	.measure {
-		max-width: 720px;
-	}
-
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 48px 64px;
-	}
-	.row--top {
-		align-items: flex-start;
-	}
-	.row--reverse {
-		flex-wrap: wrap-reverse;
-	}
-	@media (min-width: 960px) {
-		.row {
-			display: grid;
-			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-			gap: 48px 64px;
-			align-items: center;
-		}
-		.row--top {
-			align-items: start;
-		}
-		.row--reverse {
-			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-		}
-		.row--code {
-			grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-		}
-	}
-	.stack--head {
-		gap: 32px;
-	}
-	.row__copy .inline-code {
-		white-space: nowrap;
-	}
-	.row__copy {
-		flex: 1 1 320px;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 20px;
-	}
-	.row__copy--wide {
-		flex-basis: 380px;
-	}
-	.row__media {
-		flex: 999 1 540px;
-		min-width: 0;
-	}
-	.row__media--code {
-		flex-basis: 720px;
-	}
-	#write .row__copy {
-		flex-basis: 300px;
-	}
-	.prose-stack {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-	.prose-stack--wide {
-		gap: 24px;
-	}
-
-	.head-row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 24px 64px;
-	}
-	.head-row__title {
-		flex: 1 1 440px;
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-	}
-	.head-row__text {
-		flex: 1 1 340px;
-		max-width: 460px;
-	}
-	.intro-block {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 20px;
-		max-width: 640px;
-	}
-	.intro-block--wide {
-		max-width: 760px;
-	}
-
-	.h2 {
-		font-size: var(--fn-text-section);
-		font-weight: var(--fn-weight-section);
-		line-height: var(--fn-leading-section);
-		letter-spacing: var(--fn-tracking-section);
-	}
-	.h2--large {
-		font-size: var(--fn-text-display);
-		font-weight: var(--fn-weight-display);
-		line-height: var(--fn-leading-display);
-		letter-spacing: var(--fn-tracking-display);
-	}
-	.h2--medium {
-		font-size: clamp(32px, 3.6vw, 48px);
-		line-height: 1.04;
-	}
-	.h3 {
-		font-size: 26px;
-	}
-	.body-2 {
-		color: var(--c-text2);
-	}
-	.small {
-		font-size: var(--fn-text-small);
-		color: var(--c-muted);
-	}
-	.actions--flush {
-		margin-top: 0;
-	}
-	.two-text {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 24px 64px;
-	}
-	.two-text > p {
-		flex: 1 1 420px;
-	}
-
-	/* Cards: the four steps, and the raised ones. */
-	.cards {
+	/* Four short ideas, two by two. */
+	.pairs {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		column-gap: 64px;
+	}
+	@media (min-width: 860px) {
+		.pairs {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.install {
+		display: flex;
+		flex-direction: column;
 		gap: 24px;
+		max-width: 960px;
+	}
+	.folds :global(.fold + .fold) {
+		border-top: 0;
+	}
+	.know {
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-	.cards--steps {
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-	}
-	.cards--scopes {
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-	}
-	.cards--pair {
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-	}
-	.card {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		padding: 28px;
-		border-radius: var(--fn-radius-card);
-		background: var(--fn-surface-raised);
-	}
-	.card--raised {
-		padding: 32px;
-	}
-	.card h3 {
-		font-size: 26px;
-	}
-	.card p:not(.card__label),
-	.cards--steps .card p {
-		font-size: 15.5px;
-		color: var(--c-text2);
-	}
-	.card__label {
-		font-size: var(--fn-text-small);
-		font-weight: 500;
-		color: var(--c-muted);
-	}
-	.card__n {
-		font-family: var(--fn-font-display);
-		font-weight: 400;
-		font-size: 56px;
-		line-height: 1;
-		letter-spacing: -0.03em;
-		color: var(--c-accent);
-	}
-
-	.facts {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-		gap: 0 40px;
-		margin: 0;
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
-	}
-	.facts > div {
-		padding: 20px 0;
-		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
-	}
-	.facts dt {
-		margin-bottom: 6px;
-		font-weight: 500;
-	}
-	.facts dd {
-		margin: 0;
-		font-size: 15.5px;
-		color: var(--c-text2);
-	}
-
-	.numbered {
-		display: flex;
-		flex-direction: column;
 		width: 100%;
-		margin: 0;
-		padding: 0;
-		list-style: none;
 		border-top: var(--fn-rule-width) solid var(--fn-hairline);
 	}
-	.numbered li {
-		display: flex;
-		gap: 18px;
+	.know li {
 		padding: 14px 0;
 		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
-		color: var(--c-text2);
+		text-wrap: pretty;
 	}
-	.numbered__n {
-		flex: none;
-		padding-top: 2px;
-		font-family: var(--fn-font-code);
-		font-size: var(--fn-text-small);
-		color: var(--c-accent);
-	}
-
-	/* Points with an accent rule on top. */
-	.points {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-		gap: 24px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.points--four {
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-	}
-	.points--stacked {
-		grid-template-columns: 1fr;
-		gap: 20px;
-	}
-	.points li {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding-top: 18px;
-		border-top: 2px solid var(--c-accent);
-		color: var(--c-text2);
-	}
-	.points strong {
-		font-family: var(--fn-font-display);
-		font-weight: 500;
-		font-size: 22px;
-		line-height: 1.2;
-		color: var(--c-text);
-	}
-	.points--stacked strong {
-		font-size: 19px;
-	}
-	.points li > span {
-		font-size: 15.5px;
-	}
-
-	/* Plain rule-separated lists. */
-	.rules {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
-	}
-	.rules li {
-		padding: 16px 0;
-		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
-		color: var(--c-text2);
-	}
-	.rules--plain {
-		width: 100%;
-	}
-	.rules--plain li {
-		padding: 12px 0;
-		font-size: 15.5px;
-	}
-
-	/* The Ginux wall: three joined columns, the middle on the band colour. */
-	.wall {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-		border-radius: var(--fn-radius-card);
-		overflow: hidden;
-		background: var(--fn-surface-raised);
-	}
-	.wall__part {
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-		padding: 32px;
-	}
-	.wall__part h3 {
-		font-size: 26px;
-	}
-	.wall__part ul {
-		margin: 0;
-		padding-left: 18px;
-	}
-	.wall__part :is(p:not(.wall__label), ul) {
-		font-size: 15.5px;
-		color: var(--c-text2);
-	}
-	.wall__label {
-		font-size: var(--fn-text-small);
-		font-weight: 500;
-		color: var(--c-muted);
-	}
-	.wall__part--ginux {
-		background: var(--fn-ending);
-		--c-text: var(--fn-on-ending);
-		--c-text2: var(--fn-on-ending);
-		--c-accent: var(--fn-photo-accent);
-		color: var(--fn-on-ending);
-	}
-	.wall__part--ginux .wall__label {
-		color: var(--fn-photo-accent);
-	}
-	.wall__part--ginux p:not(.wall__label) {
-		color: var(--fn-on-ending);
-	}
-
-	.credit {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		max-width: 760px;
-		font-size: var(--fn-text-support);
-		color: var(--c-muted);
-	}
-	.closing {
-		max-width: 760px;
-		font-size: var(--fn-text-lead);
-		color: var(--c-text);
-	}
-
 	.commands {
+		width: 100%;
 		margin: 0;
 		background: var(--fn-surface-sunken);
 		border-radius: var(--fn-radius-code);
@@ -960,7 +257,7 @@ const beforePoints = [
 	.commands dt {
 		flex: 1 1 160px;
 		font-size: var(--fn-text-support);
-		color: var(--c-text2);
+		color: var(--fn-text-secondary);
 	}
 	.commands dd {
 		flex: 999 1 280px;
@@ -972,5 +269,11 @@ const beforePoints = [
 	.commands code {
 		font-family: var(--fn-font-code);
 		overflow-wrap: anywhere;
+	}
+	@media (max-width: 560px) {
+		.recipe__sections {
+			padding-top: 72px;
+			padding-bottom: 72px;
+		}
 	}
 </style>

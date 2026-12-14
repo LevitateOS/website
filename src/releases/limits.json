@@ -5,6 +5,11 @@
 			"levitateos": "The 1.0 live media start an SSH server and accept root keys from any attached device labelled `BOOT_INJECT`. Before you connect the live session to a network, remove media you do not know. Or run `systemctl stop sshd` and check that `/root/.ssh/authorized_keys` does not exist. Installed systems are not affected.",
 			"acornos": "The 1.0 live media start an SSH server and accept root keys from any attached device labelled `BOOT_INJECT`. Before you connect the live session to a network, remove media you do not know. Or run `rc-service sshd stop` and check that `/root/.ssh/authorized_keys` does not exist. Installed systems are not affected."
 		},
+		"before": {
+			"order": 60,
+			"lead": "Unplug USB drives you don't know",
+			"text": "before you take the installer online. One could let someone else sign in to it."
+		},
 		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"preview": {
@@ -20,11 +25,26 @@
 	"no-encryption": {
 		"os": ["levitateos", "acornos"],
 		"text": "No disk encryption yet.",
+		"before": {
+			"order": 50,
+			"lead": "There's no disk encryption yet.",
+			"with": {
+				"no-microcode": {
+					"lead": "There's no disk encryption yet,",
+					"text": "and the processor's security updates aren't loaded."
+				}
+			}
+		},
 		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"vm-only": {
 		"os": ["levitateos", "acornos"],
 		"text": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
+		"before": {
+			"order": 20,
+			"lead": "We've only tested it in virtual machines.",
+			"text": "Wi-Fi, graphics, sleep and sound on real laptops are unknown."
+		},
 		"fixed_in": { "levitateos": null, "acornos": null }
 	},
 	"nouveau-only": {
@@ -40,16 +60,35 @@
 	"no-bluetooth-audio": {
 		"os": ["acornos"],
 		"text": "No Bluetooth audio yet.",
+		"before": {
+			"order": 85,
+			"lead": "Bluetooth audio doesn't work yet."
+		},
 		"fixed_in": { "acornos": null }
 	},
 	"lxqt-english": {
 		"os": ["acornos"],
 		"text": "LXQt ships in English only.",
+		"before": {
+			"order": 80,
+			"lead": "The desktop is in English only.",
+			"with": {
+				"no-bluetooth-audio": {
+					"lead": "The desktop is in English only,",
+					"text": "and Bluetooth audio doesn't work yet."
+				}
+			}
+		},
 		"fixed_in": { "acornos": null }
 	},
 	"musl-glibc": {
 		"os": ["acornos"],
 		"text": "AcornOS uses musl: binaries linked against glibc, such as Steam, do not run natively.",
+		"before": {
+			"order": 70,
+			"lead": "Some programs won't run,",
+			"text": "such as Steam. They're made for a different C library (glibc)."
+		},
 		"fixed_in": { "acornos": null }
 	},
 	"network-for-desktop": {
@@ -60,16 +99,32 @@
 	"etc-readonly-ab": {
 		"os": ["levitateos", "acornos"],
 		"text": "On the default A/B install, `/etc` is read-only. Wi-Fi networks, passwords, users, printers, time zone and hostname cannot be saved from the running system. To make a lasting change: run `recab copy` first, so the other root is a copy of the running system; make the change under `/run/recab/other`; run `recab boot-other`; restart. Once that root finishes starting it is the default, and later `recab copy` and `recab update` carry the change forward. Skip `recab copy` and you start the older system you came from, without your newer changes. A release update writes the system's own files in `/etc` again, so a change to one of those (for example a service the system enables) may come back; check after updating. A mutable install does not have this limit.",
+		"before": {
+			"order": 30,
+			"lead": "With two copies, {version} doesn't save settings as you'd expect.",
+			"text": "That includes Wi-Fi networks, passwords, users and printers. There's a workaround, or you can choose a single copy when you install.",
+			"link": "a workaround"
+		},
 		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"no-microcode": {
 		"os": ["levitateos", "acornos"],
 		"text": "No CPU microcode is loaded. Real Intel and AMD machines miss microcode security fixes until a release adds it.",
+		"before": {
+			"order": 55,
+			"lead": "The processor's security updates aren't loaded."
+		},
 		"fixed_in": { "levitateos": "1.1", "acornos": null }
 	},
 	"guest-on": {
 		"os": ["levitateos", "acornos"],
 		"text": "A guest login without a password is on by default. Turn it off with `guest = off` in `/etc/reclogin.conf` (on A/B: in the other root, as described for `/etc` above).",
+		"before": {
+			"order": 40,
+			"lead": "Anyone can sign in as a guest without a password",
+			"text": "until you turn that off.",
+			"link": "turn that off"
+		},
 		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"no-swap": {
@@ -98,6 +153,11 @@
 	"root-b-unchecked": {
 		"os": ["levitateos", "acornos"],
 		"text": "The 1.0 installer does not check root B: the boot step erases whatever partition you name as root B. Before the boot step, check the device with `lsblk -o NAME,SIZE,LABEL,FSTYPE`: it must be the empty partition labelled ROOT_B on the disk you partitioned, the one `recpart apply` reported, never a device copied from the guide's examples.",
+		"before": {
+			"order": 10,
+			"extends": "erases",
+			"text": "Check the device names carefully in the boot step: the {version} installer erases the partition you name as the second copy without checking it."
+		},
 		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"daily-check": {

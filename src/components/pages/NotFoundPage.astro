@@ -13,7 +13,7 @@ const { distro = DEFAULT_DISTRO } = Astro.props
 const osName = distroName(distro)
 ---
 
-<BaseLayout distro={distro} noindex title={`Page not found · ${osName}`} description="Nothing lives at this address.">
+<BaseLayout distro={distro} noindex title={`Page not found · ${osName}`} description="This page isn't here.">
 	<Header distro={distro} />
 	<div class="lost">
 		<img src={`/photos/${distro}/quiet.webp`} width="1920" height="1088" alt="" loading="eager" decoding="async" />
@@ -22,7 +22,7 @@ const osName = distroName(distro)
 			<div class="lost__copy">
 				<p class="code">404</p>
 				<h1>Page not <span>found.</span></h1>
-				<p class="line">Nothing lives at this address. It may have moved, or the link may have a typo.</p>
+				<p class="line">This page isn't here. It may have moved, or there's a typo in the link.</p>
 				<div class="actions">
 					<a class="button button--large" href={href("/", distro)}>Back to {osName}</a>
 					<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>

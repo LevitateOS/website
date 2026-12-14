@@ -1,0 +1,123 @@
+---
+// "Is it for you?": the two answers side by side, then what is good to know, then the page's actions.
+import { inline } from "../lib/releases"
+
+interface Part {
+	/** The lead in medium weight: "Yes, if". */
+	lead: string
+	text: string
+}
+
+interface Props {
+	id?: string
+	title: string
+	accent?: string
+	yes: Part
+	no: Part
+	good: readonly string[]
+}
+
+const { id = "fit", title, accent, yes, no, good } = Astro.props
+---
+
+<section class="fit" id={id} aria-labelledby={`${id}-title`}>
+	<h2 class="fit__title" id={`${id}-title`}>{title}{accent && <> <span class="accent">{accent}</span></>}</h2>
+	<div class="fit__answers">
+		{[yes, no].map((part) => (
+			<p><span class="fit__lead">{part.lead}</span> {inline(part.text).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</p>
+		))}
+	</div>
+	<div class="fit__good">
+		<h3>Good to know</h3>
+		<ul>
+			{good.map((item) => <li>{inline(item).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</li>)}
+		</ul>
+	</div>
+	{Astro.slots.has("default") && (
+		<div class="actions">
+			<slot />
+		</div>
+	)}
+</section>
+
+<style>
+	.fit {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		padding-bottom: var(--fn-section-gap);
+	}
+	.fit__title {
+		font-size: var(--fn-text-section);
+		font-weight: var(--fn-weight-section);
+		line-height: var(--fn-leading-section);
+		letter-spacing: var(--fn-tracking-section);
+	}
+	.fit__answers {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px 64px;
+	}
+	.fit__answers p {
+		max-width: 52ch;
+		padding-top: 20px;
+		border-top: var(--fn-rule-width) solid var(--fn-rule);
+		font-size: var(--fn-text-lead);
+		line-height: 1.55;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.fit__lead {
+		display: block;
+		margin-bottom: 4px;
+		font-family: var(--fn-font-display);
+		font-size: 28px;
+		font-weight: 500;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		color: var(--fn-text);
+	}
+	.fit__good {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px 64px;
+	}
+	.fit__good h3 {
+		font-size: 22px;
+		font-weight: 500;
+	}
+	.fit__good ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		max-width: 65ch;
+		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+	}
+	.fit__good li {
+		padding: 14px 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.fit .actions {
+		margin-top: 0;
+	}
+	.fit .text-action {
+		color: var(--fn-text);
+	}
+	@media (min-width: 960px) {
+		.fit__answers {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.fit__good {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			align-items: start;
+		}
+	}
+	@media (max-width: 560px) {
+		.fit {
+			gap: 32px;
+			padding-bottom: 72px;
+		}
+	}
+</style>

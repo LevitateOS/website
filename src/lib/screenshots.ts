@@ -1,6 +1,9 @@
 import type { DocsSlug } from "@levitate/docs-content";
 import type { DistroId } from "./flavor";
 
+/** The note under screenshots that show sample data. */
+export const SAMPLE_NOTE = "Screenshot with sample data.";
+
 // Lossless, uncropped captures. Desktop frames retain the wallpaper and bottom panel.
 const images = {
 	desktop: {
@@ -19,7 +22,7 @@ const images = {
 		width: 1920,
 		height: 1080,
 		title: "Built-in desktop utilities.",
-		caption: "Recipe for software, Recab for A/B roots, and Recdirstat for disk usage.",
+		caption: "Recipe for software, Recab for the two copies of the system, and Recdirstat for disk usage.",
 	},
 	"recipe-browse": {
 		width: 1100,
@@ -32,14 +35,14 @@ const images = {
 		height: 700,
 		title: "Inspect before installing.",
 		caption:
-			"See what a package installs, what resources its recipe declares, and every build step before anything runs.",
+			"See what a package installs, what its recipe may use, and every build step before anything runs.",
 	},
 	"recipe-before-install": {
 		width: 1100,
 		height: 700,
 		title: "Review scope and grants.",
 		caption:
-			"Confirm personal or system scope and check declared network, file, and resource limits before starting.",
+			"Confirm whether it is for you or for everyone, and check what the build may use before starting.",
 	},
 	"recipe-installed": {
 		width: 1100,
@@ -56,14 +59,14 @@ const images = {
 	"recab-overview": {
 		width: 1100,
 		height: 700,
-		title: "Both roots at a glance.",
-		caption: "Recab shows which root is booted and locked, and which root is unlocked for changes.",
+		title: "Both copies at a glance.",
+		caption: "Recab shows the copy you're using, which is locked, and the other copy, which takes the changes.",
 	},
 	"recab-ready": {
 		width: 1100,
 		height: 700,
-		title: "Switch roots on next boot.",
-		caption: "Recab shows the booted root beside the unlocked root and lets you boot into the other root next.",
+		title: "Restart into the other copy.",
+		caption: "Recab shows the copy you're using beside the other copy and lets you restart into the other one.",
 	},
 	"disk-browse": {
 		width: 1100,
@@ -74,8 +77,8 @@ const images = {
 	"disk-compare": {
 		width: 1100,
 		height: 700,
-		title: "Compare both roots.",
-		caption: "Recdirstat compares files and disk usage across roots A and B so differences stay visible.",
+		title: "Compare both copies.",
+		caption: "Recdirstat compares files and disk usage across the two copies so differences stay visible.",
 	},
 	"console-overview": {
 		width: 1440,
@@ -98,8 +101,8 @@ const images = {
 	"console-roots": {
 		width: 1440,
 		height: 900,
-		title: "Both roots in the web console.",
-		caption: "recab's view of the server: the booted root, which is locked, beside the other root, which takes the changes.",
+		title: "Both copies in the web console.",
+		caption: "recab's view of the server: the copy that's running, which is locked, beside the other copy, which takes the changes.",
 	},
 } as const;
 

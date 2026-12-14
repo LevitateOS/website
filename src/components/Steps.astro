@@ -1,0 +1,76 @@
+---
+// Numbered steps in a row: each has a number, a lead in medium weight and its sentences, with an optional link.
+// Four fit in a row on a wide page, two on a tablet and one on a phone.
+import { inline } from "../lib/releases"
+
+interface Step {
+	lead: string
+	/** `code` between backticks is shown as code. */
+	text: string
+	link?: { label: string; href: string }
+}
+
+interface Props {
+	steps: readonly Step[]
+}
+
+const { steps } = Astro.props
+---
+
+<ol class="steps" style={`--steps: ${steps.length}`}>
+	{steps.map((step, index) => (
+		<li>
+			<span class="steps__n" aria-hidden="true">{index + 1}</span>
+			<p><span class="steps__lead">{step.lead}</span> {inline(step.text).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</p>
+			{step.link && <a class="text-action" href={step.link.href}>{step.link.label}</a>}
+		</li>
+	))}
+</ol>
+
+<style>
+	.steps {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 32px 40px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.steps li {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+		padding-top: 20px;
+		border-top: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	.steps__n {
+		font-family: var(--fn-font-display);
+		font-size: 44px;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		color: var(--fn-brand);
+	}
+	.steps p {
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.steps__lead {
+		font-weight: 500;
+		color: var(--fn-text);
+	}
+	.steps .text-action {
+		margin-top: auto;
+		color: var(--fn-text);
+	}
+	@media (min-width: 640px) {
+		.steps {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1100px) {
+		.steps {
+			grid-template-columns: repeat(min(var(--steps), 4), minmax(0, 1fr));
+		}
+	}
+</style>

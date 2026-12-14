@@ -102,9 +102,9 @@ no release yet. `src/lib/flavor.ts` has the one table of them. AcornOCI is built
 AcornOS's source, so it is not in the generated `DISTROS`; the table names the distro
 whose palette, C library, packages and version it uses.
 
-`src/lib/editions.ts` adds how each system runs, its facts and its release status; the
-header, the footer, the home page's chooser, the comparison table, the download pages,
-`llms.txt` and the structured data read that list.
+`src/lib/editions.ts` adds how each system runs, its facts, its one-line description and its
+release status; the header, the footer, the four one-line descriptions at the bottom of the home and
+download pages, the comparison table, `llms.txt` and the structured data read that list.
 
 The bar at the top of every page shows all systems at once, as plain links to the same
 page in that system. The flavour is part of the URL, so everything is static.
@@ -119,8 +119,11 @@ page in that system. The flavour is part of the URL, so everything is static.
 | Privacy | `/privacy/` | `/ember/privacy/` | `/acornoci/privacy/` | `/acorn/privacy/` |
 | Update channel | `/security/channel/` | `/ember/security/channel/` | | `/acorn/security/channel/` |
 
-AcornOCI has its own home and download page components (`AcornociHomePage.astro`,
-`AcornociDownloadPage.astro`) and only the docs pages that are true of a container:
+Each system has its own home page body (`LevitateHomePage.astro`, `EmberHomePage.astro`,
+`AcornociHomePage.astro`, `AcornHomePage.astro`), put together from the shared pieces in
+`src/components/` (`HomeLayout`, `PageHero`, `HeroActions`, `Section`, `Steps`, `Fit`, `SystemLines`).
+The download pages are `DownloadPage.astro` (the systems that install from an ISO, EmberOS until
+it has a release) and `AcornociDownloadPage.astro`. AcornOCI has only the docs pages that are true of a container:
 `docsNavOf` in `src/lib/docs.ts` picks them, and `/acornoci/docs/` opens its own page.
 A link in its pages to a docs page it lacks goes to AcornOS's copy.
 
@@ -129,8 +132,8 @@ with `distro: true`) come out in that distro's version, shared pages are
 identical, and their copies under the other systems name the LevitateOS URL as canonical.
 The same goes for `/systems/`.
 `src/lib/flavor.ts` owns the prefixes (`href`), and `src/lib/twin.ts` has `pageIn` for the
-same page in another system, with a fallback where it has no twin; the per-flavour
-homepage copy is on each variant in `src/lib/variants.ts`. The old
+same page in another system, with a fallback where it has no twin; each variant in
+`src/lib/variants.ts` holds the home page's meta tags, headline and first paragraph, and the footer line. The old
 `/docs/levitate/*`, `/docs/acorn/*` and `/docs/ember/*` URLs redirect through
 `public/_redirects`; the EmberOS lines are added by `scripts/ember-feature.ts`
 unless the flag is off.
@@ -159,11 +162,20 @@ are left out of navigation and `llms.txt`, EmberOS releases are not listed, and
 `scripts/ember-feature.ts` removes the Ember-only files in `public/` from the
 build output. There is no runtime switch on the deployed site.
 
-The Recipe page (`RecipePage.astro`) runs in this order: hero, the four steps, your disk,
-finding software, before install, scopes, sources, "A recipe states facts" (the ripgrep
-example), updates, proprietary software and C libraries (a side-by-side pair, `.story-pair`, stacked below 960px), what Recipe does not do, Ginux (head
-with its credit to Greg Kurtzer, the three-part wall, the two ways, NEEDS, the limits) and the
-ending band. Everything about the new Recipe is marked as written, not built or run yet.
+### Before you install
+
+The short list on the download page comes from the limits the release's notes list
+(`src/releases/limits.json`): a limit with a `before` entry has a line there, in `order`, and the line
+disappears when a later release's notes no longer list the limit. "Installing erases the disk you
+choose." always stands; a limit with `extends: "erases"` adds its sentence to that line. `with` says
+what to write when other limits are listed too, `link` names a phrase that links to the limit in the
+release notes (each limit there has the id `limit-<id>`), and `{version}` is the release's version.
+
+The Recipe page (`RecipePage.astro`) runs in this order: hero, the three steps, the ripgrep example with
+three margin notes, the wall (linking to "What the wall does and doesn't do" in the docs page
+`how-recipe-keeps-a-build-contained`), four short ideas in two columns (disk, updates, scopes, sources), the
+install section (`#get`, with the script-reading steps and the manual packages as fold-outs; it is left out
+while `STANDALONE_RELEASE` is null) and "Good to know" over a photograph. It is the same text on all four systems.
 
 ## Structure
 
@@ -177,6 +189,7 @@ src/
 ├── ember/               # the EmberOS routes, injected unless PUBLIC_FEATURE_EMBER=false
 ├── components/
 │   ├── pages/           # page bodies, taking a `distro` (a system id)
+│   ├── Section, Steps, Fit, SystemLines, Fold, PageHero, HeroActions, HomeLayout   # the pieces the home and download pages are made of
 │   ├── layout/          # Header (system tabs and pages), Footer, Sidebar
 │   └── docs/            # Content block renderers
 ├── layouts/
@@ -186,9 +199,10 @@ src/
 │   ├── flavor.ts        # the systems: order, names, prefixes and the distro each is built from
 │   ├── twin.ts          # the same page in another system
 │   ├── docs.ts          # which docs pages each system has, and their URLs
-│   ├── editions.ts      # every system, with its facts and status
+│   ├── editions.ts      # every system, with its facts, one-line description and status
+│   ├── hardware.ts      # what a system needs: memory and disk
 │   ├── container.ts     # facts and commands of the AcornOCI image
-│   ├── variants.ts      # per-flavour homepage copy, filtered by the flags
+│   ├── variants.ts      # per-flavour meta tags, headline and footer line, filtered by the flags
 │   └── look.ts          # a flavour's looks as `--fn-*` colour properties
 └── styles/
     └── global.css
