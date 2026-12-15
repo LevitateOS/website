@@ -797,7 +797,7 @@
 		max-width: var(--fn-reading-max);
 	}
 
-	.docs-block:has(> .code-specimen, > .table-scroll) {
+	.docs-block:has(> .code-specimen, > .table-scroll, > .compare) {
 		max-width: none;
 	}
 

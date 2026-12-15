@@ -3,6 +3,7 @@ import type { ContentBlock } from "@levitate/docs-content"
 import TextBlock from "./TextBlock.astro"
 import CommandBlockComponent from "./CommandBlock.astro"
 import TableBlock from "./TableBlock.astro"
+import CompareTable from "./CompareTable.astro"
 import ListBlock from "./ListBlock.astro"
 import InteractiveBlock from "./InteractiveBlock.astro"
 import QABlock from "./QABlock.astro"
@@ -37,7 +38,7 @@ if (!RENDERED.includes(block.type) || !everyKind) throw new Error(`unknown block
 	)
 }
 {
-	block.type === "table" && <TableBlock table={block} />
+	block.type === "table" && (block.compare ? <CompareTable table={block} /> : <TableBlock table={block} />)
 }
 {
 	block.type === "list" && <ListBlock list={block} />
