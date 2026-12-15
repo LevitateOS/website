@@ -28,6 +28,56 @@
 		"daily-check"
 	],
 	"security": [],
-	"tested_source": "runs",
-	"tested": []
+	"tested_source": "hand-checked",
+	"tested": [
+		{
+			"scenario": "automated-login",
+			"mode": "ab",
+			"flavour": "base",
+			"run": "A2RqpmAdlv8QVLMR",
+			"finished": "2026-12-15T10:15:01Z"
+		},
+		{
+			"scenario": "desktop-boot",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2RoGOFYaLEhy80N",
+			"finished": "2026-12-15T09:44:21Z"
+		},
+		{
+			"scenario": "install",
+			"mode": "ab",
+			"flavour": "base",
+			"run": "A2RptZ0Wbs8z65sa",
+			"finished": "2026-12-15T10:11:21Z"
+		},
+		{
+			"scenario": "other-root",
+			"mode": "ab",
+			"flavour": "base",
+			"run": "A2RrO5BAgkrvzWlM",
+			"finished": "2026-12-15T10:29:38Z"
+		},
+		{
+			"scenario": "release-media",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2RnTdYFHcaPwtzr",
+			"finished": "2026-12-15T09:34:16Z"
+		},
+		{
+			"scenario": "runtime",
+			"mode": "ab",
+			"flavour": "base",
+			"run": "A2RqynII8nCp8D7V",
+			"finished": "2026-12-15T10:20:07Z"
+		},
+		{
+			"scenario": "test-install-base",
+			"mode": "ab",
+			"flavour": "base",
+			"run": "A2RnoQXm4ZOmaklG",
+			"finished": "2026-12-15T09:40:05Z"
+		}
+	]
 }

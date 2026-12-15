@@ -32,6 +32,23 @@
     "serial": 1,
     "version": "1.0"
   },
+  "emberos": {
+    "date": "2026-12-15",
+    "iso": {
+      "sha512": "491127f1e2503d7fc4e95e864d85b19c87ef83c9e4e00f21cab67d8e7717a8dbfcde8b3f6ac3e3ae9669ed46a595db81671d2cb62b8defbb8158cec9f37fb7b4",
+      "size": 1121773568,
+      "url": "https://github.com/LevitateOS/releases/releases/download/emberos-1/emberos-x86_64.iso"
+    },
+    "notes": "https://levitateos.org/releases/emberos/1.0",
+    "parts": [
+      {
+        "name": "parts-server",
+        "size": 21594986
+      }
+    ],
+    "serial": 1,
+    "version": "1.0"
+  },
   "levitateos": {
     "date": "2026-11-18",
     "iso": {
@@ -64,6 +81,5 @@
     ],
     "serial": 1,
     "version": "1.0"
-  },
-  "emberos": null
+  }
 }
