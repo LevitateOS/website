@@ -13,9 +13,9 @@ const TAG = `ghcr.io/levitateos/acornoci:${VERSION}`
 
 export const CONTAINER = {
 	archive: ARCHIVE,
-	size: "125 MB",
+	size: "148 MB",
 	compilerSize: "1.3 GB",
-	measured: "14 December 2026",
+	measured: "15 December 2026",
 	engine: "Podman 6.1.4",
 	home: "/var/home/acorn",
 	command: "/bin/sh",

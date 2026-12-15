@@ -26,7 +26,7 @@ function header(): string {
 			if (d.id === "acornoci") {
 				if (!release?.container) return `- **${d.name}**: coming soon, not released yet; no registry has an image. \`cargo xtask build container acorn\` builds \`${CONTAINER.archive}\` (${CONTAINER.size}, measured on ${CONTAINER.measured}) from source. It leaves out Recipe's ${CONTAINER.compilerSize} compiler image. We ran it with ${CONTAINER.engine}, with and without root: it starts /bin/sh, HTTPS works, and Recipe installs ready-made programs as the account acorn. Recipes that build from source do not work in the container yet. We have not tried Docker or Railway.`
 				const container = release.container
-				return `- **${d.name}** ${release.version} (${RELEASE_LABEL}, ${release.date}): container image ${CONTAINER.tag} (also :stable and :latest, digest ${container.digest}); OCI archive ${container.url} (${formatSize(container.size)}), SHA-256 ${container.sha256}. It runs ${CONTAINER.command} in Podman; pull it with \`podman pull ${CONTAINER.tag}\`.`
+				return `- **${d.name}** ${release.version} (${RELEASE_LABEL}, ${release.date}): container image ${CONTAINER.tag} (also :stable and :latest, digest ${container.digest}); OCI archive ${container.url} (${formatSize(container.size)}), SHA-256 ${container.sha256}. It runs ${CONTAINER.command} in Podman and includes recmcp for MCP clients; pull it with \`podman pull ${CONTAINER.tag}\` and start recmcp with \`podman exec -i acornoci recmcp --host-asks\`.`
 			}
 			if (!release?.iso || !release.notes) return `- **${d.name}**: coming soon, not released yet.`
 			const iso = { ...release, iso: release.iso, notes: release.notes, parts: [] }
