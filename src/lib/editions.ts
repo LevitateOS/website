@@ -4,7 +4,7 @@
 import { CONTAINER } from "./container"
 import { FLAVORS, href, type SystemId } from "./flavor"
 import { memoryOf } from "./hardware"
-import { formatSize, releaseOf } from "./releases"
+import { formatSize, releaseInfoOf } from "./releases"
 import { variantOf } from "./variants"
 
 export type Form = "desktop" | "container" | "server"
@@ -129,9 +129,14 @@ const OWN: Record<SystemId, Own> = {
 function edition(id: SystemId): Edition {
 	const { form, runsOn, summary, line, format, goodFor, sees, ...own } = OWN[id]
 	const variant = variantOf(id)
-	const release = releaseOf(id)
+	const release = releaseInfoOf(id)
 	const status = variant.release
 	const container = form === "container"
+	const download = release?.container
+		? { url: release.container.url, version: release.version, size: release.container.size }
+		: release?.iso
+			? { url: release.iso.url, version: release.version, size: release.iso.size }
+			: undefined
 	return {
 		id,
 		form,
@@ -143,7 +148,7 @@ function edition(id: SystemId): Edition {
 		path: href("/", id),
 		format,
 		status,
-		download: release ? { url: release.iso.url, version: release.version, size: release.iso.size } : undefined,
+		download,
 		facts: {
 			runsOn: runsOn.replace(/^an? /, "").replace(/^./, (c) => c.toUpperCase()),
 			base: variant.base,
@@ -162,7 +167,13 @@ function edition(id: SystemId): Edition {
 			glibc: variant.libc === "glibc" ? "Yes" : "No",
 			twoCopies: container ? "No" : "Yes",
 			memory: container ? "Shared with your computer" : memoryOf(id),
-			size: release ? formatSize(release.iso.size) : container ? `${CONTAINER.size} image, not released yet` : "Not released yet",
+			size: release?.container
+				? formatSize(release.container.size)
+				: release?.iso
+					? formatSize(release.iso.size)
+					: container
+						? `${CONTAINER.size} image, not released yet`
+						: "Not released yet",
 			status,
 		},
 	}

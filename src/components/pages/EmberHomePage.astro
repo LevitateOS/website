@@ -8,14 +8,19 @@ import Fit from "../Fit.astro"
 import Screenshot from "../Screenshot.astro"
 import { DISK, memoryOf } from "../../lib/hardware"
 import { href, sourceOf } from "../../lib/flavor"
+import { hasLimit, notesFor, osKey, previewOf, releaseInfoOf } from "../../lib/releases"
 import { variantOf } from "../../lib/variants"
 
 const distro = "ember"
 const { hero, supplier } = variantOf(distro)
+const release = releaseInfoOf(distro)
+const notes = release ? notesFor(osKey(distro), release.version) : undefined
 const packages = `${sourceOf(distro).profile.packages === "rpm" ? "signed " : ""}${supplier.name} packages`
 const good = [
-	"There's no release to download yet. You can build it from the source.",
-	`It will need a 64-bit Intel or AMD machine with ${memoryOf(distro)} of memory and ${DISK} of disk.`,
+	...(release ? [`${release.version} is our ${previewOf(release)}${hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}. Try it on a spare computer or in a virtual machine.`] : ["There's no release to download yet. You can build it from the source."]),
+	release
+		? `It needs a 64-bit Intel or AMD machine with ${memoryOf(distro)} of memory and ${DISK} of disk.`
+		: `It will need a 64-bit Intel or AMD machine with ${memoryOf(distro)} of memory and ${DISK} of disk.`,
 	`It's an independent system, built from ${packages} with its own kernel, installer and package manager.`,
 	"It sends us no usage data.",
 ]

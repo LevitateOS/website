@@ -4,7 +4,7 @@
 // own pages on the left and the pages every system shares on the right.
 import { docsStart } from "../../lib/docs"
 import { EDITIONS } from "../../lib/editions"
-import { releaseOf } from "../../lib/releases"
+import { releaseInfoOf } from "../../lib/releases"
 import { DEFAULT_DISTRO, distroName, href, unprefixed, type SystemId } from "../../lib/flavor"
 import { pageIn } from "../../lib/twin"
 
@@ -52,7 +52,7 @@ const systems = EDITIONS.map(({ id, name, formLabel }) => {
 		href: target,
 		current,
 		page: target === Astro.url.pathname,
-		soon: releaseOf(id) === null,
+		soon: releaseInfoOf(id) === null,
 	}
 })
 const osName = distroName(distro)

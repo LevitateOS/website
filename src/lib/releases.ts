@@ -8,6 +8,14 @@ import { distroByOsId } from "@levitate/docs-content/distros"
 import { flavorEnabled, sourceOf, type DistroId, type SystemId } from "./flavor"
 import type { Before, Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
 
+/** The AcornOCI OCI archive published inside an AcornOS release manifest. */
+export interface Container {
+	url: string
+	sha256: string
+	size: number
+	digest: string
+}
+
 export interface Release {
 	version: string
 	serial: number
@@ -15,6 +23,18 @@ export interface Release {
 	iso: { url: string; sha512: string; size: number }
 	notes: string
 	parts: { name: string; size: number }[]
+	/** Present when the AcornOS release folder also carries the AcornOCI image archive. */
+	container?: Container
+}
+
+/** The fields every system's release has, whether it installs from an ISO or is a container image. */
+export interface ReleaseInfo {
+	version: string
+	serial: number
+	date: string
+	notes?: string
+	iso?: Release["iso"]
+	container?: Container
 }
 
 /** The key of a flavour in releases.json and in the notes URLs: the os-release ID. */
@@ -27,11 +47,21 @@ export const RELEASE_LABEL = "preview"
 
 const releases = data as Record<OsKey, Release | null>
 
-/** The system's release, or null when it has none yet. AcornOCI has none: releases.json holds ISO releases. */
+/** The system's ISO release, or null when it has none yet. */
 export const releaseOf = (system: SystemId): Release | null => (system === "acornoci" ? null : releases[osKey(system)])
 
+/** AcornOCI's image is published as the `container` entry of the AcornOS release folder. */
+export function containerReleaseOf(): ReleaseInfo | null {
+	const base = releases["acornos"]
+	if (!base?.container) return null
+	return { version: base.version, serial: base.serial, date: base.date, notes: base.notes, container: base.container }
+}
+
+/** The release of any system, ISO or container. */
+export const releaseInfoOf = (system: SystemId): ReleaseInfo | null => (system === "acornoci" ? containerReleaseOf() : releaseOf(system))
+
 /** What a release is called in a sentence: the very first one is "first preview". */
-export const previewOf = (release: Release): string => (release.serial === 1 ? `first ${RELEASE_LABEL}` : RELEASE_LABEL)
+export const previewOf = (release: Pick<Release, "serial">): string => (release.serial === 1 ? `first ${RELEASE_LABEL}` : RELEASE_LABEL)
 
 /** A byte count for people: 1.1 GiB, 640 MiB. */
 export function formatSize(bytes: number): string {

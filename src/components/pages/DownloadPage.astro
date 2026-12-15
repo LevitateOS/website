@@ -71,8 +71,14 @@ const steps = release
 	? [
 			{ lead: "Put it on a USB drive.", text: "This erases the drive.", link: { label: "How to do it on Linux, macOS and Windows", href: `${docLink("getting-started", distro)}#creating-bootable-media` } },
 			{ lead: "Start from the USB drive.", text: "The guide opens next to a terminal." },
-			{ lead: "Go online.", text: `The desktop and your first programs are about ${formatSize(partsSize(release))}. You can also download them beforehand.` },
-			{ lead: "Follow the guide.", text: "It takes you from an empty disk to your new desktop." },
+			{
+				lead: "Go online.",
+				text: `The ${distro === "ember" ? "server software and your first tools are" : "desktop and your first programs are"} about ${formatSize(partsSize(release))}. You can also download them beforehand.`,
+			},
+			{
+				lead: "Follow the guide.",
+				text: `It takes you from an empty disk to ${distro === "ember" ? "a running server" : "your new desktop"}.`,
+			},
 		]
 	: []
 

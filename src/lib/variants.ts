@@ -5,7 +5,7 @@
 import { CONTAINER } from "./container"
 import { desktopOn, INIT_NAME, KERNEL_LINE_NAME } from "@levitate/docs-content/pages"
 import { FLAVORS, sourceOf, systemOf, type DistroId, type SystemId } from "./flavor"
-import { notesFor, osKey, releaseOf, RELEASE_LABEL } from "./releases"
+import { notesFor, osKey, releaseInfoOf, RELEASE_LABEL } from "./releases"
 
 export interface Supplier {
 	name: string
@@ -49,7 +49,7 @@ const SOURCE_BASE: Record<DistroId, { name: string; packages: string }> = {
  */
 function shownFacts(id: SystemId): { base: string; kernel: string } {
 	const d = sourceOf(id)
-	const release = releaseOf(id)
+	const release = releaseInfoOf(id)
 	const shipped = release ? notesFor(osKey(d.id), release.version)?.shipped : undefined
 	if (release && !shipped) throw new Error(`the release ${release.version} of ${id} has no notes with "shipped"; add them to src/releases`)
 	const base = shipped?.base ?? SOURCE_BASE[d.id].name
@@ -62,7 +62,7 @@ function shownFacts(id: SystemId): { base: string; kernel: string } {
 
 const derived = (id: SystemId) => {
 	const d = sourceOf(id)
-	const release = releaseOf(id)
+	const release = releaseInfoOf(id)
 	return {
 		name: systemOf(id).name,
 		libc: d.profile.libc,
@@ -100,7 +100,7 @@ const allVariants: Variant[] = [
 		tagline: "Change the server. Keep the one that runs.",
 		meta: {
 			title: "EmberOS: change a server without betting it on the change",
-			description: "A Linux server that keeps two copies of itself. Changes go into the copy that isn't running. Coming soon.",
+			description: "A Linux server that keeps two copies of itself. Changes go into the copy that isn't running.",
 		},
 		hero: {
 			title: ["Update your server.", "Keep the one that works."],
@@ -114,7 +114,7 @@ const allVariants: Variant[] = [
 		tagline: "A computer of its own, for your agent.",
 		meta: {
 			title: "AcornOCI: give your agent a computer of its own",
-			description: "A small, complete Linux system in a container. Put your coding agent in it and let it work away from your own system. Coming soon.",
+			description: "A small, complete Linux system in a container. Put your coding agent in it and let it work away from your own system.",
 		},
 		hero: {
 			title: ["Give your agent", "a computer of its own."],

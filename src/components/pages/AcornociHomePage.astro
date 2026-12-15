@@ -9,13 +9,18 @@ import Fit from "../Fit.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { CONTAINER, CONTAINER_COMMANDS } from "../../lib/container"
 import { href } from "../../lib/flavor"
+import { formatSize, previewOf, releaseInfoOf } from "../../lib/releases"
 import { variantOf } from "../../lib/variants"
 
 const distro = "acornoci"
 const { hero, supplier } = variantOf(distro)
+const release = releaseInfoOf(distro)
+const imageSize = release?.container ? formatSize(release.container.size) : CONTAINER.size
 const good = [
-	`The image is ${CONTAINER.size}.`,
-	"There's no release to download yet. You can build it from the source.",
+	`The image is ${imageSize}.`,
+	...(release
+		? [`${release.version} is our ${previewOf(release)}. Pull it with Podman as ${CONTAINER.tag}, or download the image archive.`]
+		: ["There's no release to download yet. You can build it from the source."]),
 	"It runs in Podman. We haven't tried Docker yet.",
 	"Programs that need glibc won't run, because the system is built on musl.",
 	`It's an independent system, built from ${supplier.name} packages.`,

@@ -1,11 +1,12 @@
 ---
-// AcornOCI's download page: there is no release yet, so it says how to build the image, load it into Podman
-// and start it. The facts and commands are in src/lib/container.ts; the docs page has the rest.
+// AcornOCI's download page: the published image and archive when the AcornOS release manifest carries
+// one, otherwise how to build the image from source. The facts and commands are in src/lib/container.ts.
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import PageHero from "../PageHero.astro"
 import Section from "../Section.astro"
+import Fold from "../Fold.astro"
 import CodeBlock from "../CodeBlock.astro"
 import SystemLines from "../SystemLines.astro"
 import { CONTAINER, CONTAINER_COMMANDS } from "../../lib/container"
@@ -13,33 +14,94 @@ import { docsStart } from "../../lib/docs"
 import { editionOf } from "../../lib/editions"
 import { distroName } from "../../lib/flavor"
 import { ogCardOf } from "../../lib/og"
+import { formatSize, longDate, previewOf, releaseInfoOf } from "../../lib/releases"
 
 const distro = "acornoci"
 const osName = distroName(distro)
 const edition = editionOf(distro)
+const info = releaseInfoOf(distro)
+const container = info?.container
+const release = info && container ? { ...info, container } : null
+const imageName = container ? decodeURIComponent(new URL(container.url).pathname.split("/").pop() ?? "") : CONTAINER.archive
+
+const RELEASE_KEY = "https://raw.githubusercontent.com/LevitateOS/LevitateOS/master/distro/keys/release/2026-11.pub"
+const RELEASE_KEYS_TREE = "https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release"
+
+/** The commands that check the signed manifest the archive is named in. */
+function signatureCommand(url: string, archive: string): string {
+	const assets = new URL(".", url).href
+	return [
+		"# This release's signed manifest, and the release key from the source repository",
+		`curl -LO ${assets}release.json -LO ${assets}release.json.sig`,
+		`printf -- '-----BEGIN PUBLIC KEY-----\\nMCowBQYDK2VwAyEA%s\\n-----END PUBLIC KEY-----\\n' "$(curl -sL ${RELEASE_KEY})" > release-key.pem`,
+		"",
+		"# Check the signature: prints Signature Verified Successfully",
+		"base64 -d release.json.sig > release.json.sig.bin",
+		"openssl pkeyutl -verify -pubin -inkey release-key.pem -rawin -in release.json -sigfile release.json.sig.bin",
+		"",
+		`# Check the image archive against the SHA-256 the manifest lists: prints ${archive}: OK`,
+		`sed -n '/"container"/,/}/s/.*"sha256": "\\([0-9a-f]*\\)".*/\\1  ${archive}/p' release.json | sha256sum -c -`,
+	].join("\n")
+}
+
+const description = release
+	? `Download ${osName} ${release.version} (preview): pull the image with Podman or download the OCI archive, start it, and check the download.`
+	: `${osName} is coming soon. See what it needs and how to build the image from source.`
 ---
 
 <BaseLayout
 	title={`Download ${osName}`}
-	description={`${osName} is coming soon. You can build the image from the source and run it in Podman today.`}
+	description={description}
 	distro={distro}
 	ogImage={ogCardOf("download", distro)}
 	softwareApp={[edition]}
 >
 	<Header distro={distro} />
 	<main id="main" class="download">
-		<PageHero src={`/photos/${distro}/download-hero.webp`} position="0%" shift={8} title={[osName, "is coming soon."]} lead="There's no ready-made image yet. You can build it from the source and run it in Podman today.">
-			<div class="actions">
-				<a class="button button--large" href="#build">Build it yourself</a>
-				<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>
-			</div>
-		</PageHero>
+		<div id={distro}>
+			{release ? (
+				<PageHero src={`/photos/${distro}/download-hero.webp`} position="0%" shift={8} title={["Try", `${osName} ${release.version}`]} lead={`A ${previewOf(release)}, released on ${longDate(release.date)}. Pull it with Podman or download the image archive.`}>
+					<div class="actions">
+						<a class="button button--large" href={release.container.url} data-event="download_image_click" data-event-group={distro}>Download the image <span class="button__size">({formatSize(release.container.size)})</span></a>
+						<a class="text-action text-action--large" href="#pull">Pull it with Podman</a>
+						<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>
+					</div>
+				</PageHero>
+			) : (
+				<PageHero src={`/photos/${distro}/download-hero.webp`} position="0%" shift={8} title={[osName, "is coming soon."]} lead="There's no ready-made image yet. You can build it from the source and run it in Podman today.">
+					<div class="actions">
+						<a class="button button--large" href="#build">Build it yourself</a>
+						<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>
+					</div>
+				</PageHero>
+			)}
+		</div>
 
 		<div class="wrap download__sections">
-			<Section id="build" title="Build it, load it," accent="start it" layout="beside">
-				<p><code class="inline-code">IMAGE_ID</code> is the number the <code class="inline-code">pull</code> command prints. The image is {CONTAINER.size}, and building it needs a good deal more disk space. <a href={docsStart(distro)}>The docs</a> tell you how to get the source and what you need.</p>
+			{release && (
+				<Section id="pull" title="Pull it," accent="start it" layout="beside">
+					<p>Pull the published image with Podman, then start it with your home folder in a volume. The image is {formatSize(release.container.size)}, and its digest is <code class="inline-code">{release.container.digest}</code>. The <code class="inline-code">{release.version}</code>, <code class="inline-code">stable</code> and <code class="inline-code">latest</code> tags all name that digest.</p>
+					<CodeBlock slot="media" code={CONTAINER_COMMANDS.pull} language="bash" label="Pull and start" />
+				</Section>
+			)}
+
+			<Section id="build" title="Build it, load it," accent="start it" layout="beside" flip={Boolean(release)}>
+				<p><code class="inline-code">IMAGE_ID</code> is the number the <code class="inline-code">pull</code> command prints. The image is {release ? formatSize(release.container.size) : CONTAINER.size}, and building it needs a good deal more disk space. <a href={docsStart(distro)}>The docs</a> tell you how to get the source and what you need.</p>
 				<CodeBlock slot="media" code={CONTAINER_COMMANDS.build} language="bash" label="Build, load and start the image" />
 			</Section>
+
+			{release && (
+				<Section id="verify" title="Check your" accent="download" layout="wide">
+					<p>Run this in your downloads folder. It should answer <code class="inline-code">OK</code>.</p>
+					<div slot="wide" class="verify">
+						<CodeBlock language="bash" code={`echo "${release.container.sha256}  ${imageName}" | sha256sum -c -`} label="Verify SHA-256" event="verify_cmd_copy" eventGroup={distro} output={`${imageName}: OK`} />
+						<Fold title="Check that it really came from us">
+							<p>Every release ships a signed manifest (<code class="inline-code">release.json</code>) containing the image archive's SHA-256 hash and the OCI digest. Checking the signature against our <a href={RELEASE_KEYS_TREE}>public release key</a> proves the image came from us. Requires <code class="inline-code">curl</code> and OpenSSL 3.</p>
+							<CodeBlock language="bash" code={signatureCommand(release.container.url, imageName)} label="Verify release signature" event="verify_cmd_copy" eventGroup={distro} />
+						</Fold>
+					</div>
+				</Section>
+			)}
 
 			<div class="systems">
 				<SystemLines distro={distro} headingId="systems-title" />

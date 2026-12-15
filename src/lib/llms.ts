@@ -4,7 +4,7 @@ import { HARDWARE, ramFor } from "@levitate/docs-content/pages"
 import { CONTAINER } from "./container"
 import { EDITIONS } from "./editions"
 import { andList, DEFAULT_DISTRO, FLAVORS, href, INSTALLED, INSTALLED_NAMES, SYSTEM_NAMES, type SystemId } from "./flavor"
-import { allNotes, distroOfOs, notesPath, releaseOf, RELEASE_LABEL, formatSize, isoFileName } from "./releases"
+import { allNotes, distroOfOs, notesPath, releaseInfoOf, RELEASE_LABEL, formatSize, isoFileName } from "./releases"
 import { SUPPLIERS } from "./variants"
 import { docsHref, docsNav, docsNavOf, hasDocsPage, isDistroPage, pageText, pagesOf } from "./docs"
 
@@ -15,17 +15,22 @@ function header(): string {
 	return [
 		"# LevitateOS",
 		"",
-		`> ${SYSTEM_NAMES} are independent x86_64 Linux operating systems. Their userlands are built from packages: ${SUPPLIERS.map(({ supplier, systems }) => `${andList(systems)} from ${supplier.packages}`).join("; ")}. Software is managed through Recipe: short, readable Rhai files with pinned checksums and static NEEDS grants that you and your own coding agent (Claude Code, Codex, Antigravity, OpenCode) can maintain in a local folder or Git repo. Recipes that launch programs run inside isolated Ginux domains; recipes that do not are host-confined by Recipe. The systems that install from an ISO (${INSTALLED_NAMES}) default to two copies of the system (A/B roots): the booted root is locked read-only and system changes land in the unlocked other root; mutable single-root mode (without Recab) is an explicit opt-in. AcornOCI runs in a container engine and has one root: it is changed by building a new image.`,
+		`> ${SYSTEM_NAMES} are independent x86_64 Linux operating systems. Their userlands are built from packages: ${SUPPLIERS.map(({ supplier, systems }) => `${andList(systems)} from ${supplier.packages}`).join("; ")}. Software is managed through Recipe: short, readable Rhai files with pinned checksums and static NEEDS grants that you and your own coding agent (Claude Code, Codex, OpenCode) can maintain in a local folder or Git repo. Recipes that launch programs run inside isolated Ginux domains; recipes that do not are host-confined by Recipe. The systems that install from an ISO (${INSTALLED_NAMES}) default to two copies of the system (A/B roots): the booted root is read-only and system changes land in the other root; mutable single-root mode is an explicit opt-in. AcornOCI runs in a container engine and has one root: it is changed by building a new image.`,
 		"",
 		"Systems:",
 		...EDITIONS.map(({ name, formLabel, summary, status, facts, compare }) => `- **${name}** (${formLabel.toLowerCase()}): ${summary} Good for: ${compare.goodFor.replace(/^./, (c) => c.toLowerCase())}; runs on: ${facts.runsOn}; C library: ${facts.libc}; init: ${facts.init}; interface: ${facts.interface}; kernel: ${facts.kernel}; system changes: ${facts.changes}; format: ${facts.format}; status: ${status}.`),
 		"",
 		"Releases:",
 		...FLAVORS.map((d) => {
-			const release = releaseOf(d.id)
-			if (d.id === "acornoci") return `- **${d.name}**: coming soon, not released yet; no registry has an image. \`cargo xtask build container acorn\` builds \`${CONTAINER.archive}\` (${CONTAINER.size}, measured on ${CONTAINER.measured}) from source. It leaves out Recipe's ${CONTAINER.compilerSize} compiler image. We ran it with ${CONTAINER.engine}, with and without root: it starts /bin/sh, HTTPS works, and Recipe installs ready-made programs as the account acorn. Recipes that build from source do not work in the container yet. We have not tried Docker or Railway.`
-			if (!release) return `- **${d.name}**: coming soon, not released yet.`
-			return `- **${d.name}** ${release.version} (${RELEASE_LABEL}, ${release.date}): ISO ${isoFileName(release)} (${formatSize(release.iso.size)}), SHA-512 ${release.iso.sha512}, notes ${release.notes}`
+			const release = releaseInfoOf(d.id)
+			if (d.id === "acornoci") {
+				if (!release?.container) return `- **${d.name}**: coming soon, not released yet; no registry has an image. \`cargo xtask build container acorn\` builds \`${CONTAINER.archive}\` (${CONTAINER.size}, measured on ${CONTAINER.measured}) from source. It leaves out Recipe's ${CONTAINER.compilerSize} compiler image. We ran it with ${CONTAINER.engine}, with and without root: it starts /bin/sh, HTTPS works, and Recipe installs ready-made programs as the account acorn. Recipes that build from source do not work in the container yet. We have not tried Docker or Railway.`
+				const container = release.container
+				return `- **${d.name}** ${release.version} (${RELEASE_LABEL}, ${release.date}): container image ${CONTAINER.tag} (also :stable and :latest, digest ${container.digest}); OCI archive ${container.url} (${formatSize(container.size)}), SHA-256 ${container.sha256}. It runs ${CONTAINER.command} in Podman; pull it with \`podman pull ${CONTAINER.tag}\`.`
+			}
+			if (!release?.iso || !release.notes) return `- **${d.name}**: coming soon, not released yet.`
+			const iso = { ...release, iso: release.iso, notes: release.notes, parts: [] }
+			return `- **${d.name}** ${release.version} (${RELEASE_LABEL}, ${release.date}): ISO ${isoFileName(iso)} (${formatSize(release.iso.size)}), SHA-512 ${release.iso.sha512}, notes ${release.notes}`
 		}),
 		"",
 		`Hardware for an ISO: ${HARDWARE.cpu}, ${HARDWARE.disk} disk, UEFI with Secure Boot disabled. Memory: ${INSTALLED.map((d) => `${d.name} ${ramFor(d.source.profile)}`).join("; ")}.`,

@@ -24,10 +24,17 @@ const outDir = join(root, "public", "og")
 // ---------- real content ----------
 
 // src/lib/releases.ts needs Vite (import.meta.glob), so its inputs are read directly.
-const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, { version: string; date: string; serial: number } | null>
+type CardRelease = { version: string; date: string; serial: number; container?: unknown }
+const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, CardRelease | null>
 const RELEASE_LABEL = readFileSync(join(root, "src/lib/releases.ts"), "utf8").match(/RELEASE_LABEL = "([^"]+)"/)?.[1] ?? "preview"
-/** AcornOCI has none: the file holds ISO releases. */
-const releaseOf = (system: SystemId) => (system === "acornoci" ? null : releaseData[sourceOf(system).osId])
+/** AcornOCI's image is published in the AcornOS release entry's `container` field. */
+const releaseOf = (system: SystemId) =>
+	system === "acornoci"
+		? (() => {
+				const base = releaseData[sourceOf("acorn").osId]
+				return base?.container ? base : null
+			})()
+		: releaseData[sourceOf(system).osId]
 
 /** The hero titles of src/lib/variants.ts, by system: [first line, second line]. */
 const heroTitles = new Map(
@@ -42,7 +49,7 @@ const NO_RELEASE = "There's no release to download yet."
 const texts: Record<SystemId, { size: number; home: string; unreleased: string; docs: string }> = {
 	levitate: { size: 50, home: "A Linux desktop that keeps two copies of itself.", unreleased: NO_RELEASE, docs: AB_DOCS },
 	ember: { size: 64, home: "A Linux server that keeps two copies of itself.", unreleased: NO_RELEASE, docs: AB_DOCS },
-	acornoci: { size: 64, home: "A small, complete Linux system in a container.", unreleased: "There's no ready-made image yet.", docs: "Build the image, load it into a container engine, and manage software with Recipe." },
+	acornoci: { size: 64, home: "A small, complete Linux system in a container.", unreleased: "There's no ready-made image yet.", docs: "Pull the image or build it, run it in a container engine, and manage software with Recipe." },
 	acorn: { size: 64, home: "A light Linux desktop made of few, simple parts.", unreleased: NO_RELEASE, docs: AB_DOCS },
 }
 

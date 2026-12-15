@@ -37,11 +37,11 @@ export const OG_ALT: Record<OgCard, string> = {
 	download:
 		"Try LevitateOS over a full-width dark green photograph: the current preview release number and its publication date.",
 	"download-acornoci":
-		"AcornOCI is coming soon, over a full-width dark brown photograph: there's no ready-made image yet.",
+		"AcornOCI over a full-width dark brown photograph: the current preview release number and its publication date.",
 	"download-acorn":
 		"Try AcornOS over a full-width dark brown photograph: the current preview release number and its publication date.",
 	"download-ember":
-		"EmberOS is coming soon, over a full-width dark red photograph: there's no release to download yet.",
+		"Try EmberOS over a full-width dark red photograph: the current preview release number and its publication date.",
 	docs: "The LevitateOS docs over a full-width dark green photograph: install the system, manage software with Recipe, and work across two copies of the system.",
 	"docs-acornoci": "The AcornOCI docs over a full-width dark brown photograph: build the image, load it into a container engine, and manage software with Recipe.",
 	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install the system, manage software with Recipe, and work across two copies of the system.",

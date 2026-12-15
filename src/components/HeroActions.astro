@@ -2,7 +2,7 @@
 // The actions under a home page's headline. A system with a release: the download button, the page's other
 // action and the preview line. One without: the docs, "Build it yourself" and a line saying it is coming soon.
 import { docsStart } from "../lib/docs"
-import { hasLimit, notesFor, osKey, RELEASE_LABEL, releaseOf } from "../lib/releases"
+import { hasLimit, notesFor, osKey, RELEASE_LABEL, releaseInfoOf } from "../lib/releases"
 import { href, type SystemId } from "../lib/flavor"
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { distro, other } = Astro.props
-const release = releaseOf(distro)
+const release = releaseInfoOf(distro)
 const notes = release && distro !== "acornoci" ? notesFor(osKey(distro), release.version) : undefined
 const second = other ?? { label: "Read the docs", href: docsStart(distro) }
 const downloads = href("/download/", distro)
