@@ -1,36 +1,36 @@
 {
   "acornos": {
-    "date": "2026-11-18",
+    "date": "2026-12-15",
     "iso": {
-      "sha512": "da88ead4787e1a311b75f06cae297556f5a6362e2d50085cad56f36b0fcca9ce1403d54c81ea87169a98e292e4c579f662024e630cd03f47e20ea6ce7cbb210f",
-      "size": 1399689216,
-      "url": "https://github.com/LevitateOS/releases/releases/download/acornos-1/acornos-x86_64.iso"
+      "sha512": "c33fc554b40ec4b952f01a033b87e6b7ee3ea8cbefb31b02e7e83ab110f1a67c2624f3896bbd60bd039b458b93409805cce41addf1b228d06bbc88f4d7945888",
+      "size": 1437896704,
+      "url": "https://github.com/LevitateOS/releases/releases/download/acornos-2/acornos-x86_64.iso"
     },
-    "notes": "https://levitateos.org/releases/acornos/1.0",
+    "notes": "https://levitateos.org/releases/acornos/1.1",
     "parts": [
       {
         "name": "parts-desktop",
-        "size": 356774480
+        "size": 414879547
       },
       {
         "name": "parts-browser",
-        "size": 106518745
+        "size": 102767618
       },
       {
         "name": "parts-system",
-        "size": 72688022
+        "size": 77806849
       },
       {
         "name": "parts-fonts",
-        "size": 115291761
+        "size": 115913171
       },
       {
         "name": "parts-apps",
-        "size": 1033845
+        "size": 18392013
       }
     ],
-    "serial": 1,
-    "version": "1.0"
+    "serial": 2,
+    "version": "1.1"
   },
   "emberos": {
     "date": "2026-12-15",

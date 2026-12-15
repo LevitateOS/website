@@ -70,6 +70,28 @@
 		"late-update-remedy"
 	],
 	"security": [],
-	"tested_source": "runs",
-	"tested": []
+	"tested_source": "hand-checked",
+	"tested": [
+		{
+			"scenario": "desktop-boot",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2SCwGdUSkqc5msn",
+			"finished": "2026-12-15T14:50:19Z"
+		},
+		{
+			"scenario": "release-media",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2SCl0egBydth5bW",
+			"finished": "2026-12-15T14:49:04Z"
+		},
+		{
+			"scenario": "test-install-base",
+			"mode": "ab",
+			"flavour": "base",
+			"run": "A2SCsYmmo9oVv0w1",
+			"finished": "2026-12-15T14:49:50Z"
+		}
+	]
 }
