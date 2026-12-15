@@ -1,9 +1,11 @@
 ---
-// AcornOS's home page: a small system, what comes with it, learning by changing it, and who it is for.
+// AcornOS's home page: why small helps, what you ask your AI, the two copies, bringing your own AI, then who it is for.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
+import Asks from "../Asks.astro"
 import Section from "../Section.astro"
+import Steps from "../Steps.astro"
 import Fit from "../Fit.astro"
 import Screenshot from "../Screenshot.astro"
 import { DISK, memoryOf } from "../../lib/hardware"
@@ -16,6 +18,21 @@ const { hero, supplier } = variantOf(distro)
 const release = releaseOf(distro)
 const notes = release ? notesFor(osKey(distro), release.version) : undefined
 const packages = `${sourceOf(distro).profile.packages === "rpm" ? "signed " : ""}${supplier.name} packages`
+const small = [
+	{ lead: "Less to search.", text: "When something breaks, there are fewer places to look." },
+	{ lead: "Scripts it can read.", text: "Services start from short text files that your AI can open, explain and change." },
+	{ lead: "Less running.", text: "A light desktop and few background programs." },
+]
+const asks = [
+	"What's running right now, and do I need it?",
+	"Remove everything I don't use.",
+	"Explain how this computer starts, then make it faster.",
+]
+const copies = [
+	{ lead: "It works on a second copy.", text: "You keep using the other one." },
+	{ lead: "You see what it did.", text: "Compare the two before you restart." },
+	{ lead: "You can go back.", text: "The copy that worked is still there." },
+]
 const good = [
 	...(release ? [`${release.version} is our ${previewOf(release)}. Try it on a spare computer or in a virtual machine.`] : []),
 	`It needs a 64-bit Intel or AMD computer with ${memoryOf(distro)} of memory and ${DISK} of disk.`,
@@ -27,33 +44,37 @@ const good = [
 
 <HomeLayout distro={distro} badge>
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={30} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} />
+		<HeroActions distro={distro} other={{ label: "How it works", href: "#how" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or another one." />
 	</PageHero>
 
-	<Section id="small" title="Less to learn," accent="less in the way">
-		<p>Services start from short scripts you can open and read. The everyday commands come from one small program, BusyBox. When something isn't right, there are fewer places to look.</p>
-	</Section>
-
-	<Section id="desktop" title="Everything you need" accent="to get going" layout="beside">
-		<p>The light LXQt desktop, Firefox, Wi-Fi, sound and printing are set up while you install. Don't need one of them? Remove it like any other program.</p>
+	<Section id="small" title="Small helps" accent="your AI too" layout="wide">
+		<Steps slot="wide" steps={small} />
 		<Screenshot slot="media" id="desktop" distro={distro} bare sample />
 	</Section>
 
-	<Section id="change" title="Learn by" accent="changing things" layout="beside" flip>
-		<p>Let your agent look after AcornOS, or change things yourself. Either way something will break one day. So the system keeps two copies: changes go into the one you aren't using, and you can go back to the one that worked.</p>
-		<p>If the changed copy crashes while starting, the computer goes back to the old one. If it freezes, restart it. Your documents and settings are shared by both copies, so keep backing those up.</p>
+	<Section id="ask" title="Ask it" accent="anything" layout="wide">
+		<Asks slot="wide" asks={asks} />
+	</Section>
+
+	<Section id="how" title="Let it" accent="try" layout="wide">
+		<Steps slot="wide" steps={copies} />
 		<Screenshot slot="media" id="recab-ready" distro={distro} bare />
 	</Section>
 
-	<Section id="agent" title="Bring" accent="your agent">
-		<p>Claude Code, Codex and OpenCode are in the catalogue for AcornOS. Ask one for a program that's missing: it writes a short recipe, you read it, and Recipe installs it.</p>
+	<Section id="agent" title="Bring" accent="your own AI">
+		<p>Install AcornOS, run <code class="inline-code">recipe install claude-code</code>, sign in and ask. There are recipes for Codex and OpenCode too.</p>
+		<p>Some programs made for Linux don't run on AcornOS. If you need those, pick LevitateOS.</p>
 		<a class="text-action" href={href("/recipe/", distro)}>What Recipe can do</a>
+	</Section>
+
+	<Section id="owner" title="You're still" accent="the owner">
+		<p>Both copies share your documents and settings, so keep a backup.</p>
 	</Section>
 
 	<Fit
 		title="AcornOS or"
 		accent="LevitateOS?"
-		yes={{ lead: "Choose AcornOS if", text: "you like a small system and want to know how it works." }}
+		yes={{ lead: "Choose AcornOS if", text: "you like a small system that you and your AI can see all of." }}
 		no={{ lead: "Choose LevitateOS if", text: "you want the widest choice of programs. Some programs, such as Steam, are made for a different C library (glibc) and don't run on AcornOS." }}
 		good={good}
 	>

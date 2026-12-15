@@ -23,13 +23,13 @@ const RECIPE_ALT = "Not packaged? Your agent can fix that. Recipe is a package m
 
 export const OG_ALT: Record<OgCard, string> = {
 	levitate:
-		"LevitateOS over a full-width dark green photograph: Let your agent change your system. Keep the one that works. A Linux desktop that keeps two copies of itself.",
+		"LevitateOS over a full-width dark green photograph: The Linux desktop your AI runs for you. Tell it what you want. It does the rest.",
 	acornoci:
 		"AcornOCI over a full-width dark brown photograph: Give your agent a computer of its own. A small, complete Linux system in a container.",
 	acorn:
-		"AcornOS over a full-width dark brown photograph: A desktop small enough to get to know. A light Linux desktop made of few, simple parts.",
+		"AcornOS over a full-width dark brown photograph: The small desktop your AI can run from top to bottom. Few, simple parts. Less for it to get wrong.",
 	ember:
-		"EmberOS over a full-width dark red photograph: Update your server. Keep the one that works. A Linux server that keeps two copies of itself.",
+		"EmberOS over a full-width dark red photograph: The server your AI runs for you. It installs, updates, watches and repairs it.",
 	recipe: `Recipe over a full-width dark green photograph: ${RECIPE_ALT}`,
 	"recipe-acornoci": `Recipe over a full-width dark brown photograph: ${RECIPE_ALT}`,
 	"recipe-acorn": `Recipe over a full-width dark brown photograph: ${RECIPE_ALT}`,

@@ -1,9 +1,11 @@
 ---
-// EmberOS's home page: a server that keeps two copies of itself, its web console, and who it is for.
+// EmberOS's home page: what you ask your AI, the two copies, the web console, bringing your own AI, then who it is for.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
+import Asks from "../Asks.astro"
 import Section from "../Section.astro"
+import Steps from "../Steps.astro"
 import Fit from "../Fit.astro"
 import Screenshot from "../Screenshot.astro"
 import { DISK, memoryOf } from "../../lib/hardware"
@@ -16,6 +18,18 @@ const { hero, supplier } = variantOf(distro)
 const release = releaseInfoOf(distro)
 const notes = release ? notesFor(osKey(distro), release.version) : undefined
 const packages = `${sourceOf(distro).profile.packages === "rpm" ? "signed " : ""}${supplier.name} packages`
+const asks = [
+	"Put my website on this server.",
+	"Every night, check the logs and the disks. Tell me only if something's wrong.",
+	"The site is slow. Find out why.",
+	"There's a security update. Install it, and restart on Sunday at six.",
+]
+const copies = [
+	{ lead: "It installs in a second copy.", text: "Your services keep running on the first." },
+	{ lead: "You see what it did.", text: "Compare the two copies before you restart." },
+	{ lead: "You choose when.", text: "The restart is the only interruption." },
+	{ lead: "You can go back.", text: "If the new copy crashes while starting, the server returns to the old one by itself. If it starts but something's wrong, switch back." },
+]
 const good = [
 	...(release ? [`${release.version} is our ${previewOf(release)}${hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}. Try it on a spare computer or in a virtual machine.`] : ["There's no release to download yet. You can build it from the source."]),
 	release
@@ -28,49 +42,39 @@ const good = [
 
 <HomeLayout distro={distro}>
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={16} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} />
+		<HeroActions distro={distro} other={{ label: "How it works", href: "#how" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or another one." />
 	</PageHero>
 
-	<Section id="change" title="Change it on Tuesday." accent="Restart on Sunday.">
-		<p>An agent can do your server's admin work, and agents make mistakes. So it works on a second copy of the system while the first keeps serving.</p>
-		<p>Install, update and rearrange while people are using the server. The running copy isn't touched, so the only interruption is the restart, at a time you pick.</p>
-		<p>If the new copy crashes while starting, the server goes back to the old one by itself. If it freezes, restart it and the old one comes up.</p>
+	<Section id="ask" title="Maintenance that doesn't" accent="wait for your evening" layout="wide">
+		<Asks slot="wide" asks={asks} />
 	</Section>
 
-	<Section id="console" title="Look after it" accent="from your browser" layout="beside" flip>
-		<p>Open the web console to see your services, logs, disks, network and firewall. Install software there, compare the two copies, or open a terminal.</p>
-		<p>Prefer SSH? Everything in the console is also a command. That also makes it easy to let your agent help.</p>
+	<Section id="how" title="Why not do this on" accent="the server you have?" layout="wide">
+		<p>You can. But there, your AI changes the system that's serving your users.</p>
+		<p>EmberOS is built for an administrator that sometimes gets it wrong.</p>
+		<Steps slot="wide" steps={copies} />
+	</Section>
+
+	<Section id="console" title="Keep an eye" accent="on it" layout="beside" flip>
+		<p>Open the web console to see your services, logs, disks, network and firewall. Your AI works over SSH or in a terminal.</p>
 		<Screenshot slot="media" id="console-services" distro={distro} bare sample />
 	</Section>
 
-	<div class="pair">
-		<Section id="quiet" title="Nothing running that" accent="you didn't ask for" layout="stack" small>
-			<p>There's no desktop and no login screen to keep up to date. The web console starts when you open it and stops when you leave.</p>
-		</Section>
-		<Section id="agent" title="Missing a tool?" accent="Ask your agent." layout="stack" small>
-			<p>Your agent writes a short recipe, you read it, and Recipe installs the tool. When you remove it, its files go too.</p>
-			<a class="text-action" href={href("/recipe/", distro)}>What Recipe can do</a>
-		</Section>
-	</div>
+	<Section id="agent" title="Bring" accent="your own AI">
+		<p>Install EmberOS, run <code class="inline-code">recipe install claude-code</code>, sign in and tell it what the server is for. There are recipes for Codex and OpenCode too.</p>
+		<p>We don't make an AI, and EmberOS never calls one by itself.</p>
+		<a class="text-action" href={href("/recipe/", distro)}>What Recipe can do</a>
+	</Section>
+
+	<Section id="owner" title="You're still" accent="the owner">
+		<p>Both copies share your settings, websites and databases. A changed setting can affect the running server right away, and going back won't restore a deleted table. Keep backups.</p>
+	</Section>
 
 	<Fit
 		title="Is it"
 		accent="for you?"
-		yes={{ lead: "Yes, if", text: "you look after your own server, at home or at work, and a bad update has ever cost you an evening." }}
+		yes={{ lead: "Yes, if", text: "you have a server to look after and would rather have your AI do it." }}
 		no={{ lead: "Not if", text: "you want a screen and a mouse on it. LevitateOS and AcornOS are our desktops." }}
 		good={good}
 	/>
 </HomeLayout>
-
-<style>
-	.pair {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0 64px;
-	}
-	@media (min-width: 960px) {
-		.pair {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-</style>

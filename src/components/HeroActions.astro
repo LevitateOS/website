@@ -9,9 +9,11 @@ interface Props {
 	distro: SystemId
 	/** The action beside the download button, or beside "Coming soon": the docs by default. */
 	other?: { label: string; href: string }
+	/** A line about the agents that can run the system, shown before the release note. */
+	agents?: string
 }
 
-const { distro, other } = Astro.props
+const { distro, other, agents } = Astro.props
 const release = releaseInfoOf(distro)
 const notes = release && distro !== "acornoci" ? notesFor(osKey(distro), release.version) : undefined
 const second = other ?? { label: "Read the docs", href: docsStart(distro) }
@@ -31,6 +33,7 @@ const downloads = href("/download/", distro)
 		</>
 	)}
 </div>
+{agents && <p class="hero-note">{agents}</p>}
 {release ? (
 	<p class="hero-note">{release.version} is an early {RELEASE_LABEL}{hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}.</p>
 ) : (

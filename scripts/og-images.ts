@@ -47,10 +47,10 @@ const heroTitles = new Map(
 const AB_DOCS = "Install the system, manage software with Recipe, and work across two copies of the system."
 const NO_RELEASE = "There's no release to download yet."
 const texts: Record<SystemId, { size: number; home: string; unreleased: string; docs: string }> = {
-	levitate: { size: 50, home: "A Linux desktop that keeps two copies of itself.", unreleased: NO_RELEASE, docs: AB_DOCS },
-	ember: { size: 64, home: "A Linux server that keeps two copies of itself.", unreleased: NO_RELEASE, docs: AB_DOCS },
+	levitate: { size: 50, home: "Tell it what you want. It does the rest.", unreleased: NO_RELEASE, docs: AB_DOCS },
+	ember: { size: 64, home: "It installs, updates, watches and repairs it.", unreleased: NO_RELEASE, docs: AB_DOCS },
 	acornoci: { size: 64, home: "A small, complete Linux system in a container.", unreleased: "There's no ready-made image yet.", docs: "Pull the image or build it, run it in a container engine, and manage software with Recipe." },
-	acorn: { size: 64, home: "A light Linux desktop made of few, simple parts.", unreleased: NO_RELEASE, docs: AB_DOCS },
+	acorn: { size: 64, home: "Few, simple parts. Less for it to get wrong.", unreleased: NO_RELEASE, docs: AB_DOCS },
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")

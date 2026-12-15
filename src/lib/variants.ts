@@ -83,28 +83,28 @@ const ALPINE: Supplier = {
 const allVariants: Variant[] = [
 	{
 		id: "levitate",
-		tagline: "Change anything. Keep what works.",
+		tagline: "The desktop your AI runs for you.",
 		meta: {
-			title: "LevitateOS: let your agent change your system",
-			description: "A Linux desktop that keeps two copies of itself. Changes go into the copy you aren't using, so the one that works is still there.",
+			title: "LevitateOS: the Linux desktop your AI runs for you",
+			description: "Tell your AI what you want. It installs your programs, keeps the system up to date and repairs what breaks, with a second copy of the system to go back to.",
 		},
 		hero: {
-			title: ["Let your agent change your system.", "Keep the one that works."],
-			lead: "LevitateOS is a Linux desktop that keeps two copies of itself. You use one, and changes go into the other. If the changed copy won't start, you still have the one you were using.",
+			title: ["The Linux desktop", "your AI runs for you."],
+			lead: "Tell your AI what you want. It installs your programs, keeps the system up to date and repairs what breaks. LevitateOS gives it the tools to do that safely, and gives you a way back when it gets something wrong.",
 		},
 		supplier: { name: "Fedora", href: "https://fedoraproject.org", packages: "signed Fedora 45 RPM packages" },
 		...derived("levitate"),
 	},
 	{
 		id: "ember",
-		tagline: "Change the server. Keep the one that runs.",
+		tagline: "The server your AI runs for you.",
 		meta: {
-			title: "EmberOS: change a server without betting it on the change",
-			description: "A Linux server that keeps two copies of itself. Changes go into the copy that isn't running.",
+			title: "EmberOS: the server your AI runs for you",
+			description: "Tell your AI what the server should do. It installs, updates, watches and repairs it, with a second copy of the system to go back to.",
 		},
 		hero: {
-			title: ["Update your server.", "Keep the one that works."],
-			lead: "EmberOS is a Linux server that keeps two copies of itself. Your services keep running on one while changes go into the other. You choose when to restart into it.",
+			title: ["The server", "your AI runs for you."],
+			lead: "Tell your AI what the server should do. It installs, updates, watches and repairs it. EmberOS gives it the tools to do that safely, and gives you a way back when it gets something wrong.",
 		},
 		supplier: { name: "Rocky Linux", href: "https://rockylinux.org", packages: "signed Rocky Linux 10 RPM packages" },
 		...derived("ember"),
@@ -129,14 +129,14 @@ const allVariants: Variant[] = [
 	},
 	{
 		id: "acorn",
-		tagline: "Small enough to get to know.",
+		tagline: "The small desktop your AI can run from top to bottom.",
 		meta: {
-			title: "AcornOS: a Linux desktop small enough to get to know",
-			description: "A light Linux desktop made of few, simple parts. It keeps two copies of itself, so you can change it and go back.",
+			title: "AcornOS: the small Linux desktop your AI can run",
+			description: "Tell your AI what you want. It installs, updates and repairs the whole system, made of few, simple parts, with a second copy to go back to.",
 		},
 		hero: {
-			title: ["A desktop small enough", "to get to know."],
-			lead: "AcornOS is a light Linux desktop made of few, simple parts. Look inside, change what you like, and keep the copy that works while you learn.",
+			title: ["The small desktop your AI", "can run from top to bottom."],
+			lead: "Tell your AI what you want. It installs, updates and repairs the whole system. AcornOS is made of few, simple parts, so there's less for it to get wrong and less for you to check.",
 		},
 		supplier: ALPINE,
 		...derived("acorn"),

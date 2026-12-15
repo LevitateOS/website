@@ -1,0 +1,39 @@
+---
+// Things a person says to their AI: a list in the headline size, each in curly quotes, two columns on a wide page.
+interface Props {
+	asks: readonly string[]
+}
+
+const { asks } = Astro.props
+---
+
+<ul class="asks">
+	{asks.map((ask) => <li>{`“${ask}”`}</li>)}
+</ul>
+
+<style>
+	.asks {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 32px 40px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.asks li {
+		padding-top: 20px;
+		border-top: var(--fn-rule-width) solid var(--fn-rule);
+		font-family: var(--fn-font-display);
+		font-size: var(--fn-text-headline);
+		font-weight: var(--fn-weight-headline);
+		line-height: var(--fn-leading-headline);
+		letter-spacing: var(--fn-tracking-headline);
+		color: var(--fn-text);
+		text-wrap: pretty;
+	}
+	@media (min-width: 760px) {
+		.asks {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>
