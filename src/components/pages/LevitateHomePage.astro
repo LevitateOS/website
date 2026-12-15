@@ -39,12 +39,13 @@ const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/
 		<HeroActions distro={distro} other={{ label: "See how a change works", href: "#change" }} />
 	</PageHero>
 
-	<Section id="change" title="Make the change" accent="you've been putting off" layout="wide">
-		<p>Swap the desktop. Add a driver. Ask Claude Code to rework the whole setup. You keep working while it happens, because none of it touches the copy you're using.</p>
+	<Section id="change" title="Your agent runs the computer." accent="You can go back." layout="wide">
+		<p>On LevitateOS you can hand the whole job to an AI agent: installing, updating, configuring, as administrator. One day it will get something wrong.</p>
+		<p>That's why the system keeps two copies of itself. Your agent works on the copy you aren't using. If it makes a mess of it, you go back to the one that worked.</p>
 		<Steps slot="wide" steps={steps} />
 		<div slot="media" class="beside">
 			<div class="beside__text">
-				<p>Your documents are the same in both copies. This protects your system, so keep backing up your files.</p>
+				<p>Your documents and settings are shared by both copies. This protects your system, so keep backing up your files.</p>
 				<a class="text-action" href={docLink("atomic-updates", distro)}>How the two copies work</a>
 			</div>
 			<div class="beside__media">
