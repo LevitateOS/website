@@ -3,11 +3,12 @@
 	"version": "1.1",
 	"shipped": { "base": "Fedora 45", "kernel": "7.3.8" },
 	"what": [
-		"DRAFT. LevitateOS 1.1 is not released. These notes describe what is in the repository now and may change. Nothing on this page can be downloaded yet.",
 		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
 		"1.1 is still a preview. It is the first update to 1.0 and fixes the problems that 1.0 had after its release."
 	],
 	"new": [
+		"The core utilities in `/usr/bin` are now Rust programs (uutils coreutils 0.13.0), with GNU coreutils kept beside them in `/usr/lib/gnu-coreutils/bin`; `mv` stays the GNU one.",
+		"The desktop's login screen and lock screen have a new design, and the developer tools group gains `cmake` and `corepack` in the optional Node.js tools.",
 		"Disk encryption (LUKS2) in the installer. It is preselected in `disk-plan`, and you can turn it off. Not yet run on an installed 1.1 system.",
 		"CPU microcode is loaded early, for Intel and AMD, so a machine gets the CPU makers' security fixes.",
 		"Compressed memory swap (zram) is set up, and `fstrim` runs weekly.",
@@ -30,7 +31,7 @@
 	"contents": [
 		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
 		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
-		"The minimal base system: kernel, systemd, GNU tools, the rec* tools, and Recipe.",
+		"The minimal base system: kernel, systemd, Rust core utilities (uutils 0.13.0) with GNU coreutils kept beside them, sudo-rs, the rec* tools, and Recipe.",
 		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: KDE Plasma and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
 	],
 	"install": [

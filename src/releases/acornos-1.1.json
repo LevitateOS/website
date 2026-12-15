@@ -3,12 +3,14 @@
 	"version": "1.1",
 	"shipped": { "base": "Alpine Linux 3.25", "kernel": "6.18.63" },
 	"what": [
-		"DRAFT. AcornOS 1.1 is not released. These notes describe what is in the repository now and may change. Nothing on this page can be downloaded yet.",
 		"AcornOS is an independent operating system whose userland is built from Alpine Linux 3.25 APK packages, pairing musl, OpenRC, and busybox. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
 		"1.1 is still a preview. It moves the base from Alpine 3.24 to Alpine 3.25 and fixes the problems that 1.0 had after its release."
 	],
 	"new": [
 		"The base is Alpine 3.25. The desktop, Qt and Firefox come from Alpine's community repository, which no longer gets upstream fixes on 3.24.",
+		"The core utilities in `/usr/bin` are now Rust programs (uutils coreutils 0.13.0), with GNU coreutils kept beside them in `/usr/lib/gnu-coreutils/bin`; `mv`, `who`, `users` and `pinky` stay the GNU ones.",
+		"The desktop's login screen and lock screen have a new design, and the developer tools group gains `cmake` and `corepack` in the optional Node.js tools.",
+		"AcornOCI 1.1 is published alongside AcornOS 1.1: an OCI image with a signed release manifest entry, tagged `ghcr.io/levitateos/acornoci:1.1`, `:stable` and `:latest`, and it includes `recmcp` for coding agents.",
 		"Disk encryption (LUKS2) in the installer, with unlocking in the OpenRC initramfs. It is preselected in `disk-plan`, and you can turn it off. Not yet run on an installed 1.1 system.",
 		"A safe-graphics boot entry, for a machine whose graphics driver stops the normal entry from starting.",
 		"A written support policy in the source repository says which releases get fixes, the monthly release schedule and the target of 7 days for urgent fixes."
@@ -21,12 +23,13 @@
 		"`recab` no longer erases a partition named as root B without checking it, and `recab update` no longer overwrites changes you made in the other root unless you ask with `--discard-changes`.",
 		"Several install problems were fixed in the code: the boot entry is numbered correctly in the firmware, the EFI partition is checked for room before boot files are written, a boot loader of another system on a shared EFI partition is no longer overwritten, a cloned disk gets a clear message, and the EFI partition is no longer readable by every user. None of this has run on real firmware.",
 		"Recipe falls back to the release mirror when an upstream file that a system group pins is gone. 1.0 had no such fallback, which is why 1.0 needed the manual remedies for dead pins.",
-		"The desktop apps (Recipe, Disk, Recab, Updater) now start administrator actions by their full program paths, only for members of the wheel group, and their Stop buttons stop the work they started."
+		"The desktop apps (Recipe, Disk, Recab, Updater) now start administrator actions by their full program paths, only for members of the wheel group, and their Stop buttons stop the work they started.",
+		"`recmcp` is in the AcornOCI image."
 	],
 	"contents": [
 		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
 		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
-		"The minimal base system: kernel, OpenRC, busybox, the rec* tools, and Recipe.",
+		"The minimal base system: kernel, OpenRC, busybox, Rust core utilities (uutils 0.13.0) with GNU coreutils kept beside them, doas, the rec* tools, and Recipe.",
 		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: LXQt and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
 	],
 	"install": [
