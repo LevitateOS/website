@@ -48,7 +48,8 @@
 		"daily-check",
 		"encryption-unrun",
 		"mixed-roots",
-		"sudo-gap"
+		"sudo-gap",
+		"hardware-unverified"
 	],
 	"security": [],
 	"tested_source": "runs",

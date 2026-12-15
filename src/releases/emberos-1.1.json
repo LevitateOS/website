@@ -28,7 +28,8 @@
 		"secure-boot-off",
 		"vm-only",
 		"network-for-desktop",
-		"daily-check"
+		"daily-check",
+		"hardware-unverified"
 	],
 	"security": [],
 	"tested_source": "runs",
@@ -37,6 +38,7 @@
 		"Installed systems finish starting: `/var/run` and `/var/lock` are linked to `/run` and `/run/lock` as systemd expects, so auditd writes its PID file and start-up completes."
 	],
 	"fixed": [
+		"The default server software set now installs on Rocky Linux 10.3: rebuilding the root's caches skips `glib-compile-schemas` when the schemas directory holds no schema files.",
 		"Start-up no longer hangs waiting for auditd.service's PID file.",
 		"The installer, first boot and update from the published 1.0 release were tested."
 	]

@@ -229,5 +229,14 @@
 		"os": ["levitateos", "acornos"],
 		"text": "On a mutable install, between the first update from 1.0 and the restart, `sudo` (`doas` on AcornOS) does not work, because 1.0's Recipe writes the new programs without their set-user-ID bits. The restart repairs this. Keep a root shell open until you have restarted.",
 		"fixed_in": { "levitateos": null, "acornos": null }
+	},
+	"hardware-unverified": {
+		"os": ["levitateos", "acornos", "emberos"],
+		"text": {
+			"levitateos": "This release is published with `--allow-unverified` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
+			"acornos": "This release is published with `--allow-unverified` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
+			"emberos": "This release is published with `--allow-unverified` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical server hardware."
+		},
+		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	}
 }
