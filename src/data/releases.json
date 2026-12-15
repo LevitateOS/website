@@ -1,5 +1,11 @@
 {
   "acornos": {
+    "container": {
+      "digest": "sha256:a96da7a99f6b4cf8dddda5e22d1d1e7d2b9e124610d94464ba018269d4aa57d7",
+      "sha256": "2d2706b454ecde9767b8903b7858bb318b3ed4b6ec275766c607f50db0c8058c",
+      "size": 148110848,
+      "url": "https://github.com/LevitateOS/releases/releases/download/acornos-2/acornoci.oci.tar"
+    },
     "date": "2026-12-15",
     "iso": {
       "sha512": "c33fc554b40ec4b952f01a033b87e6b7ee3ea8cbefb31b02e7e83ab110f1a67c2624f3896bbd60bd039b458b93409805cce41addf1b228d06bbc88f4d7945888",
