@@ -79,7 +79,7 @@ for (const name of readdirSync(releasesDir).filter((n) => /^[a-z]+-[0-9][0-9.]*\
 			if (!ids.includes(id)) failures.push(`${name}: "${id}", added after release on ${date}, is not in "limits"; add it there too`)
 		}
 	}
-	const isPublished = Object.values(published).some((release) => release?.version && `${notes.os}-${release.version}.json` === name)
+	const isPublished = Object.entries(published).some(([os, release]) => release?.version && `${os}-${release.version}.json` === name)
 	const shipped = (notes as { shipped?: { base?: unknown; kernel?: unknown } }).shipped
 	if (isPublished && (typeof shipped?.base !== "string" || typeof shipped?.kernel !== "string")) {
 		failures.push(`${name}: "shipped" must give the "base" and "kernel" this release shipped, as published (the site shows them beside the release status)`)

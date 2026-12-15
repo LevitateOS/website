@@ -1,0 +1,33 @@
+{
+	"os": "emberos",
+	"version": "1.0",
+	"shipped": { "base": "Rocky Linux 10.3", "kernel": "6.18.63" },
+	"what": [
+		"EmberOS is an independent operating system whose userland is built from Rocky Linux 10.3 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.0 is our first public preview: a headless server with no desktop environment, administered over SSH and the recweb web console. It is for early testers who want to try the system and report issues, not yet for a primary server you depend on."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
+		"The minimal base system: kernel, systemd, glibc, sudo-rs, Rust core utilities, the rec* tools, and Recipe. There is no desktop, no login screen and no `dnf`.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed part: the server groups `network`, `firewall`, `manuals`, `filesystems` and `web-console`. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum below, and flash it to a USB drive.",
+		"Boot from the USB drive in UEFI mode with Secure Boot disabled.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release part ahead of time and pass its folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system. Log in at the text console or over SSH; the web console is served on port 9090 when it is installed from the default set."
+	],
+	"limits": [
+		"preview",
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"network-for-desktop",
+		"daily-check"
+	],
+	"security": [],
+	"tested_source": "runs",
+	"tested": []
+}
