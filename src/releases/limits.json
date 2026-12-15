@@ -13,14 +13,14 @@
 		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"preview": {
-		"os": ["levitateos", "acornos"],
+		"os": ["levitateos", "acornos", "emberos"],
 		"text": "Preview release: expect rough edges.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	},
 	"uefi-only": {
-		"os": ["levitateos", "acornos"],
+		"os": ["levitateos", "acornos", "emberos"],
 		"text": "x86_64 and UEFI only, with Secure Boot disabled (boot binaries are unsigned).",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	},
 	"no-encryption": {
 		"os": ["levitateos", "acornos"],
@@ -38,14 +38,30 @@
 		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"vm-only": {
-		"os": ["levitateos", "acornos"],
-		"text": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
-		"before": {
-			"order": 20,
-			"lead": "We've only tested it in virtual machines.",
-			"text": "Wi-Fi, graphics, sleep and sound on real laptops are unknown."
+		"os": ["levitateos", "acornos", "emberos"],
+		"text": {
+			"levitateos": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
+			"acornos": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
+			"emberos": "Tested in virtual machines only. Real server hardware, network cards and storage controllers are unverified."
 		},
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"before": {
+			"levitateos": {
+				"order": 20,
+				"lead": "We've only tested it in virtual machines.",
+				"text": "Wi-Fi, graphics, sleep and sound on real laptops are unknown."
+			},
+			"acornos": {
+				"order": 20,
+				"lead": "We've only tested it in virtual machines.",
+				"text": "Wi-Fi, graphics, sleep and sound on real laptops are unknown."
+			},
+			"emberos": {
+				"order": 20,
+				"lead": "We've only tested it in virtual machines.",
+				"text": "Real server hardware is unknown."
+			}
+		},
+		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	},
 	"nouveau-only": {
 		"os": ["levitateos", "acornos"],
@@ -92,9 +108,13 @@
 		"fixed_in": { "acornos": null }
 	},
 	"network-for-desktop": {
-		"os": ["levitateos", "acornos"],
-		"text": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"os": ["levitateos", "acornos", "emberos"],
+		"text": {
+			"levitateos": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
+			"acornos": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
+			"emberos": "Installing the default server software requires a network connection or pre-downloaded release parts (`--parts-from DIR`)."
+		},
+		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	},
 	"etc-readonly-ab": {
 		"os": ["levitateos", "acornos"],
@@ -161,9 +181,9 @@
 		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
 	},
 	"daily-check": {
-		"os": ["levitateos", "acornos"],
+		"os": ["levitateos", "acornos", "emberos"],
 		"text": "Once a day the system asks GitHub whether a newer release exists. It sends nothing about you; see the privacy page for what is sent and how to turn it off.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	},
 	"dead-pin-workaround": {
 		"os": ["levitateos", "acornos"],
@@ -176,9 +196,9 @@
 		"fixed_in": { "levitateos": null, "acornos": null }
 	},
 	"secure-boot-off": {
-		"os": ["levitateos", "acornos"],
+		"os": ["levitateos", "acornos", "emberos"],
 		"text": "Secure Boot must be off. The boot files are not signed with a key your firmware trusts, so with Secure Boot on the installed system does not start. Turn Secure Boot off in the firmware settings before you install.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	},
 	"new-unrun": {
 		"os": ["levitateos", "acornos"],
