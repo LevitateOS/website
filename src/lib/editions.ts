@@ -85,7 +85,7 @@ const OWN: Record<SystemId, Own> = {
 		runsOn: "a desktop or laptop",
 		summary: "Tell your AI what you want. It installs your programs, keeps the system up to date and repairs what breaks.",
 		line: "a desktop your AI runs for you.",
-		goodFor: "People who use Linux every day and work with a coding agent",
+		goodFor: "People who want their AI to look after their everyday computer",
 		sees: "KDE Plasma desktop",
 		userland: "GNU tools",
 		interface: variantOf("levitate").desktop,
@@ -96,7 +96,7 @@ const OWN: Record<SystemId, Own> = {
 		runsOn: "a server",
 		summary: "Tell your AI what the server should do. It installs, updates, watches and repairs it.",
 		line: "a server your AI runs for you.",
-		goodFor: "People who look after their own servers",
+		goodFor: "People who want their AI to look after a server",
 		sees: "A web console in your browser, or SSH",
 		userland: "GNU tools",
 		interface: "SSH, the shell, and the recweb web console on port 9090",
@@ -106,7 +106,7 @@ const OWN: Record<SystemId, Own> = {
 		runsOn: "a container engine",
 		summary: "A small, complete Linux system in a container. Put your coding agent in it and let it install, try and break things there.",
 		line: "a computer for your agent.",
-		goodFor: "People who want an agent to work somewhere other than on their own system",
+		goodFor: "People who want to keep their agent away from their own system",
 		sees: "A shell in a container",
 		userland: "busybox",
 		interface: CONTAINER.command,
@@ -119,7 +119,7 @@ const OWN: Record<SystemId, Own> = {
 		runsOn: "a desktop or laptop",
 		summary: "Tell your AI what you want. It installs, updates and repairs the whole system, made of few, simple parts.",
 		line: "a small desktop your AI can run from top to bottom.",
-		goodFor: "People who want to understand the whole machine",
+		goodFor: "People who want a small system their AI can see all of",
 		sees: "LXQt desktop",
 		userland: "busybox",
 		interface: variantOf("acorn").desktop,
@@ -132,7 +132,7 @@ function edition(id: SystemId): Edition {
 	const release = releaseInfoOf(id)
 	const status = variant.release
 	const container = form === "container"
-	const download = release?.container
+	const download = container && release?.container
 		? { url: release.container.url, version: release.version, size: release.container.size }
 		: release?.iso
 			? { url: release.iso.url, version: release.version, size: release.iso.size }
@@ -167,7 +167,7 @@ function edition(id: SystemId): Edition {
 			glibc: variant.libc === "glibc" ? "Yes" : "No",
 			twoCopies: container ? "No" : "Yes",
 			memory: container ? "Shared with your computer" : memoryOf(id),
-			size: release?.container
+			size: container && release?.container
 				? formatSize(release.container.size)
 				: release?.iso
 					? formatSize(release.iso.size)

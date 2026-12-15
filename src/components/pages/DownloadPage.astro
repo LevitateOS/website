@@ -67,20 +67,27 @@ const pieces = (line: (typeof before)[number]) => {
 	return [head, tail.join(line.link.phrase)]
 }
 
+const agentLine = distro === "levitate" ? "Run `recipe install claude-code`, or choose Codex, OpenCode or Antigravity." : "Run `recipe install claude-code`, or choose Codex or OpenCode."
 const steps = release
 	? [
 			{ lead: "Put it on a USB drive.", text: "This erases the drive.", link: { label: "How to do it on Linux, macOS and Windows", href: `${docLink("getting-started", distro)}#creating-bootable-media` } },
-			{ lead: "Start from the USB drive.", text: "The guide opens next to a terminal." },
 			{
-				lead: "Go online.",
-				text: `The ${distro === "ember" ? "server software and your first tools are" : "desktop and your first programs are"} about ${formatSize(partsSize(release))}. You can also download them beforehand.`,
+				lead: "Start from it and follow the guide.",
+				text: `It takes you from an empty disk to ${distro === "ember" ? "a running server" : "your new desktop"}. You need to be online.`,
 			},
+			{ lead: "Install your agent.", text: agentLine },
 			{
-				lead: "Follow the guide.",
-				text: `It takes you from an empty disk to ${distro === "ember" ? "a running server" : "your new desktop"}.`,
+				lead: "Sign in and ask.",
+				text: distro === "ember" ? "Try: “Look around this server and tell me what needs doing.”" : "Try: “Look around this computer and tell me what you can do for me.”",
 			},
 		]
 	: []
+
+const handover = [
+	{ lead: "Use a computer you can afford to lose.", text: "It's a preview." },
+	{ lead: "Keep a backup.", text: `Going back to the other copy doesn't bring back your ${distro === "ember" ? "websites or databases" : "documents"}.` },
+	{ lead: "Your agent has its own costs and rules.", text: "You need an account with whoever makes it, and what it reads may be sent to them." },
+]
 
 const description = release
 	? `Download ${osName} ${release.version} (${RELEASE_LABEL}): live x86_64 UEFI ISO, what to know before you install, system requirements, install steps and how to check the download.`
@@ -92,7 +99,7 @@ const description = release
 	<main id="main" class="download">
 		<div id={distro}>
 			{release ? (
-				<PageHero src={photo("download-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Try", `${osName} ${release.version}`]} lead={`A ${previewOf(release)}, released on ${longDate(release.date)}. Put it on a spare computer or in a virtual machine.`}>
+				<PageHero src={photo("download-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Give your AI", distro === "ember" ? "a server to run." : distro === "acorn" ? "a small computer to run." : "a computer to run."]} lead={`${osName} ${release.version} is our ${previewOf(release)}, released on ${longDate(release.date)}. Put it on a spare computer or in a virtual machine.`}>
 					<div class="actions">
 						<a class="button button--large" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download the ISO <span class="button__size">({formatSize(release.iso.size)})</span></a>
 						<a class="text-action text-action--large" href={notesHref} data-event="release_notes_click" data-event-group={distro}>Release notes</a>
@@ -110,32 +117,34 @@ const description = release
 		</div>
 
 		<div class="wrap download__sections">
-			{release && (
-				<Section id="before" title="Before you" accent="install">
-					<ul class="before">
-						{before.map((line) => (
-							<li>
-								<span class="before__lead">{line.lead}</span>{" "}
-								{line.link ? <>{pieces(line)[0]}<a href={line.link.href}>{line.link.phrase}</a>{pieces(line)[1]}</> : line.text}
-							</li>
-						))}
-					</ul>
-					<a class="text-action" href={`${notesHref}#limits`}>All known limits</a>
-				</Section>
-			)}
-
-			<Section id="requirements" title={release ? "What you" : "What you'll"} accent="need">
-				{release ? (
-					<p>A 64-bit Intel or AMD computer with {memory} of memory, {DISK} of disk, UEFI with Secure Boot turned off, and an internet connection.</p>
-				) : (
-					<p>A 64-bit Intel or AMD machine with {memory} of memory, {DISK} of disk, and UEFI with Secure Boot turned off.</p>
-				)}
-			</Section>
-
 			{release ? (
 				<>
-					<Section id="install" title="Four" accent="steps" layout="wide">
+					<Section id="install" title="From download to" accent="your first request" layout="wide">
 						<Steps slot="wide" steps={steps} />
+					</Section>
+
+					<Section id="handover" title="Before you" accent="hand it over">
+						<ul class="before">
+							{handover.map((line) => (
+								<li><span class="before__lead">{line.lead}</span> {line.text}</li>
+							))}
+						</ul>
+					</Section>
+
+					<Section id="before" title="Before you" accent="install">
+						<ul class="before">
+							{before.map((line) => (
+								<li>
+									<span class="before__lead">{line.lead}</span>{" "}
+									{line.link ? <>{pieces(line)[0]}<a href={line.link.href}>{line.link.phrase}</a>{pieces(line)[1]}</> : line.text}
+								</li>
+							))}
+						</ul>
+						<a class="text-action" href={`${notesHref}#limits`}>All known limits</a>
+					</Section>
+
+					<Section id="requirements" title="What you" accent="need">
+						<p>A 64-bit Intel or AMD computer with {memory} of memory, {DISK} of disk, UEFI with Secure Boot turned off, and an internet connection. The installer downloads about {formatSize(partsSize(release))} on top of the ISO.</p>
 					</Section>
 
 					<Section id="verify" title="Check your" accent="download" layout="wide">
@@ -150,9 +159,14 @@ const description = release
 					</Section>
 				</>
 			) : (
-				<Section id="install" title="What installing" accent="will be like">
-					<p>You start the server from a USB drive, with a guide next to a terminal. It sets up the two copies of the system and your first account. After that you can unplug the screen and use SSH or the web console.</p>
-				</Section>
+				<>
+					<Section id="requirements" title="What you'll" accent="need">
+						<p>A 64-bit Intel or AMD machine with {memory} of memory, {DISK} of disk, and UEFI with Secure Boot turned off.</p>
+					</Section>
+					<Section id="install" title="What installing" accent="will be like">
+						<p>You start the server from a USB drive, with a guide next to a terminal. It sets up the two copies of the system and your first account. After that you can unplug the screen and use SSH or the web console.</p>
+					</Section>
+				</>
 			)}
 
 			<div class="systems">

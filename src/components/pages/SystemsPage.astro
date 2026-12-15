@@ -21,10 +21,10 @@ const { distro = DEFAULT_DISTRO } = Astro.props
 
 /** Who each system is for: the wish, and what the system has. */
 const rawChoices: { lead: string; id: SystemId; text: string }[] = [
-	{ lead: "I want a desktop for every day.", id: "levitate", text: "has KDE Plasma and runs most programs made for Linux." },
-	{ lead: "I want to look after a server.", id: "ember", text: "has no desktop, and a web console when you need one." },
-	{ lead: "I want a place for my agent to work.", id: "acornoci", text: "runs in a container on the computer you already have." },
-	{ lead: "I want a small desktop I can understand.", id: "acorn", text: "has LXQt and fewer, simpler parts." },
+	{ lead: "My everyday computer.", id: "levitate", text: "has KDE Plasma and runs most programs made for Linux." },
+	{ lead: "My server.", id: "ember", text: "has no desktop. Your AI works over SSH, and you can look in from your browser." },
+	{ lead: "A small, simple desktop.", id: "acorn", text: "has LXQt and fewer parts, for your AI and for you to check." },
+	{ lead: "Nothing of mine yet.", id: "acornoci", text: "gives your agent a computer of its own, in a container on the one you already have." },
 ]
 const choices = rawChoices.flatMap((choice) => {
 	const edition = EDITIONS.find((entry) => entry.id === choice.id)
@@ -41,14 +41,14 @@ const others = [
 ]
 const joined = (index: number, count: number) => (index === 0 ? "" : index === count - 1 ? " and " : ", ")
 
-const title = `Which of our ${SYSTEM_COUNT} systems is for you?`
+const title = `What should your AI run? Our ${SYSTEM_COUNT} systems compared`
 const description = `${capital(SYSTEM_COUNT)} systems compared (${SYSTEM_NAMES}): what each is good for, what you see, whether it runs programs made for glibc, whether it keeps two copies of the system, memory, download size and status.`
 ---
 
 <BaseLayout title={title} description={description} distro={distro} canonicalPath="/systems/" softwareApp={EDITIONS}>
 	<Header distro={distro} />
 	<main id="main" class="compare">
-		<PageHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" title={["Which one", "is for you?"]} />
+		<PageHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" title={["What should", "your AI run?"]} />
 
 		<div class="wrap compare__sections">
 			<ul class="choices">
@@ -60,13 +60,14 @@ const description = `${capital(SYSTEM_COUNT)} systems compared (${SYSTEM_NAMES})
 				))}
 			</ul>
 
-			<Section id="shared" title="What you get with" accent="all of them">
+			<Section id="shared" title="The same in" accent="all of them">
 				<ul class="shared">
-					<li><span class="shared__lead">Your agent can add what's missing.</span> It writes a recipe, you read it, and Recipe installs the program.</li>
-					<li><span class="shared__lead">You can see what happens.</span> Recipes are short, and the source of all {SYSTEM_COUNT} systems is public.</li>
+					<li><span class="shared__lead">You bring the AI.</span> Claude Code, Codex, OpenCode or another one. We don't make one, and our systems never call one by themselves.</li>
+					<li><span class="shared__lead">It can install what's missing.</span> It writes a recipe, and Recipe does the rest.</li>
+					<li><span class="shared__lead">You can check everything.</span> Recipes are short, and the source of all {SYSTEM_COUNT} systems is public.</li>
 					<li><span class="shared__lead">No usage data.</span> The <a href={`${href("/privacy/", distro)}#connections`}>privacy page</a> lists the few connections a system makes by itself.</li>
 				</ul>
-				<p>On {INSTALLED_NAMES} you also get two copies of the system, so there's one to go back to.</p>
+				<p>{capital(INSTALLED_NAMES)} also keep a second copy of the system, for when your AI gets something wrong. With AcornOCI, you throw the container away and start a new one.</p>
 			</Section>
 
 			<Section id="table" title="Side by" accent="side" layout="wide">

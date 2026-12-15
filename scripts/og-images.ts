@@ -96,9 +96,9 @@ for (const { id: system } of FLAVORS) {
 		system,
 		brand: "recipe",
 		photo: photo("recipe-hero"),
-		headline: ["Not packaged?", "Your agent can fix that."],
+		headline: ["Your AI shouldn't", "have to wait for a package."],
 		size: 64,
-		line: "Recipe is a package manager for you and your coding agent.",
+		line: "Your AI writes the recipe. Recipe installs it.",
 		url: `${domain}/recipe`,
 	})
 	cards.push({

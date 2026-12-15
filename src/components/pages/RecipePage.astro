@@ -8,6 +8,7 @@ import CodeBlock from "../CodeBlock.astro"
 import PageHero from "../PageHero.astro"
 import Section from "../Section.astro"
 import Steps from "../Steps.astro"
+import Asks from "../Asks.astro"
 import Fold from "../Fold.astro"
 import SystemLines from "../SystemLines.astro"
 import { docLink } from "../../lib/docs"
@@ -71,17 +72,31 @@ const recipeNotes = [
 	{ line: 22, text: "What you get. Every file it installs, and where it goes." },
 ]
 
+const asks = [
+	"Install the new Blender. It came out an hour ago.",
+	"Which of my programs have a newer version? Update them.",
+	"This tool is only on GitHub. Install it for me.",
+	"Remove it again.",
+]
+
 const steps = [
-	{ lead: "Ask.", text: "Give your own agent a folder and the name of a program. Claude Code, Codex, OpenCode: use whichever you like." },
-	{ lead: "Read.", text: "A recipe says where the program comes from, what gets installed and what the build may use. Most fit on a screen or two." },
-	{ lead: "Install.", text: "Recipe downloads the program, checks it's the right file, builds it and puts it in place." },
+	{ lead: "Your AI writes the recipe.", text: "It's a short file that says where the program comes from, what it installs and what the build may use." },
+	{ lead: "You can read it.", text: "Most fit on a screen or two." },
+	{ lead: "Recipe does the installing.", text: "It checks the download, builds the program and puts each file in its place." },
+]
+
+const wallSteps = [
+	{ lead: "Builds stay away from your files.", text: "They run behind a wall and get only the files, network, memory and time the recipe lists." },
+	{ lead: "A swapped download is refused.", text: "Every download has a checksum." },
+	{ lead: "Removing means gone.", text: "When a program is removed, its installed files go too." },
+	{ lead: "The running system isn't touched.", text: "On LevitateOS, EmberOS and AcornOS, programs for everyone go into the second copy." },
 ]
 
 const goodToKnow = [
+	"There's no AI inside Recipe. You bring your own, or use Recipe yourself.",
 	"Some recipes install software that isn't open source. The Recipe app tells you before you install it.",
 	"A recipe says which systems it works on, and Recipe checks that before it downloads anything.",
 	"Building a program needs an account that can use `sudo`. Most ready-made programs install from any account.",
-	"There's no AI inside Recipe. You use your own agent, or none at all.",
 	"In AcornOCI, Recipe installs ready-made programs. Recipes that build from source don't work there yet.",
 ]
 
@@ -102,8 +117,8 @@ const installFormats = [
 ---
 
 <BaseLayout
-	title="Recipe: when a program isn't packaged, your agent can do it"
-	description="A package manager for you and your coding agent. Your agent writes a short recipe, you read it, and Recipe builds and installs the program."
+	title="Recipe: the package manager your AI uses"
+	description="Your AI uses Recipe to install, update and remove software. If nobody has packaged a program yet, your AI writes the recipe itself."
 	distro={distro}
 	canonicalPath="/recipe/"
 	ogImage={ogCardOf("recipe", distro)}
@@ -111,7 +126,7 @@ const installFormats = [
 >
 	<Header distro={distro} />
 	<main id="main" class="recipe">
-		<PageHero src={photo("recipe-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Not packaged?", "Your agent can fix that."]} lead="Recipe is a package manager for you and your coding agent. Name the program you want. Your agent writes a short recipe, you read it, and Recipe builds and installs it.">
+		<PageHero src={photo("recipe-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Your AI shouldn't", "have to wait for a package."]} lead="Recipe is the package manager your AI uses to install, update and remove software. If nobody has packaged a program yet, your AI writes the recipe itself.">
 			<div class="actions">
 				{release && <a class="button button--large" href="#get">Get Recipe for your Linux</a>}
 				<a class="text-action text-action--large" href={docLink("recipe-format", distro)}>Read the docs</a>
@@ -120,7 +135,15 @@ const installFormats = [
 		</PageHero>
 
 		<div class="wrap recipe__sections">
-			<Section id="steps" title={'From "I want that"'} accent="to installed" layout="wide">
+			<Section id="why" title="Why we" accent="made it">
+				<p>A new version came out, and we had to wait until a maintainer packaged it. We wanted it the same day. Our AI could do that work, so we made Recipe for it, and then operating systems around it.</p>
+			</Section>
+
+			<Section id="ask" title="Ask for it" accent="today" layout="wide">
+				<Asks slot="wide" asks={asks} />
+			</Section>
+
+			<Section id="steps" title="What happens" accent="when you ask" layout="wide">
 				<Steps slot="wide" steps={steps} />
 			</Section>
 
@@ -128,28 +151,12 @@ const installFormats = [
 				<CodeBlock slot="wide" code={recipeCode} language="rhai" label="ripgrep.rhai" notes={recipeNotes} />
 			</Section>
 
-			<Section id="wall" title="A build can't wander" accent="through your files">
-				<p>Building a program means running someone else's scripts. Recipe runs them behind a wall, away from your home folder. They get the files, network ports, memory and time the recipe lists, and you see that list before you start.</p>
-				<p>The wall protects you while a program is being built. Once it's installed, it runs with your rights like any other program, so install what you trust.</p>
+			<Section id="wall" title="Safer than handing your AI" accent="a root shell" layout="wide">
+				<p>The wall protects you during the build. Once installed, a program runs with your rights, so your AI should only install what you trust.</p>
 				<p>The wall is <a href="https://github.com/gmkurtzer/ginux">Ginux</a>, created and led by Greg Kurtzer. It's a young project, and it isn't a virtual machine.</p>
 				<a class="text-action" href={wallDocs}>What the wall does and doesn't do</a>
+				<Steps slot="wide" steps={wallSteps} />
 			</Section>
-
-			<div class="pairs">
-				<Section id="disk" title="Your disk" accent="stays yours" layout="stack" small>
-					<p>Downloads and build files are deleted once the program is installed. When you remove a program, its files go too. The Storage page shows what's left and how big it is.</p>
-				</Section>
-				<Section id="updates" title="Don't wait for someone else" accent="to package it" layout="stack" small>
-					<p>A new version is out, but your system doesn't have it yet. Usually you wait until a maintainer packages it. Here, your agent updates the recipe and you install the new version today. Nothing updates until you ask.</p>
-					<p>We wanted that for ourselves. It's why we made Recipe, and then an operating system around it.</p>
-				</Section>
-				<Section id="scopes" title="Just for you," accent="or for everyone" layout="stack" small>
-					<p>Programs you install for yourself go in your home folder and leave the system alone. On LevitateOS, EmberOS and AcornOS, programs for everyone go into the copy of the system you aren't using, so the running one isn't touched.</p>
-				</Section>
-				<Section id="sources" title="Share" accent="your recipes" layout="stack" small>
-					<p>Keep your recipes in a folder or a Git repository. Add a friend's or your team's, and install from it the same way.</p>
-				</Section>
-			</div>
 
 			{release && (
 				<Section id="get" title="Try it on" accent="the Linux you have" layout="wide">
@@ -205,17 +212,6 @@ const installFormats = [
 	}
 	.systems {
 		padding-top: 24px;
-	}
-	/* Four short ideas, two by two. */
-	.pairs {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		column-gap: 64px;
-	}
-	@media (min-width: 860px) {
-		.pairs {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
 	}
 	.install {
 		display: flex;

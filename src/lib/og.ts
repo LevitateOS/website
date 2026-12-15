@@ -19,7 +19,7 @@ export type OgCard =
 	| "docs-acorn"
 	| "docs-ember"
 
-const RECIPE_ALT = "Not packaged? Your agent can fix that. Recipe is a package manager for you and your coding agent."
+const RECIPE_ALT = "Your AI shouldn't have to wait for a package. Your AI writes the recipe. Recipe installs it."
 
 export const OG_ALT: Record<OgCard, string> = {
 	levitate:
