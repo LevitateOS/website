@@ -14,7 +14,7 @@
 	],
 	"fixed": [
 		"The installed system now has `/var/run` and `/var/lock` linked to `/run` and `/run/lock` as systemd expects, so the audit daemon starts and start-up finishes.",
-		"The installer and the first start of a fresh desktop install were run again, and the update from the published 1.0 and 1.1 releases was tested."
+		"The installer and the first start of a fresh desktop install were run again, and an update of an installed system to a made-up next release was tested."
 	],
 	"contents": [
 		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
@@ -32,7 +32,6 @@
 	"updating": [
 		"Back up `/home` first.",
 		"Start the update from the Updater app, or with `recab update` on an A/B install or `recupdate apply` on a mutable one.",
-		"Updating from 1.0 takes two updates, as before: the first brings the new base and restarts, then the second updates the desktop programs.",
 		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
 		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it."
 	],
