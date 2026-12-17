@@ -14,7 +14,7 @@
 		"The kernel is Linux 7.3.9, and the base, desktop and build packages are the newest stable updates of Fedora 45.",
 		"The system keeps its log across restarts: journald writes to `/var/log/journal` on the shared `/var`, capped at 500 MB and keeping 1 GB free, so you and your agent can see why a start failed. The live USB medium still keeps its log in memory.",
 		"Installing the desktop is faster: the last step, which prepares the icon, font and menu lists, takes seconds instead of minutes. Installing a program with Recipe gets the same speed-up.",
-		"The Ginux sandbox handles threads and processes more faithfully: a robust lock whose owner ends is released as on Linux, and a program that hides its memory from the supervisor (`PR_SET_DUMPABLE`, or an executable that may be run but not read) keeps its threads, children, sockets and messages working instead of ending the instance."
+		"The Ginux sandbox handles threads, processes and timers more faithfully: a robust lock whose owner ends is released as on Linux; a program that hides its memory from the supervisor (`PR_SET_DUMPABLE`, or an executable that may be run but not read) keeps its threads, children, sockets and messages working; timers, `sigsuspend` and `get_robust_list` work; a program killed while it creates a task or waits in a path, network or yield call ends alone; a program whose second thread starts another program no longer hangs; and a program with very long lock lists no longer slows the other programs in its sandbox."
 	],
 	"fixed": [
 		"The audit service now starts. The system was missing the links `/var/run` to `/run` and `/var/lock` to `/run/lock`, which it needs.",
