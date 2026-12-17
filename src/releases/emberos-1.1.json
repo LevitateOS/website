@@ -7,7 +7,7 @@
 	},
 	"what": [
 		"EmberOS is an independent operating system whose userland is built from Rocky Linux 10.3 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
-		"1.1 is a preview update to 1.0: a headless server with no desktop environment, administered over SSH and the recweb web console."
+		"1.1 is a preview release: a headless server with no desktop environment, administered over SSH and the recweb web console."
 	],
 	"contents": [
 		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
@@ -39,7 +39,6 @@
 	],
 	"fixed": [
 		"The default server software set now installs on Rocky Linux 10.3: rebuilding the root's caches skips `glib-compile-schemas` when the schemas directory holds no schema files.",
-		"Start-up no longer hangs waiting for auditd.service's PID file.",
-		"The installer, first boot and update from the published 1.0 release were tested."
+		"Start-up no longer hangs waiting for auditd.service's PID file."
 	]
 }
