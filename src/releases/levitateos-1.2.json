@@ -49,5 +49,41 @@
 	],
 	"security": [],
 	"tested_source": "runs",
-	"tested": []
+	"tested": [
+		{
+			"scenario": "busybox-reproducible",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2VABujMgDKUJ16n",
+			"finished": "2026-12-17T05:33:29Z"
+		},
+		{
+			"scenario": "machine-state-update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2V7NfItQariCAzY",
+			"finished": "2026-12-17T04:37:19Z"
+		},
+		{
+			"scenario": "mutable-update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2V9JJE6ti5occpF",
+			"finished": "2026-12-17T04:57:08Z"
+		},
+		{
+			"scenario": "other-root-guard",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2V6hkRhudpDoY7b",
+			"finished": "2026-12-17T04:28:51Z"
+		},
+		{
+			"scenario": "release-media",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2V4qNXsBD60xSpU",
+			"finished": "2026-12-17T03:58:42Z"
+		}
+	]
 }
