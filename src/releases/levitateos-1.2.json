@@ -3,17 +3,21 @@
 	"version": "1.2",
 	"shipped": {
 		"base": "Fedora 45",
-		"kernel": "7.3.8"
+		"kernel": "7.3.9"
 	},
 	"what": [
 		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
-		"1.2 is a preview update to 1.1. Installing the desktop is much faster."
+		"1.2 is a preview release. Compared with 1.1, it adds an MCP server for your agent, brings the kernel and packaged software up to date, and makes installing the desktop and programs with Recipe much faster."
 	],
 	"new": [
-		"Installing the desktop is faster: the last step, which prepares the icon, font and menu lists, takes seconds instead of minutes. Installing a program with Recipe gets the same speed-up."
+		"The base includes `recmcp`, an MCP server for this system. Install an agent such as Claude Code, Codex or OpenCode with Recipe and start it: it finds this computer's server by itself. Run `sudo recmcp allow change` to let the agent change the system for 8 hours; `sudo recmcp allow none` takes it back. The agent can read the roots, release, services, logs, disks and network, install and manage software with Recipe, control the spare root and services, and follow its work as MCP tasks. It can also subscribe to events for a newer release, a failed service, a root that fell back and a nearly full disk; the server starts nothing and calls no model.",
+		"The kernel is Linux 7.3.9, and the base, desktop and build packages are the newest stable updates of Fedora 45.",
+		"Installing the desktop is faster: the last step, which prepares the icon, font and menu lists, takes seconds instead of minutes. Installing a program with Recipe gets the same speed-up.",
+		"The Ginux sandbox handles threads and processes more faithfully: a robust lock whose owner ends is released as on Linux, and a program that hides its memory from the supervisor (`PR_SET_DUMPABLE`, or an executable that may be run but not read) keeps its threads, children, sockets and messages working instead of ending the instance."
 	],
 	"fixed": [
-		"The audit service now starts. The system was missing the links `/var/run` to `/run` and `/var/lock` to `/run/lock`, which it needs."
+		"The audit service now starts. The system was missing the links `/var/run` to `/run` and `/var/lock` to `/run/lock`, which it needs.",
+		"Releases are compared by their serial. A computer on the earlier 1.2 serial 3 receives this release as a normal update."
 	],
 	"contents": [
 		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
