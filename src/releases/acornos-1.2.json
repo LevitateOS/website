@@ -3,7 +3,7 @@
 	"version": "1.2",
 	"shipped": {
 		"base": "Alpine Linux 3.25",
-		"kernel": "6.18.63"
+		"kernel": "6.18.68"
 	},
 	"what": [
 		"AcornOS is an independent operating system whose userland is built from Alpine Linux 3.25 APK packages, pairing musl, OpenRC, and busybox. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",

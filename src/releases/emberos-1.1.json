@@ -3,7 +3,7 @@
 	"version": "1.1",
 	"shipped": {
 		"base": "Rocky Linux 10.3",
-		"kernel": "6.18.63"
+		"kernel": "6.18.68"
 	},
 	"what": [
 		"EmberOS is an independent operating system whose userland is built from Rocky Linux 10.3 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
