@@ -243,5 +243,10 @@
 			"emberos": "This release is published with `--allow-unverified` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical server hardware."
 		},
 		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+	},
+	"mcp-background-tasks": {
+		"os": ["levitateos"],
+		"text": "The official MCP conformance tests cover the protocol core and hardly any background tasks; our own tests and the release scenarios exercise tasks and events.",
+		"fixed_in": { "levitateos": null }
 	}
 }

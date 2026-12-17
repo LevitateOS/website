@@ -10,7 +10,7 @@
 		"1.2 is a preview release. Compared with 1.1, it adds an MCP server for your agent, brings the kernel and packaged software up to date, and makes installing the desktop and programs with Recipe much faster."
 	],
 	"new": [
-		"The base includes `recmcp`, an MCP server for this system. Install an agent such as Claude Code, Codex or OpenCode with Recipe and start it: it finds this computer's server by itself. Run `sudo recmcp allow change` to let the agent change the system for 8 hours; `sudo recmcp allow none` takes it back. The agent can read the roots, release, services, logs, disks and network, install and manage software with Recipe, control the spare root and services, and follow its work as MCP tasks. It can also subscribe to events for a newer release, a failed service, a root that fell back and a nearly full disk; the server starts nothing and calls no model.",
+		"The base includes `recmcp`, an MCP server for this system. Install an agent such as Claude Code, Codex or OpenCode with Recipe and start it: it connects to this computer's server by itself. The server carries guides (skills) for using Recipe and recab and lets the agent subscribe to alerts for a newer release, a failed service, a root that fell back and a nearly full disk. Run `sudo recmcp allow change` to let the agent change the system for 8 hours; `sudo recmcp allow none` takes it back. The agent can read the roots, release, services, logs, disks and network, install and manage software with Recipe, control the spare root and services, and follow its work as MCP tasks; the server starts nothing and calls no model.",
 		"The kernel is Linux 7.3.9, and the base, desktop and build packages are the newest stable updates of Fedora 45.",
 		"The system keeps its log across restarts: journald writes to `/var/log/journal` on the shared `/var`, capped at 500 MB and keeping 1 GB free, so you and your agent can see why a start failed. The live USB medium still keeps its log in memory.",
 		"Installing the desktop is faster: the last step, which prepares the icon, font and menu lists, takes seconds instead of minutes. Installing a program with Recipe gets the same speed-up.",
@@ -50,7 +50,8 @@
 		"no-disk-swap",
 		"daily-check",
 		"boot-files-unencrypted",
-		"hardware-unverified"
+		"hardware-unverified",
+		"mcp-background-tasks"
 	],
 	"security": [],
 	"tested_source": "runs",
