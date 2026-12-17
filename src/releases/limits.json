@@ -213,6 +213,11 @@
 	"encryption-unrun": {
 		"os": ["levitateos", "acornos"],
 		"text": "The installer can encrypt the disk (LUKS2) and offers it preselected, but this has not been run on an installed 1.1 system. The boot files on the EFI partition are not encrypted or protected, so encryption does not guard against someone who can change that partition.",
+		"fixed_in": { "levitateos": "1.2", "acornos": null }
+	},
+	"boot-files-unencrypted": {
+		"os": ["levitateos", "acornos"],
+		"text": "The boot files on the EFI partition are not encrypted or protected, so disk encryption does not guard against someone who can change that partition.",
 		"fixed_in": { "levitateos": null, "acornos": null }
 	},
 	"update-unrun": {
