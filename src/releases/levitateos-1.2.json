@@ -7,14 +7,15 @@
 	},
 	"what": [
 		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
-		"1.2 is a preview release. Compared with 1.1, it adds an MCP server for your agent, brings the kernel and packaged software up to date, and makes installing the desktop and programs with Recipe much faster."
+		"1.2 is a preview release. Compared with 1.1, it adds an MCP server for your agent, brings the kernel and packaged software up to date, makes installing the desktop and programs with Recipe much faster, and sizes A/B roots to fit the disk."
 	],
 	"new": [
 		"The base includes `recmcp`, an MCP server for this system. Install an agent such as Claude Code, Codex or OpenCode with Recipe and start it: it connects to this computer's server by itself. The server carries guides (skills) for using Recipe and recab and lets the agent subscribe to alerts for a newer release, a failed service, a root that fell back and a nearly full disk. Run `sudo recmcp allow change` to let the agent change the system for 8 hours; `sudo recmcp allow none` takes it back. The agent can read the roots, release, services, logs, disks and network, install and manage software with Recipe, control the spare root and services, and follow its work as MCP tasks; the server starts nothing and calls no model.",
 		"The kernel is Linux 7.3.9, and the base, desktop and build packages are the newest stable updates of Fedora 45.",
 		"The system keeps its log across restarts: journald writes to `/var/log/journal` on the shared `/var`, capped at 500 MB and keeping 1 GB free, so you and your agent can see why a start failed. The live USB medium still keeps its log in memory.",
 		"Installing the desktop is faster: the last step, which prepares the icon, font and menu lists, takes seconds instead of minutes. Installing a program with Recipe gets the same speed-up.",
-		"The Ginux sandbox handles threads, processes and timers more faithfully: a robust lock whose owner ends is released as on Linux; a program that hides its memory from the supervisor (`PR_SET_DUMPABLE`, or an executable that may be run but not read) keeps its threads, children, sockets and messages working; timers, `sigsuspend` and `get_robust_list` work; a program killed while it creates a task or waits in a path, network or yield call ends alone; a program whose second thread starts another program no longer hangs; and a program with very long lock lists no longer slows the other programs in its sandbox."
+		"The installer no longer fixes both A/B roots at 20 GiB: each defaults to 12 GiB and shrinks in steps to no less than 8 GiB on a smaller disk, with at least 8 GiB for `/var`; erase mode has a root-size field, the stated minimum disk is 32 GB, and a 40 GB disk is accepted.",
+		"The Ginux sandbox handles threads, processes and timers more faithfully: a robust lock whose owner ends is released as on Linux (except when `SIGKILL` arrives during a core dump or at nearly the same moment as another fatal signal); a program that hides its memory from the supervisor (`PR_SET_DUMPABLE`, or an executable that may be run but not read) keeps its threads, children, sockets and messages working; timers, `sigsuspend` and `get_robust_list` work; a program killed while it creates a task or waits in a path, network or yield call ends alone; a program whose second thread starts another program no longer hangs (unless that start fails after the kernel has ended the other threads, such as a bad ELF segment); and a program with very long lock lists no longer slows the other programs in its sandbox."
 	],
 	"fixed": [
 		"The audit service now starts. The system was missing the links `/var/run` to `/run` and `/var/lock` to `/run/lock`, which it needs.",
@@ -30,11 +31,12 @@
 		"Download the ISO, verify its SHA-512 checksum, and flash it to a USB drive.",
 		"Turn Secure Boot off in the firmware settings, and boot from the USB drive in UEFI mode.",
 		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release parts ahead of time and pass their folder with `--parts-from DIR`.",
-		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice; disk encryption is preselected), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, normally 12 GiB each and sized in erase mode, or mutable single-root by explicit choice; disk encryption is preselected), extract the base system, write fstab, configure the system, and install boot entries.",
 		"Reboot into the installed system and sign in at the login screen."
 	],
 	"updating": [
 		"Back up `/home` first.",
+		"Before you update, keep a root shell open, and run `visudo -c` after the update: sudo is now sudo-rs, which skips rules of kinds it does not support. The kinds it skips are listed on the Variants page in the docs, part sudo: https://levitateos.org/docs/variants#sudo.",
 		"Start the update from the Updater app, or with `recab update` on an A/B install or `recupdate apply` on a mutable one.",
 		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
 		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it."
