@@ -36,7 +36,7 @@
 	"tested": [],
 	"new": [
 		"The base includes `recmcp`, an MCP server for this system. Install an agent such as Claude Code, Codex or OpenCode with Recipe and start it: it connects to this computer's server by itself. The server carries guides (skills) for using Recipe and recab and lets the agent subscribe to alerts for a newer release, a failed service, a root that fell back and a nearly full disk. Run `sudo recmcp allow change` to let the agent change the system for 8 hours; `sudo recmcp allow none` takes it back. The server starts nothing and calls no model.",
-		"The kernel is Linux 6.18.68 (LTS), built from pinned upstream source with ZSTD-compressed modules and the 1.2 boot and CPU-idle settings, and the server-only kernel configuration omits desktop GPU drivers. The base packages are pinned to Rocky Linux 10.3.",
+		"The kernel is Linux 6.18.68 (LTS), built from pinned upstream source with ZSTD-compressed modules and tickless idle, and the server-only kernel configuration omits desktop GPU drivers. The base packages are pinned to Rocky Linux 10.3.",
 		"Installed systems finish starting: `/var/run` and `/var/lock` are linked to `/run` and `/run/lock` as systemd expects, so auditd writes its PID file and start-up completes."
 	],
 	"fixed": [
