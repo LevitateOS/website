@@ -63,36 +63,36 @@
 			"scenario": "busybox-reproducible",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2VABujMgDKUJ16n",
-			"finished": "2026-12-17T05:33:29Z"
+			"run": "A2YnDqC0ziE5XxpM",
+			"finished": "2026-12-19T04:31:12Z"
 		},
 		{
 			"scenario": "machine-state-update",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2V7NfItQariCAzY",
-			"finished": "2026-12-17T04:37:19Z"
+			"run": "A2YfdrTFGr9tVzFa",
+			"finished": "2026-12-19T02:43:02Z"
 		},
 		{
 			"scenario": "mutable-update",
 			"mode": "mutable",
 			"flavour": "desktop",
-			"run": "A2V9JJE6ti5occpF",
-			"finished": "2026-12-17T04:57:08Z"
+			"run": "A2Yi7BCZzmUXIluQ",
+			"finished": "2026-12-19T03:02:14Z"
 		},
 		{
 			"scenario": "other-root-guard",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2V6hkRhudpDoY7b",
-			"finished": "2026-12-17T04:28:51Z"
+			"run": "A2YfN9vLjnlXGP5h",
+			"finished": "2026-12-19T02:41:15Z"
 		},
 		{
 			"scenario": "release-media",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2V4qNXsBD60xSpU",
-			"finished": "2026-12-17T03:58:42Z"
+			"run": "A2Ybl8kYlSfmlAms",
+			"finished": "2026-12-19T01:39:25Z"
 		}
 	]
 }
