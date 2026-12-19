@@ -29,6 +29,7 @@
 		"vm-only",
 		"network-for-desktop",
 		"daily-check",
+		"update-untested",
 		"hardware-unverified"
 	],
 	"security": [],

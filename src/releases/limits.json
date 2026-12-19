@@ -166,9 +166,12 @@
 		"fixed_in": { "levitateos": "1.1" }
 	},
 	"update-untested": {
-		"os": ["acornos"],
-		"text": "Updating AcornOS to a newer release has not been tested yet; until it has, treat 1.0 as a system you may need to reinstall.",
-		"fixed_in": { "acornos": "1.1" }
+		"os": ["acornos", "emberos"],
+		"text": {
+			"acornos": "Updating AcornOS has not been tested yet, including from 1.0 or 1.1 to 1.2; until it has, treat the system as one you may need to reinstall. Back up `/home` first.",
+			"emberos": "Updating EmberOS has not been tested yet, including from 1.0 to 1.1; until it has, treat the system as one you may need to reinstall. Back up `/home` first."
+		},
+		"fixed_in": { "acornos": null, "emberos": null }
 	},
 	"root-b-unchecked": {
 		"os": ["levitateos", "acornos"],
