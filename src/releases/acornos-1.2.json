@@ -7,17 +7,18 @@
 	},
 	"what": [
 		"AcornOS is an independent operating system whose userland is built from Alpine Linux 3.25 APK packages, pairing musl, OpenRC, and busybox. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
-		"1.2 is a preview update to 1.1. It fixes the desktop installation on Alpine 3.25 and makes Ginux use doas on AcornOS."
+		"1.2 is a preview update to 1.1. It fixes the desktop installation on Alpine 3.25, adds the MCP server recmcp to the base, brings the kernel to 6.18.68 (LTS) and makes Ginux use doas on AcornOS."
 	],
 	"new": [
+		"The base includes `recmcp`, an MCP server for this system, root-owned with no grant and nothing listening. On AcornOS it ships the `/etc/profile.d` connection script and the Codex configuration, so an installed agent finds this computer's server when it starts in a shell. The server starts nothing and calls no model; on OpenRC and doas the grant commands that let an agent change the system are not available yet.",
+		"The kernel is Linux 6.18.68 (LTS), built from pinned upstream source with the 1.2 boot and CPU-idle settings, and the base packages are pinned to Alpine Linux 3.25's current fixes.",
 		"The desktop installer completes on AcornOS: the printing group no longer requires the removed CUPS desktop menu file, and Ginux runs its helper directly as root or through doas when sudo is not installed.",
 		"The `recipe` command's Ginux privilege check now accepts doas on systems without sudo.",
 		"AcornOCI 1.2 is published alongside AcornOS 1.2: an OCI image with a signed release manifest entry, tagged `ghcr.io/levitateos/acornoci:1.2`, `:stable` and `:latest`, and it includes `recmcp` for coding agents."
 	],
 	"fixed": [
 		"The desktop installer no longer fails with `printing: its packages no longer ship /usr/share/applications/cups.desktop` on Alpine 3.25.",
-		"Recipe's system changes and effects no longer fail with `ginux: unable to run command: No such file or directory` when Ginux calls sudo on AcornOS; the wheel group has a doas rule for Recipe's guard.",
-		"The installer and the first start of a fresh desktop install were run again, and the update from the published 1.0 and 1.1 releases was tested."
+		"Recipe's system changes and effects no longer fail with `ginux: unable to run command: No such file or directory` when Ginux calls sudo on AcornOS; the wheel group has a doas rule for Recipe's guard."
 	],
 	"contents": [
 		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
