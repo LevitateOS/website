@@ -238,9 +238,9 @@
 	"hardware-unverified": {
 		"os": ["levitateos", "acornos", "emberos"],
 		"text": {
-			"levitateos": "This release is published with `--allow-unverified` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
-			"acornos": "This release is published with `--allow-unverified` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
-			"emberos": "This release is published with `--allow-unverified` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical server hardware."
+			"levitateos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
+			"acornos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
+			"emberos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical server hardware."
 		},
 		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	},
