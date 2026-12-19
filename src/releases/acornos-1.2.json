@@ -11,7 +11,7 @@
 	],
 	"new": [
 		"The base includes `recmcp`, an MCP server for this system, root-owned with no grant and nothing listening. On AcornOS it ships the `/etc/profile.d` connection script and the Codex configuration, so an installed agent finds this computer's server when it starts in a shell. The server starts nothing and calls no model; on OpenRC and doas the grant commands that let an agent change the system are not available yet.",
-		"The kernel is Linux 6.18.68 (LTS), built from pinned upstream source with the 1.2 boot and CPU-idle settings, and the base packages are pinned to Alpine Linux 3.25's current fixes.",
+		"The kernel is Linux 6.18.68 (LTS), built from pinned upstream source with the 1.2 boot and CPU-idle settings, and the base packages are pinned to Alpine Linux 3.25's current fixes. The 6.18.69 LTS update, published upstream while this release was being built, is not included.",
 		"The desktop installer completes on AcornOS: the printing group no longer requires the removed CUPS desktop menu file, and Ginux runs its helper directly as root or through doas when sudo is not installed.",
 		"The `recipe` command's Ginux privilege check now accepts doas on systems without sudo.",
 		"AcornOCI 1.2 is published alongside AcornOS 1.2: an OCI image with a signed release manifest entry, tagged `ghcr.io/levitateos/acornoci:1.2`, `:stable` and `:latest`, and it includes `recmcp` for coding agents."
