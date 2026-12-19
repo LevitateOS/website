@@ -46,7 +46,7 @@ const good = [
 const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/", Astro.site || "https://levitateos.org").href, publisher: { "@id": new URL("/#organization", Astro.site || "https://levitateos.org").href } }]
 ---
 
-<HomeLayout distro={distro} badge schema={websiteSchema}>
+<HomeLayout distro={distro} schema={websiteSchema}>
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={24} title={hero.title} lead={hero.lead}>
 		<HeroActions distro={distro} other={{ label: "How it works", href: "#how" }} agents="Bring your own agent: Claude Code, Codex, OpenCode, Antigravity or another one." />
 	</PageHero>

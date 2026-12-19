@@ -12,12 +12,10 @@ import { variantOf } from "../lib/variants"
 
 interface Props {
 	distro: SystemId
-	/** The shippibility badge in the footer. */
-	badge?: boolean
 	schema?: Record<string, unknown>[]
 }
 
-const { distro, badge = false, schema } = Astro.props
+const { distro, schema } = Astro.props
 const { meta } = variantOf(distro)
 ---
 
@@ -34,7 +32,7 @@ const { meta } = variantOf(distro)
 			</div>
 		</PhotoEnding>
 	</main>
-	<Footer distro={distro} badge={badge ? distro : undefined} />
+	<Footer distro={distro} badge={distro} />
 </BaseLayout>
 
 <style>

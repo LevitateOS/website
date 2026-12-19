@@ -13,15 +13,25 @@ interface Props {
 const { distro = DEFAULT_DISTRO, badge } = Astro.props
 const osName = distroName(distro)
 const release = releaseInfoOf(distro)
-// shippibility directory badges; a page names the one it shows (the two home pages and /recipe/).
+// shippibility directory badges; shown on the four overview (home) pages and /recipe/.
 // The image is a copy served from this site, so a visitor's browser makes no request to shippibility.com;
-// only the link goes there. The three badges share one image.
+// only the link goes there. The badges share one image.
 const BADGE_IMAGE = "/brand/shippibility/badge-light.svg"
-const badges: Partial<Record<SystemId | "recipe", { href: string; src: string; alt: string }>> = {
+const badges: Record<SystemId | "recipe", { href: string; src: string; alt: string }> = {
 	levitate: {
 		href: "https://shippibility.com/levitateos?ref=badge&utm_source=badge&utm_medium=embed",
 		src: BADGE_IMAGE,
 		alt: "LevitateOS on shippibility",
+	},
+	ember: {
+		href: "https://shippibility.com/?ref=badge&utm_source=badge&utm_medium=embed",
+		src: BADGE_IMAGE,
+		alt: "Featured on shippibility",
+	},
+	acornoci: {
+		href: "https://shippibility.com/?ref=badge&utm_source=badge&utm_medium=embed",
+		src: BADGE_IMAGE,
+		alt: "Featured on shippibility",
 	},
 	acorn: {
 		href: "https://shippibility.com/629fd7e4-e8fe-4e27-91e0-09147076b404?ref=badge&utm_source=badge&utm_medium=embed",
