@@ -34,7 +34,43 @@
 	],
 	"security": [],
 	"tested_source": "runs",
-	"tested": [],
+	"tested": [
+		{
+			"scenario": "busybox-reproducible",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2aPyM9JdVeQ7Z8T",
+			"finished": "2026-12-20T01:33:30Z"
+		},
+		{
+			"scenario": "machine-state-update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2aNcsafRvyCfxaM",
+			"finished": "2026-12-20T00:48:09Z"
+		},
+		{
+			"scenario": "mutable-update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2aPN3Hz8IOBXV4Q",
+			"finished": "2026-12-20T01:02:26Z"
+		},
+		{
+			"scenario": "other-root-guard",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2aNO2T8JJqsUXig",
+			"finished": "2026-12-20T00:47:20Z"
+		},
+		{
+			"scenario": "release-media",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2aLKWL7t31KGu9S",
+			"finished": "2026-12-20T00:06:00Z"
+		}
+	],
 	"new": [
 		"The base includes `recmcp`, an MCP server for this system. Install an agent such as Claude Code, Codex or OpenCode with Recipe and start it: it connects to this computer's server by itself. The server carries guides (skills) for using Recipe and recab and lets the agent subscribe to alerts for a newer release, a failed service, a root that fell back and a nearly full disk. Run `sudo recmcp allow change` to let the agent change the system for 8 hours; `sudo recmcp allow none` takes it back. The server starts nothing and calls no model.",
 		"The kernel is Linux 6.18.68 (LTS), built from pinned upstream source with ZSTD-compressed modules and tickless idle, and the server-only kernel configuration omits desktop GPU drivers. The base packages are pinned to Rocky Linux 10.3. The 6.18.69 LTS update, published upstream while this release was being built, is not included.",
