@@ -70,7 +70,8 @@ const hasMedia = Astro.slots.has("media")
 		color: var(--fn-text-secondary);
 		text-wrap: pretty;
 	}
-	.sect__text :global(.inline-code) {
+	/* Short code stays on one line; a digest is longer than a phone is wide and has to break. */
+	.sect__text :global(.inline-code:not(.inline-code--long)) {
 		white-space: nowrap;
 	}
 	.sect__text :global(.text-action) {

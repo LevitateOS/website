@@ -80,7 +80,7 @@ const description = release
 		<div class="wrap download__sections">
 			{release && (
 				<Section id="pull" title="Pull it," accent="start it" layout="beside">
-					<p>Pull the published image with Podman, then start it with your home folder in a volume. The image is {formatSize(release.container.size)}, and its digest is <code class="inline-code">{release.container.digest}</code>. The <code class="inline-code">{release.version}</code>, <code class="inline-code">stable</code> and <code class="inline-code">latest</code> tags all name that digest.</p>
+					<p>Pull the published image with Podman, then start it with your home folder in a volume. The image is {formatSize(release.container.size)}, and its digest is <code class="inline-code inline-code--long">{release.container.digest}</code>. The <code class="inline-code">{release.version}</code>, <code class="inline-code">stable</code> and <code class="inline-code">latest</code> tags all name that digest.</p>
 					<CodeBlock slot="media" code={CONTAINER_COMMANDS.pull} language="bash" label="Pull and start" />
 				</Section>
 			)}
