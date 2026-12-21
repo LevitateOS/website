@@ -13,6 +13,7 @@
 		"The base includes `recmcp`, an MCP server for this system, root-owned with no grant and nothing listening. On AcornOS it ships the `/etc/profile.d` connection script and the Codex configuration, so an installed agent finds this computer's server when it starts in a shell. The server starts nothing and calls no model; on OpenRC and doas the grant commands that let an agent change the system are not available yet.",
 		"The kernel is Linux 6.18.68 (LTS), built from pinned upstream source with the 1.2 boot and CPU-idle settings, and the base packages are pinned to Alpine Linux 3.25's current fixes. The 6.18.69 LTS update, published upstream while this release was being built, is not included.",
 		"The desktop installer completes on AcornOS: the printing group no longer requires the removed CUPS desktop menu file, and Ginux runs its helper directly as root or through doas when sudo is not installed.",
+		"The browser is Firefox ESR 153.9, Mozilla's long-term release, in place of Firefox 161. Alpine 3.25 keeps bringing security fixes to it. The `firefox` command still starts it, and the menu calls it Firefox ESR.",
 		"The `recipe` command's Ginux privilege check now accepts doas on systems without sudo.",
 		"AcornOCI 1.2 is published alongside AcornOS 1.2: an OCI image with a signed release manifest entry, tagged `ghcr.io/levitateos/acornoci:1.2`, `:stable` and `:latest`, and it includes `recmcp` for coding agents."
 	],
@@ -34,6 +35,7 @@
 		"Reboot into the installed system and sign in at the login screen."
 	],
 	"updating": [
+		"Before you update, turn on Firefox Sync, or export your bookmarks and passwords from Firefox. Firefox ESR starts with a new profile and cannot open the one Firefox 161 used. The old profile stays in your home folder.",
 		"Back up `/home` first.",
 		"Start the update from the Updater app, or with `recab update` on an A/B install or `recupdate apply` on a mutable one.",
 		"Updating from 1.0 takes two updates, as before: the first brings the new base and restarts, then the second updates the desktop programs.",
