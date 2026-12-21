@@ -1,6 +1,9 @@
 {
 	"live-test-hook": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": {
 			"levitateos": "The 1.0 live media start an SSH server and accept root keys from any attached device labelled `BOOT_INJECT`. Before you connect the live session to a network, remove media you do not know. Or run `systemctl stop sshd` and check that `/root/.ssh/authorized_keys` does not exist. Installed systems are not affected.",
 			"acornos": "The 1.0 live media start an SSH server and accept root keys from any attached device labelled `BOOT_INJECT`. Before you connect the live session to a network, remove media you do not know. Or run `rc-service sshd stop` and check that `/root/.ssh/authorized_keys` does not exist. Installed systems are not affected."
@@ -10,20 +13,42 @@
 			"lead": "Unplug USB drives you don't know",
 			"text": "before you take the installer online. One could let someone else sign in to it."
 		},
-		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
+		"fixed_in": {
+			"levitateos": "1.1",
+			"acornos": "1.1"
+		}
 	},
 	"preview": {
-		"os": ["levitateos", "acornos", "emberos"],
+		"os": [
+			"levitateos",
+			"acornos",
+			"emberos"
+		],
 		"text": "Preview release: expect rough edges.",
-		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null,
+			"emberos": "1.2"
+		}
 	},
 	"uefi-only": {
-		"os": ["levitateos", "acornos", "emberos"],
+		"os": [
+			"levitateos",
+			"acornos",
+			"emberos"
+		],
 		"text": "x86_64 and UEFI only, with Secure Boot disabled (boot binaries are unsigned).",
-		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null,
+			"emberos": null
+		}
 	},
 	"no-encryption": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "No disk encryption yet.",
 		"before": {
 			"order": 50,
@@ -35,10 +60,17 @@
 				}
 			}
 		},
-		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
+		"fixed_in": {
+			"levitateos": "1.1",
+			"acornos": "1.1"
+		}
 	},
 	"vm-only": {
-		"os": ["levitateos", "acornos", "emberos"],
+		"os": [
+			"levitateos",
+			"acornos",
+			"emberos"
+		],
 		"text": {
 			"levitateos": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
 			"acornos": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
@@ -61,29 +93,49 @@
 				"text": "Real server hardware is unknown."
 			}
 		},
-		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null,
+			"emberos": null
+		}
 	},
 	"nouveau-only": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "NVIDIA GPUs use the open-source nouveau driver only.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null
+		}
 	},
 	"codecs-unrun": {
-		"os": ["levitateos"],
+		"os": [
+			"levitateos"
+		],
 		"text": "H.264 and AAC playback require the `codecs` recipe, which is not baked into the image and has not been run yet.",
-		"fixed_in": { "levitateos": null }
+		"fixed_in": {
+			"levitateos": null
+		}
 	},
 	"no-bluetooth-audio": {
-		"os": ["acornos"],
+		"os": [
+			"acornos"
+		],
 		"text": "No Bluetooth audio yet.",
 		"before": {
 			"order": 85,
 			"lead": "Bluetooth audio doesn't work yet."
 		},
-		"fixed_in": { "acornos": null }
+		"fixed_in": {
+			"acornos": null
+		}
 	},
 	"lxqt-english": {
-		"os": ["acornos"],
+		"os": [
+			"acornos"
+		],
 		"text": "LXQt ships in English only.",
 		"before": {
 			"order": 80,
@@ -95,29 +147,46 @@
 				}
 			}
 		},
-		"fixed_in": { "acornos": null }
+		"fixed_in": {
+			"acornos": null
+		}
 	},
 	"musl-glibc": {
-		"os": ["acornos"],
+		"os": [
+			"acornos"
+		],
 		"text": "AcornOS uses musl: binaries linked against glibc, such as Steam, do not run natively.",
 		"before": {
 			"order": 70,
 			"lead": "Some programs won't run,",
 			"text": "such as Steam. They're made for a different C library (glibc)."
 		},
-		"fixed_in": { "acornos": null }
+		"fixed_in": {
+			"acornos": null
+		}
 	},
 	"network-for-desktop": {
-		"os": ["levitateos", "acornos", "emberos"],
+		"os": [
+			"levitateos",
+			"acornos",
+			"emberos"
+		],
 		"text": {
 			"levitateos": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
 			"acornos": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
 			"emberos": "Installing the default server software requires a network connection or pre-downloaded release parts (`--parts-from DIR`)."
 		},
-		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null,
+			"emberos": null
+		}
 	},
 	"etc-readonly-ab": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "On the default A/B install, `/etc` is read-only. Wi-Fi networks, passwords, users, printers, time zone and hostname cannot be saved from the running system. To make a lasting change: run `recab copy` first, so the other root is a copy of the running system; make the change under `/run/recab/other`; run `recab boot-other`; restart. Once that root finishes starting it is the default, and later `recab copy` and `recab update` carry the change forward. Skip `recab copy` and you start the older system you came from, without your newer changes. A release update writes the system's own files in `/etc` again, so a change to one of those (for example a service the system enables) may come back; check after updating. A mutable install does not have this limit.",
 		"before": {
 			"order": 30,
@@ -125,19 +194,31 @@
 			"text": "That includes Wi-Fi networks, passwords, users and printers. There's a workaround, or you can choose a single copy when you install.",
 			"link": "a workaround"
 		},
-		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
+		"fixed_in": {
+			"levitateos": "1.1",
+			"acornos": "1.1"
+		}
 	},
 	"no-microcode": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "No CPU microcode is loaded. Real Intel and AMD machines miss microcode security fixes until a release adds it.",
 		"before": {
 			"order": 55,
 			"lead": "The processor's security updates aren't loaded."
 		},
-		"fixed_in": { "levitateos": "1.1", "acornos": null }
+		"fixed_in": {
+			"levitateos": "1.1",
+			"acornos": null
+		}
 	},
 	"guest-on": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "A guest login without a password is on by default. Turn it off with `guest = off` in `/etc/reclogin.conf` (on A/B: in the other root, as described for `/etc` above).",
 		"before": {
 			"order": 40,
@@ -145,28 +226,48 @@
 			"text": "until you turn that off.",
 			"link": "turn that off"
 		},
-		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
+		"fixed_in": {
+			"levitateos": "1.1",
+			"acornos": "1.1"
+		}
 	},
 	"no-swap": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": {
 			"levitateos": "No swap and no zram are set up.",
 			"acornos": "No swap and no zram are set up, and swap entries in `/etc/fstab` are not activated."
 		},
-		"fixed_in": { "levitateos": "1.1", "acornos": null }
+		"fixed_in": {
+			"levitateos": "1.1",
+			"acornos": null
+		}
 	},
 	"locales-13": {
-		"os": ["levitateos"],
+		"os": [
+			"levitateos"
+		],
 		"text": "The installer offers 13 locales. Polish, Japanese, Chinese, Korean, Turkish and Danish are not among them.",
-		"fixed_in": { "levitateos": "1.1" }
+		"fixed_in": {
+			"levitateos": "1.1"
+		}
 	},
 	"update-manual-once": {
-		"os": ["levitateos"],
+		"os": [
+			"levitateos"
+		],
 		"text": "Updating from 1.0 was run once by hand against a test 1.1 and is not part of the automated tests yet.",
-		"fixed_in": { "levitateos": "1.1" }
+		"fixed_in": {
+			"levitateos": "1.1"
+		}
 	},
 	"update-untested": {
-		"os": ["acornos", "emberos"],
+		"os": [
+			"acornos",
+			"emberos"
+		],
 		"text": {
 			"acornos": "Updating AcornOS has not been tested yet, including from 1.0 or 1.1 to 1.2; until it has, treat the system as one you may need to reinstall. Back up `/home` first.",
 			"emberos": "Updating EmberOS has not been tested yet, including from 1.0 to 1.1; until it has, treat the system as one you may need to reinstall. Back up `/home` first."
@@ -183,105 +284,238 @@
 				"text": "You may need to reinstall; back up `/home` first."
 			}
 		},
-		"fixed_in": { "acornos": null, "emberos": null }
+		"fixed_in": {
+			"acornos": null,
+			"emberos": "1.2"
+		}
 	},
 	"root-b-unchecked": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "The 1.0 installer does not check root B: the boot step erases whatever partition you name as root B. Before the boot step, check the device with `lsblk -o NAME,SIZE,LABEL,FSTYPE`: it must be the empty partition labelled ROOT_B on the disk you partitioned, the one `recpart apply` reported, never a device copied from the guide's examples.",
 		"before": {
 			"order": 10,
 			"extends": "erases",
 			"text": "Check the device names carefully in the boot step: the {version} installer erases the partition you name as the second copy without checking it."
 		},
-		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
+		"fixed_in": {
+			"levitateos": "1.1",
+			"acornos": "1.1"
+		}
 	},
 	"daily-check": {
-		"os": ["levitateos", "acornos", "emberos"],
+		"os": [
+			"levitateos",
+			"acornos",
+			"emberos"
+		],
 		"text": "Once a day the system asks GitHub whether a newer release exists. GitHub sees the machine's IP address, the time and which OS asked; no account or usage data is sent. See the privacy page for what is sent and how to turn it off.",
-		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null,
+			"emberos": null
+		}
 	},
 	"dead-pin-workaround": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "Some system groups no longer install from their pinned URLs: Alpine drops superseded builds from a branch, and Fedora's release tree moves to the archive host. The 1.0 Recipe has no mirror fallback. Every system group (`printing`, `audio`, `network`, `network-ui`, `bluetooth`, `firewall`, `graphics-drivers`, `filesystems`, `thunderbolt`, `vm-guest`) is in the `system` part of both 1.0 releases, along with `firmware-updates` on AcornOS; `recupdate fetch-parts --list` shows each part's name, category, size and whether it is present. As root, on an A/B install run `recab copy` first, so the other root is a copy of the running system. Then run `RECUPDATE_RECIPE_CACHE_DIR=/var/cache/recipe-parts recupdate fetch-parts --categories system`, `RECIPE_CACHE_DIR=/var/cache/recipe-parts recipe --system install printing`, and `rm -rf /var/cache/recipe-parts`. On A/B the group is installed in the other root: `recab boot-other`, then restart. On a mutable install the same commands install into the running system. `/var` is used because `/usr` is read-only on A/B installs. This is command-line only: the GUI's pkexec path does not pass the variable. Running the workaround again for another group of the same category unpacks nothing, because recupdate's record `/var/cache/recupdate/parts/1/parts-system.done` stays; remove that record first. Once a system runs a release with the mirror Recipe, later updates and group installs fall back to the mirror by themselves. This remedy has not yet been tested on a 1.0 system.",
-		"fixed_in": { "levitateos": "1.1", "acornos": "1.1" }
+		"fixed_in": {
+			"levitateos": "1.1",
+			"acornos": "1.1"
+		}
 	},
 	"late-update-remedy": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "An update from 1.0 can stop at step 3 if upstream dropped a file the new release pins, because the update runs the booted 1.0 Recipe, which has no mirror. With `recab update` (A/B) the booted root is left unchanged. As root, in the folder `recupdate fetch` printed, `/var/cache/recupdate/<serial>` (`<serial>` is the newer release's serial: 2 for 1.1), download each part `release.json` lists from `https://github.com/LevitateOS/releases/releases/download/<os>-<serial>/<part>.tar.zst` (`<os>` is `levitateos` on LevitateOS and `acornos` on AcornOS) with `curl -fL -O` (`wget -O <part>.tar.zst <url>` when the system has no curl), then run `RECUPDATE_RELEASE_FILE=/var/cache/recupdate/<serial>/release.json RECUPDATE_RECIPE_CACHE_DIR=/var/cache/recipe-parts recupdate fetch-parts --from /var/cache/recupdate/<serial>`, then `RECIPE_CACHE_DIR=/var/cache/recipe-parts recab update` on A/B or `RECIPE_CACHE_DIR=/var/cache/recipe-parts recupdate apply` on a mutable install, then `rm -rf /var/cache/recipe-parts`. A step-3 failure on a mutable install can leave the system partly updated; running `recupdate apply` again finishes it. Once a system runs a release with the mirror Recipe, later updates fall back by themselves. This remedy has not yet been tested on a 1.0 system.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null
+		}
 	},
 	"secure-boot-off": {
-		"os": ["levitateos", "acornos", "emberos"],
+		"os": [
+			"levitateos",
+			"acornos",
+			"emberos"
+		],
 		"text": "Secure Boot must be off. The boot files are not signed with a key your firmware trusts, so with Secure Boot on the installed system does not start. Turn Secure Boot off in the firmware settings before you install.",
-		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null,
+			"emberos": null
+		}
 	},
 	"new-unrun": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "Most of what is new in 1.1 was written and checked by reading the code. It has not yet been run on a booted 1.1 system: the writable `/etc`, disk encryption, the repair of `sudo`, `su` and `pkexec`, the safe-graphics boot entries and the new checks in `recab`. Do not rely on any of it for a machine you depend on.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null
+		}
 	},
 	"no-disk-swap": {
-		"os": ["levitateos"],
+		"os": [
+			"levitateos"
+		],
 		"text": "The installer sets up no swap partition or file. Compressed memory swap (zram) is configured, so a machine with little memory can still run short.",
-		"fixed_in": { "levitateos": null }
+		"fixed_in": {
+			"levitateos": null
+		}
 	},
 	"encryption-unrun": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "The installer can encrypt the disk (LUKS2) and offers it preselected, but this has not been run on an installed 1.1 system. The boot files on the EFI partition are not encrypted or protected, so encryption does not guard against someone who can change that partition.",
-		"fixed_in": { "levitateos": "1.2", "acornos": null }
+		"fixed_in": {
+			"levitateos": "1.2",
+			"acornos": null
+		}
 	},
 	"boot-files-unencrypted": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "The boot files on the EFI partition are not encrypted or protected, so disk encryption does not guard against someone who can change that partition.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null
+		}
 	},
 	"update-unrun": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "The update from 1.0 to 1.1 is covered by test scenarios, but they have not been run against this release yet. Back up `/home` before you update.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null
+		}
 	},
 	"mixed-roots": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "After the first update from 1.0, booting back into the 1.0 root brings back the old passwords and users, because 1.0 does not have the shared settings 1.1 uses.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null
+		}
 	},
 	"sudo-gap": {
-		"os": ["levitateos", "acornos"],
+		"os": [
+			"levitateos",
+			"acornos"
+		],
 		"text": "On a mutable install, between the first update from 1.0 and the restart, `sudo` (`doas` on AcornOS) does not work, because 1.0's Recipe writes the new programs without their set-user-ID bits. The restart repairs this. Keep a root shell open until you have restarted.",
-		"fixed_in": { "levitateos": null, "acornos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null
+		}
 	},
 	"hardware-unverified": {
-		"os": ["levitateos", "acornos", "emberos"],
+		"os": [
+			"levitateos",
+			"acornos",
+			"emberos"
+		],
 		"text": {
 			"levitateos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
 			"acornos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
 			"emberos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical server hardware."
 		},
-		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+		"fixed_in": {
+			"levitateos": null,
+			"acornos": null,
+			"emberos": null
+		}
 	},
 	"recmcp-unverified": {
-		"os": ["emberos"],
+		"os": [
+			"emberos"
+		],
 		"text": "`recmcp` is in the base, but the agent connection, skills, alerts and change grant have not yet been run on an installed EmberOS 1.1 system. Treat them as untested.",
-		"fixed_in": { "emberos": null }
+		"fixed_in": {
+			"emberos": "1.2"
+		}
 	},
 	"web-console-unverified": {
-		"os": ["emberos"],
+		"os": [
+			"emberos"
+		],
 		"text": "The web console is in the default set, but a fresh EmberOS 1.1 install has not been checked by automated tests for socket activation, port 9090 or firewall behavior. It listens on TCP 9090 and firewalld opens 9090/tcp in the public zone; restrict it to trusted networks. Removing `web-console` does not close the port.",
-		"fixed_in": { "emberos": null }
+		"fixed_in": {
+			"emberos": "1.2"
+		}
 	},
 	"no-revocation": {
-		"os": ["emberos"],
+		"os": [
+			"emberos"
+		],
 		"text": "This release carries no root key, so a withdrawn release key cannot be refused until you update to a release that carries one.",
-		"fixed_in": { "emberos": null }
+		"fixed_in": {
+			"emberos": null
+		}
 	},
 	"backup-unavailable": {
-		"os": ["emberos"],
+		"os": [
+			"emberos"
+		],
 		"text": "No backup program is included in EmberOS 1.1's default set. Back up `/home` and other important data manually before changing or updating the system.",
-		"fixed_in": { "emberos": null }
+		"fixed_in": {
+			"emberos": "1.2"
+		}
 	},
 	"mcp-background-tasks": {
-		"os": ["levitateos"],
+		"os": [
+			"levitateos"
+		],
 		"text": "The official MCP conformance tests cover the protocol core and hardly any background tasks; our own tests and the release scenarios exercise tasks and events.",
-		"fixed_in": { "levitateos": null }
+		"fixed_in": {
+			"levitateos": null
+		}
+	},
+	"no-mac": {
+		"os": [
+			"emberos"
+		],
+		"text": "SELinux is built into the kernel but no SELinux policy is installed, so services run with systemd limits rather than a mandatory access control policy. Landlock confines Recipe's sandboxed programs.",
+		"before": {
+			"order": 45,
+			"lead": "There is no SELinux policy yet.",
+			"text": "Services run with systemd's limits, not mandatory access control."
+		},
+		"fixed_in": {
+			"emberos": null
+		}
+	},
+	"ember-1.0-installer": {
+		"os": [
+			"emberos"
+		],
+		"text": "The published EmberOS 1.0 installer could not finish the default server set on Rocky Linux 10.3. A 1.0 system that was finished by hand can update to 1.2 through the signed channel, but reinstalling 1.0 is not supported; install 1.2 instead.",
+		"before": {
+			"order": 25,
+			"lead": "Coming from EmberOS 1.0?",
+			"text": "Its installer could not finish the default server set; a 1.0 system may need a reinstall from this release."
+		},
+		"fixed_in": {
+			"emberos": null
+		}
 	}
 }

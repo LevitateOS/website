@@ -5,7 +5,7 @@
 import { CONTAINER } from "./container"
 import { desktopOn, INIT_NAME, KERNEL_LINE_NAME } from "@levitate/docs-content/pages"
 import { FLAVORS, sourceOf, systemOf, type DistroId, type SystemId } from "./flavor"
-import { notesFor, osKey, releaseInfoOf, RELEASE_LABEL } from "./releases"
+import { notesFor, osKey, releaseInfoOf, releaseLabelOf } from "./releases"
 
 export interface Supplier {
 	name: string
@@ -70,7 +70,7 @@ const derived = (id: SystemId) => {
 		admin: d.profile.privilege,
 		desktop: desktopOn(d.profile.desktop),
 		...shownFacts(id),
-		release: release ? `${release.version} ${RELEASE_LABEL}` : "Coming soon",
+		release: release ? `${release.version} ${releaseLabelOf(notesFor(osKey(d.id), release.version))}` : "Coming soon",
 	}
 }
 

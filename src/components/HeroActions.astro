@@ -2,7 +2,7 @@
 // The actions under a home page's headline. A system with a release: the download button, the page's other
 // action and the preview line. One without: the docs, "Build it yourself" and a line saying it is coming soon.
 import { docsStart } from "../lib/docs"
-import { hasLimit, notesFor, osKey, RELEASE_LABEL, releaseInfoOf } from "../lib/releases"
+import { hasLimit, notesFor, osKey, releaseLabelOf, releaseInfoOf, previewOf } from "../lib/releases"
 import { href, type SystemId } from "../lib/flavor"
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
 const { distro, other, agents } = Astro.props
 const release = releaseInfoOf(distro)
 const notes = release && distro !== "acornoci" ? notesFor(osKey(distro), release.version) : undefined
+const label = releaseLabelOf(notes)
 const second = other ?? { label: "Read the docs", href: docsStart(distro) }
 const downloads = href("/download/", distro)
 ---
@@ -23,7 +24,7 @@ const downloads = href("/download/", distro)
 <div class="actions">
 	{release ? (
 		<>
-			<a class="button button--large" href={downloads} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {RELEASE_LABEL}</a>
+			<a class="button button--large" href={downloads} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {label}</a>
 			<a class="text-action text-action--large" href={second.href}>{second.label}</a>
 		</>
 	) : (
@@ -35,7 +36,7 @@ const downloads = href("/download/", distro)
 </div>
 {agents && <p class="hero-note">{agents}</p>}
 {release ? (
-	<p class="hero-note">{release.version} is an early {RELEASE_LABEL}{hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}.</p>
+	<p class="hero-note">{release.version} is our {previewOf(release, notes)}{hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}.</p>
 ) : (
 	<p class="hero-note">Coming soon. There's no release to download yet.</p>
 )}

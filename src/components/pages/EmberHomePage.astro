@@ -31,7 +31,7 @@ const copies = [
 	{ lead: "You can go back.", text: "If the new copy crashes while starting, the server returns to the old one by itself. If it starts but something's wrong, switch back." },
 ]
 const good = [
-	...(release ? [`${release.version} is our ${previewOf(release)}${hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}. Try it on a spare computer or in a virtual machine.`] : ["There's no release to download yet. You can build it from the source."]),
+	...(release ? [`${release.version} is our ${previewOf(release, notes)}${hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}. Try it on a spare computer or in a virtual machine.`] : ["There's no release to download yet. You can build it from the source."]),
 	release
 		? `It needs a 64-bit Intel or AMD machine with ${memoryOf(distro)} of memory and ${DISK} of disk.`
 		: `It will need a 64-bit Intel or AMD machine with ${memoryOf(distro)} of memory and ${DISK} of disk.`,

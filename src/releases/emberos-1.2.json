@@ -1,0 +1,60 @@
+{
+	"os": "emberos",
+	"version": "1.2",
+	"shipped": {
+		"base": "Rocky Linux 10.3",
+		"kernel": "6.18.70"
+	},
+	"what": [
+		"EmberOS is an independent operating system whose userland is built from Rocky Linux 10.3 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.2 is the first production release, replacing the 1.0 and 1.1 previews. It is a headless server with no desktop environment, administered over SSH and the recweb web console. It adds a tested security baseline, restic backups in the default server set, a closed web console port by default, the 6.18.70 LTS kernel, and tested updates from 1.1."
+	],
+	"new": [
+		"Security baseline: the installed system boots with kernel auditing enabled (audit=1) and a baseline set of audit rules under /etc/audit/rules.d/ covering identity and configuration changes, module loads and privileged executions. PAM adds failed-login lockout (pam_faillock, five tries and fifteen minutes) and password quality checks (pam_pwquality). OpenSSH ships a hardening drop-in that refuses password root login, empty passwords and X11 forwarding, limits authentication tries to four and closes idle sessions, while still allowing password login for a fresh server with no key yet.",
+		"Kernel hardening: the installed init enforces signed kernel modules and disables kexec before loading boot modules, unless module.sig_enforce=0 is on the command line. Installed systems boot with lockdown=integrity by default; add lockdown=none to a boot entry to opt out. The kernel is Linux 6.18.70 (LTS), built from pinned upstream source with ZSTD-compressed modules, tickless idle and the server-only configuration that omits desktop GPU drivers.",
+		"The default server software set now includes backup: restic, for encrypted, versioned snapshots of your home folder to a separate disk, another folder or an SFTP server. The backup documentation gives the setup, daily command and restore steps. The server groups remain network, firewall, manuals, filesystems, web-console and backup, all installed through Recipe with receipts.",
+		"The web console is no longer exposed to the public network by default. The firewall zone allows SSH, DHCPv6 replies and mDNS, and leaves TCP 9090 closed. Open the recweb service only on a trusted network with firewall-cmd, or reach it through an SSH tunnel.",
+		"recmcp, the MCP server in the base, is now covered by automated tests on EmberOS: an agent connects, reads the system, installs and removes software with Recipe, and restarts the server. The server starts nothing and calls no model.",
+		"Updates from EmberOS 1.1 through the signed release channel are tested on both A/B and mutable installs: the base, the default server groups, the machine's files in /etc and the user's files in /home survive the update and the system boots the new serial. Updates from 1.0 are tested with a harness workaround for the published 1.0 installer defect described under Known limits."
+	],
+	"fixed": [
+		"The default server set installs on Rocky Linux 10.3: rebuilding the root's caches skips glib-compile-schemas when the schemas directory holds no schema files.",
+		"Start-up no longer hangs waiting for auditd.service's PID file: /var/run and /var/lock are linked to /run and /run/lock as systemd expects.",
+		"The web console port 9090 is closed in the public firewall zone instead of being opened automatically.",
+		"The published 1.1 preview left recmcp, the web console, backup and updates untested; 1.2 adds automated coverage for all of them."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (disk-plan, base-system, system-setup) alongside the manual tools (recpart, recstrap, recfstab, recsetup).",
+		"The minimal base system: kernel 6.18.70-ember, systemd, glibc, sudo-rs, Rust core utilities, the rec* tools, auditd with baseline rules, PAM lockout and password quality, and Recipe. There is no desktop, no login screen and no dnf.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed part: the server groups network, firewall, manuals, filesystems, web-console and backup. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum below, and flash it to a USB drive.",
+		"Boot from the USB drive in UEFI mode with Secure Boot disabled.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release part ahead of time and pass its folder with --parts-from DIR.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system. Log in at the text console or over SSH. The web console is installed from the default set but port 9090 is closed in the public firewall zone; open it on a trusted network or use an SSH tunnel."
+	],
+	"updating": [
+		"Back up /home first, for example with restic from the default set.",
+		"On an A/B install run recab update; on a mutable install run recupdate apply or use the Updater app.",
+		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
+		"Your /home and the machine's own files in /etc stay. A program you installed through Recipe may need a library the new base no longer has; reinstall it.",
+		"Coming from EmberOS 1.1: the update to 1.2 is tested in both install modes. Coming from 1.0: the published 1.0 installer could not finish the default server set on Rocky Linux 10.3, so a 1.0 system may need a reinstall from this ISO."
+	],
+	"limits": [
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"network-for-desktop",
+		"daily-check",
+		"hardware-unverified",
+		"no-revocation",
+		"no-mac",
+		"ember-1.0-installer"
+	],
+	"security": [],
+	"tested_source": "runs",
+	"tested": []
+}

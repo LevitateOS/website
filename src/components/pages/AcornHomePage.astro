@@ -9,7 +9,7 @@ import Steps from "../Steps.astro"
 import Fit from "../Fit.astro"
 import Screenshot from "../Screenshot.astro"
 import { DISK, memoryOf } from "../../lib/hardware"
-import { hasLimit, notesFor, osKey, previewOf, RELEASE_LABEL, releaseOf } from "../../lib/releases"
+import { hasLimit, notesFor, osKey, previewOf, releaseLabelOf, releaseOf } from "../../lib/releases"
 import { href, sourceOf } from "../../lib/flavor"
 import { variantOf } from "../../lib/variants"
 
@@ -34,7 +34,7 @@ const copies = [
 	{ lead: "You can go back.", text: "The copy that worked is still there." },
 ]
 const good = [
-	...(release ? [`${release.version} is our ${previewOf(release)}. Try it on a spare computer or in a virtual machine.`] : []),
+	...(release ? [`${release.version} is our ${previewOf(release, notes)}. Try it on a spare computer or in a virtual machine.`] : []),
 	`It needs a 64-bit Intel or AMD computer with ${memoryOf(distro)} of memory and ${DISK} of disk.`,
 	...(hasLimit(notes, "lxqt-english") ? [`The desktop is in English only${hasLimit(notes, "no-bluetooth-audio") ? ", and Bluetooth audio doesn't work yet" : ""}.`] : []),
 	`It's an independent system, built from ${packages} with its own kernel, installer and package manager.`,
@@ -78,7 +78,7 @@ const good = [
 		no={{ lead: "Choose LevitateOS if", text: "you want the widest choice of programs. Some programs, such as Steam, are made for a different C library (glibc) and don't run on AcornOS." }}
 		good={good}
 	>
-		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {RELEASE_LABEL}</a>}
+		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {releaseLabelOf(notes)}</a>}
 		<a class="text-action" href={href("/systems/", distro)}>Compare our four systems</a>
 	</Fit>
 </HomeLayout>

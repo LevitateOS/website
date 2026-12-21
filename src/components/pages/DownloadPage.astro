@@ -17,7 +17,7 @@ import { ogCardOf } from "../../lib/og"
 import { editionOf } from "../../lib/editions"
 import { DEFAULT_DISTRO, distroName, type DistroId } from "../../lib/flavor"
 import { DISK, memoryOf } from "../../lib/hardware"
-import { beforeLines, formatSize, isoFileName, longDate, notesFor, notesPath, osKey, previewOf, RELEASE_LABEL, releaseOf, verifyCommand, type Release } from "../../lib/releases"
+import { beforeLines, formatSize, isPreview, isoFileName, longDate, notesFor, notesPath, osKey, previewOf, releaseLabelOf, releaseOf, verifyCommand, type Release } from "../../lib/releases"
 
 interface Props {
 	distro?: DistroId
@@ -29,6 +29,7 @@ const edition = editionOf(distro)
 const release = releaseOf(distro)
 const notes = release ? notesFor(osKey(distro), release.version) : undefined
 const notesHref = release ? notesPath(osKey(distro), release.version) : ""
+const label = releaseLabelOf(notes)
 const photo = (name: string) => `/photos/${distro}/${name}.webp`
 // Where each system's photograph sits, so its subject is right of the headline: [shift, position].
 const heroFit: Record<DistroId, [number, string]> = { levitate: [16, "0%"], ember: [0, "40%"], acorn: [4, "75%"] }
@@ -84,13 +85,13 @@ const steps = release
 	: []
 
 const handover = [
-	{ lead: "Use a computer you can afford to lose.", text: "It's a preview." },
+	{ lead: "Use a computer you can afford to lose.", text: notes && !isPreview(notes) ? "Keep a backup and a spare machine ready." : "It's a preview." },
 	{ lead: "Keep a backup.", text: `Going back to the other copy doesn't bring back your ${distro === "ember" ? "websites or databases" : "documents"}.` },
 	{ lead: "Your agent has its own costs and rules.", text: "You need an account with whoever makes it, and what it reads may be sent to them." },
 ]
 
 const description = release
-	? `Download ${osName} ${release.version} (${RELEASE_LABEL}): live x86_64 UEFI ISO, what to know before you install, system requirements, install steps and how to check the download.`
+	? `Download ${osName} ${release.version} (${label}): live x86_64 UEFI ISO, what to know before you install, system requirements, install steps and how to check the download.`
 	: `${osName} is coming soon. See what it needs and how to build the live x86_64 UEFI ISO from source.`
 ---
 
@@ -99,7 +100,7 @@ const description = release
 	<main id="main" class="download">
 		<div id={distro}>
 			{release ? (
-				<PageHero src={photo("download-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Give your AI", distro === "ember" ? "a server to run." : distro === "acorn" ? "a small computer to run." : "a computer to run."]} lead={`${osName} ${release.version} is our ${previewOf(release)}, released on ${longDate(release.date)}. Put it on a spare computer or in a virtual machine.`}>
+				<PageHero src={photo("download-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Give your AI", distro === "ember" ? "a server to run." : distro === "acorn" ? "a small computer to run." : "a computer to run."]} lead={`${osName} ${release.version} is our ${previewOf(release, notes)}, released on ${longDate(release.date)}. Put it on a spare computer or in a virtual machine.`}>
 					<div class="actions">
 						<a class="button button--large" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download the ISO <span class="button__size">({formatSize(release.iso.size)})</span></a>
 						<a class="text-action text-action--large" href={notesHref} data-event="release_notes_click" data-event-group={distro}>Release notes</a>

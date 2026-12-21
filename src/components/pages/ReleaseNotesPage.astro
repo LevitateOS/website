@@ -5,7 +5,7 @@ import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import PhotoHero from "../PhotoHero.astro"
 import { href, distroName, type DistroId } from "../../lib/flavor"
-import { addedAfterRelease, formatSize, inline, isoFileName, limitAnchor, limitText, longDate, notesPath, originalLimits, RELEASE_LABEL, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
+import { addedAfterRelease, formatSize, inline, isoFileName, limitAnchor, limitText, longDate, notesPath, originalLimits, releaseLabelOf, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
 import { ogCardOf } from "../../lib/og"
 import type { ReleaseNotes } from "../../releases/types"
 
@@ -21,7 +21,8 @@ const { notes, distro, canonicalPath = notesPath(notes.os, notes.version) } = As
 const osName = distroName(distro)
 const release = releaseOf(distro)
 const published = release?.version === notes.version ? release : null
-const title = `${osName} ${notes.version} (${RELEASE_LABEL}) release notes`
+const label = releaseLabelOf(notes)
+const title = `${osName} ${notes.version} (${label}) release notes`
 const issues = "https://github.com/LevitateOS/LevitateOS/issues"
 
 const tested = testedSentence(notes)
@@ -55,7 +56,7 @@ const toc = [
 ]
 const datePublished = published?.date
 const dateModified = added[0]?.date ?? datePublished
-const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LABEL}): what the ISO includes, how it was tested, security fixes, SHA-512 verification, and current limits.`
+const description = `Release notes for ${osName} ${notes.version} (${label}): what the ISO includes, how it was tested, security fixes, SHA-512 verification, and current limits.`
 ---
 
 <BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} ogImage={ogCardOf("download", distro)} article={datePublished ? { headline: title, datePublished, dateModified: dateModified ?? datePublished } : undefined}>
@@ -64,7 +65,7 @@ const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LAB
 		<div class="notes-hero">
 			<PhotoHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" labelledby="notes-title">
 				<div class="hero-copy">
-					<h1 id="notes-title">{osName} {notes.version} <span class="accent">{RELEASE_LABEL}</span></h1>
+					<h1 id="notes-title">{osName} {notes.version} <span class="accent">{label}</span></h1>
 					{published ? (
 						<p class="hero-lead">Release notes, published <time datetime={published.date}>{longDate(published.date)}</time>. <a href={href("/download/", distro) + "#" + distro}>Download the ISO</a>.</p>
 					) : (

@@ -10,7 +10,7 @@ import Fit from "../Fit.astro"
 import Screenshot from "../Screenshot.astro"
 import { docLink } from "../../lib/docs"
 import { DISK, memoryOf } from "../../lib/hardware"
-import { hasLimit, notesFor, osKey, previewOf, RELEASE_LABEL, releaseOf } from "../../lib/releases"
+import { hasLimit, notesFor, osKey, previewOf, releaseLabelOf, releaseOf } from "../../lib/releases"
 import { href, sourceOf } from "../../lib/flavor"
 import { variantOf } from "../../lib/variants"
 
@@ -18,7 +18,7 @@ const distro = "levitate"
 const { hero, supplier } = variantOf(distro)
 const release = releaseOf(distro)
 const notes = release ? notesFor(osKey(distro), release.version) : undefined
-const preview = release ? `${release.version} is our ${previewOf(release)}${hasLimit(notes, "vm-only") ? ", and we haven't tested it on real hardware" : ""}.` : ""
+const preview = release ? `${release.version} is our ${previewOf(release, notes)}${hasLimit(notes, "vm-only") ? ", and we haven't tested it on real hardware" : ""}.` : ""
 const packages = `${sourceOf(distro).profile.packages === "rpm" ? "signed " : ""}${supplier.name} packages`
 
 const asks = [
@@ -85,7 +85,7 @@ const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/
 	</Section>
 
 	<Fit title="Is it" accent="for you?" yes={{ lead: "Yes, if", text: "you want your AI to look after your computer, and you have a spare computer or a virtual machine to try it on." }} no={{ lead: "Not yet, if", text: `it would be your only computer. ${preview}` }} good={good}>
-		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {RELEASE_LABEL}</a>}
+		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {releaseLabelOf(notes)}</a>}
 		<a class="text-action" href={href("/systems/", distro)}>Compare our four systems</a>
 	</Fit>
 </HomeLayout>

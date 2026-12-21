@@ -42,8 +42,14 @@ export const osKey = (distro: DistroId): OsKey => sourceOf(distro).osId
 
 export const distroOfOs = (os: string): DistroId | undefined => distroByOsId(os)?.id
 
-/** The first releases are previews; every released version is labelled so. */
+/** The label of a preview release; production releases say so instead. */
 export const RELEASE_LABEL = "preview"
+
+/** Whether a release's notes still call it a preview. */
+export const isPreview = (notes: ReleaseNotes | undefined): boolean => notes?.limits.includes("preview") ?? true
+
+/** The label of a release: "preview" while its notes list the preview limit, else "production release". */
+export const releaseLabelOf = (notes: ReleaseNotes | undefined): string => (isPreview(notes) ? RELEASE_LABEL : "production release")
 
 const releases = data as Record<OsKey, Release | null>
 
@@ -60,8 +66,11 @@ export function containerReleaseOf(): ReleaseInfo | null {
 /** The release of any system, ISO or container. */
 export const releaseInfoOf = (system: SystemId): ReleaseInfo | null => (system === "acornoci" ? containerReleaseOf() : releaseOf(system))
 
-/** What a release is called in a sentence: the very first one is "first preview". */
-export const previewOf = (release: Pick<Release, "serial">): string => (release.serial === 1 ? `first ${RELEASE_LABEL}` : RELEASE_LABEL)
+/** What a release is called in a sentence: the first preview is "first preview", a production release "production release". */
+export const previewOf = (release: Pick<Release, "serial">, notes?: ReleaseNotes): string => {
+	if (notes && !isPreview(notes)) return release.serial === 1 ? "first production release" : "production release"
+	return release.serial === 1 ? `first ${RELEASE_LABEL}` : RELEASE_LABEL
+}
 
 /** A byte count for people: 1.1 GiB, 640 MiB. */
 export function formatSize(bytes: number): string {
