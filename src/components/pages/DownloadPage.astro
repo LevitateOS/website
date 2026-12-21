@@ -73,7 +73,7 @@ const steps = release
 			{ lead: "Put it on a USB drive.", text: "This erases the drive.", link: { label: "How to do it on Linux, macOS and Windows", href: `${docLink("getting-started", distro)}#creating-bootable-media` } },
 			{
 				lead: "Start from it and follow the guide.",
-				text: `It takes you from an empty disk to ${distro === "ember" ? "a running server" : "your new desktop"}. You need to be online.`,
+				text: `It takes you from an empty disk to ${distro === "ember" ? "a running server" : "your new desktop"}. You need a network connection or the release parts downloaded ahead of time (\`--parts-from DIR\`).`,
 			},
 			{ lead: "Install your agent.", text: agentLine },
 			{
@@ -144,7 +144,7 @@ const description = release
 					</Section>
 
 					<Section id="requirements" title="What you" accent="need">
-						<p>A 64-bit Intel or AMD computer with {memory} of memory, {DISK} of disk, UEFI with Secure Boot turned off, and an internet connection. The installer downloads about {formatSize(partsSize(release))} on top of the ISO.</p>
+						<p>A 64-bit Intel or AMD computer with {memory} of memory, {DISK} of disk, UEFI with Secure Boot turned off, and a network connection or the release parts downloaded beforehand (<code>--parts-from DIR</code>). The installer downloads about {formatSize(partsSize(release))} on top of the ISO, or takes those parts from the folder.</p>
 					</Section>
 
 					<Section id="verify" title="Check your" accent="download" layout="wide">

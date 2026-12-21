@@ -171,6 +171,18 @@
 			"acornos": "Updating AcornOS has not been tested yet, including from 1.0 or 1.1 to 1.2; until it has, treat the system as one you may need to reinstall. Back up `/home` first.",
 			"emberos": "Updating EmberOS has not been tested yet, including from 1.0 to 1.1; until it has, treat the system as one you may need to reinstall. Back up `/home` first."
 		},
+		"before": {
+			"acornos": {
+				"order": 15,
+				"lead": "Updating hasn't been tested yet.",
+				"text": "You may need to reinstall; back up `/home` first."
+			},
+			"emberos": {
+				"order": 15,
+				"lead": "Updating hasn't been tested yet.",
+				"text": "You may need to reinstall; back up `/home` first."
+			}
+		},
 		"fixed_in": { "acornos": null, "emberos": null }
 	},
 	"root-b-unchecked": {
@@ -185,7 +197,7 @@
 	},
 	"daily-check": {
 		"os": ["levitateos", "acornos", "emberos"],
-		"text": "Once a day the system asks GitHub whether a newer release exists. It sends nothing about you; see the privacy page for what is sent and how to turn it off.",
+		"text": "Once a day the system asks GitHub whether a newer release exists. GitHub sees the machine's IP address, the time and which OS asked; no account or usage data is sent. See the privacy page for what is sent and how to turn it off.",
 		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
 	},
 	"dead-pin-workaround": {
@@ -246,6 +258,26 @@
 			"emberos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical server hardware."
 		},
 		"fixed_in": { "levitateos": null, "acornos": null, "emberos": null }
+	},
+	"recmcp-unverified": {
+		"os": ["emberos"],
+		"text": "`recmcp` is in the base, but the agent connection, skills, alerts and change grant have not yet been run on an installed EmberOS 1.1 system. Treat them as untested.",
+		"fixed_in": { "emberos": null }
+	},
+	"web-console-unverified": {
+		"os": ["emberos"],
+		"text": "The web console is in the default set, but a fresh EmberOS 1.1 install has not been checked by automated tests for socket activation, port 9090 or firewall behavior. It listens on TCP 9090 and firewalld opens 9090/tcp in the public zone; restrict it to trusted networks. Removing `web-console` does not close the port.",
+		"fixed_in": { "emberos": null }
+	},
+	"no-revocation": {
+		"os": ["emberos"],
+		"text": "This release carries no root key, so a withdrawn release key cannot be refused until you update to a release that carries one.",
+		"fixed_in": { "emberos": null }
+	},
+	"backup-unavailable": {
+		"os": ["emberos"],
+		"text": "No backup program is included in EmberOS 1.1's default set. Back up `/home` and other important data manually before changing or updating the system.",
+		"fixed_in": { "emberos": null }
 	},
 	"mcp-background-tasks": {
 		"os": ["levitateos"],

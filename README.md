@@ -1,6 +1,6 @@
 # LevitateOS Website
 
-The public site of LevitateOS, EmberOS, AcornOCI and AcornOS (EmberOS and AcornOCI are announced as coming soon), built with Astro. It has a home page and a download page per system, a page that compares the systems, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the systems are independent operating systems whose userlands are built from packages of Fedora, Rocky Linux and Alpine, and it does not call any of them "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
+The public site of LevitateOS, EmberOS, AcornOCI and AcornOS, built with Astro. It has a home page and a download page per system, a page that compares the systems, a page for Recipe alone, a privacy page, a page on the update channel (`/security/channel/`, which the installed systems link to when a channel looks stale or untrusted) and the documentation, which it renders from the `@levitate/docs-content` package. It says the systems are independent operating systems whose userlands are built from packages of Fedora, Rocky Linux and Alpine, and it does not call any of them "based on" another distribution. There is no updater here: the site only describes the two roots of an A/B install, and recab is not a web service.
 
 ## Status
 
@@ -97,8 +97,8 @@ the rules for new work.
 ## Systems and URLs
 
 A flavour is one operating system. They are named in this order everywhere: LevitateOS,
-EmberOS, AcornOCI, AcornOS. EmberOS and AcornOCI are announced as coming soon and have
-no release yet. `src/lib/flavor.ts` has the one table of them. AcornOCI is built from
+EmberOS, AcornOCI, AcornOS. Release status follows `src/data/releases.json`.
+`src/lib/flavor.ts` has the one table of them. AcornOCI is built from
 AcornOS's source, so it is not in the generated `DISTROS`; the table names the distro
 whose palette, C library, packages and version it uses.
 
