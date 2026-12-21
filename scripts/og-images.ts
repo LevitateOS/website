@@ -44,13 +44,13 @@ const heroTitles = new Map(
 )
 
 /** What each system's own cards say: how large the home headline can be, and the supporting lines. */
-const AB_DOCS = "Install the system, manage software with Recipe, and work across two copies of the system."
+const AB_DOCS = "Install the system, manage packages with Recipe, and work across A/B roots."
 const NO_RELEASE = "There's no release to download yet."
 const texts: Record<SystemId, { size: number; home: string; unreleased: string; docs: string }> = {
-	levitate: { size: 50, home: "Tell it what you want. It does the rest.", unreleased: NO_RELEASE, docs: AB_DOCS },
-	ember: { size: 64, home: "It installs, updates, watches and repairs it.", unreleased: NO_RELEASE, docs: AB_DOCS },
-	acornoci: { size: 64, home: "A small, complete Linux system in a container.", unreleased: "There's no ready-made image yet.", docs: "Pull the image or build it, run it in a container engine, and manage software with Recipe." },
-	acorn: { size: 64, home: "Few, simple parts. Less for it to get wrong.", unreleased: NO_RELEASE, docs: AB_DOCS },
+	levitate: { size: 48, home: "Daily Linux workstation. Booted root locked, other root unlocked.", unreleased: NO_RELEASE, docs: AB_DOCS },
+	ember: { size: 52, home: "Headless Linux server. Recipe packages, locked booted root, unlocked other root.", unreleased: NO_RELEASE, docs: AB_DOCS },
+	acornoci: { size: 54, home: "Small Podman container. Throw it away when your agent breaks it.", unreleased: "There's no ready-made image yet.", docs: "Pull the image or build it, run it in Podman, and manage packages with Recipe." },
+	acorn: { size: 54, home: "OpenRC, BusyBox, musl and LXQt. Recipe packages and A/B roots.", unreleased: NO_RELEASE, docs: AB_DOCS },
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -96,9 +96,9 @@ for (const { id: system } of FLAVORS) {
 		system,
 		brand: "recipe",
 		photo: photo("recipe-hero"),
-		headline: ["Your AI shouldn't", "have to wait for a package."],
-		size: 64,
-		line: "Your AI writes the recipe. Recipe installs it.",
+		headline: ["The package manager where", "your AI is the maintainer."],
+		size: 52,
+		line: "Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it.",
 		url: `${domain}/recipe`,
 	})
 	cards.push({
@@ -106,7 +106,7 @@ for (const { id: system } of FLAVORS) {
 		system,
 		brand: "distro",
 		photo: photo("download-hero"),
-		headline: release ? [`Try ${name}`, release.version] : [name, "is coming soon."],
+		headline: release ? [`Download ${name}`, release.version] : [name, "is coming soon."],
 		size: 80,
 		line: release ? `A ${release.serial === 1 ? "first " : ""}${RELEASE_LABEL}, released on ${longDate(release.date)}.` : text.unreleased,
 		url: `${domain}/download`,

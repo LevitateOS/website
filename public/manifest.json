@@ -1,7 +1,7 @@
 {
   "short_name": "LevitateOS",
   "name": "LevitateOS",
-  "description": "A Linux distribution built around readable package recipes and explicit control.",
+  "description": "A daily Linux workstation built around Recipe (where your AI is the package maintainer) and locked/unlocked A/B roots.",
   "icons": [
     { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
     { "src": "/favicon-48x48.png", "type": "image/png", "sizes": "48x48" },

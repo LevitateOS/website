@@ -22,7 +22,7 @@ const images = {
 		width: 1920,
 		height: 1080,
 		title: "Built-in desktop utilities.",
-		caption: "Recipe for software, Recab for the two copies of the system, and Recdirstat for disk usage.",
+		caption: "Recipe for software, Recab for A/B roots, and Recdirstat for disk usage.",
 	},
 	"recipe-browse": {
 		width: 1100,
@@ -59,14 +59,14 @@ const images = {
 	"recab-overview": {
 		width: 1100,
 		height: 700,
-		title: "Both copies at a glance.",
-		caption: "Recab shows the copy you're using, which is locked, and the other copy, which takes the changes.",
+		title: "Both A/B roots at a glance.",
+		caption: "Recab shows the booted root, which is locked, and the other root, which is unlocked for changes.",
 	},
 	"recab-ready": {
 		width: 1100,
 		height: 700,
-		title: "Restart into the other copy.",
-		caption: "Recab shows the copy you're using beside the other copy and lets you restart into the other one.",
+		title: "Boot into the other root.",
+		caption: "Recab shows the locked booted root beside the unlocked other root and lets you restart into the other one.",
 	},
 	"disk-browse": {
 		width: 1100,
@@ -77,8 +77,8 @@ const images = {
 	"disk-compare": {
 		width: 1100,
 		height: 700,
-		title: "Compare both copies.",
-		caption: "Recdirstat compares files and disk usage across the two copies so differences stay visible.",
+		title: "Compare both A/B roots.",
+		caption: "Recdirstat compares files and disk usage across both A/B roots so differences stay visible.",
 	},
 	"console-overview": {
 		width: 1440,
@@ -101,8 +101,8 @@ const images = {
 	"console-roots": {
 		width: 1440,
 		height: 900,
-		title: "Both copies in the web console.",
-		caption: "recab's view of the server: the copy that's running, which is locked, beside the other copy, which takes the changes.",
+		title: "Both A/B roots in the web console.",
+		caption: "recab's view of the server: the locked booted root beside the unlocked other root.",
 	},
 } as const;
 
