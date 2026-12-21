@@ -112,8 +112,6 @@ const description = `${capital(SYSTEM_COUNT)} systems compared (${SYSTEM_NAMES})
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		padding-top: 20px;
-		border-top: var(--fn-rule-width) solid var(--fn-rule);
 		font-size: var(--fn-text-lead);
 		line-height: 1.55;
 		color: var(--fn-text-secondary);
@@ -136,11 +134,8 @@ const description = `${capital(SYSTEM_COUNT)} systems compared (${SYSTEM_NAMES})
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
-	}
-	.shared li {
-		padding: 14px 0;
-		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
+		display: grid;
+		gap: 12px;
 	}
 	.shared__lead {
 		font-weight: 500;

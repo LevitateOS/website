@@ -45,13 +45,10 @@ const { distro, headingId } = Astro.props
 		padding: 0;
 		list-style: none;
 		max-width: 720px;
-		border-top: var(--fn-rule-width) solid color-mix(in srgb, var(--c-text) 24%, transparent);
-	}
-	.lines li {
-		border-bottom: var(--fn-rule-width) solid color-mix(in srgb, var(--c-text) 24%, transparent);
+		display: grid;
+		gap: 20px;
 	}
 	.lines p {
-		padding-block: 16px;
 		font-size: var(--fn-text-lead);
 		line-height: 1.4;
 		color: var(--c-text2);

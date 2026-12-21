@@ -82,6 +82,9 @@ const idOf = (id: string) => `${tableId}-${id}`
 		color: var(--fn-text-secondary);
 		overflow-wrap: break-word;
 	}
+	.systems-table tbody tr:last-child :is(th, td) {
+		border-bottom: 0;
+	}
 	.systems-table :is(th, td):last-child {
 		padding-right: 0;
 	}
@@ -152,6 +155,9 @@ const idOf = (id: string) => `${tableId}-${id}`
 			border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
 			font-size: var(--fn-text-support);
 			line-height: 1.5;
+		}
+		.systems-blocks dl > div:last-child {
+			border-bottom: 0;
 		}
 		.systems-blocks dt {
 			color: var(--fn-text-muted);

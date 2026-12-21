@@ -219,19 +219,15 @@ const installFormats = [
 		gap: 24px;
 		max-width: 960px;
 	}
-	.folds :global(.fold + .fold) {
-		border-top: 0;
-	}
 	.know {
 		margin: 0;
 		padding: 0;
 		list-style: none;
 		width: 100%;
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+		display: grid;
+		gap: 12px;
 	}
 	.know li {
-		padding: 14px 0;
-		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
 		text-wrap: pretty;
 	}
 	.commands {
@@ -240,16 +236,13 @@ const installFormats = [
 		background: var(--fn-surface-sunken);
 		border-radius: var(--fn-radius-code);
 		overflow: hidden;
+		padding-block: 8px;
 	}
 	.commands > div {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 4px 24px;
-		padding: 16px 24px;
-		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
-	}
-	.commands > div:last-child {
-		border-bottom: 0;
+		padding: 8px 24px;
 	}
 	.commands dt {
 		flex: 1 1 160px;

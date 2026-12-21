@@ -6,6 +6,7 @@
 - No all caps, no eyebrow labels
 - No nested cards, no decorative pills
 - No bold. Regular and medium only
+- No divider lines between content, separate with space. Lines only between table rows and inside code windows
 
 ## Always
 - Sentence case everywhere

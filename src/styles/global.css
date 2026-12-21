@@ -167,12 +167,6 @@
 		background: color-mix(in srgb, var(--fn-brand) 28%, var(--fn-surface));
 		color: var(--fn-text);
 	}
-
-	hr {
-		border: 0;
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
-		margin: 0;
-	}
 }
 
 @layer components {
@@ -694,6 +688,11 @@
 		vertical-align: top;
 	}
 
+	.data-table tbody tr:last-child > th,
+	.data-table tbody tr:last-child > td {
+		border-bottom: 0;
+	}
+
 	.data-table thead th {
 		font-weight: 500;
 		color: var(--fn-text-secondary);
@@ -835,8 +834,6 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--fn-space-4);
 		margin-top: var(--fn-space-8);
-		padding-top: var(--fn-space-5);
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
 	}
 
 	.docs-pager a {
@@ -1000,8 +997,6 @@
 	.points li {
 		display: grid;
 		gap: var(--fn-space-1);
-		padding-top: var(--fn-space-3);
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
 	}
 
 	.credit {
@@ -1019,14 +1014,8 @@
 
 	.wall__part {
 		min-width: 0;
-		padding-top: var(--fn-space-5);
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
 		font-size: var(--fn-text-support);
 		line-height: 1.5;
-	}
-
-	.wall__part--ginux {
-		border-top: 2px solid var(--fn-brand);
 	}
 
 	.wall__part > * + * {
@@ -1062,8 +1051,6 @@
 
 		.docs-nav-compact {
 			display: block;
-			border-top: var(--fn-rule-width) solid var(--fn-hairline);
-			border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
 		}
 
 		.docs-nav-compact > summary {

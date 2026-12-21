@@ -242,11 +242,10 @@ const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LAB
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+		display: grid;
+		gap: 12px;
 	}
 	.rows li {
-		padding: 14px 0;
-		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
 		color: var(--fn-text-secondary);
 	}
 	.rows--numbered li {
@@ -276,11 +275,6 @@ const description = `Release notes for ${osName} ${notes.version} (${RELEASE_LAB
 		flex-direction: column;
 		gap: 8px;
 		list-style: disc;
-		border-top: 0;
-	}
-	.rows--bullets li {
-		padding: 0;
-		border-bottom: 0;
 	}
 	.rows--bullets li::marker {
 		color: var(--fn-brand);

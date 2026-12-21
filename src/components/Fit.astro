@@ -60,8 +60,6 @@ const { id = "fit", title, accent, yes, no, good } = Astro.props
 	}
 	.fit__answers p {
 		max-width: 52ch;
-		padding-top: 20px;
-		border-top: var(--fn-rule-width) solid var(--fn-rule);
 		font-size: var(--fn-text-lead);
 		line-height: 1.55;
 		color: var(--fn-text-secondary);
@@ -91,11 +89,10 @@ const { id = "fit", title, accent, yes, no, good } = Astro.props
 		padding: 0;
 		list-style: none;
 		max-width: 65ch;
-		border-top: var(--fn-rule-width) solid var(--fn-hairline);
+		display: grid;
+		gap: 12px;
 	}
 	.fit__good li {
-		padding: 14px 0;
-		border-bottom: var(--fn-rule-width) solid var(--fn-hairline);
 		color: var(--fn-text-secondary);
 		text-wrap: pretty;
 	}
