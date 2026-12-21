@@ -1,13 +1,14 @@
 ---
-// EmberOS's home page: what you ask your AI, the two copies, the web console, bringing your own AI, then who it is for.
+// EmberOS's home page: Recipe (AI as package maintainer), A/B roots (booted locked, other unlocked),
+// bring your own agent, the web console, limits, and who it is for.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
-import Asks from "../Asks.astro"
 import Section from "../Section.astro"
 import Steps from "../Steps.astro"
 import Fit from "../Fit.astro"
 import Screenshot from "../Screenshot.astro"
+import { docLink } from "../../lib/docs"
 import { DISK, memoryOf } from "../../lib/hardware"
 import { href, sourceOf } from "../../lib/flavor"
 import { hasLimit, notesFor, osKey, previewOf, releaseInfoOf } from "../../lib/releases"
@@ -18,17 +19,15 @@ const { hero, supplier } = variantOf(distro)
 const release = releaseInfoOf(distro)
 const notes = release ? notesFor(osKey(distro), release.version) : undefined
 const packages = `${sourceOf(distro).profile.packages === "rpm" ? "signed " : ""}${supplier.name} packages`
-const asks = [
-	"Put my website on this server.",
-	"Every night, check the logs and the disks. Tell me only if something's wrong.",
-	"The site is slow. Find out why.",
-	"There's a security update. Install it, and restart on Sunday at six.",
+const recipeSteps = [
+	{ lead: "Your AI packages what the server needs.", text: "Missing a tool or waiting on a security release? Your agent writes or updates the recipe instead of waiting on a repository." },
+	{ lead: "You read the recipe first.", text: "Every download is checksummed, every installed file is listed, and builds run isolated away from the host." },
+	{ lead: "System installs target the unlocked root.", text: "Nothing changes under running services until you restart into the other root." },
 ]
-const copies = [
-	{ lead: "It installs in a second copy.", text: "Your services keep running on the first." },
-	{ lead: "You see what it did.", text: "Compare the two copies before you restart." },
-	{ lead: "You choose when.", text: "The restart is the only interruption." },
-	{ lead: "You can go back.", text: "If the new copy crashes while starting, the server returns to the old one by itself. If it starts but something's wrong, switch back." },
+const abSteps = [
+	{ lead: "The booted root is locked.", text: "Your services keep running on a read-only root while changes happen elsewhere." },
+	{ lead: "The other root is unlocked.", text: "Your AI installs, updates and reconfigures there. Compare both roots in recab before scheduling a restart." },
+	{ lead: "A bad boot goes back.", text: "If the new root fails to start, the server boots the last working root automatically. Reset the unlocked root to a fresh copy of the booted one at any time." },
 ]
 const good = [
 	...(release ? [`${release.version} is our ${previewOf(release, notes)}${hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}. Try it on a spare computer or in a virtual machine.`] : ["There's no release to download yet. You can build it from the source."]),
@@ -42,39 +41,39 @@ const good = [
 
 <HomeLayout distro={distro}>
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={16} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} other={{ label: "How it works", href: "#how" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or another one." />
+		<HeroActions distro={distro} other={{ label: "How A/B roots work", href: "#ab" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
 	</PageHero>
 
-	<Section id="ask" title="Maintenance that doesn't" accent="wait for your evening" layout="wide">
-		<Asks slot="wide" asks={asks} />
+	<Section id="recipe" title="Recipe: your AI is" accent="the package maintainer" layout="wide">
+		<p>Software on EmberOS comes through Recipe. When a server tool isn't packaged or needs today's release, your coding agent writes or updates the recipe and Recipe installs it cleanly.</p>
+		<Steps slot="wide" steps={recipeSteps} />
+		<a class="text-action" href={href("/recipe/", distro)}>How Recipe works</a>
 	</Section>
 
-	<Section id="how" title="Why not do this on" accent="the server you have?" layout="wide">
-		<p>You can. But there, your AI changes the system that's serving your users.</p>
-		<p>EmberOS is built for an administrator that sometimes gets it wrong.</p>
-		<Steps slot="wide" steps={copies} />
+	<Section id="ab" title="A/B roots: change the server" accent="without betting uptime on it" layout="wide">
+		<p>Letting an AI maintain a server means accepting it will get something wrong one day. EmberOS keeps two root filesystems, managed by <code class="inline-code">recab</code>: the booted root is locked, and the other root is unlocked.</p>
+		<Steps slot="wide" steps={abSteps} />
+		<a class="text-action" href={docLink("atomic-updates", distro)}>How A/B roots work</a>
 	</Section>
 
-	<Section id="console" title="Keep an eye" accent="on it" layout="beside" flip>
-		<p>Open the web console to see your services, logs, disks, network and firewall. Your AI works over SSH or in a terminal.</p>
+	<Section id="agent" title="Bring" accent="your own agent">
+		<p>Install EmberOS, run <code class="inline-code">recipe install claude-code</code>, or choose Codex or OpenCode. There is no AI inside EmberOS or Recipe, and nothing requires one—you can run every command yourself over SSH.</p>
+	</Section>
+
+	<Section id="console" title="Headless, with a" accent="web console" layout="beside" flip>
+		<p>No desktop environment and no login screen. Use SSH or open <code class="inline-code">recweb</code> in your browser to inspect services, logs, disks, network, firewall and both A/B roots. The console starts on demand and stops when you close it.</p>
 		<Screenshot slot="media" id="console-services" distro={distro} bare sample />
 	</Section>
 
-	<Section id="agent" title="Bring" accent="your own AI">
-		<p>Install EmberOS, run <code class="inline-code">recipe install claude-code</code>, sign in and tell it what the server is for. There are recipes for Codex and OpenCode too.</p>
-		<p>We don't make an AI, and EmberOS never calls one by itself.</p>
-		<a class="text-action" href={href("/recipe/", distro)}>What Recipe can do</a>
-	</Section>
-
-	<Section id="owner" title="You're still" accent="the owner">
-		<p>Both copies share your settings, websites and databases. A changed setting can affect the running server right away, and going back won't restore a deleted table. Keep backups.</p>
+	<Section id="owner" title="What A/B roots" accent="don't cover">
+		<p>Both roots share <code class="inline-code">/etc</code>, your websites and your databases. A bad setting can affect the running server right away, and booting the previous root will not restore a deleted table. Keep backups.</p>
 	</Section>
 
 	<Fit
 		title="Is it"
 		accent="for you?"
-		yes={{ lead: "Yes, if", text: "you have a server to look after and would rather have your AI do it." }}
-		no={{ lead: "Not if", text: "you want a screen and a mouse on it. LevitateOS and AcornOS are our desktops." }}
+		yes={{ lead: "Yes, if", text: "you run your own server and want Recipe packaging and A/B roots underneath your AI or your own admin work." }}
+		no={{ lead: "Not if", text: "you want a desktop environment. LevitateOS and AcornOS are our desktops." }}
 		good={good}
 	/>
 </HomeLayout>

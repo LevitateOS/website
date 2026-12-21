@@ -68,26 +68,26 @@ const pieces = (line: (typeof before)[number]) => {
 	return [head, tail.join(line.link.phrase)]
 }
 
-const agentLine = distro === "levitate" ? "Run `recipe install claude-code`, or choose Codex, OpenCode or Antigravity." : "Run `recipe install claude-code`, or choose Codex or OpenCode."
+const agentLine = distro === "levitate" ? "Run `recipe install claude-code`, or choose Codex, OpenCode or Antigravity—or skip this and use Recipe by hand." : "Run `recipe install claude-code`, or choose Codex or OpenCode—or skip this and use Recipe by hand."
 const steps = release
 	? [
 			{ lead: "Put it on a USB drive.", text: "This erases the drive.", link: { label: "How to do it on Linux, macOS and Windows", href: `${docLink("getting-started", distro)}#creating-bootable-media` } },
 			{
-				lead: "Start from it and follow the guide.",
-				text: `It takes you from an empty disk to ${distro === "ember" ? "a running server" : "your new desktop"}. You need a network connection or the release parts downloaded ahead of time (\`--parts-from DIR\`).`,
+				lead: "Boot and follow the guide.",
+				text: `The guide sits beside a terminal and takes you from an empty disk to ${distro === "ember" ? "a running server" : "your desktop"} with A/B roots. You need a network connection or the release parts downloaded ahead of time (\`--parts-from DIR\`).`,
 			},
-			{ lead: "Install your agent.", text: agentLine },
+			{ lead: "Install your agent (optional).", text: agentLine },
 			{
-				lead: "Sign in and ask.",
-				text: distro === "ember" ? "Try: “Look around this server and tell me what needs doing.”" : "Try: “Look around this computer and tell me what you can do for me.”",
+				lead: "Use Recipe and recab.",
+				text: "User installs go to your home folder; system installs write to the unlocked A/B root while the booted root stays locked.",
 			},
 		]
 	: []
 
 const handover = [
-	{ lead: "Use a computer you can afford to lose.", text: notes && !isPreview(notes) ? "Keep a backup and a spare machine ready." : "It's a preview." },
-	{ lead: "Keep a backup.", text: `Going back to the other copy doesn't bring back your ${distro === "ember" ? "websites or databases" : "documents"}.` },
-	{ lead: "Your agent has its own costs and rules.", text: "You need an account with whoever makes it, and what it reads may be sent to them." },
+	{ lead: "Use a spare machine or VM.", text: notes && !isPreview(notes) ? "Keep a backup and a spare machine ready." : "It's a preview." },
+	{ lead: "Keep backups.", text: `Booting back to the previous A/B root recovers the OS, not your ${distro === "ember" ? "websites, databases or /etc settings" : "documents or /etc settings"}.` },
+	{ lead: "Your agent has its own costs and terms.", text: "You need an account with whoever makes it, and what it reads may be sent to them." },
 ]
 
 const description = release
@@ -100,7 +100,7 @@ const description = release
 	<main id="main" class="download">
 		<div id={distro}>
 			{release ? (
-				<PageHero src={photo("download-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Give your AI", distro === "ember" ? "a server to run." : distro === "acorn" ? "a small computer to run." : "a computer to run."]} lead={`${osName} ${release.version} is our ${previewOf(release, notes)}, released on ${longDate(release.date)}. Put it on a spare computer or in a virtual machine.`}>
+				<PageHero src={photo("download-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Download", `${osName} ${release.version}.`]} lead={`${osName} ${release.version} is our ${previewOf(release, notes)}, released on ${longDate(release.date)}. Put it on a spare computer or in a virtual machine.`}>
 					<div class="actions">
 						<a class="button button--large" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download the ISO <span class="button__size">({formatSize(release.iso.size)})</span></a>
 						<a class="text-action text-action--large" href={notesHref} data-event="release_notes_click" data-event-group={distro}>Release notes</a>
@@ -120,11 +120,11 @@ const description = release
 		<div class="wrap download__sections">
 			{release ? (
 				<>
-					<Section id="install" title="From download to" accent="your first request" layout="wide">
+					<Section id="install" title="From ISO to" accent="A/B roots" layout="wide">
 						<Steps slot="wide" steps={steps} />
 					</Section>
 
-					<Section id="handover" title="Before you" accent="hand it over">
+					<Section id="handover" title="Before you" accent="give an agent root">
 						<ul class="before">
 							{handover.map((line) => (
 								<li><span class="before__lead">{line.lead}</span> {line.text}</li>
@@ -165,7 +165,7 @@ const description = release
 						<p>A 64-bit Intel or AMD machine with {memory} of memory, {DISK} of disk, and UEFI with Secure Boot turned off.</p>
 					</Section>
 					<Section id="install" title="What installing" accent="will be like">
-						<p>You start the server from a USB drive, with a guide next to a terminal. It sets up the two copies of the system and your first account. After that you can unplug the screen and use SSH or the web console.</p>
+						<p>You start the server from a USB drive, with a guide next to a terminal. It sets up A/B roots and your first account. After that you can unplug the screen and use SSH or the web console.</p>
 					</Section>
 				</>
 			)}

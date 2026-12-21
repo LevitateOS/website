@@ -32,32 +32,32 @@ const good = [
 		<HeroActions distro={distro} />
 	</PageHero>
 
-	<Section id="agent" title="Your agent, ready" accent="in two commands" layout="beside">
-		<p>Claude Code, Codex and OpenCode are in the catalogue. Start the container, install the one you use, and run it. You don't need administrator rights.</p>
-		<p>Its home folder is kept, so your agent and its settings are still there in the next container.</p>
+	<Section id="agent" title="Recipe inside, ready" accent="in two commands" layout="beside">
+		<p>Claude Code, Codex and OpenCode are in the Recipe catalogue. Start the container, install the agent you use, and run it without administrator rights on your host.</p>
+		<p>Its home folder lives in a volume, so your agent and its settings persist across containers.</p>
 		<CodeBlock slot="media" code={CONTAINER_COMMANDS.agent} language="bash" label="Start, install, run" />
 	</Section>
 
 	<div class="pair">
-		<Section id="throwaway" title="Broke it?" accent="Throw it away." layout="stack" small>
-			<p>Delete the container and its home, and start again in seconds. Apart from the folders you shared, nothing on your own computer has changed.</p>
+		<Section id="throwaway" title="Disposable instead" accent="of A/B roots" layout="stack" small>
+			<p>AcornOCI has one root and no <code class="inline-code">recab</code>. When your agent breaks the container, delete it and start a fresh one in seconds. Apart from the folders you mounted, your host is untouched.</p>
 		</Section>
-		<Section id="tools" title="Tools" accent="in seconds" layout="stack" small>
-			<p>Need <code class="inline-code">jq</code>, <code class="inline-code">ripgrep</code> or <code class="inline-code">bat</code>? One command installs a tool, and one removes it. The catalogue is already in the image.</p>
-			<a class="text-action" href={href("/recipe/", distro)}>What Recipe can do</a>
+		<Section id="tools" title="Packages" accent="through Recipe" layout="stack" small>
+			<p>Need <code class="inline-code">jq</code>, <code class="inline-code">ripgrep</code> or <code class="inline-code">bat</code>? Your agent installs or removes tools with <code class="inline-code">recipe</code>. The catalogue is already in the image.</p>
+			<a class="text-action" href={href("/recipe/", distro)}>How Recipe works</a>
 		</Section>
 	</div>
 
-	<Section id="team" title="Make it" accent="your team's" layout="beside" flip>
-		<p>Put your tools and scripts on top, give the image a name, and everyone starts from the same one.</p>
+	<Section id="team" title="Layer your" accent="own image" layout="beside" flip>
+		<p>Add your team's tools and scripts on top, tag the image, and start every agent from the same base.</p>
 		<CodeBlock slot="media" code={CONTAINER_COMMANDS.team} language="docker" label="Containerfile" />
 	</Section>
 
 	<Fit
 		title="Is it"
 		accent="for you?"
-		yes={{ lead: "Yes, if", text: "you use Podman and want a clean place for an agent, a script or an experiment." }}
-		no={{ lead: "Not yet, if", text: "your agent has to compile programs through Recipe. Recipes that build from source don't work in the container yet." }}
+		yes={{ lead: "Yes, if", text: "you use Podman and want a disposable Linux container with Recipe inside for a coding agent or an experiment." }}
+		no={{ lead: "Not yet, if", text: "your agent needs to compile programs from source through Recipe. Source-building recipes don't work in the container yet." }}
 		good={good}
 	/>
 </HomeLayout>

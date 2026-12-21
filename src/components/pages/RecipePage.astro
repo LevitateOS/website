@@ -8,7 +8,6 @@ import CodeBlock from "../CodeBlock.astro"
 import PageHero from "../PageHero.astro"
 import Section from "../Section.astro"
 import Steps from "../Steps.astro"
-import Asks from "../Asks.astro"
 import Fold from "../Fold.astro"
 import SystemLines from "../SystemLines.astro"
 import { docLink } from "../../lib/docs"
@@ -72,24 +71,17 @@ const recipeNotes = [
 	{ line: 22, text: "What you get. Every file it installs, and where it goes." },
 ]
 
-const asks = [
-	"Install the new Blender. It came out an hour ago.",
-	"Which of my programs have a newer version? Update them.",
-	"This tool is only on GitHub. Install it for me.",
-	"Remove it again.",
-]
-
 const steps = [
-	{ lead: "Your AI writes the recipe.", text: "It's a short file that says where the program comes from, what it installs and what the build may use." },
-	{ lead: "You can read it.", text: "Most fit on a screen or two." },
-	{ lead: "Recipe does the installing.", text: "It checks the download, builds the program and puts each file in its place." },
+	{ lead: "Your AI writes or updates the recipe.", text: "A recipe is a short Rhai file listing where the program comes from, what it installs, and what the build is allowed to use." },
+	{ lead: "You read it first.", text: "Most recipes fit on a screen or two, with explicit download URLs and SHA-256 checksums." },
+	{ lead: "Recipe builds and installs it.", text: "It verifies the download, runs the build in isolation, and puts each file in place." },
 ]
 
 const wallSteps = [
-	{ lead: "Builds stay away from your files.", text: "They run behind a wall and get only the files, network, memory and time the recipe lists." },
-	{ lead: "A swapped download is refused.", text: "Every download has a checksum." },
+	{ lead: "Builds stay away from your files.", text: "They run inside an isolated Ginux domain with only the files, network ports, memory and time the recipe declares." },
+	{ lead: "A swapped download is refused.", text: "Every download is checked against its SHA-256 checksum." },
 	{ lead: "Removing means gone.", text: "When a program is removed, its installed files go too." },
-	{ lead: "The running system isn't touched.", text: "On LevitateOS, EmberOS and AcornOS, programs for everyone go into the second copy." },
+	{ lead: "The booted root isn't touched.", text: "On LevitateOS, EmberOS and AcornOS, system-wide installs go into the unlocked A/B root." },
 ]
 
 const goodToKnow = [
@@ -117,8 +109,8 @@ const installFormats = [
 ---
 
 <BaseLayout
-	title="Recipe: the package manager your AI uses"
-	description="Your AI uses Recipe to install, update and remove software. If nobody has packaged a program yet, your AI writes the recipe itself."
+	title="Recipe: the package manager where your AI is the maintainer"
+	description="A package manager whose recipes your coding agent can write and update. Read the recipe, build it isolated in Ginux, and install it cleanly."
 	distro={distro}
 	canonicalPath="/recipe/"
 	ogImage={ogCardOf("recipe", distro)}
@@ -126,7 +118,7 @@ const installFormats = [
 >
 	<Header distro={distro} />
 	<main id="main" class="recipe">
-		<PageHero src={photo("recipe-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["Your AI shouldn't", "have to wait for a package."]} lead="Recipe is the package manager your AI uses to install, update and remove software. If nobody has packaged a program yet, your AI writes the recipe itself.">
+		<PageHero src={photo("recipe-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["The package manager where", "your AI is the maintainer."]} lead="Waiting on a distro maintainer for a new release or a missing tool shouldn't be the bottleneck. With Recipe, your coding agent writes or updates a short recipe, you read it, and Recipe builds and installs the program.">
 			<div class="actions">
 				{release && <a class="button button--large" href="#get">Get Recipe for your Linux</a>}
 				<a class="text-action text-action--large" href={docLink("recipe-format", distro)}>Read the docs</a>
@@ -136,14 +128,10 @@ const installFormats = [
 
 		<div class="wrap recipe__sections">
 			<Section id="why" title="Why we" accent="made it">
-				<p>A new version came out, and we had to wait until a maintainer packaged it. We wanted it the same day. Our AI could do that work, so we made Recipe for it, and then operating systems around it.</p>
+				<p>A new version came out, and we had to wait until a maintainer packaged it. We wanted it the same day. A coding agent can write and update package recipes, so we built Recipe for that—and then built operating systems with A/B roots around it.</p>
 			</Section>
 
-			<Section id="ask" title="Ask for it" accent="today" layout="wide">
-				<Asks slot="wide" asks={asks} />
-			</Section>
-
-			<Section id="steps" title="What happens" accent="when you ask" layout="wide">
+			<Section id="steps" title="How it" accent="works" layout="wide">
 				<Steps slot="wide" steps={steps} />
 			</Section>
 
@@ -151,10 +139,10 @@ const installFormats = [
 				<CodeBlock slot="wide" code={recipeCode} language="rhai" label="ripgrep.rhai" notes={recipeNotes} />
 			</Section>
 
-			<Section id="wall" title="Safer than handing your AI" accent="a root shell" layout="wide">
-				<p>The wall protects you during the build. Once installed, a program runs with your rights, so your AI should only install what you trust.</p>
-				<p>The wall is <a href="https://github.com/gmkurtzer/ginux">Ginux</a>, created and led by Greg Kurtzer. It's a young project, and it isn't a virtual machine.</p>
-				<a class="text-action" href={wallDocs}>What the wall does and doesn't do</a>
+			<Section id="wall" title="Isolated builds" accent="with Ginux" layout="wide">
+				<p>Building software means running upstream scripts. Recipe runs them inside an isolated <a href="https://github.com/gmkurtzer/ginux">Ginux</a> domain, created and led by Greg Kurtzer. It's a young project, and it isn't a virtual machine.</p>
+				<p>The domain protects your host during the build. Once installed, a program runs with your rights like any other binary, so only install what you trust.</p>
+				<a class="text-action" href={wallDocs}>What Ginux isolation does and doesn't do</a>
 				<Steps slot="wide" steps={wallSteps} />
 			</Section>
 

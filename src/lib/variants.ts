@@ -83,42 +83,42 @@ const ALPINE: Supplier = {
 const allVariants: Variant[] = [
 	{
 		id: "levitate",
-		tagline: "The desktop your AI runs for you.",
+		tagline: "Your AI is the package maintainer. A/B roots are the safety net.",
 		meta: {
-			title: "LevitateOS: the Linux desktop your AI runs for you",
-			description: "Tell your AI what you want. It installs your programs, keeps the system up to date and repairs what breaks, with a second copy of the system to go back to.",
+			title: "LevitateOS: a Linux workstation built around Recipe and A/B roots",
+			description: "A daily Linux workstation with Recipe, where your AI is the package maintainer, and A/B roots so system changes never touch the root you're booted into.",
 		},
 		hero: {
-			title: ["The Linux desktop", "your AI runs for you."],
-			lead: "Tell your AI what you want. It installs your programs, keeps the system up to date and repairs what breaks. LevitateOS gives it the tools to do that safely, and gives you a way back when it gets something wrong.",
+			title: ["Your AI is the package maintainer.", "A/B roots are the safety net."],
+			lead: "LevitateOS is a daily Linux workstation built around two tools: Recipe, a package manager whose packages your AI can write and update, and A/B roots, so it can change the system without touching the root you're booted into.",
 		},
 		supplier: { name: "Fedora", href: "https://fedoraproject.org", packages: "signed Fedora 45 RPM packages" },
 		...derived("levitate"),
 	},
 	{
 		id: "ember",
-		tagline: "The server your AI runs for you.",
+		tagline: "Let your AI maintain the server. A/B roots keep it running.",
 		meta: {
-			title: "EmberOS: the server your AI runs for you",
-			description: "Tell your AI what the server should do. It installs, updates, watches and repairs it, with a second copy of the system to go back to.",
+			title: "EmberOS: a Linux server built around Recipe and A/B roots",
+			description: "A headless Linux server with Recipe, where your AI maintains the packages, and A/B roots so changes happen off the running root.",
 		},
 		hero: {
-			title: ["The server", "your AI runs for you."],
-			lead: "Tell your AI what the server should do. It installs, updates, watches and repairs it. EmberOS gives it the tools to do that safely, and gives you a way back when it gets something wrong.",
+			title: ["Let your AI maintain the server.", "A/B roots keep it running."],
+			lead: "EmberOS is a headless Linux server built around Recipe and A/B roots. Your AI installs and updates software in the unlocked root while your services keep running on the locked one.",
 		},
 		supplier: { name: "Rocky Linux", href: "https://rockylinux.org", packages: "signed Rocky Linux 10 RPM packages" },
 		...derived("ember"),
 	},
 	{
 		id: "acornoci",
-		tagline: "A computer of its own, for your agent.",
+		tagline: "A disposable Linux container. Recipe inside, nothing at risk.",
 		meta: {
-			title: "AcornOCI: give your agent a computer of its own",
-			description: "A small, complete Linux system in a container. Put your coding agent in it and let it work away from your own system.",
+			title: "AcornOCI: a disposable Linux container with Recipe inside",
+			description: "A small Linux container with Recipe built in. Put your coding agent inside, let it install tools and break things there, and throw the container away.",
 		},
 		hero: {
-			title: ["Give your agent", "a computer of its own."],
-			lead: "AcornOCI is a small, complete Linux system in a container. Put your coding agent in it and let it install, try and break things there. It only sees the folders you share.",
+			title: ["A disposable Linux container.", "Recipe inside, nothing at risk."],
+			lead: "AcornOCI is a small Linux system in a container, with Recipe built in. Put your coding agent inside, let it install what it needs and break things there, and throw the container away when you're done.",
 		},
 		supplier: ALPINE,
 		...derived("acornoci"),
@@ -129,14 +129,14 @@ const allVariants: Variant[] = [
 	},
 	{
 		id: "acorn",
-		tagline: "The small desktop your AI can run from top to bottom.",
+		tagline: "A minimal desktop for your AI. A/B roots for when it breaks.",
 		meta: {
-			title: "AcornOS: the small Linux desktop your AI can run",
-			description: "Tell your AI what you want. It installs, updates and repairs the whole system, made of few, simple parts, with a second copy to go back to.",
+			title: "AcornOS: a minimal Linux desktop built around Recipe and A/B roots",
+			description: "A minimal Linux desktop made of few, readable parts, with Recipe for AI-maintained packages and A/B roots so mistakes never touch the booted system.",
 		},
 		hero: {
-			title: ["The small desktop your AI", "can run from top to bottom."],
-			lead: "Tell your AI what you want. It installs, updates and repairs the whole system. AcornOS is made of few, simple parts, so there's less for it to get wrong and less for you to check.",
+			title: ["A minimal desktop for your AI.", "A/B roots for when it breaks."],
+			lead: "AcornOS is a minimal Linux desktop made of few, readable parts. Your AI maintains packages with Recipe and writes system changes to the unlocked A/B root, leaving the booted root alone.",
 		},
 		supplier: ALPINE,
 		...derived("acorn"),
