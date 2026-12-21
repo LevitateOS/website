@@ -57,5 +57,55 @@
 	],
 	"security": [],
 	"tested_source": "runs",
-	"tested": []
+	"tested": [
+		{
+			"scenario": "busybox-reproducible",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2d4nUPSvASgtWlU",
+			"finished": "2026-12-21T11:55:13Z"
+		},
+		{
+			"scenario": "machine-state-update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2d1t6CdTcQcMUgk",
+			"finished": "2026-12-21T10:56:57Z"
+		},
+		{
+			"scenario": "mutable-update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2d2sdqlOMvmQ3EE",
+			"finished": "2026-12-21T11:06:54Z"
+		},
+		{
+			"scenario": "other-root-guard",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2d0sX3GC3uhOPAM",
+			"finished": "2026-12-21T10:49:31Z"
+		},
+		{
+			"scenario": "release-media",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2cxnODjm6ivGpSK",
+			"finished": "2026-12-21T10:00:13Z"
+		},
+		{
+			"scenario": "update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2cymLsfBJ4xx8sq",
+			"finished": "2026-12-21T10:56:15Z"
+		},
+		{
+			"scenario": "update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2d3EW7QJ2tUIafu",
+			"finished": "2026-12-21T11:30:20Z"
+		}
+	]
 }
