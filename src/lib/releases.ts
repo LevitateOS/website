@@ -48,8 +48,12 @@ export const RELEASE_LABEL = "preview"
 /** Whether a release's notes still call it a preview. */
 export const isPreview = (notes: ReleaseNotes | undefined): boolean => notes?.limits.includes("preview") ?? true
 
-/** The label of a release: "preview" while its notes list the preview limit, else "production release". */
-export const releaseLabelOf = (notes: ReleaseNotes | undefined): string => (isPreview(notes) ? RELEASE_LABEL : "production release")
+/**
+ * The label of a release: "preview" while its notes list the preview limit, else "production release",
+ * which says so when it was tested in virtual machines only.
+ */
+export const releaseLabelOf = (notes: ReleaseNotes | undefined): string =>
+	isPreview(notes) ? RELEASE_LABEL : `production release${hasLimit(notes, "vm-only") ? ", tested in virtual machines only" : ""}`
 
 const releases = data as Record<OsKey, Release | null>
 

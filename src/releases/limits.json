@@ -387,12 +387,14 @@
 	"boot-files-unencrypted": {
 		"os": [
 			"levitateos",
-			"acornos"
+			"acornos",
+			"emberos"
 		],
 		"text": "The boot files on the EFI partition are not encrypted or protected, so disk encryption does not guard against someone who can change that partition.",
 		"fixed_in": {
 			"levitateos": null,
-			"acornos": null
+			"acornos": null,
+			"emberos": null
 		}
 	},
 	"update-unrun": {
@@ -465,9 +467,45 @@
 	},
 	"no-revocation": {
 		"os": [
+			"levitateos",
 			"emberos"
 		],
 		"text": "This release carries no root key, so a withdrawn release key cannot be refused until you update to a release that carries one.",
+		"before": {
+			"order": 48,
+			"lead": "A stolen release key can't be withdrawn yet.",
+			"text": "This release carries no root key."
+		},
+		"fixed_in": {
+			"levitateos": null,
+			"emberos": null
+		}
+	},
+	"plain-key": {
+		"os": [
+			"levitateos",
+			"emberos"
+		],
+		"text": "The key that signs releases is kept unencrypted on the computer that publishes them. Someone who gets that file could sign a release your system would accept.",
+		"fixed_in": {
+			"levitateos": null,
+			"emberos": null
+		}
+	},
+	"web-console-signin-untested": {
+		"os": [
+			"emberos"
+		],
+		"text": "No automated test signs in to the web console or uses it. The tests check that it waits for a connection and that port 9090 is closed.",
+		"fixed_in": {
+			"emberos": null
+		}
+	},
+	"recmcp-partly-tested": {
+		"os": [
+			"emberos"
+		],
+		"text": "`recmcp` is tested on a single-copy install only. Its alerts, and its changes to the other copy on an A/B install, are not tested on EmberOS.",
 		"fixed_in": {
 			"emberos": null
 		}
@@ -492,15 +530,20 @@
 	},
 	"no-mac": {
 		"os": [
+			"levitateos",
 			"emberos"
 		],
-		"text": "SELinux is built into the kernel but no SELinux policy is installed, so services run with systemd limits rather than a mandatory access control policy. Landlock confines Recipe's sandboxed programs.",
+		"text": {
+			"levitateos": "No SELinux policy is installed, so there is no mandatory access control. Landlock confines Recipe's sandboxed programs.",
+			"emberos": "SELinux is built into the kernel but no SELinux policy is installed, so services run with systemd limits rather than a mandatory access control policy. Landlock confines Recipe's sandboxed programs."
+		},
 		"before": {
 			"order": 45,
 			"lead": "There is no SELinux policy yet.",
 			"text": "Services run with systemd's limits, not mandatory access control."
 		},
 		"fixed_in": {
+			"levitateos": null,
 			"emberos": null
 		}
 	},

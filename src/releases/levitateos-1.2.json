@@ -54,8 +54,18 @@
 		"daily-check",
 		"boot-files-unencrypted",
 		"hardware-unverified",
-		"mcp-background-tasks"
+		"mcp-background-tasks",
+		"no-revocation",
+		"no-mac",
+		"plain-key"
 	],
+	"added_after_release": {
+		"2026-12-22": [
+			"no-revocation",
+			"no-mac",
+			"plain-key"
+		]
+	},
 	"security": [],
 	"tested_source": "runs",
 	"tested": [

@@ -70,7 +70,7 @@ const dates = datesForFile("src/components/pages/ChannelPage.astro")
 			</div>
 			<div>
 				<dt>"could not check the list of withdrawn release keys"</dt>
-				<dd><p>Before it downloads or installs a release, the system fetches the list of signing keys we have withdrawn, for example after a key was stolen. When it cannot fetch or verify that list, <code>recupdate apply</code>, <code>recupdate fetch</code> and <code>recab update</code> stop. This is usually a network problem. {/* true while distro/keys/release holds no *.root.pub; change when one is added */}Systems on 1.1 carry no key that could sign such a list, so this check never stops them.</p></dd>
+				<dd><p>Before it downloads or installs a release, the system fetches the list of signing keys we have withdrawn, for example after a key was stolen. When it cannot fetch or verify that list, <code>recupdate apply</code>, <code>recupdate fetch</code> and <code>recab update</code> stop. This is usually a network problem. {/* true while distro/keys/release holds no *.root.pub; change when one is added */}Systems on 1.1 and 1.2 carry no key that could sign such a list, so this check never stops them.</p></dd>
 			</div>
 		</dl>
 	</section>

@@ -59,7 +59,7 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 			<dl class="connections">
 				<div>
 					<dt>Release check</dt>
-					<dd><p><strong>Sent:</strong> HTTPS requests for the release channel of your OS and the list of withdrawn signing keys (public files with signatures), with the User-Agent <code>recupdate</code>. GitHub sees your IP address, the time and which OS asked.</p>
+					<dd><p><strong>Sent:</strong> HTTPS requests for the release channel of your OS (a public file with its signature), with the User-Agent <code>recupdate</code>. A release that carries a root key also asks for the list of withdrawn signing keys; 1.2 carries none, so it does not. GitHub sees your IP address, the time and which OS asked.</p>
 					<p><strong>To:</strong> raw.githubusercontent.com (GitHub). <strong>When:</strong> once a day.</p>
 					<p><strong>Turn it off:</strong> see <a href="#release-check-off">turning the release check off</a> below. <code>recupdate check</code> still asks whenever you run it.</p></dd>
 				</div>

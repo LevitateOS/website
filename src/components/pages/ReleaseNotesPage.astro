@@ -109,7 +109,7 @@ const description = `Release notes for ${osName} ${notes.version} (${label}): wh
 					) : (
 						<p>Each release publishes a SHA-512 checksum on the download page. Verify the download with <code class="inline-code">sha512sum -c</code> before writing it to a USB drive.</p>
 					)}
-					<p>Every release asset is cryptographically signed. The installer verifies <code class="inline-code">release.json</code> against its bundled public key (<code class="inline-code">distro/keys/release/2026-11.pub</code> in the <a href="https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release">source repository</a>) and checks each part's hash before installing.</p>
+					<p>The release manifest, <code class="inline-code">release.json</code>, is signed, and it lists the SHA-256 of the ISO and of the files the installer downloads. The installer verifies <code class="inline-code">release.json</code> against its bundled public key (<code class="inline-code">distro/keys/release/2026-11.pub</code> in the <a href="https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release">source repository</a>) and checks each part's hash before installing.</p>
 				</section>
 
 				<section class="part">
