@@ -190,8 +190,8 @@
 		"text": "On the default A/B install, `/etc` is read-only. Wi-Fi networks, passwords, users, printers, time zone and hostname cannot be saved from the running system. To make a lasting change: run `recab copy` first, so the other root is a copy of the running system; make the change under `/run/recab/other`; run `recab boot-other`; restart. Once that root finishes starting it is the default, and later `recab copy` and `recab update` carry the change forward. Skip `recab copy` and you start the older system you came from, without your newer changes. A release update writes the system's own files in `/etc` again, so a change to one of those (for example a service the system enables) may come back; check after updating. A mutable install does not have this limit.",
 		"before": {
 			"order": 30,
-			"lead": "With two copies, {version} doesn't save settings as you'd expect.",
-			"text": "That includes Wi-Fi networks, passwords, users and printers. There's a workaround, or you can choose a single copy when you install.",
+			"lead": "With A/B roots, {version} doesn't save settings as you'd expect.",
+			"text": "That includes Wi-Fi networks, passwords, users and printers. There's a workaround, or you can choose a single root when you install.",
 			"link": "a workaround"
 		},
 		"fixed_in": {
@@ -298,7 +298,7 @@
 		"before": {
 			"order": 10,
 			"extends": "erases",
-			"text": "Check the device names carefully in the boot step: the {version} installer erases the partition you name as the second copy without checking it."
+			"text": "Check the device names carefully in the boot step: the {version} installer erases the partition you name as root B without checking it."
 		},
 		"fixed_in": {
 			"levitateos": "1.1",
@@ -505,7 +505,7 @@
 		"os": [
 			"emberos"
 		],
-		"text": "`recmcp` is tested on a single-copy install only. Its alerts, and its changes to the other copy on an A/B install, are not tested on EmberOS.",
+		"text": "`recmcp` is tested on an install with one root only. Its alerts, and its changes to the other root on an A/B install, are not tested on EmberOS.",
 		"fixed_in": {
 			"emberos": null
 		}
