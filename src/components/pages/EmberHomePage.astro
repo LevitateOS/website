@@ -27,7 +27,7 @@ const recipeSteps = [
 const abSteps = [
 	{ lead: "The booted root is locked.", text: "Your services keep running on a read-only root while changes happen elsewhere." },
 	{ lead: "The other root is unlocked.", text: "Your AI installs, updates and reconfigures there. Compare both roots in recab before scheduling a restart." },
-	{ lead: "A bad boot goes back.", text: "If the new root fails to start, the server boots the last working root automatically. The previous system stays in the other root until you copy the new one over it." },
+	{ lead: "A bad boot goes back.", text: "If the new root fails to start, the server boots the last working root automatically. The previous system stays in the other root until the new one is copied over it." },
 ]
 const good = [
 	...(release ? [`${release.version} is our ${previewOf(release, notes)}${hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}. Try it on a spare computer or in a virtual machine.`] : ["There's no release to download yet. You can build it from the source."]),
