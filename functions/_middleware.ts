@@ -1,10 +1,42 @@
-// Content negotiation: `Accept: text/markdown` gets the page's generated `index.md`; everything else is untouched.
+// Content negotiation: `Accept: text/markdown` gets the page's generated `index.md`. The home pages get their
+// sponsors (src/lib/sponsors.ts); everything else is untouched.
 // Pages Functions run before static assets are served; `public/_routes.json` keeps asset paths out of it.
+import { sponsorItems, sponsorsNow } from "../src/lib/sponsors"
 
 interface Context {
 	request: Request
 	env: { ASSETS: { fetch(input: Request | URL | string): Promise<Response> } }
-	next(): Promise<Response>
+	next(input?: Request): Promise<Response>
+	waitUntil(work: Promise<unknown>): void
+}
+
+/** The pages whose footer has a place for the sponsors: the home page of each system (HomeLayout.astro). */
+const HOME_PAGES = new Set(["/", "/ember/", "/acornoci/", "/acorn/"])
+
+/** A home page with the sponsors of this moment in its footer, or without that part when there are none. */
+async function homePage(context: Context): Promise<Response> {
+	const sponsors = sponsorsNow((work) => context.waitUntil(work))
+	// The file's ETag says nothing about the sponsors, so the browser's copy is never confirmed as current.
+	const asked = new Headers(context.request.headers)
+	asked.delete("If-None-Match")
+	asked.delete("If-Modified-Since")
+	const page = await context.next(new Request(context.request, { headers: asked }))
+	const headers = new Headers(page.headers)
+	headers.delete("ETag")
+	// The page streams on: only its last part, the footer, waits for the list.
+	return new HTMLRewriter()
+		.on("[data-sponsors]", {
+			async element(part) {
+				if ((await sponsors).length) part.removeAttribute("hidden")
+				else part.remove()
+			},
+		})
+		.on("[data-sponsors] ul", {
+			async element(list) {
+				list.setInnerContent(sponsorItems(await sponsors), { html: true })
+			},
+		})
+		.transform(new Response(page.body, { status: page.status, statusText: page.statusText, headers }))
 }
 
 /** The q-value of a media type in an Accept header, 0 when absent (wildcards are ignored). */
@@ -69,7 +101,7 @@ export async function onRequest(context: Context): Promise<Response> {
 		}
 	}
 
-	const response = await context.next()
+	const response = HOME_PAGES.has(url.pathname) && request.method === "GET" ? await homePage(context) : await context.next()
 	// Caches must not mix the HTML and Markdown forms of one URL.
 	const headers = new Headers(response.headers)
 	headers.append("Vary", "Accept")

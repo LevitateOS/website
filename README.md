@@ -106,6 +106,11 @@ whose palette, C library, packages and version it uses.
 release status; the header, the footer, the four one-line descriptions at the bottom of the home and
 download pages, the comparison table, `llms.txt` and the structured data read that list.
 
+The footer of the four home pages names the sponsors, from the list at cmsfor.app. The pages are static, so
+`functions/_middleware.ts` writes the names in while it answers (`src/lib/sponsors.ts`), and a new list shows
+within minutes, without a deploy. `astro dev` runs no functions: see them with `bun run build` and
+`bunx wrangler pages dev dist`.
+
 The bar at the top of every page shows all systems at once, as plain links to the same
 page in that system. The flavour is part of the URL, so everything is static.
 

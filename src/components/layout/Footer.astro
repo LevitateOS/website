@@ -8,9 +8,11 @@ import { variantOf } from "../../lib/variants"
 interface Props {
 	distro?: SystemId
 	badge?: SystemId | "recipe"
+	/** Leaves the place for the sponsors, on the home pages: functions/_middleware.ts fills it, or takes it out when there are none. */
+	sponsors?: boolean
 }
 
-const { distro = DEFAULT_DISTRO, badge } = Astro.props
+const { distro = DEFAULT_DISTRO, badge, sponsors = false } = Astro.props
 const osName = distroName(distro)
 const release = releaseInfoOf(distro)
 // shippibility directory badges; shown on the four overview (home) pages and /recipe/.
@@ -103,6 +105,13 @@ const columns = [
 				</nav>
 			))}
 		</div>
+
+		{sponsors && (
+			<section class="foot-sponsors" aria-labelledby="foot-sponsors" data-sponsors hidden>
+				<h2 id="foot-sponsors">Sponsors</h2>
+				<ul></ul>
+			</section>
+		)}
 
 		<div class="foot-base">
 			<p>
@@ -199,7 +208,8 @@ const columns = [
 		max-width: 100%;
 		height: auto;
 	}
-	.foot-grid h2 {
+	.foot-grid h2,
+	.foot-sponsors h2 {
 		margin: 0 0 8px;
 		font-family: var(--fn-font-ui);
 		font-size: var(--fn-text-small);
@@ -225,6 +235,56 @@ const columns = [
 	}
 	.foot-grid a:hover,
 	.foot-base a:hover {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+	}
+	/* One more row of the grid above: the label under the name, a sponsor under each column. The items are
+	   written by src/lib/sponsors.ts, so their styles reach in from the list. The muted text colour is just
+	   under 4.5 to 1 on a light footer, so the label and the small lines lean towards the next one. */
+	.foot-sponsors {
+		--quiet: color-mix(in srgb, var(--fn-text-muted) 65%, var(--fn-text-secondary));
+		display: grid;
+		grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr));
+		gap: 40px;
+	}
+	.foot-sponsors h2 {
+		margin: 0;
+		line-height: 24px;
+		color: var(--quiet);
+	}
+	.foot-sponsors ul {
+		grid-column: 2 / -1;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 12px 40px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.foot-sponsors ul :global(a) {
+		display: inline-block;
+		max-width: 100%;
+		vertical-align: top;
+		color: var(--fn-text-secondary);
+		text-decoration: none;
+		overflow-wrap: break-word;
+	}
+	.foot-sponsors ul :global(span) {
+		display: block;
+		font-family: var(--fn-font-display);
+		font-size: 17px;
+		font-weight: 500;
+		line-height: 24px;
+		letter-spacing: -0.015em;
+	}
+	.foot-sponsors ul :global(small) {
+		display: block;
+		font-size: var(--fn-text-label);
+		line-height: 20px;
+		color: var(--quiet);
+	}
+	.foot-sponsors ul :global(a:hover span) {
+		color: var(--fn-text);
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
 	}
@@ -273,6 +333,12 @@ const columns = [
 		.foot-brand {
 			grid-column: 1 / -1;
 		}
+		.foot-sponsors {
+			display: block;
+		}
+		.foot-sponsors h2 {
+			margin-bottom: 8px;
+		}
 	}
 	@media (max-width: 640px) {
 		.site-foot__inner {
@@ -282,6 +348,10 @@ const columns = [
 		.foot-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 32px 24px;
+		}
+		.foot-sponsors ul {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 24px;
 		}
 	}
 </style>
