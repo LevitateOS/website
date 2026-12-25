@@ -10,7 +10,7 @@
     "og": "bun scripts/og-images.ts",
     "typecheck": "bun run check:truth && astro check && tsc --noEmit",
     "check:truth": "bun scripts/check-truth.ts",
-    "check": "bun run typecheck && bun run build",
+    "check": "bun test src && bun run typecheck && bun run build",
     "deploy": "bun run build && CLOUDFLARE_ACCOUNT_ID=cf772d0960afaac63a91ba755590e524 wrangler pages deploy --commit-dirty=true",
     "pages:list": "CLOUDFLARE_ACCOUNT_ID=cf772d0960afaac63a91ba755590e524 wrangler pages project list"
   },
