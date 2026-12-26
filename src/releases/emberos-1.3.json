@@ -62,7 +62,8 @@
 		"plain-key",
 		"boot-files-unencrypted",
 		"web-console-signin-untested",
-		"recmcp-partly-tested"
+		"recmcp-partly-tested",
+		"ember-start-hang-once"
 	],
 	"security": [],
 	"tested_source": "runs",

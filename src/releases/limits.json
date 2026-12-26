@@ -560,5 +560,19 @@
 		"fixed_in": {
 			"emberos": null
 		}
+	},
+	"ember-start-hang-once": {
+		"os": [
+			"emberos"
+		],
+		"text": "While we tested 1.3, one start of a virtual machine stopped at a black screen, and a reset got it going. We could not make it happen again in 150 cold starts and about 200 restarts, and the cause is unknown.",
+		"before": {
+			"order": 22,
+			"lead": "One start hung during testing.",
+			"text": "It stopped at a black screen in a virtual machine; a reset fixed it. It did not come back in 150 cold starts. We don't know the cause."
+		},
+		"fixed_in": {
+			"emberos": null
+		}
 	}
 }
