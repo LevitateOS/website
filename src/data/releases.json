@@ -39,53 +39,53 @@
     "version": "1.1"
   },
   "emberos": {
-    "date": "2026-12-21",
+    "date": "2026-12-25",
     "iso": {
-      "sha512": "a62320570828e0a38595057abb31ee0765ab7034ad27446adf94a44174a71dc3295607fda153576e5c20f425b34725e2759bd1b4f336641bbfad9550b9e0dd16",
-      "size": 1086468096,
-      "url": "https://github.com/LevitateOS/releases/releases/download/emberos-3/emberos-x86_64.iso"
+      "sha512": "922fec9fdd5bd3d665794db6ed0a39928fe46b1a7a8045e48e370117cde1dd8a1e402371bc9e99929f6e74850532994d0502fdde1cc049d0cd6be06db178ace2",
+      "size": 1087102976,
+      "url": "https://github.com/LevitateOS/releases/releases/download/emberos-4/emberos-1.3-x86_64.iso"
     },
-    "notes": "https://levitateos.org/releases/emberos/1.2",
+    "notes": "https://levitateos.org/releases/emberos/1.3",
     "parts": [
       {
         "name": "parts-server",
-        "size": 35559941
-      }
-    ],
-    "serial": 3,
-    "version": "1.2"
-  },
-  "levitateos": {
-    "date": "2026-12-19",
-    "iso": {
-      "sha512": "c35e096cf3ad2a30849b2d84b8ba00f041139a71939d48bb514554abf157b7d8a228562399f529a85615578e130d40876b8e12cfdd20804919ae0a675913ce29",
-      "size": 1916067840,
-      "url": "https://github.com/LevitateOS/releases/releases/download/levitateos-4/levitateos-1.2-x86_64.iso"
-    },
-    "notes": "https://levitateos.org/releases/levitateos/1.2",
-    "parts": [
-      {
-        "name": "parts-desktop",
-        "size": 544408672
-      },
-      {
-        "name": "parts-browser",
-        "size": 97954186
-      },
-      {
-        "name": "parts-system",
-        "size": 76947994
-      },
-      {
-        "name": "parts-fonts",
-        "size": 121267562
-      },
-      {
-        "name": "parts-apps",
-        "size": 14920993
+        "size": 35273352
       }
     ],
     "serial": 4,
-    "version": "1.2"
+    "version": "1.3"
+  },
+  "levitateos": {
+    "date": "2026-12-25",
+    "iso": {
+      "sha512": "652da9d7c1107e6baa69bfad8d2fda1cf00190b3cc4a228aa5f30d864608a825a06d305e2ba66177e83370061fe9d48d90183c51414b720fbb6e76cafdfc0005",
+      "size": 1901455360,
+      "url": "https://github.com/LevitateOS/releases/releases/download/levitateos-5/levitateos-1.3-x86_64.iso"
+    },
+    "notes": "https://levitateos.org/releases/levitateos/1.3",
+    "parts": [
+      {
+        "name": "parts-desktop",
+        "size": 544024820
+      },
+      {
+        "name": "parts-browser",
+        "size": 98015041
+      },
+      {
+        "name": "parts-system",
+        "size": 78009669
+      },
+      {
+        "name": "parts-fonts",
+        "size": 121266769
+      },
+      {
+        "name": "parts-apps",
+        "size": 15059656
+      }
+    ],
+    "serial": 5,
+    "version": "1.3"
   }
 }
