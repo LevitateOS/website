@@ -19,7 +19,7 @@
 		"The A/B page of the web console is rebuilt around what each root has that the other lacks, with one Copy button.",
 		"Starting and shutting down take less waiting. The first stage of startup is smaller, the boot menu of a new install shows for one second, and slow services no longer hold up the rest.",
 		"The kernel is Linux 6.18.71 (LTS): more drivers for server storage and network cards and for hardware monitoring.",
-		"Each rec* tool can now get its own signed update between releases, so a fix to Recipe or recab no longer waits for a new system release. This release has Recipe and recweb 0.4.0, recab and recmcp 0.4.1, reclogin, recboot, recstrap and recupdate 0.3.1; the other tools are 0.3.0."
+		"Each rec* tool can now get its own signed update between releases, so a fix to Recipe or recab no longer waits for a new system release. This release has Recipe, recagent and recweb 0.4.0, recab 0.4.1, recmcp 0.4.2, reclogin, recboot, recstrap and recupdate 0.3.1; the other tools are 0.3.0."
 	],
 	"fixed": [
 		"A power cut within about half a minute after a copy or update could leave the boot entries of the other root empty. A computer with 1.2 still has this fault until it runs 1.3: do not cut its power right after an update.",

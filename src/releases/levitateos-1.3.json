@@ -21,7 +21,7 @@
 		"The kernel is Linux 7.3.11. It accepts only modules signed for this build, and kernel auditing is on (`audit=1`) in a new install.",
 		"PAM locks an account for a while after repeated wrong passwords and checks the quality of new ones, a set of audit rules follows changes to accounts and configuration, and the SSH server, when you turn it on, starts with stricter settings.",
 		"Firefox can be updated between releases, with an update signed like a release.",
-		"Each rec* tool can now get its own signed update between releases, so a fix to Recipe or recab no longer waits for a new system release. This release has Recipe and recweb 0.4.0, recab and recmcp 0.4.1, reclogin, recboot, recstrap and recupdate 0.3.1; the other tools are 0.3.0.",
+		"Each rec* tool can now get its own signed update between releases, so a fix to Recipe or recab no longer waits for a new system release. This release has Recipe, recagent and recweb 0.4.0, recab 0.4.1, recmcp 0.4.2, reclogin, recboot, recstrap and recupdate 0.3.1; the other tools are 0.3.0.",
 		"Among the programs in the catalog: Firefox 162.0.2, Chromium 159, Claude Code 2.1.358, Codex 0.180.0, Antigravity 2.43.1 and muse 1.5.5."
 	],
 	"fixed": [
