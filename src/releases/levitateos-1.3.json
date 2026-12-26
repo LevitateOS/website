@@ -1,0 +1,143 @@
+{
+	"os": "levitateos",
+	"version": "1.3",
+	"shipped": {
+		"base": "Fedora 45",
+		"kernel": "7.3.11"
+	},
+	"what": [
+		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.3 is a preview release. Compared with 1.2, your AI gets root without a password through a launcher that you can stop with one command, and can start by itself when something happens. The kernel, the base and the packaged software are up to date."
+	],
+	"new": [
+		"Start your AI with `recagent run claude` (or codex, opencode, any program) and sudo inside it asks for no password, while your own terminals keep asking. It runs as you, on a terminal of its own, and everything it started ends with it. `recagent list` shows what runs, and each start is written to a record that you see when you sign in. Only an administrator's AI can be started so.",
+		"One command stops it all: `recagent stop` ends every AI of yours at once, with the services and timers it started through sudo, and none can start until you type `sudo recagent resume` with your password. That also holds after a restart.",
+		"An AI can start by itself when something happens, with nobody signed in: a service fails, a disk is nearly full, a new release is out, or the computer fell back to its other root. You or your agent write a rule with `sudo recagent rules add`. A rule may only look, behind walls that keep it from changing anything, or repair, with root. Each rule has a longest run, a pause between starts and a limit in 24 hours. No rule exists until you make one. A look-only AI can still read what you can read, except `~/.ssh`, and it can use the network.",
+		"Messages to your phone: `sudo recmcp messages ntfy` sets up an ntfy topic, and a rule then tells you when its AI starts and how it ended. Your agent can send you a short message the same way.",
+		"On an A/B install, the other root is open: you or your agent can change it at any time, by hand or with Recipe, without a question. `recab copy` merges, as Git does: it copies the running root to the other one and keeps what that one has of its own. It asks only when both roots changed the same thing differently, and writes nothing until you have answered. `recab update` starts with the same copy.",
+		"`recab changes` shows what each root has that the other lacks: programs installed through Recipe and files changed by hand. When you start the other root and it lacks changes of the running one, recab says which. `recab copy --fresh` makes a clean copy, which throws away what an agent broke in the other root.",
+		"The Recab app and the A/B page of the web console are rebuilt around what each root has that the other lacks, with one Copy button.",
+		"Starting and shutting down take less waiting. The first stage of startup is smaller, the boot menu of a new install shows for one second, and slow services no longer hold up the rest.",
+		"The kernel is Linux 7.3.11. It accepts only modules signed for this build, and kernel auditing is on (`audit=1`) in a new install.",
+		"PAM locks an account for a while after repeated wrong passwords and checks the quality of new ones, a set of audit rules follows changes to accounts and configuration, and the SSH server, when you turn it on, starts with stricter settings.",
+		"Firefox can be updated between releases, with an update signed like a release.",
+		"Each rec* tool can now get its own signed update between releases, so a fix to Recipe or recab no longer waits for a new system release. This release has Recipe and recweb 0.4.0, recab and recmcp 0.4.1, reclogin, recboot, recstrap and recupdate 0.3.1; the other tools are 0.3.0.",
+		"Among the programs in the catalog: Firefox 162.0.2, Chromium 159, Claude Code 2.1.358, Codex 0.180.0, Antigravity 2.43.1 and muse 1.5.5."
+	],
+	"fixed": [
+		"A power cut within about half a minute after a copy or update could leave the boot entries of the other root empty. A computer with 1.2 still has this fault until it runs 1.3: do not cut its power right after an update.",
+		"When a desktop session ended from outside, the screen could stay black. The login screen now comes back.",
+		"TCP port 9090 of the web console is no longer open in the firewall's public zone.",
+		"A Bluetooth keyboard that connects late works on the login screen.",
+		"A system update downloads and unpacks the packages that several programs share once. Before, it did that again for every program that needs them. This works for updates from 1.3 on: the update to 1.3 is still done by the older Recipe.",
+		"The recipes `dev-c` and `dev-rust` (the C and Rust compilers) can be installed. In 1.2 both stopped with an error.",
+		"`recipe --system installed`, `updates` and `state` work without root on an A/B install, so your agent can read them without asking you.",
+		"recmcp: your agent can read the boot loader and Secure Boot state. When an agent uses a recmcp other than the one in `/usr/bin`, saving a recipe works, and the command it gives you to allow it is the right one."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
+		"The minimal base system: kernel, systemd, Rust core utilities (uutils 0.13.0) with GNU coreutils kept beside them, sudo-rs, the rec* tools, and Recipe.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: KDE Plasma and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum, and flash it to a USB drive.",
+		"Turn Secure Boot off in the firmware settings, and boot from the USB drive in UEFI mode.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release parts ahead of time and pass their folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, normally 12 GiB each and sized in erase mode, or mutable single-root by explicit choice; disk encryption is preselected), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system and sign in at the login screen."
+	],
+	"updating": [
+		"Back up `/home` first.",
+		"Updating a desktop install from 1.2 needs about 45 GB of free space, downloads about 10 GB and can take over an hour, because Recipe in 1.2 unpacks the shared desktop packages many times. If a computer with one root runs out of space, run `sudo recupdate apply` again: the second run uses the new Recipe, which needs far less, and finishes the update.",
+		"Before you update, keep a root shell open, and run `visudo -c` after the update: sudo is now sudo-rs, which skips rules of kinds it does not support. The kinds it skips are listed on the Variants page in the docs, part sudo: https://levitateos.org/docs/variants#sudo.",
+		"On an A/B install, update from the Recab app or with `recab update`. On an install with one root, use the Updater app or `recupdate apply`.",
+		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
+		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it.",
+		"An update keeps the boot options of the system it came from; add `audit=1` to the `options` line of every entry under `/boot/loader/entries/` to get kernel auditing on an updated system."
+	],
+	"limits": [
+		"preview",
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"nouveau-only",
+		"codecs-unrun",
+		"network-for-desktop",
+		"no-disk-swap",
+		"daily-check",
+		"boot-files-unencrypted",
+		"hardware-unverified",
+		"mcp-background-tasks",
+		"no-revocation",
+		"no-mac",
+		"plain-key"
+	],
+	"security": [],
+	"tested_source": "runs",
+	"tested": [
+		{
+			"scenario": "app-update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2lPFUVd5DkW9Tbg",
+			"finished": "2026-12-25T23:22:13Z"
+		},
+		{
+			"scenario": "app-update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2lQTWz6E5DCPvQb",
+			"finished": "2026-12-25T23:33:49Z"
+		},
+		{
+			"scenario": "busybox-reproducible",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2lbbT0wECsEttEN",
+			"finished": "2026-12-26T02:17:39Z"
+		},
+		{
+			"scenario": "machine-state-update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2lMNaFsauS9xQzc",
+			"finished": "2026-12-25T22:43:10Z"
+		},
+		{
+			"scenario": "mutable-update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2lQCYGHVXjEzrIc",
+			"finished": "2026-12-25T23:27:09Z"
+		},
+		{
+			"scenario": "other-root-guard",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2lK36zGKHOJSPa8",
+			"finished": "2026-12-25T22:25:27Z"
+		},
+		{
+			"scenario": "release-media",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2l6RjjdlaV2e1rZ",
+			"finished": "2026-12-25T19:17:57Z"
+		},
+		{
+			"scenario": "update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2l9J0zEhP01Ft9x",
+			"finished": "2026-12-25T21:59:41Z"
+		},
+		{
+			"scenario": "update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2lR2UE6AvVOYADb",
+			"finished": "2026-12-26T01:23:35Z"
+		}
+	]
+}

@@ -1,0 +1,120 @@
+{
+	"os": "emberos",
+	"version": "1.3",
+	"shipped": {
+		"base": "Rocky Linux 10.3",
+		"kernel": "6.18.71"
+	},
+	"what": [
+		"EmberOS is an independent operating system whose userland is built from Rocky Linux 10.3 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.3 adds a launcher that gives your AI root without a password and that you can stop with one command, and AIs that start by themselves when something happens on the server. The kernel is built with more storage, network and hardware monitoring drivers for servers. It has been tested in virtual machines only, with no records from real servers, and it carries no root key."
+	],
+	"new": [
+		"Start your AI with `recagent run claude` (or codex, opencode, any program) and sudo inside it asks for no password, while your own terminals keep asking. It runs as you, on a terminal of its own, and everything it started ends with it. `recagent list` shows what runs, and each start is written to a record that you see when you sign in. Only an administrator's AI can be started so.",
+		"One command stops it all: `recagent stop` ends every AI of yours at once, with the services and timers it started through sudo, and none can start until you type `sudo recagent resume` with your password. That also holds after a restart.",
+		"An AI can start by itself when something happens, with nobody signed in: a service fails, a disk is nearly full, a new release is out, or the computer fell back to its other root. You or your agent write a rule with `sudo recagent rules add`. A rule may only look, behind walls that keep it from changing anything, or repair, with root. Each rule has a longest run, a pause between starts and a limit in 24 hours. No rule exists until you make one. A look-only AI can still read what you can read, except `~/.ssh`, and it can use the network.",
+		"Messages to your phone: `sudo recmcp messages ntfy` sets up an ntfy topic, and a rule then tells you when its AI starts and how it ended. Your agent can send you a short message the same way.",
+		"On an A/B install, the other root is open: you or your agent can change it at any time, by hand or with Recipe, without a question. `recab copy` merges, as Git does: it copies the running root to the other one and keeps what that one has of its own. It asks only when both roots changed the same thing differently, and writes nothing until you have answered. `recab update` starts with the same copy.",
+		"`recab changes` shows what each root has that the other lacks: programs installed through Recipe and files changed by hand. When you start the other root and it lacks changes of the running one, recab says which. `recab copy --fresh` makes a clean copy, which throws away what an agent broke in the other root.",
+		"The A/B page of the web console is rebuilt around what each root has that the other lacks, with one Copy button.",
+		"Starting and shutting down take less waiting. The first stage of startup is smaller, the boot menu of a new install shows for one second, and slow services no longer hold up the rest.",
+		"The kernel is Linux 6.18.71 (LTS): more drivers for server storage and network cards and for hardware monitoring.",
+		"Each rec* tool can now get its own signed update between releases, so a fix to Recipe or recab no longer waits for a new system release. This release has Recipe and recweb 0.4.0, recab and recmcp 0.4.1, reclogin, recboot, recstrap and recupdate 0.3.1; the other tools are 0.3.0."
+	],
+	"fixed": [
+		"A power cut within about half a minute after a copy or update could leave the boot entries of the other root empty. A computer with 1.2 still has this fault until it runs 1.3: do not cut its power right after an update.",
+		"LVM volumes are monitored and RAID arrays checked every week when `filesystems` is installed.",
+		"A system update downloads and unpacks the packages that several programs share once. Before, it did that again for every program that needs them. This works for updates from 1.3 on: the update to 1.3 is still done by the older Recipe.",
+		"The recipes `dev-c` and `dev-rust` (the C and Rust compilers) can be installed. In 1.2 both stopped with an error.",
+		"`recipe --system installed`, `updates` and `state` work without root on an A/B install, so your agent can read them without asking you.",
+		"recmcp: your agent can read the boot loader and Secure Boot state. When an agent uses a recmcp other than the one in `/usr/bin`, saving a recipe works, and the command it gives you to allow it is the right one."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (disk-plan, base-system, system-setup) alongside the manual tools (recpart, recstrap, recfstab, recsetup).",
+		"The minimal base system: kernel 6.18.71-ember, systemd, glibc, sudo-rs, Rust core utilities, the rec* tools, auditd with baseline rules, PAM lockout and password quality, and Recipe. There is no desktop, no login screen and no dnf.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed part: the server groups network, firewall, manuals, filesystems, web-console and backup. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum below, and flash it to a USB drive.",
+		"Boot from the USB drive in UEFI mode with Secure Boot disabled.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release part ahead of time and pass its folder with --parts-from DIR.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system. Log in at the text console or over SSH. The web console is installed from the default set but port 9090 is closed in the public firewall zone; open it on a trusted network or use an SSH tunnel."
+	],
+	"updating": [
+		"Back up /home first, for example with restic from the default set.",
+		"On an A/B install run `recab update`; on a mutable install run `recupdate apply`.",
+		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
+		"Your /home and the machine's own files in /etc stay. A program you installed through Recipe may need a library the new base no longer has; reinstall it.",
+		"A system installed as 1.2 or later boots with `audit=1` and `lockdown=integrity`. An older one keeps its boot options through an update; add both to the `options` line of every entry under `/boot/loader/entries/` (an A/B install has several for each copy)."
+	],
+	"limits": [
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"network-for-desktop",
+		"daily-check",
+		"hardware-unverified",
+		"no-revocation",
+		"no-mac",
+		"ember-1.0-installer",
+		"plain-key",
+		"boot-files-unencrypted",
+		"web-console-signin-untested",
+		"recmcp-partly-tested"
+	],
+	"security": [],
+	"tested_source": "runs",
+	"tested": [
+		{
+			"scenario": "busybox-reproducible",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2kyqAioIidsTXD1",
+			"finished": "2026-12-25T18:10:56Z"
+		},
+		{
+			"scenario": "machine-state-update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2ktp3xPcOobWtvg",
+			"finished": "2026-12-25T16:44:23Z"
+		},
+		{
+			"scenario": "mutable-update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2kw1fE1KdR8PhUv",
+			"finished": "2026-12-25T17:08:58Z"
+		},
+		{
+			"scenario": "other-root-guard",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2kroRDQJsvBoqnv",
+			"finished": "2026-12-25T16:27:38Z"
+		},
+		{
+			"scenario": "release-media",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2km2JFToaOD9qWH",
+			"finished": "2026-12-25T15:02:22Z"
+		},
+		{
+			"scenario": "update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2koZWpvZ1pNnEUD",
+			"finished": "2026-12-25T16:08:22Z"
+		},
+		{
+			"scenario": "update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2kwFjw4eYEJzygW",
+			"finished": "2026-12-25T17:29:03Z"
+		}
+	]
+}
