@@ -63,8 +63,16 @@
 		"boot-files-unencrypted",
 		"web-console-signin-untested",
 		"recmcp-partly-tested",
-		"ember-start-hang-once"
+		"ember-start-hang-once",
+		"microcode-with-release",
+		"shared-accounts"
 	],
+	"added_after_release": {
+		"2026-12-27": [
+			"microcode-with-release",
+			"shared-accounts"
+		]
+	},
 	"security": [],
 	"tested_source": "runs",
 	"tested": [

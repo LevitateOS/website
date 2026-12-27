@@ -104,7 +104,7 @@ const description = `Release notes for ${osName} ${notes.version} (${label}): wh
 							<p class="hash"><code>{published.iso.sha512}</code></p>
 							<p>Verify the file in your downloads folder:</p>
 							<CodeBlock language="bash" code={verifyCommand(published)} label="Verify SHA-512" />
-							<p>The command prints <code class="inline-code">{isoFileName(published)}: OK</code> when the download matches.</p>
+							<p>The command prints <code class="inline-code">{isoFileName(published)}: OK</code> when the download matches. A matching checksum shows the download is complete and unchanged from the file listed here, not who made it: for that, check the signature as the download page shows.</p>
 						</>
 					) : (
 						<p>Each release publishes a SHA-512 checksum on the download page. Verify the download with <code class="inline-code">sha512sum -c</code> before writing it to a USB drive.</p>

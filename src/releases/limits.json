@@ -534,8 +534,8 @@
 			"emberos"
 		],
 		"text": {
-			"levitateos": "No SELinux policy is installed, so there is no mandatory access control. Landlock confines Recipe's sandboxed programs.",
-			"emberos": "SELinux is built into the kernel but no SELinux policy is installed, so services run with systemd limits rather than a mandatory access control policy. Landlock confines Recipe's sandboxed programs."
+			"levitateos": "No SELinux policy is installed, so there is no mandatory access control. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter.",
+			"emberos": "SELinux is built into the kernel but no SELinux policy is installed, so services run with systemd limits rather than a mandatory access control policy. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter."
 		},
 		"before": {
 			"order": 45,
@@ -571,6 +571,24 @@
 			"lead": "One start hung during testing.",
 			"text": "It stopped at a black screen in a virtual machine; a reset fixed it. It did not come back in 150 cold starts. We don't know the cause."
 		},
+		"fixed_in": {
+			"emberos": null
+		}
+	},
+	"microcode-with-release": {
+		"os": [
+			"emberos"
+		],
+		"text": "The processor's microcode is loaded from the boot image, so a new microcode security fix arrives with a new system release. Intel's Broadwell-EP and Broadwell-EX Xeons (family 06-4f-01) get none from EmberOS, because Rocky Linux ships that update switched off; they run what the computer's firmware loads.",
+		"fixed_in": {
+			"emberos": null
+		}
+	},
+	"shared-accounts": {
+		"os": [
+			"emberos"
+		],
+		"text": "On an A/B install, both roots share `/etc`. Software installed into the other root that brings its own accounts adds them to the running system at once, before you start that root.",
 		"fixed_in": {
 			"emberos": null
 		}

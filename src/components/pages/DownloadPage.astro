@@ -41,6 +41,8 @@ const partsSize = (r: Release) => r.parts.reduce((total, part) => total + part.s
 // The release key the signed manifest is checked against, from the public source repository.
 const RELEASE_KEY = "https://raw.githubusercontent.com/LevitateOS/LevitateOS/master/distro/keys/release/2026-11.pub"
 const RELEASE_KEYS_TREE = "https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release"
+// The key itself, the line in distro/keys/release/2026-11.pub.
+const RELEASE_KEY_VALUE = "9G114LTUFWh3s/hKJGfg2HPtkQcemxX+baWHA/C0ScE="
 
 /** The commands that check the release's signed manifest, and the ISO against the SHA-256 it lists. */
 function signatureCommand(r: Release): string {
@@ -149,11 +151,12 @@ const description = release
 					</Section>
 
 					<Section id="verify" title="Check your" accent="download" layout="wide">
-						<p>Run this in your downloads folder. It should answer <code class="inline-code">OK</code>.</p>
+						<p>Run this in your downloads folder. It should answer <code class="inline-code">OK</code>. That shows the download is complete and unchanged from the file listed here, not who made it; the signature check below shows that.</p>
 						<div slot="wide" class="verify">
 							<CodeBlock language="bash" code={verifyCommand(release)} label="Verify SHA-512" event="verify_cmd_copy" eventGroup={distro} output={`${isoFileName(release)}: OK`} />
 							<Fold title="Check that it really came from us">
 								<p>Every release ships a signed manifest (<code class="inline-code">release.json</code>) containing the ISO's SHA-256 hash. Checking the signature against our <a href={RELEASE_KEYS_TREE}>public release key</a> proves the image came from us. Requires <code class="inline-code">curl</code> and OpenSSL 3.</p>
+								<p>Our release key, to compare with the one the command downloads: <code class="inline-code">{RELEASE_KEY_VALUE}</code></p>
 								<CodeBlock language="bash" code={signatureCommand(release)} label="Verify release signature" event="verify_cmd_copy" eventGroup={distro} />
 							</Fold>
 						</div>
