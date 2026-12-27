@@ -293,15 +293,15 @@ const change = [
 	/* A title as wide as its box, stretched --stretch times. --em is the width of the word in ems. */
 	.tall {
 		display: block;
-		container-type: inline-size;
 		color: var(--red);
 		font-family: "Playfair Blood", Georgia, serif;
 		line-height: normal;
 		text-transform: uppercase;
 	}
 	.tall > span {
-		/* 0.038 em is the space the font leaves beside a letter: the title starts where the text does. */
-		--size: calc(100cqw / (var(--em) - 0.076));
+		/* From the window's width, not the box's (cqw): Safari then reserves the wrong height in a grid.
+		   0.038 em is the space the font leaves beside a letter: the title starts where the text does. */
+		--size: calc((100vw - 2 * var(--edge)) / (var(--em) - 0.076));
 		--capitals: calc(var(--size) * 0.571);
 		display: block;
 		width: max-content;
