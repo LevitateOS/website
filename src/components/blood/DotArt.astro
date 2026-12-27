@@ -7,12 +7,7 @@ import type { HTMLAttributes } from "astro/types"
 
 /** Dots across in the full, -m and -s files, and the full file's height. */
 const ART = {
-	"heart-one": { l: 304, m: 304, s: 176, h: 430 },
 	"hearts-two": { l: 752, m: 526, s: 300, h: 428 },
-	"hearts-one-broken": { l: 752, m: 526, s: 300, h: 428 },
-	"machine-heart": { l: 650, m: 526, s: 300, h: 374 },
-	"lock-broken": { l: 626, m: 526, s: 300, h: 356 },
-	"ribs-pulse": { l: 636, m: 526, s: 300, h: 366 },
 } as const
 
 interface Props extends HTMLAttributes<"picture"> {
@@ -32,7 +27,7 @@ const medium =
 
 <picture class:list={["art", className]} style={`--l:${l};--m:${m};--s:${s};--ratio:${(l / h).toFixed(4)}`} {...rest}>
 	<source media={small} srcset={file("-s")} />
-	{m !== l && <source media={medium} srcset={file("-m")} />}
+	<source media={medium} srcset={file("-m")} />
 	<img src={file("")} width={l} height={h} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
 </picture>
 

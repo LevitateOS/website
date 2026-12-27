@@ -1,7 +1,7 @@
 ---
-// The teaser page of Blood OS, a coming system. It looks like its film, not like the rest of the site, until the
-// cut to LevitateOS at the end. Every state it ends in is the plain HTML and CSS: the opening plays by CSS alone,
-// and the script only holds back what plays when it scrolls into view.
+// The page of Blood OS, a coming system: its name, the four tools it will have and what each does for its owner,
+// one change from start to finish, the film, and LevitateOS, which it is based on and which can be used today.
+// The tools are LevitateOS's Recipe, recab, recmcp and recagent; what is said here is true of those.
 import BloodLayout from "../layouts/BloodLayout.astro"
 import DotArt from "../components/blood/DotArt.astro"
 import { docLink } from "../lib/docs"
@@ -10,84 +10,152 @@ import { OG_ALT } from "../lib/og"
 
 const day = sourceOf("levitate").look.light
 const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.textSecondary};--accent:${day.accent}`
+
+// ripgrep's recipe, as on the Recipe page.
+const recipe = [
+	["program", "ripgrep 15.2.0"],
+	["comes from", "github.com/BurntSushi/ripgrep"],
+	["must match", "sha256 33e15bcf…7b149c"],
+	["may reach", "github.com and its download host, nothing else"],
+	["may use", "8 MB of download, 5 minutes"],
+	["installs", "rg, its manual page, its licences"],
+]
+const roots = [
+	{ when: "you work", a: ["running", "locked"], b: ["open", ""] },
+	{ when: "your agent changes B", a: ["running", "locked"], b: ["changed", ""] },
+	{ when: "you restart", a: ["waiting", ""], b: ["running", "locked"] },
+	{ when: "B doesn't start", a: ["running", "locked"], b: ["broken", ""] },
+]
+const commands = [
+	["bloodagent run claude", "Start your agent. Your password is asked once."],
+	["bloodagent list", "See which agents are running."],
+	["bloodagent stop", "End them all, and the services they started."],
+	["bloodagent resume", "Allow them again."],
+]
+const change = [
+	{ tool: "bloodagent", text: "starts your agent. You ask it for the ripgrep that came out this morning." },
+	{ tool: "bloodmcp", text: "shows you what would change. You say yes." },
+	{ tool: "bloodipe", text: "checks the download and installs it in the root you're not using." },
+	{ tool: "bloodab", text: "restarts you into that root, and keeps the old one until you copy over it." },
+]
 ---
 
 <BloodLayout title="Blood OS: coming soon" description="Every system has a heart. This one has two." ogImage="blood" ogImageAlt={OG_ALT.blood}>
 	<main>
 		<section class="opening" aria-labelledby="name">
-			<p class="line line--first"><span class="typed">every system has a heart.</span></p>
-			<div class="opening__art">
-				<svg class="ecg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50H430l10-8 10 8h12l8 10 14-56 14 92 10-46h14l12-12 12 12H1000"></path></svg>
-				<div class="pair">
-					<DotArt name="hearts-two" class="half half--left" alt="Two anatomical hearts side by side, drawn in dots and joined by one red vessel." eager />
-					<DotArt name="hearts-two" class="half half--right" alt="" eager />
+			<h1 id="name" class="tall opening__name" style="--em:4.292"><span>Blood OS</span></h1>
+			<div class="opening__row">
+				<div class="opening__art" id="hearts">
+					<DotArt name="hearts-two" alt="Two anatomical hearts side by side, drawn in dots and joined by one red vessel." eager />
+				</div>
+				<div class="opening__copy">
+					<p class="line">every system has a heart.<br />this one has <mark>TWO</mark></p>
+					<p class="soon">coming soon</p>
+					<p>A Linux distribution where your own AI agent looks after the system, and you can undo what it gets wrong. Based on LevitateOS. All tools are written in Blood.</p>
+					<p class="aside" role="status"></p>
 				</div>
 			</div>
-			<p class="line line--second">this one has <mark>TWO</mark></p>
-			<h1 id="name" class="tall opening__name" style="--em:4.292"><span>Blood OS</span></h1>
-			<p class="opening__soon">coming soon</p>
 		</section>
 
-		<section class="film" aria-label="The teaser">
+		<section class="tool" aria-labelledby="bloodipe">
+			<h2 id="bloodipe" class="tall" style="--em:4.389"><span>bloodipe</span></h2>
+			<div class="tool__copy">
+				<p class="line">your agent is the package <mark>MAINTAINER</mark></p>
+				<p>A new version is out and nobody has packaged it. Your agent writes a short recipe, you read it, and bloodipe installs the program the same day.</p>
+				<p>A download that doesn't match its checksum is refused. Builds run isolated, away from your home folder. When you remove a program, its files go too.</p>
+			</div>
+			<figure>
+				<figcaption>What you read before you install</figcaption>
+				<dl class="sheet">
+					{recipe.map(([term, text]) => <div><dt>{term}</dt><dd>{text}</dd></div>)}
+				</dl>
+			</figure>
+		</section>
+
+		<section class="tool" aria-labelledby="bloodab">
+			<h2 id="bloodab" class="tall" style="--em:4.089"><span>bloodab</span></h2>
+			<div class="tool__copy">
+				<p class="line">break one root. boot the <mark>OTHER</mark></p>
+				<p>The system has two roots, A and B. The one you're running is locked. Your agent changes the other one, and you restart into it. If it doesn't start, the computer goes back to the one that did.</p>
+				<p>Only the system is there twice. Your files and settings are shared by both roots, so keep backups.</p>
+				<p><a href={docLink("atomic-updates", "levitate")}>how A/B roots work</a></p>
+			</div>
+			<figure>
+				<table class="roots">
+					<caption>One change that goes wrong</caption>
+					<thead><tr><td></td><th scope="col">root A</th><th scope="col">root B</th></tr></thead>
+					<tbody>
+						{roots.map(({ when, a, b }) => (
+							<tr>
+								<th scope="row">{when}</th>
+								{[a, b].map(([state, lock]: string[]) => <td><span class={`root root--${state}`}>{state}{lock && <small>{lock}</small>}</span></td>)}
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</figure>
+		</section>
+
+		<section class="tool" aria-labelledby="bloodmcp">
+			<h2 id="bloodmcp" class="tall" style="--em:4.836"><span>bloodmcp</span></h2>
+			<div class="tool__copy">
+				<p class="line">your agent asks. you <mark>ANSWER</mark></p>
+				<p>bloodmcp connects the agent you already use, such as Claude Code, Codex or OpenCode, to the system. It can find and install software, run commands and follow long jobs.</p>
+				<p>Before it installs, removes or runs anything, you see what it would do and where it comes from. There's no AI inside bloodmcp, and it opens no network port.</p>
+			</div>
+			<figure>
+				<figcaption>What your agent has to ask</figcaption>
+				<div class="ask">
+					<p class="ask__what">Install ripgrep 15.2.0?</p>
+					<ul>
+						<li>downloads at most 8 MB from github.com</li>
+						<li>starts no program while it installs</li>
+						<li>runs no other recipe with it</li>
+					</ul>
+					<p class="ask__answers"><span>yes, this once</span> <span>no</span></p>
+				</div>
+				<p class="note">No answer within ten minutes counts as no.</p>
+			</figure>
+		</section>
+
+		<section class="tool" aria-labelledby="bloodagent">
+			<h2 id="bloodagent" class="tall" style="--em:5.856"><span>bloodagent</span></h2>
+			<div class="tool__copy">
+				<p class="line">give it root. keep the <mark>OFF SWITCH</mark></p>
+				<p>You give your password once, when your agent starts. After that it can work as root without stopping to ask for it. Every start is recorded, and one command stops every agent.</p>
+				<p>An agent with root can do everything you can. bloodagent doesn't limit that. It shows you what runs, and lets you end it.</p>
+			</div>
+			<figure>
+				<figcaption>What you type</figcaption>
+				<dl class="sheet sheet--commands">
+					{commands.map(([command, text]) => <div><dt>{command}</dt><dd>{text}</dd></div>)}
+				</dl>
+			</figure>
+		</section>
+
+		<section class="change" aria-labelledby="change">
+			<h2 id="change" class="line">one change, <mark>START TO FINISH</mark></h2>
+			<ol>
+				{change.map(({ tool, text }) => <li><b>{tool}</b> {text}</li>)}
+			</ol>
+			<p>Bring your own agent, or none: you can run every command yourself.</p>
+		</section>
+
+		<section class="film" aria-labelledby="film">
+			<h2 id="film" class="line">the <mark>TEASER</mark></h2>
 			<div class="film__frame">
-				<video id="teaser" controls playsinline preload="none" poster="/photos/blood/poster.webp" width="1920" height="1080" aria-label="Blood OS teaser, one minute, with sound">
+				<video id="teaser" controls playsinline preload="none" width="1920" height="1080" aria-label="Blood OS teaser, one minute, with sound">
 					<source src="/photos/blood/blood-os-teaser.mp4" type="video/mp4" />
 				</video>
 				<button class="film__play" type="button" aria-label="Play the teaser, with sound" hidden>
 					<svg viewBox="0 0 12 14" width="18" height="21" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"></path></svg>
-					play
+					play, one minute
 				</button>
 			</div>
 		</section>
 
-		<section class="moment" data-moment>
-			<DotArt name="heart-one" alt="An anatomical heart in bone-coloured dots with crimson vessels." />
-			<h2 class="line">ask your agent <mark>ANYTHING</mark></h2>
-		</section>
-
-		<section class="moment" data-moment>
-			<DotArt name="machine-heart" alt="Skeleton hands assembling a heart out of gears, pistons and valves." />
-			<h2 class="line">it builds <mark>EVERYTHING</mark></h2>
-		</section>
-
-		<section class="moment moment--break" data-moment>
-			<div class="pair">
-				<DotArt name="hearts-one-broken" class="broken" alt="The two hearts again. The left one is cracked and losing pieces; the right one is whole." />
-				<DotArt name="hearts-two" class="whole" alt="" aria-hidden="true" />
-			</div>
-			<h2 class="line">it breaks <mark>A HEART</mark></h2>
-		</section>
-
-		<section class="moment moment--two" data-moment>
-			<div class="roots">
-				<div class="pair" id="last-heart">
-					<DotArt name="hearts-one-broken" class="half half--left" alt="The broken left heart has gone dark. The right heart is lit and beating." />
-					<DotArt name="hearts-one-broken" class="half half--right" alt="" />
-				</div>
-				<p class="roots__labels"><span>root A · broken</span> <span>root B · backup</span></p>
-			</div>
-			<h2 class="line">but you have <mark>TWO</mark></h2>
-			<p class="plain">Two copies of the system. Your agent changes the one you're not using. If it breaks, you boot the other.</p>
-			<p class="plain"><a href={docLink("atomic-updates", "levitate")}>how A/B roots work</a></p>
-			<p class="aside" role="status"></p>
-		</section>
-
-		<section class="moment" data-moment>
-			<DotArt name="lock-broken" alt="A padlock burst open by crimson vessels, its chains in pieces." />
-			<h2 class="line">no <mark>GATEKEEPERS</mark>. no waiting.</h2>
-		</section>
-
-		<section class="moment" data-moment>
-			<DotArt name="ribs-pulse" alt="A rib cage around a small red monitor that shows a heartbeat." />
-			<h2 class="line">just you, your agent, and a <mark>PULSE</mark></h2>
-		</section>
-
-		<section class="soon">
-			<h2><span class="tall" style="--em:3.593"><span>Coming</span></span> <span class="tall" style="--em:2.406"><span>soon</span></span></h2>
-		</section>
-
 		<section class="day" style={daylight}>
-			<img src="/photos/blood/daylight-1200.webp" srcset="/photos/blood/daylight-720.webp 720w, /photos/blood/daylight-1200.webp 1200w" sizes="(min-width: 900px) 55vw, 100vw" width="1200" height="1154" alt="A wooden house under a large green tree, in open farmland on a clear day." loading="lazy" decoding="async" />
+			<img src="/photos/levitate/home-hero.webp" width="1920" height="1088" alt="A laptop on a wooden desk by a window with plants. LevitateOS runs on it, with the Recipe app open." loading="lazy" decoding="async" />
 			<div class="day__copy">
 				<h2>Blood OS is based on LevitateOS. <em>Your AI is the package maintainer.</em></h2>
 				<p class="day__actions">
@@ -101,48 +169,33 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 </BloodLayout>
 
 <script>
-	const calm = matchMedia("(prefers-reduced-motion: reduce)")
-
-	// A moment plays once, when most of it is on the screen. The beating stops while nobody sees it.
-	const seen = new IntersectionObserver(
-		(entries) => {
-			for (const { target, isIntersecting } of entries) {
-				if (isIntersecting) target.classList.add("is-played")
-				target.classList.toggle("is-seen", isIntersecting)
-			}
-		},
-		{ threshold: 0.45 },
-	)
-	for (const moment of document.querySelectorAll("[data-moment]")) seen.observe(moment)
-
-	// The film: one play button over the poster, the browser's own controls once it plays.
+	// The film: one play button, and the film in its place once it plays.
 	const film = document.querySelector<HTMLVideoElement>("#teaser")
 	const play = document.querySelector<HTMLButtonElement>(".film__play")
 	if (film && play) {
-		film.controls = false
+		film.hidden = true
 		play.hidden = false
 		play.addEventListener("click", () => {
 			play.hidden = true
-			film.controls = true
+			film.hidden = false
 			film.focus()
 			film.play().catch(() => {}) // Refused: the browser's own controls are there.
 		})
 	}
 
-	// Three clicks on the last heart.
-	const heart = document.querySelector("#last-heart")
+	// Three clicks on the second heart.
+	const hearts = document.querySelector("#hearts")
 	const aside = document.querySelector<HTMLElement>(".aside")
-	if (heart && aside) {
+	if (hearts && aside) {
 		const button = document.createElement("button")
 		button.type = "button"
 		button.className = "heart-button"
 		button.setAttribute("aria-label", "The second heart")
-		heart.append(button)
+		hearts.append(button)
 		let clicks = 0
 		let busy = false
 		const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 		button.addEventListener("click", async () => {
-			if (!calm.matches) button.parentElement?.querySelector(".half--right")?.animate([{ transform: "scale(1.04)" }, { transform: "scale(1.04)" }], 90)
 			if (busy || ++clicks < 3) return
 			busy = true
 			aside.textContent = "what's blood without plasma?"
@@ -159,7 +212,7 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 <style is:global>
 	@import "../styles/field-notes/fonts.css";
 
-	/* Playfair (SIL OFL 1.1, licence in public/fonts), narrow, only the letters of the two titles. Its line box is
+	/* Playfair (SIL OFL 1.1, licence in public/fonts), narrow, only the letters of the titles. Its line box is
 	   exactly as high as the capitals. */
 	@font-face {
 		font-family: "Playfair Blood";
@@ -170,7 +223,9 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 	:root {
 		--ground: #0a0909;
 		--bone: #f1eeea;
+		--quiet-bone: #c9c4bf;
 		--muted: #99938e;
+		--rule: #35302e;
 		--red: #dc2440;
 		--red-small: #ff4a60;
 		--mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -192,7 +247,7 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 		overflow-x: clip;
 		background: var(--ground);
 		color: var(--bone);
-		font: 400 15px/1.6 var(--mono);
+		font: 400 16px/1.6 var(--mono);
 		font-variant-ligatures: none;
 	}
 	h1,
@@ -222,17 +277,9 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 	/* ---------- Lettering ---------- */
 
 	.line {
-		padding-inline: 16px;
 		font-size: 24px;
 		line-height: 1.5;
-		text-align: center;
 		text-wrap: balance;
-	}
-	/* One line, also on the narrowest phones. */
-	.line--first {
-		padding-inline: 0;
-		font-size: min(24px, (100vw - 24px) / 15.2);
-		white-space: nowrap;
 	}
 	/* The highlighter. At this size and weight the dark on red passes AA (4.1 to 1, large text). */
 	mark {
@@ -253,11 +300,13 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 		text-transform: uppercase;
 	}
 	.tall > span {
-		--size: calc(100cqw / var(--em));
+		/* 0.038 em is the space the font leaves beside a letter: the title starts where the text does. */
+		--size: calc(100cqw / (var(--em) - 0.076));
 		--capitals: calc(var(--size) * 0.571);
 		display: block;
 		width: max-content;
 		height: var(--capitals);
+		margin-left: calc(var(--size) * -0.038);
 		margin-bottom: calc(var(--capitals) * (var(--stretch) - 1));
 		font-size: var(--size);
 		white-space: nowrap;
@@ -267,162 +316,223 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 
 	/* ---------- The opening ---------- */
 
+	main {
+		--edge: clamp(16px, 2.8vw, 48px);
+	}
 	.opening {
-		--room: 47.6svh;
+		--room: 32svh;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: clamp(10px, 1.8svh, 20px);
+		gap: 28px;
 		min-height: 100svh;
-		padding-block: clamp(16px, 3svh, 40px);
+		padding: var(--edge);
+	}
+	.opening__name {
+		--stretch: 2.2;
+	}
+	.opening__row {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: space-evenly;
+		gap: 24px;
 	}
 	.opening__art {
 		position: relative;
-		display: grid;
-		place-items: center;
-		width: 100%;
-	}
-	.ecg {
-		position: absolute;
-		top: 50%;
-		left: 0;
-		width: 100%;
-		height: 120px;
-		margin-top: -60px;
-	}
-	.ecg path {
-		fill: none;
-		stroke: var(--red);
-		stroke-width: 1.5;
-		vector-effect: non-scaling-stroke;
-	}
-	/* Two drawings on top of each other. The ground behind them takes the middle out of the line. */
-	.pair {
-		position: relative;
-		display: grid;
 		width: fit-content;
+		margin-inline: auto;
 	}
-	.pair > * {
-		grid-area: 1 / 1;
+	.opening__copy {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		max-width: 56ch;
 	}
-	.opening .pair {
-		background: var(--ground);
+	.opening__copy p:not(.line, .soon, .aside),
+	.tool__copy p:not(.line),
+	.change p {
+		color: var(--quiet-bone);
+		text-wrap: pretty;
 	}
-	.half--left {
-		clip-path: inset(0 50% 0 0);
-	}
-	.half--right {
-		clip-path: inset(0 0 0 50%);
-		transform-origin: 80% 50%;
-	}
-	.opening__name {
-		--stretch: 6;
-		width: calc(100% - 24px);
-		margin-block: auto;
-	}
-	/* A phone with the browser's bars in view. */
-	@media (min-aspect-ratio: 1 / 2) {
-		.opening__name {
-			--stretch: 4.8;
-		}
-	}
-	@media (min-aspect-ratio: 5 / 8) {
-		.opening__name {
-			--stretch: 3.2;
-		}
-	}
-	@media (min-aspect-ratio: 1 / 1) {
-		.opening__name {
-			--stretch: 1.3;
-		}
-	}
-	/* A phone on its side. */
-	@media (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
-		.opening {
-			--room: 32svh;
-			gap: 4px;
-			padding-block: 8px;
-		}
-		.opening__name {
-			--stretch: 1;
-			width: 72%;
-		}
-	}
-	.opening__soon {
+	.soon {
+		color: var(--red-small);
 		font-size: 24px;
 		line-height: 1.3;
 	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.ecg {
-			animation: draw 700ms linear both;
-		}
-		.typed {
-			display: inline-block;
-			animation: draw 600ms steps(25) 150ms both;
-		}
-		.opening .pair {
-			animation: cut 1ms 850ms both;
-		}
-		.line--second {
-			animation: cut 1ms 850ms both;
-		}
-		.opening .half--right {
-			animation:
-				cut 1ms 1500ms both,
-				land 200ms steps(1) 1500ms;
-		}
-		.line--second mark {
-			animation: cut 1ms 1580ms both;
-		}
-		.opening__name {
-			animation: cut 1ms 1950ms both;
-		}
-		.opening__soon {
-			animation: cut 1ms 2150ms both;
-		}
+	.aside {
+		position: absolute;
+		top: 100%;
+		min-height: 1.6em;
 	}
-	@keyframes draw {
-		from {
-			clip-path: inset(0 100% 0 0);
-		}
-		to {
-			clip-path: inset(0);
-		}
-	}
-	@keyframes cut {
-		from {
-			opacity: 0;
-		}
-	}
-	@keyframes land {
-		0% {
-			opacity: 1;
-			transform: translateY(-24px);
-		}
-		35% {
-			opacity: 1;
-			transform: translateY(6px);
-		}
-		70% {
-			opacity: 1;
-			transform: translateY(-3px);
-		}
-		100% {
-			opacity: 1;
-			transform: none;
-		}
+	.heart-button {
+		position: absolute;
+		inset: 0 0 0 54%;
+		padding: 0;
+		border: 0;
+		background: none;
+		-webkit-tap-highlight-color: transparent;
 	}
 
-	/* ---------- The film ---------- */
+	/* ---------- The tools ---------- */
 
+	.tool {
+		display: grid;
+		gap: 32px;
+		padding: 88px var(--edge) 0;
+	}
+	.tool .tall {
+		--stretch: 1.7;
+	}
+	.tool__copy {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		max-width: 60ch;
+	}
+	.tool__copy a {
+		display: inline-block;
+		padding-block: 8px;
+	}
+	figure {
+		min-width: 0;
+		margin: 0;
+	}
+	figcaption,
+	caption {
+		padding-bottom: 12px;
+		color: var(--muted);
+		text-align: left;
+	}
+	.sheet {
+		margin: 0;
+	}
+	.sheet div {
+		display: grid;
+		grid-template-columns: 7.5em minmax(0, 1fr);
+		gap: 0 16px;
+		padding-block: 12px;
+		border-top: 1px solid var(--rule);
+	}
+	.sheet dt {
+		color: var(--red-small);
+	}
+	.sheet dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.sheet--commands div {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.sheet--commands dd {
+		color: var(--quiet-bone);
+	}
+
+	/* The running root is filled, the other is an outline. */
+	.roots {
+		width: 100%;
+		border-collapse: collapse;
+		table-layout: fixed;
+	}
+	.roots th {
+		padding: 0 12px 8px 0;
+		font-weight: 400;
+		text-align: left;
+	}
+	.roots tbody th {
+		color: var(--quiet-bone);
+	}
+	.roots td {
+		padding: 4px 0 4px 8px;
+		vertical-align: top;
+	}
+	.roots thead th {
+		padding-left: 8px;
+	}
+	.root {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 64px;
+		padding: 0 12px;
+		border: 1px solid var(--muted);
+		line-height: 1.3;
+	}
+	.root small {
+		font-size: 14px;
+	}
+	.root--running {
+		border-color: var(--bone);
+		background: var(--bone);
+		color: var(--ground);
+	}
+	.root--changed {
+		border-color: var(--red-small);
+		color: var(--red-small);
+	}
+	.root--broken {
+		border: 1px dashed var(--red-small);
+		color: var(--red-small);
+		text-decoration: line-through;
+	}
+
+	.ask {
+		padding: 24px;
+		border: 1px solid var(--bone);
+	}
+	.ask__what {
+		font-size: 20px;
+	}
+	.ask ul {
+		margin: 16px 0 24px;
+		padding: 0;
+		list-style: none;
+		color: var(--quiet-bone);
+	}
+	.ask li + li {
+		margin-top: 6px;
+	}
+	.ask__answers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 32px;
+	}
+	.ask__answers span:first-child {
+		color: var(--red-small);
+	}
+	.note {
+		padding-top: 12px;
+		color: var(--muted);
+	}
+
+	/* ---------- One change, and the film ---------- */
+
+	.change {
+		display: grid;
+		gap: 40px;
+		padding: 144px var(--edge) 0;
+	}
+	.change ol {
+		display: grid;
+		gap: 32px 40px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		color: var(--quiet-bone);
+	}
+	.change b {
+		display: block;
+		padding-bottom: 6px;
+		color: var(--red-small);
+		font-size: 20px;
+		font-weight: 400;
+	}
 	.film {
 		display: grid;
-		place-items: center;
-		min-height: 100svh;
+		gap: 24px;
+		padding: 144px var(--edge);
 	}
 	.film__frame {
-		position: relative;
 		width: min(100%, (100svh - 64px) * 16 / 9);
 	}
 	.film video {
@@ -432,10 +542,66 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 		aspect-ratio: 16 / 9;
 		background: var(--ground);
 	}
+
+	@media (min-width: 700px) {
+		.opening__name {
+			--stretch: 1.6;
+		}
+		.change ol {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	/* A phone on its side. */
+	@media (max-height: 500px) and (min-width: 560px) {
+		.opening {
+			gap: 12px;
+		}
+		.opening__name {
+			--stretch: 1;
+		}
+		.opening__row {
+			flex-direction: row-reverse;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+	@media (min-width: 960px) {
+		.opening {
+			--room: 50svh;
+		}
+		.opening__name {
+			--stretch: 1.15;
+		}
+		.opening__row {
+			flex-direction: row-reverse;
+			align-items: center;
+			justify-content: space-between;
+			gap: 48px;
+		}
+		.opening__art {
+			margin: 0;
+		}
+		.opening__copy {
+			flex: 0 1 30em;
+		}
+		.tool {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 48px clamp(48px, 7vw, 120px);
+			padding-top: 144px;
+		}
+		.tool .tall {
+			--stretch: 1.1;
+			grid-column: 1 / -1;
+		}
+		.change ol {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.film video[hidden] {
+		display: none;
+	}
 	.film__play {
-		position: absolute;
-		top: 50%;
-		left: 50%;
 		display: flex;
 		align-items: center;
 		gap: 12px;
@@ -447,219 +613,12 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 		color: var(--ground);
 		font: 500 24px/1 var(--mono);
 		cursor: pointer;
-		transform: translate(-50%, -50%);
 	}
 	.film__play[hidden] {
 		display: none;
 	}
 	.film__play:hover {
 		background: var(--bone);
-	}
-
-	/* ---------- The moments ---------- */
-
-	.moment {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 32px;
-		min-height: 100svh;
-		padding-block: 72px;
-	}
-	.plain {
-		max-width: 60ch;
-		padding-inline: 24px;
-		color: var(--muted);
-		text-align: center;
-		text-wrap: pretty;
-	}
-	.plain + .plain {
-		margin-top: -16px;
-	}
-	.plain a {
-		display: inline-block;
-		padding-block: 10px;
-	}
-	.moment--two {
-		--room: 50svh;
-		gap: 24px;
-	}
-	.moment--two .half--left {
-		opacity: 0.3;
-	}
-	.roots__labels {
-		display: flex;
-		justify-content: space-between;
-		margin-top: 12px;
-		font-size: 13px;
-		white-space: nowrap;
-	}
-	.roots__labels span {
-		width: 42%;
-		text-align: center;
-		color: var(--muted);
-	}
-	.roots__labels span:last-child {
-		color: var(--red-small);
-	}
-	.heart-button {
-		z-index: 1;
-		width: 44%;
-		margin-left: auto;
-		padding: 0;
-		border: 0;
-		background: none;
-		-webkit-tap-highlight-color: transparent;
-	}
-	.aside {
-		position: absolute;
-		bottom: 28px;
-		min-height: 1.6em;
-	}
-	.whole {
-		display: none;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.js [data-moment]:not(.is-played) :is(.art, .line, .roots__labels) {
-			opacity: 0;
-		}
-		.is-played mark {
-			animation: cut 1ms 450ms both;
-		}
-
-		/* Whole, then broken: one hard shake at the swap. */
-		.js .moment--break .whole {
-			display: block;
-		}
-		.js .moment--break .broken {
-			opacity: 0;
-		}
-		.js .moment--break.is-played .whole {
-			animation: gone 1ms 800ms both;
-		}
-		.js .moment--break.is-played .broken {
-			animation: come 1ms 800ms both;
-		}
-		.js .moment--break.is-played .pair {
-			animation: shake 280ms steps(1) 800ms;
-		}
-		.js .moment--break.is-played mark {
-			animation-delay: 800ms;
-		}
-
-		/* The left heart goes out, the right one lights up and beats. */
-		.js .moment--two.is-played .half--left {
-			animation: out 1ms 700ms both;
-		}
-		.js .moment--two.is-played .half--right {
-			animation:
-				lit 1ms 1100ms both,
-				beat 1100ms steps(1) 1100ms infinite;
-			animation-play-state: running, paused;
-		}
-		.js .moment--two.is-seen .half--right {
-			animation-play-state: running;
-		}
-		.js .moment--two.is-played mark {
-			animation-delay: 1100ms;
-		}
-	}
-	@keyframes gone {
-		to {
-			opacity: 0;
-		}
-	}
-	@keyframes come {
-		to {
-			opacity: 1;
-		}
-	}
-	@keyframes out {
-		from {
-			opacity: 1;
-		}
-	}
-	@keyframes lit {
-		from {
-			opacity: 0.3;
-		}
-	}
-	@keyframes shake {
-		0% {
-			transform: translate(-18px, 6px);
-		}
-		20% {
-			transform: translate(16px, -8px);
-		}
-		40% {
-			transform: translate(-10px, -4px);
-		}
-		60% {
-			transform: translate(6px, 4px);
-		}
-		80% {
-			transform: translate(-2px, 0);
-		}
-	}
-	@keyframes beat {
-		0% {
-			transform: scale(1.035);
-		}
-		9% {
-			transform: none;
-		}
-		22% {
-			transform: scale(1.018);
-		}
-		30%,
-		100% {
-			transform: none;
-		}
-	}
-
-	/* ---------- Coming soon, full width ---------- */
-
-	.soon h2 {
-		--stretch: 6;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: 24px;
-		min-height: 100svh;
-		padding: 24px 12px;
-	}
-	/* The shorter word is larger, so it takes less stretching to be as high. */
-	.soon .tall + .tall > span {
-		transform: scaleY(calc(var(--stretch) * 0.67));
-		margin-bottom: calc(var(--capitals) * (var(--stretch) * 0.67 - 1));
-	}
-	@media (min-aspect-ratio: 1 / 2) {
-		.soon h2 {
-			--stretch: 4.7;
-		}
-	}
-	@media (min-aspect-ratio: 5 / 8) {
-		.soon h2 {
-			--stretch: 3.8;
-		}
-	}
-	@media (min-aspect-ratio: 1 / 1) {
-		.soon h2 {
-			--stretch: 1.75;
-		}
-	}
-	@media (min-aspect-ratio: 13 / 8) {
-		.soon h2 {
-			--stretch: 1.5;
-		}
-	}
-	@media (min-aspect-ratio: 19 / 10) {
-		.soon h2 {
-			--stretch: 1.2;
-		}
 	}
 
 	/* ---------- The cut to LevitateOS: the site's own light look, type and button ---------- */
@@ -684,7 +643,7 @@ const daylight = `--surface:${day.surface};--text:${day.text};--quiet:${day.text
 		width: 100%;
 		height: 46svh;
 		object-fit: cover;
-		object-position: 45% 60%;
+		object-position: 76% 50%;
 	}
 	.day__copy {
 		display: flex;
