@@ -156,7 +156,7 @@ h1 .accent{color:${look.accent}}
 /** Blood OS's card is of its film's world: its two hearts, its red and its tall lettering (src/pages/blood.astro). */
 function renderBlood(): string {
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:"Playfair Blood";src:url("${pub("fonts/playfair-blood.woff2")}") format("woff2")}
+@font-face{font-family:"Playfair Blood";src:url("${pub("fonts/playfair-titles.woff2")}") format("woff2")}
 @font-face{font-family:"JetBrains Mono";src:url("${pub("fonts/jetbrains-mono-500.woff2")}") format("woff2");font-weight:500}
 *{margin:0}
 html,body{width:1200px;height:630px;overflow:hidden;background:#0a0909}
