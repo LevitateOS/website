@@ -18,6 +18,7 @@ export type OgCard =
 	| "docs-acornoci"
 	| "docs-acorn"
 	| "docs-ember"
+	| "blood"
 
 const RECIPE_ALT = "The package manager where your AI is the maintainer. Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it."
 
@@ -46,6 +47,7 @@ export const OG_ALT: Record<OgCard, string> = {
 	"docs-acornoci": "The AcornOCI docs over a full-width dark brown photograph: pull the image or build it, run it in Podman, and manage packages with Recipe.",
 	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install the system, manage packages with Recipe, and work across A/B roots.",
 	"docs-ember": "The EmberOS docs over a full-width dark red photograph: install the headless server, manage packages with Recipe, and work across A/B roots.",
+	blood: "Two anatomical hearts drawn in dots on black, joined by one red vessel, over the words Blood OS, coming soon.",
 }
 
 /** The card of a kind of page in a flavour. Pages without a card of their own use "home". */

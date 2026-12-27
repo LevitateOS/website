@@ -1,0 +1,82 @@
+---
+// One drawing of the Blood OS film. A file holds one pixel per dot, and the page enlarges it by whole device
+// pixels only, so the dots stay square and even: no blur, no moiré. `-m` and `-s` are the same drawing in fewer,
+// larger dots, for screens where the full one would not fit.
+// The three media queries below and the ones in the style must stay the same.
+import type { HTMLAttributes } from "astro/types"
+
+/** Dots across in the full, -m and -s files, and the full file's height. */
+const ART = {
+	"heart-one": { l: 304, m: 304, s: 176, h: 430 },
+	"hearts-two": { l: 752, m: 526, s: 300, h: 428 },
+	"hearts-one-broken": { l: 752, m: 526, s: 300, h: 428 },
+	"machine-heart": { l: 650, m: 526, s: 300, h: 374 },
+	"lock-broken": { l: 626, m: 526, s: 300, h: 356 },
+	"ribs-pulse": { l: 636, m: 526, s: 300, h: 366 },
+} as const
+
+interface Props extends HTMLAttributes<"picture"> {
+	name: keyof typeof ART
+	alt: string
+	/** Above the fold: load at once. */
+	eager?: boolean
+}
+
+const { name, alt, eager = false, class: className, ...rest } = Astro.props
+const { l, m, s, h } = ART[name]
+const file = (suffix: string) => `/photos/blood/${name}${suffix}.png`
+const small = "(max-width: 540px) and (max-resolution: 1.4dppx)"
+const medium =
+	"(max-width: 760px) and (max-resolution: 1.4dppx), (max-width: 430px) and (max-resolution: 1.9dppx), (max-width: 374px) and (max-resolution: 2.4dppx), (min-width: 351px) and (max-width: 600px) and (min-resolution: 2.5dppx), (max-height: 859px) and (max-resolution: 1.2dppx)"
+---
+
+<picture class:list={["art", className]} style={`--l:${l};--m:${m};--s:${s};--ratio:${(l / h).toFixed(4)}`} {...rest}>
+	<source media={small} srcset={file("-s")} />
+	{m !== l && <source media={medium} srcset={file("-m")} />}
+	<img src={file("")} width={l} height={h} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+</picture>
+
+<style is:global>
+	.art {
+		--dots: var(--l);
+		/* The width at one device pixel per dot, and the most room there is. */
+		--step: calc(var(--dots) * 1px / var(--dpr, 1));
+		--max: min(100vw, var(--room, 60svh) * var(--ratio));
+		display: block;
+		flex: none;
+		width: min(var(--step), var(--max));
+		width: max(min(var(--step), var(--max)), round(down, var(--max), var(--step)));
+	}
+	.art img {
+		display: block;
+		width: 100%;
+		height: auto;
+		image-rendering: pixelated;
+	}
+	@media (max-width: 760px) and (max-resolution: 1.4dppx), (max-width: 430px) and (max-resolution: 1.9dppx), (max-width: 374px) and (max-resolution: 2.4dppx), (min-width: 351px) and (max-width: 600px) and (min-resolution: 2.5dppx), (max-height: 859px) and (max-resolution: 1.2dppx) {
+		.art {
+			--dots: var(--m);
+		}
+	}
+	@media (max-width: 540px) and (max-resolution: 1.4dppx) {
+		.art {
+			--dots: var(--s);
+		}
+	}
+	/* Without scripts: the usual densities. The layout sets the exact one. */
+	@media (min-resolution: 1.5dppx) {
+		:root {
+			--dpr: 1.5;
+		}
+	}
+	@media (min-resolution: 2dppx) {
+		:root {
+			--dpr: 2;
+		}
+	}
+	@media (min-resolution: 3dppx) {
+		:root {
+			--dpr: 3;
+		}
+	}
+</style>

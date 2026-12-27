@@ -1,6 +1,7 @@
 // Renders the link-preview (Open Graph) cards into public/og/*.png, 1200x630 each.
 //
-//   bun run og
+//   bun run og            every card
+//   bun run og blood      only the named ones
 //
 // Every card is one HTML document: the distro's photograph full-bleed, the site's left-to-right
 // dark scrim, the distro mark, a Bricolage headline with its emphasis in the accent colour, one
@@ -152,6 +153,19 @@ h1 .accent{color:${look.accent}}
 <div class="url">${esc(card.url)}</div></div></div></body></html>`
 }
 
+/** Blood OS's card is of its film's world: its two hearts, its red and its tall lettering (src/pages/blood.astro). */
+function renderBlood(): string {
+	return `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Playfair Blood";src:url("${pub("fonts/playfair-blood.woff2")}") format("woff2")}
+@font-face{font-family:"JetBrains Mono";src:url("${pub("fonts/jetbrains-mono-500.woff2")}") format("woff2");font-weight:500}
+*{margin:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#0a0909}
+img{position:absolute;top:18px;left:337px;width:526px;image-rendering:pixelated}
+h1{position:absolute;top:334px;left:40px;font:400 261px/normal "Playfair Blood";color:#dc2440;white-space:nowrap;transform:scaleY(1.3);transform-origin:0 0}
+p{position:absolute;bottom:14px;width:100%;text-align:center;font:500 50px/1.2 "JetBrains Mono";color:#f1eeea}
+</style></head><body><img src="${pub("photos/blood/hearts-two-m.png")}" alt=""><h1>BLOOD OS</h1><p>coming soon</p></body></html>`
+}
+
 // ---------- screenshot ----------
 
 function chrome(): string {
@@ -168,9 +182,11 @@ function chrome(): string {
 mkdirSync(outDir, { recursive: true })
 const work = mkdtempSync(join(tmpdir(), "og-cards-"))
 const bin = chrome()
-for (const card of cards) {
+const only = process.argv.slice(2)
+const documents = [...cards.map((card) => ({ file: card.file, html: () => render(card) })), { file: "blood.png", html: renderBlood }]
+for (const card of documents.filter(({ file }) => !only.length || only.includes(file.replace(/\.png$/, "")))) {
 	const html = join(work, card.file.replace(/\.png$/, ".html"))
-	writeFileSync(html, render(card))
+	writeFileSync(html, card.html())
 	const out = join(outDir, card.file)
 	const run = spawnSync(
 		bin,
