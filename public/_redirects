@@ -25,3 +25,7 @@
 /blood.md /bloodloss.md 301
 /blood.txt /bloodloss.txt 301
 /blood/* /bloodloss/:splat 301
+/BLOODLOSS /bloodloss/ 301
+/BLOODLOSS/ /bloodloss/ 301
+/BloodLoss /bloodloss/ 301
+/BloodLoss/ /bloodloss/ 301
