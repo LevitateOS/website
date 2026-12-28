@@ -13,7 +13,7 @@ const { tool } = Astro.props
 const after = nextTool(tool.name)
 const next = after
 	? { href: toolUrl(after.name), title: after.name, em: after.em, line: `The next tool: ${after.next}` }
-	: { href: "/blood/tools/", title: "Fifteen tools", em: 6.76, line: "Back to all of them." }
+	: { href: "/bloodloss/tools/", title: "Fifteen tools", em: 6.76, line: "Back to all of them." }
 ---
 
 <Lab title={tool.name} description={`${tool.name}: ${tool.does}`} current="tools" next={next}>

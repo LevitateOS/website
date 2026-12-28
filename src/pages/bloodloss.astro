@@ -139,7 +139,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 					<p class="panel__time">20:26</p>
 				</div>
 			</div>
-			<p class="copy"><a href="/blood/desktop/">about the desktop</a></p>
+			<p class="copy"><a href="/bloodloss/desktop/">about the desktop</a></p>
 		</section>
 
 		<section class="wrap" aria-labelledby="recipe">
@@ -482,8 +482,21 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 
 	/* ---------- The opening ---------- */
 
+	/* The letters' ghosts float over the header, so that they take no room above the fold. */
 	.opening {
-		padding-top: clamp(28px, 4vw, 56px);
+		--name: min(var(--full), max(320px, 92svh));
+		padding-top: 0;
+	}
+	/* The solid letters start 22px under the header's line; the empty top of the drawing (13.19% of its width),
+	   where the ghosts float, lies over the header. */
+	.opening__name {
+		width: var(--name);
+		margin: max(-86px, 22px - var(--name) * 0.1319) auto 0;
+		pointer-events: none;
+	}
+	/* Light links, to read well over the grey letters. */
+	.bhead .bhead__nav a {
+		color: var(--bone);
 	}
 	.opening__name blood-loss {
 		display: block;
@@ -500,7 +513,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 12px;
-		margin-top: clamp(14px, 2.4vw, 34px);
+		margin-top: clamp(0px, 14px - 1vw, 14px);
 	}
 	.hearts__art {
 		position: relative;
@@ -527,7 +540,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	}
 	.slogan {
 		min-height: 1.45em;
-		margin: 18px 0 14px;
+		margin: 10px 0 14px;
 		font-size: clamp(19px, 2vw, 27px);
 		line-height: 1.45;
 		text-align: center;

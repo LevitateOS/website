@@ -1,4 +1,4 @@
-// The fifteen Blood tools, one page each (src/pages/blood/tools/[name].astro).
+// The fifteen Blood tools, one page each (src/pages/bloodloss/tools/[name].astro).
 // Facts: the Blood repository (README.md and docs/perf-comparison.md: sizes and times of section 7, of one computer
 // and one Blood version) and each program's own help text. Lines are counted in the sources of both (commit 57a0030):
 // every .blood and .c file of the Blood package, and the Rust files it rewrites.
@@ -373,7 +373,7 @@ export const TOOLS: Tool[] = [
 	},
 ]
 
-export const toolUrl = (name: string) => `/blood/tools/${name}/`
+export const toolUrl = (name: string) => `/bloodloss/tools/${name}/`
 
 /** The one after this one, in the list's order. bloodab hands over to bloodboot; the last one goes back to the list. */
 export function nextTool(name: string): Tool | undefined {

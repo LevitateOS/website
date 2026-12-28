@@ -20,3 +20,8 @@
 /acorn/docs/acornos-container.txt /acorn/docs/acornoci.txt 301
 /docs/levitate/* /docs/:splat 301
 /docs/acorn/* /acorn/docs/:splat 301
+/blood /bloodloss/ 301
+/blood/ /bloodloss/ 301
+/blood.md /bloodloss.md 301
+/blood.txt /bloodloss.txt 301
+/blood/* /bloodloss/:splat 301
