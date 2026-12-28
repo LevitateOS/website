@@ -1,0 +1,237 @@
+---
+// One tool of a system: what it gives you, where it stops, what you type and which systems have it. The words
+// are in src/lib/tools.ts.
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import Header from "../layout/Header.astro"
+import Footer from "../layout/Footer.astro"
+import SystemMark from "../SystemMark.astro"
+import { distroName, FLAVORS, type SystemId } from "../../lib/flavor"
+import { ogCardOf } from "../../lib/og"
+import { toolGroupsOf, toolGuide, toolHref, toolName, toolSource, type Tool } from "../../lib/tools"
+
+interface Props {
+	distro: SystemId
+	tool: Tool
+}
+
+const { distro, tool } = Astro.props
+const content = tool.page!(distro)
+const guide = toolGuide(tool, distro)
+const others = FLAVORS.filter(({ id }) => id !== distro && tool.systems.includes(id))
+/** A command longer than the left column takes a row of its own, above its meaning. */
+const stacked = content.commands?.some(([command]) => command.length > 26)
+---
+
+<BaseLayout distro={distro} title={`${tool.id} on ${distroName(distro)}`} description={content.intro} preloadDisplay ogImage={ogCardOf("tools", distro)}>
+	<Header distro={distro} />
+	<main id="main" class="wrap tool">
+		<nav class="side" aria-label="Tools">
+			{toolGroupsOf(distro).map((group) => (
+				<div>
+					<p>{group.title}</p>
+					<ul>
+						{group.tools.map((entry) => (
+							<li><a href={toolHref(entry, distro)} aria-current={entry.id === tool.id ? "page" : undefined}>{toolName(entry)}</a></li>
+						))}
+					</ul>
+				</div>
+			))}
+		</nav>
+		<article>
+			<h1><span>{tool.id}.</span><span class="accent">{content.benefit}</span></h1>
+			<p class="lead">{content.intro}</p>
+			<div class="actions">
+				{guide && <a class="button button--large" href={guide}>Read the guide</a>}
+				<a class="text-action text-action--large" href={toolSource(tool)}>Source on GitHub</a>
+			</div>
+			<div class="two">
+				<section>
+					<h2>How it helps</h2>
+					<p>{content.helps}</p>
+				</section>
+				<section>
+					<h2>{content.limitTitle}</h2>
+					<p>{content.limit}</p>
+				</section>
+			</div>
+			{content.commands && (
+				<section class="part">
+					<h2>What you type</h2>
+					<dl class:list={{ stacked }}>
+						{content.commands.map(([command, meaning]) => (
+							<div>
+								<dt><code>{command}</code></dt>
+								<dd>{meaning}</dd>
+							</div>
+						))}
+					</dl>
+				</section>
+			)}
+			{others.length > 0 && (
+				<section class="part part--also">
+					<h2>Also in</h2>
+					<p>
+						{others.map((system) => (
+							<a href={toolHref(tool, system.id)}><SystemMark system={system.id} size={22} />{system.name}</a>
+						))}
+					</p>
+				</section>
+			)}
+		</article>
+	</main>
+	<Footer distro={distro} />
+</BaseLayout>
+
+<style>
+	.tool {
+		display: grid;
+		grid-template-columns: 208px minmax(0, 1fr);
+		align-items: start;
+		gap: 72px;
+		padding-top: clamp(36px, 5vw, 72px);
+		padding-bottom: 110px;
+	}
+	.side {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	.side p {
+		font-size: var(--fn-text-small);
+		line-height: 32px;
+		color: var(--fn-text-secondary);
+	}
+	.side ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.side a {
+		display: flex;
+		align-items: center;
+		min-height: var(--fn-control-min);
+		margin-left: -12px;
+		padding: 0 12px;
+		border-radius: var(--fn-radius-control);
+		color: var(--fn-text);
+		font-size: var(--fn-text-action);
+		text-decoration: none;
+	}
+	.side a:hover {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+	}
+	.side a[aria-current="page"] {
+		background: var(--fn-surface-raised);
+		font-weight: 500;
+	}
+	article {
+		display: flex;
+		flex-direction: column;
+		gap: 26px;
+		min-width: 0;
+	}
+	h1 {
+		font-size: clamp(38px, 4.6vw, 64px);
+		line-height: 1.06;
+		letter-spacing: -0.025em;
+	}
+	h1 span {
+		display: block;
+	}
+	h2 {
+		font-size: 28px;
+		line-height: 1.1;
+	}
+	.lead {
+		max-width: 34em;
+		font-size: 20px;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.actions {
+		margin-top: 0;
+	}
+	.two {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 40px 64px;
+		margin-top: 44px;
+	}
+	.two section {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.two p {
+		max-width: 34em;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.part {
+		margin-top: 44px;
+	}
+	dl {
+		margin: 20px 0 0;
+		border-bottom: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	dl > div {
+		display: grid;
+		grid-template-columns: 260px minmax(0, 1fr);
+		gap: 4px 24px;
+		padding: 15px 0;
+		border-top: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	dl.stacked > div {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	dt code {
+		font-size: var(--fn-text-action);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	dd {
+		margin: 0;
+		font-size: var(--fn-text-action);
+		line-height: 1.55;
+		color: var(--fn-text-secondary);
+	}
+	.part--also {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.part--also p {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 28px;
+	}
+	.part--also a {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 48px;
+		color: var(--fn-text);
+		text-underline-offset: 6px;
+	}
+	@media (max-width: 1100px) {
+		.tool {
+			gap: 48px;
+		}
+		.two {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 860px) {
+		.tool {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.side {
+			display: none;
+		}
+		dl > div {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 10px 0 16px;
+		}
+	}
+</style>

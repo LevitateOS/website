@@ -5,8 +5,8 @@
 import data from "../data/releases.json"
 import limitsData from "../releases/limits.json"
 import { distroByOsId } from "@levitate/docs-content/distros"
-import { flavorEnabled, sourceOf, type DistroId, type SystemId } from "./flavor"
-import type { Before, Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
+import { flavorEnabled, href, sourceOf, type DistroId, type SystemId } from "./flavor"
+import type { Before, ContainerNotes, Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
 
 /** The AcornOCI OCI archive published inside an AcornOS release manifest. */
 export interface Container {
@@ -205,6 +205,19 @@ export const notesFor = (os: string, version: string): ReleaseNotes | undefined 
 
 /** The route of one release's notes, in a flavour. */
 export const notesPath = (os: string, version: string) => `/releases/${os}/${version}/`
+
+const containerModules = import.meta.glob<{ default: ContainerNotes }>("../releases/acornoci/*.json", { eager: true })
+
+/** AcornOCI's release notes. */
+export const containerNotes: ContainerNotes[] = Object.values(containerModules).map((mod) => mod.default)
+
+/** The page with the notes of a system's newest published release, when there is one. */
+export function latestNotesPath(system: SystemId): string | undefined {
+	const release = releaseInfoOf(system)
+	if (!release) return undefined
+	if (system !== "acornoci") return notesPath(sourceOf(system).osId, release.version)
+	return containerNotes.some((notes) => notes.version === release.version) ? href(notesPath(system, release.version), system) : undefined
+}
 
 /** Whether a release's notes list a limit. */
 export const hasLimit = (notes: ReleaseNotes | undefined, id: string): boolean => notes?.limits.includes(id) ?? false

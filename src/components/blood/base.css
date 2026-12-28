@@ -1,0 +1,194 @@
+/* What every Blood OS page has: its fonts, colours, lettering, running text and buttons. */
+@import "../../styles/field-notes/fonts.css";
+
+/* In a layer: what a page or a component says about these classes wins, in whatever order the bundles load. */
+@layer blood-base {
+	/* Playfair (SIL OFL 1.1, licence in public/fonts), narrow, capitals and lining figures only. Its line box is
+	   exactly as high as the capitals. */
+	@font-face {
+		font-family: "Playfair Blood";
+		src: url("/fonts/playfair-blood-titles.woff2") format("woff2");
+		font-display: swap;
+	}
+
+	:root {
+		--ground: #0a0909;
+		--bone: #f1eeea;
+		--quiet-bone: #c9c4bf;
+		--muted: #99938e;
+		--rule: #3b3533;
+		--red: #dc2440;
+		--red-fill: #e82f4a;
+		--mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+		--sans: "Inter", system-ui, sans-serif;
+		--edge: clamp(16px, 4.45vw, 64px);
+		--gap: clamp(32px, 5vw, 80px);
+		/* The width of the text, and of what a title stands in. */
+		--full: calc(min(100vw, 1440px) - 2 * var(--edge));
+		--box: var(--full);
+		color-scheme: dark;
+		background: var(--ground);
+	}
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	html {
+		font-synthesis: none;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+	body {
+		margin: 0;
+		overflow-x: clip;
+		background: var(--ground);
+		color: var(--bone);
+		font: 400 16px/1.5 var(--mono);
+		font-variant-ligatures: none;
+	}
+	h1,
+	h2,
+	h3,
+	p,
+	ol,
+	ul,
+	dl,
+	dd {
+		margin: 0;
+		padding: 0;
+		font-size: inherit;
+		font-weight: inherit;
+		list-style: none;
+	}
+	a {
+		color: var(--bone);
+	}
+	button {
+		font: inherit;
+		cursor: pointer;
+	}
+	img,
+	svg,
+	video {
+		display: block;
+	}
+	b {
+		font-weight: 400;
+	}
+	:focus-visible {
+		outline: 3px solid var(--bone);
+		outline-offset: 3px;
+	}
+	::selection {
+		background: var(--red);
+		color: var(--ground);
+	}
+
+	/* ---------- Lettering ---------- */
+
+	.tall {
+		--stretch: 1.9;
+		display: flex;
+		flex-direction: column;
+		/* From the window's width, not the box's (cqw): Safari then reserves the wrong height in a grid.
+		   0.038 em is the space the font leaves beside a letter: the title starts where the text does. */
+		--size: min(var(--cap), var(--box) * 0.97 / (var(--em) - 0.076));
+		font-family: "Playfair Blood", Georgia, serif;
+		font-size: var(--size);
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+	.tall > span {
+		display: block;
+		width: max-content;
+		height: 0.571em;
+		margin-left: -0.038em;
+		margin-bottom: calc(0.571em * (var(--stretch) - 1));
+		line-height: normal;
+		white-space: nowrap;
+		transform: scaleY(var(--stretch));
+		transform-origin: 0 0;
+	}
+	.tall > span + span {
+		margin-top: 0.14em;
+	}
+	.copy {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		min-width: 0;
+		max-width: 38em;
+		color: var(--quiet-bone);
+		font: 400 19px/1.6 var(--sans);
+		text-wrap: pretty;
+	}
+	.copy .tall {
+		margin-block: 8px 10px;
+		color: var(--bone);
+	}
+	.copy a:not(.button) {
+		display: inline-block;
+		padding-block: 10px;
+		font: 400 17px/1.5 var(--mono);
+		text-underline-offset: 6px;
+	}
+	.quiet {
+		color: var(--muted);
+	}
+	.button,
+	.chips button {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 48px;
+		padding: 0 22px;
+		border: 1px solid var(--muted);
+		border-radius: 0;
+		background: transparent;
+		color: var(--bone);
+		font: 400 17px/1.2 var(--mono);
+		text-decoration: none;
+	}
+	.button:hover,
+	.chips button:hover {
+		border-color: var(--bone);
+	}
+	.button--red {
+		border-color: var(--red-fill);
+		background: var(--red-fill);
+		color: var(--ground);
+		font-weight: 500;
+	}
+	.button--bone,
+	.button--red:hover,
+	.chips [aria-pressed="true"] {
+		border-color: var(--bone);
+		background: var(--bone);
+		color: var(--ground);
+	}
+	.button--bone {
+		font-weight: 500;
+	}
+	.button--bone:hover {
+		background: var(--quiet-bone);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}

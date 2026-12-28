@@ -79,3 +79,19 @@ export interface Limit {
 	before?: Before | Partial<Record<OsKey, Before>>
 	fixed_in: Partial<Record<OsKey, string | null>>
 }
+
+/**
+ * AcornOCI's notes, `acornoci/<version>.json` beside this file. It is a container image published with an
+ * AcornOS release, not an ISO, so `cargo xtask release` does not read them and its limits are written out here.
+ * Text is plain; `code` between backticks is shown as code.
+ */
+export interface ContainerNotes {
+	os: "acornoci"
+	version: string
+	what: string[]
+	/** What is in the image. */
+	contents: string[]
+	/** Getting and starting it, step by step. */
+	run: string[]
+	limits: string[]
+}

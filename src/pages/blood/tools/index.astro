@@ -1,0 +1,28 @@
+---
+import Lab from "../../../components/blood/Lab.astro"
+import PageTop from "../../../components/blood/PageTop.astro"
+import State from "../../../components/blood/State.astro"
+import { GROUPS, TOOLS, toolUrl } from "../../../data/blood-tools"
+---
+
+<Lab title="Fifteen tools" description="The fifteen LevitateOS tools written again in Blood, what each does and how far it is." current="tools" next={{ href: "/blood/rust-or-blood/", title: "Rust or Blood", em: 6.84, line: "The same tools in both languages, measured." }}>
+	<PageTop lines={["Fifteen tools", "in Blood"]} em={6.76} cap={190}>
+		LevitateOS is run with tools written in Rust. We're writing them again in Blood to find out which ones get better. Everything here you can read and build.
+	</PageTop>
+	<div class="lab groups">
+		{GROUPS.map((group) => (
+			<section class="group">
+				<h2>{group}</h2>
+				<ul>
+					{TOOLS.filter((tool) => tool.group === group).map((tool) => (
+						<li>
+							<div><a href={toolUrl(tool.name)}>{tool.name}</a></div>
+							<p class="say say--small">{tool.does}</p>
+							<div><State state={tool.state} /></div>
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
+	</div>
+</Lab>

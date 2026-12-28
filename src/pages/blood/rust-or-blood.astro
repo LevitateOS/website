@@ -1,0 +1,90 @@
+---
+import Lab from "../../components/blood/Lab.astro"
+import PageTop from "../../components/blood/PageTop.astro"
+import Title from "../../components/blood/Title.astro"
+import { SOURCE } from "../../data/blood"
+import { JOBS, SIZES } from "../../data/blood-measures"
+import { ticks, trace } from "../../lib/pulse"
+
+const largest = Math.max(...SIZES.map(([, rust]) => rust))
+const kib = (n: number) => Math.round(n).toLocaleString("en-US")
+// From the most smaller to the most bigger; within half a percent the two are the same size.
+const rows = [...SIZES]
+	.sort((a, b) => a[2] / a[1] - b[2] / b[1])
+	.map(([name, rust, blood]) => {
+		const percent = Math.round(Math.abs(1 - blood / rust) * 100)
+		return {
+			name,
+			rust: kib(rust),
+			blood: kib(blood),
+			widths: [rust, blood].map((size) => `${((size / largest) * 100).toFixed(2)}%`),
+			change: percent === 0 ? "same" : `${blood < rust ? "\u2212" : "+"}${percent}%`,
+			said: percent === 0 ? "the same size" : `${percent}% ${blood < rust ? "smaller" : "bigger"}`,
+		}
+	})
+const count = (word: string) => rows.filter((row) => row.said.endsWith(word)).length
+const all = (column: 1 | 2) => (SIZES.reduce((sum, row) => sum + row[column], 0) / 1024).toFixed(0)
+const WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+// The 15 timed jobs on a line 1312 wide: a beat for each of Blood's 5, a small white one for Rust's 1,
+// and the line stays flat for the 9 that are the same.
+const step = 1312 / 15
+const beats = trace(Math.round(5 * step), 36, Array.from({ length: 5 }, (_, i) => [Math.round((i + 0.5) * step), 0.8] as const))
+const rust = ticks(36, [Math.round(5.5 * step) - 8])
+---
+
+<Lab title="Rust or Blood" description="The same tools in Rust and in Blood, measured: their size and how fast they are." current="rust-or-blood" next={{ href: "/blood/try-it/", title: "Build it yourself", em: 8.54, line: "The first one takes about 13 seconds." }}>
+	<PageTop lines={["Rust or Blood"]} em={6.84} cap={260} stretch={1.7}>
+		The same tool, twice: once in Rust, once in Blood. Same commands, same answers. So the only thing left to compare is which one is better.
+	</PageTop>
+	<section class="lab">
+		<Title lines={["Smaller, mostly"]} em={8.07} />
+		<p class="say" style="margin-top: 24px">
+			{count("smaller")} of the {rows.length} programs got smaller, {WORDS[count("size")]} stayed the same and {WORDS[count("bigger")]} got bigger. All of them together went from {all(1)} to {all(2)} MiB.
+		</p>
+		<p class="key"><span><i></i>Rust</span> <span><i class="key__blood"></i>Blood</span> <span class="quiet">size in KiB, smaller is better</span></p>
+		<ul class="sizes">
+			{rows.map((row) => (
+				<li tabindex="0">
+					<span>{row.name}</span>
+					<span class="sizes__bars" aria-hidden="true">{row.widths.map((width) => <i style={`width:${width}`}></i>)}</span>
+					<span class="sizes__numbers" aria-hidden="true">{row.rust} <span>to</span> {row.blood}</span>
+					<span class="sizes__percent" aria-hidden="true">{row.change}</span>
+					<span class="sr-only">{`: Rust ${row.rust} KiB, Blood ${row.blood} KiB, ${row.said}`}</span>
+					<span class="sizes__tip" aria-hidden="true">{`Rust ${row.rust} KiB, Blood ${row.blood} KiB`}</span>
+				</li>
+			))}
+		</ul>
+	</section>
+	<section class="lab">
+		<Title lines={["Faster to start"]} em={7.46} />
+		<p class="say" style="margin-top: 24px">On a real LevitateOS computer, 20 of the 21 programs start faster in Blood. Once they're running it's mostly a draw. bloodab was 12 times slower at saying which root is running, until we measured it here. Now it keeps up with Rust.</p>
+		<div class="tally">
+			<svg viewBox="0 0 1312 56" preserveAspectRatio="none" aria-hidden="true">
+				<path d={beats}></path>
+				<path class="tally__flat" d={`M${Math.round(5 * step)} 36H1312`}></path>
+				<path class="tally__rust" d={rust}></path>
+			</svg>
+			<p><span>Blood is faster in 5</span> <span>Rust in 1</span> <span class="quiet">9 are the same</span></p>
+		</div>
+		<div class="halves" style="margin-top: 44px">
+			<table class="jobs">
+				<thead><tr><th scope="col">the job</th><th scope="col">Rust</th><th scope="col">Blood</th></tr></thead>
+				<tbody>
+					{JOBS.map((job) => (
+						<tr>
+							<th scope="row">{job.job}</th>
+							<td class:list={{ "jobs__white": job.faster !== "blood" }}>{job.rust}</td>
+							<td class:list={{ "jobs__white": job.faster !== "rust" }}>{job.blood}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+			<div class="stack" style="gap: 20px">
+				<p class="say say--small say--bone">In white: the faster one.</p>
+				<p class="say say--small">Measured on a computer that runs LevitateOS, with an Intel Core i5-1240P and Blood 0.0.25. A difference under 3% counts as the same. Your numbers will differ.</p>
+				<p class="say say--small">The script that measures it is in the repository, so you can run it yourself.</p>
+				<p><a class="button" href={`${SOURCE}/blob/main/docs/perf-comparison.md`}>see the measurements</a></p>
+			</div>
+		</div>
+	</section>
+</Lab>

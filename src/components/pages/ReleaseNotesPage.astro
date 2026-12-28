@@ -4,59 +4,68 @@ import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import PhotoHero from "../PhotoHero.astro"
-import { href, distroName, type DistroId } from "../../lib/flavor"
-import { addedAfterRelease, formatSize, inline, isoFileName, limitAnchor, limitText, longDate, notesPath, originalLimits, releaseLabelOf, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
+import { href, distroName, type SystemId } from "../../lib/flavor"
+import { addedAfterRelease, formatSize, inline, isoFileName, limitAnchor, limitText, longDate, notesPath, originalLimits, releaseInfoOf, releaseLabelOf, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
 import { ogCardOf } from "../../lib/og"
-import type { ReleaseNotes } from "../../releases/types"
+import type { ContainerNotes, ReleaseNotes } from "../../releases/types"
 
 interface Props {
-	notes: ReleaseNotes
+	notes: ReleaseNotes | ContainerNotes
 	/** The flavour of the release's own OS. */
-	distro: DistroId
+	distro: SystemId
 	/** The same page under the AcornOS prefix points at the root one. */
 	canonicalPath?: string
 }
 
-const { notes, distro, canonicalPath = notesPath(notes.os, notes.version) } = Astro.props
+const { notes, distro, canonicalPath = href(notesPath(notes.os, notes.version), notes.os === "acornoci" ? "acornoci" : "levitate") } = Astro.props
 const osName = distroName(distro)
-const release = releaseOf(distro)
+/** AcornOCI's notes are of a container image; the others are of an ISO. */
+const image = notes.os === "acornoci" ? notes : null
+const iso = notes.os === "acornoci" ? null : notes
+const release = iso ? releaseOf(distro) : null
 const published = release?.version === notes.version ? release : null
-const label = releaseLabelOf(notes)
+const info = releaseInfoOf(distro)
+const container = image && info?.version === notes.version ? info.container : undefined
+const datePublished = iso ? published?.date : info?.date
+const label = iso ? releaseLabelOf(iso) : "preview"
 const title = `${osName} ${notes.version} (${label}) release notes`
 const issues = "https://github.com/LevitateOS/LevitateOS/issues"
 
-const tested = testedSentence(notes)
-const added = addedAfterRelease(notes)
-const limitsOf = (ids: string[]) => ids.map((id) => limitText(id, notes.os))
-const securityFixes = notes.security.map(({ name, from, to, ids }) => {
+const tested = iso ? testedSentence(iso) : null
+const added = iso ? addedAfterRelease(iso) : []
+const limitsOf = (ids: string[]) => (iso ? ids.map((id) => limitText(id, iso.os)) : ids)
+const securityFixes = (iso?.security ?? []).map(({ name, from, to, ids }) => {
 	const change = from === to ? `\`${to}\`` : `\`${from}\` to \`${to}\``
 	const advisories = ids.length > 0 ? ` (${ids.join(", ")})` : ""
 	return `${name}: ${change}${advisories}.`
 })
+const limitIds = iso ? originalLimits(iso) : undefined
 const sections: { id: string; title: string; items: string[]; list: boolean; ordered?: boolean; ids?: string[] }[] = [
 	{ id: "what", title: "Overview", items: notes.what, list: false },
-	...(notes.new?.length ? [{ id: "new", title: "What is new", items: notes.new, list: true }] : []),
-	...(notes.fixed?.length ? [{ id: "fixed", title: "What was fixed", items: notes.fixed, list: true }] : []),
-	{ id: "contents", title: "What is in the ISO", items: notes.contents, list: true },
-	{ id: "install", title: "Installing", items: notes.install, list: true, ordered: true },
-	...(notes.updating?.length ? [{ id: "updating", title: "Updating", items: notes.updating, list: true }] : []),
+	...(iso?.new?.length ? [{ id: "new", title: "What is new", items: iso.new, list: true }] : []),
+	...(iso?.fixed?.length ? [{ id: "fixed", title: "What was fixed", items: iso.fixed, list: true }] : []),
+	{ id: "contents", title: image ? "What is in the image" : "What is in the ISO", items: notes.contents, list: true },
+	...(iso ? [{ id: "install", title: "Installing", items: iso.install, list: true, ordered: true }] : []),
+	...(image ? [{ id: "run", title: "Running it", items: image.run, list: true, ordered: true }] : []),
+	...(iso?.updating?.length ? [{ id: "updating", title: "Updating", items: iso.updating, list: true }] : []),
 	// The security fixes this release carries, when it has any.
 	...(securityFixes.length > 0 ? [{ id: "security", title: "Security fixes", items: securityFixes, list: true }] : []),
 	// What recorded scenario runs proved, then the fixed line on where they ran.
-	{ id: "tested", title: "What was tested", items: [tested ?? "No recorded test run covers this build.", limitText("vm-only", notes.os)], list: true },
+	...(iso ? [{ id: "tested", title: "What was tested", items: [tested ?? "No recorded test run covers this build.", limitText("vm-only", iso.os)], list: true }] : []),
 	...added.map((group, index) => ({ id: index === 0 ? "found-after" : `found-after-${group.date}`, title: `Known issues found after release (added ${longDate(group.date)})`, items: limitsOf(group.ids), ids: group.ids, list: true })),
-	{ id: "limits", title: "Known limits", items: limitsOf(originalLimits(notes)), ids: originalLimits(notes), list: true },
+	{ id: "limits", title: "Known limits", items: image ? image.limits : limitsOf(limitIds!), ids: limitIds, list: true },
 ]
 const raised = new Set(sections.filter((section) => section.id === "limits" || section.id.startsWith("found-after")).map((section) => section.id))
 const toc = [
 	...sections.map(({ id, title }) => ({ id, title })),
-	{ id: "verify", title: "Verifying the ISO" },
+	{ id: "verify", title: image ? "Verifying the image" : "Verifying the ISO" },
 	{ id: "problems", title: "Reporting issues" },
 	{ id: "licenses", title: "Licenses and source" },
 ]
-const datePublished = published?.date
 const dateModified = added[0]?.date ?? datePublished
-const description = `Release notes for ${osName} ${notes.version} (${label}): what the ISO includes, how it was tested, security fixes, SHA-512 verification, and current limits.`
+const description = image
+	? `Release notes for ${osName} ${notes.version} (${label}): what the container image includes, how to run it, how to check it, and current limits.`
+	: `Release notes for ${osName} ${notes.version} (${label}): what the ISO includes, how it was tested, security fixes, SHA-512 verification, and current limits.`
 ---
 
 <BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} ogImage={ogCardOf("download", distro)} article={datePublished ? { headline: title, datePublished, dateModified: dateModified ?? datePublished } : undefined}>
@@ -66,7 +75,9 @@ const description = `Release notes for ${osName} ${notes.version} (${label}): wh
 			<PhotoHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" labelledby="notes-title">
 				<div class="hero-copy">
 					<h1 id="notes-title">{osName} {notes.version} <span class="accent">{label}</span></h1>
-					{published ? (
+					{image && container ? (
+						<p class="hero-lead">Release notes, published <time datetime={datePublished}>{longDate(datePublished!)}</time>. <a href={href("/download/", distro) + "#" + distro}>Get the image</a>.</p>
+					) : published ? (
 						<p class="hero-lead">Release notes, published <time datetime={published.date}>{longDate(published.date)}</time>. <a href={href("/download/", distro) + "#" + distro}>Download the ISO</a>.</p>
 					) : (
 						<p class="hero-lead hero-lead--flag"><strong>Not published yet.</strong> These notes cover an unreleased build. Check the <a href={href("/download/", distro)}>download page</a> for available releases.</p>
@@ -96,6 +107,22 @@ const description = `Release notes for ${osName} ${notes.version} (${label}): wh
 					</section>
 				))}
 
+				{image ? (
+					<section class="part">
+						<h2 id="verify">Verifying the image</h2>
+						{container ? (
+							<>
+								<p>The image is {formatSize(container.size)}. Its digest is</p>
+								<p class="hash"><code>{container.digest}</code></p>
+								<p>The image archive has this SHA-256:</p>
+								<p class="hash"><code>{container.sha256}</code></p>
+								<p>The signed release manifest of AcornOS {notes.version} lists both. The <a href={href("/download/", distro) + "#verify"}>download page</a> shows how to check the archive and its signature.</p>
+							</>
+						) : (
+							<p>The <a href={href("/download/", distro)}>download page</a> shows the image that is available now.</p>
+						)}
+					</section>
+				) : (
 				<section class="part">
 					<h2 id="verify">Verifying the ISO</h2>
 					{published ? (
@@ -111,15 +138,16 @@ const description = `Release notes for ${osName} ${notes.version} (${label}): wh
 					)}
 					<p>The release manifest, <code class="inline-code">release.json</code>, is signed, and it lists the SHA-256 of the ISO and of the files the installer downloads. The installer verifies <code class="inline-code">release.json</code> against its bundled public key (<code class="inline-code">distro/keys/release/2026-11.pub</code> in the <a href="https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release">source repository</a>) and checks each part's hash before installing.</p>
 				</section>
+				)}
 
 				<section class="part">
 					<h2 id="problems">Reporting issues</h2>
-					<p>Open an issue at <a href={issues}>github.com/LevitateOS/LevitateOS/issues</a> with the release version, your machine or VM setup, and what happened. Report a security vulnerability privately instead: through <a href="https://github.com/LevitateOS/LevitateOS/security/advisories/new">GitHub's private reporting</a>, or by e-mail to <a href="mailto:security@levitateos.org">security@levitateos.org</a>. <a href="https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md">SECURITY.md</a> says what to include.</p>
+					<p>Open an issue at <a href={issues}>github.com/LevitateOS/LevitateOS/issues</a> with the release version, {image ? "your computer and container engine" : "your machine or VM setup"}, and what happened. Report a security vulnerability privately instead: through <a href="https://github.com/LevitateOS/LevitateOS/security/advisories/new">GitHub's private reporting</a>, or by e-mail to <a href="mailto:security@levitateos.org">security@levitateos.org</a>. <a href="https://github.com/LevitateOS/LevitateOS/blob/master/SECURITY.md">SECURITY.md</a> says what to include.</p>
 				</section>
 
 				<section class="part">
 					<h2 id="licenses">Licenses and source</h2>
-					<p>Our own code is dual-licensed MIT or Apache-2.0. The ISO also ships third-party software under its own licenses, with full source available for GPL and LGPL components. See the <a href={href("/licenses/", distro)}>licenses page</a> for details and our source code offer.</p>
+					<p>Our own code is dual-licensed MIT or Apache-2.0. The {image ? "image" : "ISO"} also ships third-party software under its own licenses, with full source available for GPL and LGPL components. See the <a href={href("/licenses/", distro)}>licenses page</a> for details and our source code offer.</p>
 				</section>
 			</article>
 		</div>

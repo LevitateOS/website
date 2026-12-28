@@ -1,0 +1,123 @@
+---
+// A system's tools, group by group, one line each. The words and the list are in src/lib/tools.ts.
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import Header from "../layout/Header.astro"
+import Footer from "../layout/Footer.astro"
+import { distroName, type SystemId } from "../../lib/flavor"
+import { ogCardOf } from "../../lib/og"
+import { TOOLS_INTRO, toolGroupsOf, toolHref, toolName } from "../../lib/tools"
+
+interface Props {
+	distro: SystemId
+}
+
+const { distro } = Astro.props
+const intro = TOOLS_INTRO[distro]
+---
+
+<BaseLayout distro={distro} title={`${distroName(distro)} tools`} description={intro.lead} ogImage={ogCardOf("tools", distro)}>
+	<Header distro={distro} />
+	<main id="main" class="tools">
+		<div class="wrap">
+			<h1><span>{intro.title[0]}</span><span class="accent">{intro.title[1]}</span></h1>
+			<p class="lead">{intro.lead}</p>
+		</div>
+		<div class="wrap groups">
+			{toolGroupsOf(distro).map((group, index) => (
+				<section class="group" aria-labelledby={`group-${index}`}>
+					<h2 id={`group-${index}`}>{group.title}</h2>
+					<ul>
+						{group.tools.map((tool) => (
+							<li>
+								<a href={toolHref(tool, distro)}>{toolName(tool)}</a>
+								<p>{tool.line(distro)}</p>
+							</li>
+						))}
+					</ul>
+				</section>
+			))}
+		</div>
+	</main>
+	<Footer distro={distro} />
+</BaseLayout>
+
+<style>
+	.tools {
+		padding-top: clamp(48px, 7vw, 104px);
+		padding-bottom: 110px;
+	}
+	h1 {
+		font-size: clamp(40px, 5.6vw, 80px);
+		line-height: 1.06;
+		letter-spacing: -0.025em;
+	}
+	h1 span {
+		display: block;
+	}
+	.lead {
+		max-width: 34em;
+		margin-top: 26px;
+		font-size: 20px;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.groups {
+		display: flex;
+		flex-direction: column;
+		gap: 56px;
+		padding-top: 80px;
+	}
+	.group {
+		display: grid;
+		grid-template-columns: 240px minmax(0, 1fr);
+		align-items: start;
+		gap: 16px 40px;
+	}
+	h2 {
+		font-size: 26px;
+		line-height: 68px;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-bottom: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	li {
+		display: grid;
+		grid-template-columns: 210px minmax(0, 1fr);
+		align-items: center;
+		gap: 4px 24px;
+		min-height: 68px;
+		border-top: var(--fn-rule-width) solid var(--fn-rule);
+	}
+	li a {
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		min-height: var(--fn-control-min);
+		color: var(--fn-text);
+		font-family: var(--fn-font-display);
+		font-size: 22px;
+		font-weight: 500;
+		text-underline-offset: 6px;
+		text-decoration-thickness: 1px;
+	}
+	li p {
+		max-width: 34em;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	@media (max-width: 860px) {
+		.group,
+		li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		li {
+			padding: 10px 0 16px;
+		}
+		h2 {
+			line-height: 1.2;
+		}
+	}
+</style>

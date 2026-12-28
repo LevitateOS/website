@@ -4,8 +4,9 @@ import { HARDWARE, ramFor } from "@levitate/docs-content/pages"
 import { CONTAINER } from "./container"
 import { EDITIONS } from "./editions"
 import { andList, DEFAULT_DISTRO, FLAVORS, href, INSTALLED, INSTALLED_NAMES, SYSTEM_NAMES, type SystemId } from "./flavor"
-import { allNotes, distroOfOs, notesFor, notesPath, releaseInfoOf, releaseLabelOf, formatSize, isoFileName } from "./releases"
+import { allNotes, containerNotes, distroOfOs, notesFor, notesPath, releaseInfoOf, releaseLabelOf, formatSize, isoFileName } from "./releases"
 import { SUPPLIERS } from "./variants"
+import { toolName, toolsOf, TOOLS_INTRO } from "./tools"
 import { docsHref, docsNav, docsNavOf, hasDocsPage, isDistroPage, pageText, pagesOf } from "./docs"
 
 // The canonical host is astro.config.ts's `site`.
@@ -64,6 +65,9 @@ export function llmsIndex(): string {
 			link(`Recipe (${d.name})`, href("/recipe/", d.id)),
 			link(`Download ${d.name}`, href("/download/", d.id)),
 			...notes.map((n) => link(`${d.name} ${n.version} release notes`, href(notesPath(n.os, n.version), d.id))),
+			...(d.id === "acornoci" ? containerNotes.map((n) => link(`${d.name} ${n.version} release notes`, href(notesPath(n.os, n.version), d.id))) : []),
+			`${link(`${d.name} tools`, href("/tools/", d.id))}: ${TOOLS_INTRO[d.id].lead}`,
+			...toolsOf(d.id).filter((tool) => tool.page).map((tool) => `${link(`${toolName(tool)} on ${d.name}`, href(`/tools/${tool.id}/`, d.id))}: ${tool.line(d.id)}`),
 			link(`Licenses (${d.name})`, href("/licenses/", d.id)),
 			link(`Privacy (${d.name})`, href("/privacy/", d.id)),
 		].join("\n")

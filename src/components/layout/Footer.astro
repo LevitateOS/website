@@ -1,8 +1,8 @@
 ---
 import { docLink, docsStart } from "../../lib/docs"
-import { notesPath, releaseInfoOf } from "../../lib/releases"
+import { latestNotesPath } from "../../lib/releases"
 import { EDITIONS } from "../../lib/editions"
-import { DEFAULT_DISTRO, distroName, href, sourceOf, type SystemId } from "../../lib/flavor"
+import { DEFAULT_DISTRO, distroName, href, type SystemId } from "../../lib/flavor"
 import { variantOf } from "../../lib/variants"
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO, badge, sponsors = false } = Astro.props
 const osName = distroName(distro)
-const release = releaseInfoOf(distro)
+const notesHref = latestNotesPath(distro)
 // shippibility directory badges; shown on the four overview (home) pages and /recipe/.
 // The image is a copy served from this site, so a visitor's browser makes no request to shippibility.com;
 // only the link goes there. The badges share one image.
@@ -60,7 +60,7 @@ const columns = [
 		title: osName,
 		links: [
 			{ href: href("/download/", distro), label: "Download" },
-			...(release && distro !== "acornoci" ? [{ href: notesPath(sourceOf(distro).osId, release.version), label: "Release notes" }] : []),
+			...(notesHref ? [{ href: notesHref, label: "Release notes" }] : []),
 			{ href: docsStart(distro), label: "Docs" },
 			{ href: "/blog", label: "Blog" },
 		],

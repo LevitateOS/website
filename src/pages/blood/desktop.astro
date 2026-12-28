@@ -1,0 +1,86 @@
+---
+import Lab from "../../components/blood/Lab.astro"
+import PageTop from "../../components/blood/PageTop.astro"
+import Title from "../../components/blood/Title.astro"
+import { SOURCE } from "../../data/blood"
+import { ticks, trace, type Beat } from "../../lib/pulse"
+
+const line = (...beats: Beat[]) => trace(560, 38, beats)
+const rest = line([120, 1], [400, 1])
+const states: { name: string; text: string; d: string; second?: string }[] = [
+	{ name: "at rest", text: "Nothing is changing.", d: rest },
+	{ name: "your agent works", text: "The beat goes faster until it's done.", d: line(...Array.from({ length: 6 }, (_, i) => [60 + i * 88, 0.9] as const)) },
+	{ name: "it asks", text: "One tall beat, and the line waits for you.", d: line([280, 1.15]) },
+	{ name: "B has changes", text: "A second beat, in white.", d: rest, second: ticks(38, [190, 470]) },
+	{ name: "something broke", text: "The line stumbles until you've looked.", d: line([90, 1], [170, 0.5], [230, 1.05], [430, 1], [490, 0.4]) },
+]
+const drawings = [
+	["screen-login", "Drawing of the login screen: a closed eye with a red thread, and the time in tall figures", "the login", "The system sleeps until you wake it."],
+	["screen-start", "Drawing of the start screen: two hearts, the left one lit", "the start", "The heart that is lit is the root that starts."],
+	["screen-restart", "Drawing of the restart question with a hand holding a red thread", "the restart", "Before you change hearts, it says what is different."],
+	["screen-lock", "Drawing of the lock screen, saying that claude waits for an answer", "the lock screen", "Your agent can wait. What it asks stays private."],
+]
+const half = "(min-width: 1001px) 46vw, 92vw"
+---
+
+<Lab title="The desktop" description="The Blood look for KDE Plasma 6, with one red line that shows how the system is doing." current="desktop" next={{ href: "/blood/how-a-tool-wins/", title: "How a tool wins", em: 8, line: "What has to happen before a Blood tool is used for real." }}>
+	<PageTop lines={["One red line", "that beats"]} em={6.16} cap={200}>
+		Black, bone, and a pulse along the bottom of the screen. It tells you how the system is doing without a single message.
+	</PageTop>
+	<div class="lab shot-first">
+		<div class="shot">
+			<img src="/photos/blood/desktop.webp" srcset="/photos/blood/desktop-960.webp 960w, /photos/blood/desktop.webp 1920w" sizes="(min-width: 1440px) 1312px, 92vw" width="1920" height="1080" alt="The Blood desktop on KDE Plasma: a pair of lungs drawn in dots, and a panel with a red pulse line" />
+		</div>
+		<p>KDE Plasma 6 with the Blood look</p>
+	</div>
+	<section class="lab">
+		<Title lines={["Read the line"]} em={6.69} />
+		<ul class="rows pulses">
+			{states.map(({ name, text, d, second }) => (
+				<li>
+					<svg viewBox="0 0 560 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+						<path d={d}></path>
+						{second && <path class="pulses__second" d={second}></path>}
+					</svg>
+					<div>
+						<h3>{name}</h3>
+						<p class="say">{text}</p>
+					</div>
+				</li>
+			))}
+		</ul>
+		<p class="say say--small" style="margin-top: 26px">The heartbeat at rest works today. The other four wait for the tools to report what they are doing.</p>
+	</section>
+	<section class="lab">
+		<Title lines={["Wear it today"]} em={6.75} />
+		<div class="halves" style="margin-top: 30px">
+			<div class="stack" style="gap: 20px">
+				<p class="say">Blood OS can't be installed yet, but its look can. Any KDE Plasma 6 desktop can put it on: the panel, the launcher behind the red drop, the window frames, the icons, the terminal colours and the lungs.</p>
+				<p class="say say--bone">It replaces your panels and your wallpaper. One command brings your old look back.</p>
+				<p><a class="button button--red" href={`${SOURCE}/tree/main/desktop`}>get the look</a></p>
+			</div>
+			<div class="stack" style="gap: 34px; align-items: stretch">
+				<figure>
+					<div class="shot"><img src="/photos/blood/launcher.webp" width="977" height="436" alt="The Blood launcher: a search field and programs drawn in dots" loading="lazy" decoding="async" /></div>
+					<figcaption><p>the launcher</p><p class="say">Press the red drop, or start typing.</p></figcaption>
+				</figure>
+				<figure>
+					<div class="shot"><img src="/photos/blood/two-windows.webp" srcset="/photos/blood/two-windows-960.webp 960w, /photos/blood/two-windows.webp 1920w" sizes={half} width="1920" height="1080" alt="Two windows side by side in the Blood look" loading="lazy" decoding="async" /></div>
+					<figcaption><p>two windows, side by side</p><p class="say">One thin line around each, and nothing else.</p></figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+	<section class="lab">
+		<Title lines={["Drawn, not built"]} em={8.15} />
+		<p class="say" style="margin-top: 24px">These come next. They're drawings.</p>
+		<div class="halves drawings">
+			{drawings.map(([file, alt, name, text]) => (
+				<figure>
+					<div class="shot"><img src={`/photos/blood/${file}.webp`} width="1400" height="788" alt={alt} loading="lazy" decoding="async" /></div>
+					<figcaption><p>{name}</p><p class="say">{text}</p></figcaption>
+				</figure>
+			))}
+		</div>
+	</section>
+</Lab>

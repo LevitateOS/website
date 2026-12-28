@@ -1,0 +1,26 @@
+---
+// A page of the lab: everything under /blood/ but /blood/ itself.
+import type { Section } from "../../data/blood"
+import BloodLayout from "../../layouts/BloodLayout.astro"
+import { OG_ALT } from "../../lib/og"
+import Footer from "./Footer.astro"
+import Next from "./Next.astro"
+import "./pages.css"
+
+interface Props {
+	title: string
+	description: string
+	current: Section
+	next: { href: string; title: string; em: number; line: string }
+}
+
+const { title, description, current, next } = Astro.props
+---
+
+<BloodLayout title={`${title} | Blood OS`} description={description} ogImage="blood" ogImageAlt={OG_ALT.blood} current={current}>
+	<main>
+		<slot />
+		<Next {...next} />
+	</main>
+	<Footer />
+</BloodLayout>

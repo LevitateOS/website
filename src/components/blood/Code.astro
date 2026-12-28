@@ -1,0 +1,22 @@
+---
+// Commands to type: one box that scrolls with the keyboard, and the site's copy button.
+interface Props {
+	/** What the commands do, for those who hear the page. */
+	label: string
+	lines: string[]
+}
+
+const { label, lines } = Astro.props
+---
+
+<div class="code">
+	<div class="code__lines" role="region" aria-label={`Commands ${label}`} tabindex="0">
+		{lines.map((line) => <code><span aria-hidden="true">$ </span>{line}</code>)}
+	</div>
+	<button class="copy-button" type="button" data-code={lines.join("\n")} aria-label={`Copy the commands ${label}`}>Copy</button>
+</div>
+
+<script>
+	import { bindCopyButtons } from "../../scripts/copyButtons"
+	bindCopyButtons()
+</script>

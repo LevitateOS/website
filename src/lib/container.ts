@@ -3,12 +3,13 @@
 // Once an AcornOS release manifest carries the container entry, the published image is used by its version tag.
 
 import { sourceOf } from "./flavor"
+import { containerReleaseOf } from "./releases"
 
 const ARCHIVE = "acornoci.oci.tar"
 const FOLDER = ".artifacts/prepared/acorn/container"
 
-/** The published image name and the version in the source it is built from. */
-const VERSION = sourceOf("acornoci").osVersion
+/** The newest released image's version; before the first release, the one in the source it is built from. */
+const VERSION = containerReleaseOf()?.version ?? sourceOf("acornoci").osVersion
 const TAG = `ghcr.io/levitateos/acornoci:${VERSION}`
 
 export const CONTAINER = {
@@ -32,7 +33,7 @@ export const CONTAINER_COMMANDS = {
 		"cargo xtask build container acorn",
 		`cd ${FOLDER}`,
 		`podman pull oci-archive:${ARCHIVE}`,
-		`podman tag IMAGE_ID ${TAG}`,
-		`podman run --rm -it ${TAG}`,
+		"podman tag IMAGE_ID localhost/acornoci",
+		"podman run --rm -it localhost/acornoci",
 	].join("\n"),
 } as const

@@ -21,6 +21,8 @@ const routes = [
 	{ pattern: "/ember/releases/emberos/[version]", entrypoint: "./src/ember/releases/emberos/[version].astro" },
 	{ pattern: "/ember/security/channel", entrypoint: "./src/ember/security/channel.astro" },
 	{ pattern: "/ember/systems", entrypoint: "./src/ember/systems.astro" },
+	{ pattern: "/ember/tools", entrypoint: "./src/ember/tools/index.astro" },
+	{ pattern: "/ember/tools/[tool]", entrypoint: "./src/ember/tools/[tool].astro" },
 ]
 
 /** Files under public/ that only the EmberOS flavour uses. */
@@ -38,6 +40,7 @@ const assets = [
 	"og/download-ember.png",
 	"og/ember.png",
 	"og/recipe-ember.png",
+	"og/tools-ember.png",
 	"photos/ember",
 	"screenshots/ember",
 ]

@@ -14,11 +14,12 @@ import { docsStart } from "../../lib/docs"
 import { editionOf } from "../../lib/editions"
 import { distroName } from "../../lib/flavor"
 import { ogCardOf } from "../../lib/og"
-import { formatSize, longDate, previewOf, releaseInfoOf } from "../../lib/releases"
+import { formatSize, latestNotesPath, longDate, previewOf, releaseInfoOf } from "../../lib/releases"
 
 const distro = "acornoci"
 const osName = distroName(distro)
 const edition = editionOf(distro)
+const notesHref = latestNotesPath(distro)
 const info = releaseInfoOf(distro)
 const container = info?.container
 const release = info && container ? { ...info, container } : null
@@ -64,6 +65,7 @@ const description = release
 					<div class="actions">
 						<a class="button button--large" href={release.container.url} data-event="download_image_click" data-event-group={distro}>Download the image <span class="button__size">({formatSize(release.container.size)})</span></a>
 						<a class="text-action text-action--large" href="#pull">Pull it with Podman</a>
+						{notesHref && <a class="text-action text-action--large" href={notesHref}>Release notes</a>}
 						<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>
 					</div>
 				</PageHero>

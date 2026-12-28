@@ -1,6 +1,9 @@
 ---
-// The document of the Blood OS teaser page. It does not use BaseLayout: the page is always dark, keeps no
-// theme choice, loads none of the site's styles and counts no visits.
+// The document of the Blood OS pages. It does not use BaseLayout: the page is always dark, keeps no
+// theme choice, loads none of the site's styles (the fonts aside) and counts no visits.
+import "../components/blood/base.css"
+import Header from "../components/blood/Header.astro"
+import type { Section } from "../data/blood"
 import { DEFAULT_DISTRO, distroName } from "../lib/flavor"
 
 interface Props {
@@ -9,9 +12,11 @@ interface Props {
 	/** The link-preview card, a file in public/og without its extension (see scripts/og-images.ts). */
 	ogImage: string
 	ogImageAlt: string
+	/** The header link of the page that is open, if it has one. */
+	current?: Section
 }
 
-const { title, description, ogImage, ogImageAlt } = Astro.props
+const { title, description, ogImage, ogImageAlt, current } = Astro.props
 const canonicalURL = new URL(Astro.url.pathname.replace(/\/?$/, "/"), Astro.site)
 const markdownURL = new URL(`${canonicalURL.pathname.slice(0, -1)}.md`, Astro.site)
 const ogImageURL = new URL(`/og/${ogImage}.png`, Astro.site)
@@ -65,6 +70,7 @@ const ogImageURL = new URL(`/og/${ogImage}.png`, Astro.site)
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 	</head>
 	<body>
+		<Header current={current} />
 		<slot />
 	</body>
 </html>

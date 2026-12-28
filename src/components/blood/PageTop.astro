@@ -1,0 +1,17 @@
+---
+import Title from "./Title.astro"
+
+interface Props {
+	lines: string[]
+	em: number
+	cap: number
+	stretch?: number
+}
+
+const { lines, em, cap, stretch } = Astro.props
+---
+
+<header class="lab lab--top">
+	<Title tag="h1" lines={lines} em={em} cap={cap} stretch={stretch} />
+	<p class="say say--lead"><slot /></p>
+</header>

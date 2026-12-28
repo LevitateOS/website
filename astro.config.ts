@@ -25,7 +25,8 @@ function listed(page: string): boolean {
 	if (!secondary) return true
 	const rest = secondary[2]!
 	if (["/404/", "/docs/", "/privacy/", "/licenses/", "/recipe/", "/security/channel/", "/systems/"].includes(rest)) return false
-	if (rest.startsWith("/releases/")) return false
+	// AcornOCI's notes have no copy at the root, so its pages are the canonical ones.
+	if (rest.startsWith("/releases/")) return rest.startsWith("/releases/acornoci/")
 	const slug = /^\/docs\/([^/]+)\/$/.exec(rest)?.[1]
 	return !(slug && sharedSlugs.has(slug))
 }

@@ -6,6 +6,7 @@
 import DotArt from "../components/blood/DotArt.astro"
 import Title from "../components/blood/Title.astro"
 import BloodLayout from "../layouts/BloodLayout.astro"
+import { toolUrl } from "../data/blood-tools"
 import { docLink } from "../lib/docs"
 import { href } from "../lib/flavor"
 import { OG_ALT } from "../lib/og"
@@ -136,6 +137,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 					<p class="panel__time">20:26</p>
 				</div>
 			</div>
+			<p class="copy"><a href="/blood/desktop/">about the desktop</a></p>
 		</section>
 
 		<section class="wrap" aria-labelledby="recipe">
@@ -159,14 +161,14 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		<section class="wrap" aria-labelledby="bloodab">
 			<div class="heading">
 				<Title id="bloodab" lines={["Break one.", "Boot the other."]} em={7.75} />
-				<p class="tool"><img src="/photos/blood/icon-ab.png" width="72" height="72" alt="" loading="lazy" />bloodab</p>
+				<p class="tool"><a href={toolUrl("bloodab")}><img src="/photos/blood/icon-ab.png" width="72" height="72" alt="" loading="lazy" />bloodab</a></p>
 			</div>
 			<div class="halves halves--middle">
 				<img src="/photos/blood/hearts-broken.webp" width="1470" height="848" alt="Two hearts joined by one red vessel. The right one is cracked." loading="lazy" decoding="async" />
 				<div class="copy">
-					<p>An agent with root will get something wrong one day. So the system is there twice, as A and B. The one you're running is locked. Your agent changes the other one, and you restart into it.</p>
+					<p>An agent with root will get something wrong one day. So the root is there twice, as A and B. The one you're running is locked. Your agent changes the other one, and you restart into it.</p>
 					<p>If it doesn't start, the computer goes back to the one that did.</p>
-					<p>Only the system is there twice. Your files and settings are shared by both, so keep backups.</p>
+					<p>Only the root is there twice. Your files and settings are shared by both, so keep backups.</p>
 					<p><a href={docLink("atomic-updates", "levitate")}>how A and B work</a></p>
 				</div>
 			</div>
@@ -191,7 +193,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 
 		<section class="wrap halves" aria-labelledby="bloodmcp">
 			<div class="copy">
-				<p class="tool"><img src="/photos/blood/icon-mcp.png" width="72" height="72" alt="" loading="lazy" />bloodmcp</p>
+				<p class="tool"><a href={toolUrl("bloodmcp")}><img src="/photos/blood/icon-mcp.png" width="72" height="72" alt="" loading="lazy" />bloodmcp</a></p>
 				<Title id="bloodmcp" lines={["Your agent asks.", "You answer."]} em={8.14} />
 				<p>bloodmcp connects the agent you already use, such as Claude Code, Codex or OpenCode, to the system. It can find and install software, run commands and follow long jobs.</p>
 				<p>Before it installs, removes or runs anything, you see what it would do and where it comes from.</p>
@@ -234,7 +236,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 				<p>An agent with root can do everything you can. bloodagent doesn't limit that. It shows you what runs, and lets you end it.</p>
 			</div>
 			<div>
-				<p class="tool"><img src="/photos/blood/icon-agent.png" width="72" height="72" alt="" loading="lazy" />bloodagent</p>
+				<p class="tool"><a href={toolUrl("bloodagent")}><img src="/photos/blood/icon-agent.png" width="72" height="72" alt="" loading="lazy" />bloodagent</a></p>
 				<dl class="commands">
 					{commands.map(([command, text]) => <div><dt>{command}</dt><dd>{text}</dd></div>)}
 				</dl>
@@ -247,7 +249,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 				{change.map(({ tool, text }) => (
 					<li>
 						<svg class="cell" viewBox={`0 0 ${CELL} 64`} preserveAspectRatio="none" aria-hidden="true"><path d={oneBeat}></path></svg>
-						<h3>{tool}</h3>
+						<h3>{tool === "recipe" ? tool : <a href={toolUrl(tool)}>{tool}</a>}</h3>
 						<p>{text}</p>
 					</li>
 				))}
@@ -353,188 +355,6 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 </script>
 
 <style is:global>
-	@import "../styles/field-notes/fonts.css";
-
-	/* Playfair (SIL OFL 1.1, licence in public/fonts), narrow, capitals and lining figures only. Its line box is
-	   exactly as high as the capitals. */
-	@font-face {
-		font-family: "Playfair Blood";
-		src: url("/fonts/playfair-blood-titles.woff2") format("woff2");
-		font-display: swap;
-	}
-
-	:root {
-		--ground: #0a0909;
-		--bone: #f1eeea;
-		--quiet-bone: #c9c4bf;
-		--muted: #99938e;
-		--rule: #3b3533;
-		--red: #dc2440;
-		--red-fill: #e82f4a;
-		--mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-		--sans: "Inter", system-ui, sans-serif;
-		--edge: clamp(16px, 4.45vw, 64px);
-		--gap: clamp(32px, 5vw, 80px);
-		/* The width of the text, and of what a title stands in. */
-		--full: calc(min(100vw, 1440px) - 2 * var(--edge));
-		--box: var(--full);
-		color-scheme: dark;
-		background: var(--ground);
-	}
-	*,
-	*::before,
-	*::after {
-		box-sizing: border-box;
-	}
-	[hidden] {
-		display: none !important;
-	}
-	html {
-		font-synthesis: none;
-		-webkit-text-size-adjust: 100%;
-		text-size-adjust: 100%;
-	}
-	body {
-		margin: 0;
-		overflow-x: clip;
-		background: var(--ground);
-		color: var(--bone);
-		font: 400 16px/1.5 var(--mono);
-		font-variant-ligatures: none;
-	}
-	h1,
-	h2,
-	h3,
-	p,
-	ol,
-	ul,
-	dl,
-	dd {
-		margin: 0;
-		padding: 0;
-		font-size: inherit;
-		font-weight: inherit;
-		list-style: none;
-	}
-	a {
-		color: var(--bone);
-	}
-	button {
-		font: inherit;
-		cursor: pointer;
-	}
-	img,
-	svg,
-	video {
-		display: block;
-	}
-	b {
-		font-weight: 400;
-	}
-	:focus-visible {
-		outline: 3px solid var(--bone);
-		outline-offset: 3px;
-	}
-	::selection {
-		background: var(--red);
-		color: var(--ground);
-	}
-
-	/* ---------- Lettering ---------- */
-
-	.tall {
-		--stretch: 1.9;
-		display: flex;
-		flex-direction: column;
-		/* From the window's width, not the box's (cqw): Safari then reserves the wrong height in a grid.
-		   0.038 em is the space the font leaves beside a letter: the title starts where the text does. */
-		--size: min(var(--cap), var(--box) * 0.97 / (var(--em) - 0.076));
-		font-family: "Playfair Blood", Georgia, serif;
-		font-size: var(--size);
-		line-height: 1.2;
-		text-transform: uppercase;
-	}
-	.tall > span {
-		display: block;
-		width: max-content;
-		height: 0.571em;
-		margin-left: -0.038em;
-		margin-bottom: calc(0.571em * (var(--stretch) - 1));
-		line-height: normal;
-		white-space: nowrap;
-		transform: scaleY(var(--stretch));
-		transform-origin: 0 0;
-	}
-	.tall > span + span {
-		margin-top: 0.14em;
-	}
-	.copy {
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-		min-width: 0;
-		max-width: 38em;
-		color: var(--quiet-bone);
-		font: 400 19px/1.6 var(--sans);
-		text-wrap: pretty;
-	}
-	.copy .tall {
-		margin-block: 8px 10px;
-		color: var(--bone);
-	}
-	.copy a:not(.button) {
-		display: inline-block;
-		padding-block: 10px;
-		font: 400 17px/1.5 var(--mono);
-		text-underline-offset: 6px;
-	}
-	.quiet {
-		color: var(--muted);
-	}
-	.button,
-	.chips button {
-		display: inline-flex;
-		align-items: center;
-		gap: 12px;
-		min-height: 48px;
-		padding: 0 22px;
-		border: 1px solid var(--muted);
-		border-radius: 0;
-		background: transparent;
-		color: var(--bone);
-		font: 400 17px/1.2 var(--mono);
-		text-decoration: none;
-	}
-	.button:hover,
-	.chips button:hover {
-		border-color: var(--bone);
-	}
-	.button--red {
-		border-color: var(--red-fill);
-		background: var(--red-fill);
-		color: var(--ground);
-		font-weight: 500;
-	}
-	.button--bone,
-	.button--red:hover,
-	.chips [aria-pressed="true"] {
-		border-color: var(--bone);
-		background: var(--bone);
-		color: var(--ground);
-	}
-	.button--bone {
-		font-weight: 500;
-	}
-	.button--bone:hover {
-		background: var(--quiet-bone);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 12px;
-	}
-
 	/* ---------- Boxes ---------- */
 
 	.wrap {
@@ -555,6 +375,21 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		gap: 16px;
 		color: var(--bone);
 		font: 400 20px/1.5 var(--mono);
+	}
+	.tool a:not(.button) {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		min-height: 48px;
+		padding: 0;
+		font: inherit;
+		text-underline-offset: 6px;
+	}
+	.four h3 a {
+		display: inline-block;
+		padding-block: 8px;
+		margin-block: -8px;
+		text-underline-offset: 6px;
 	}
 	.tool img {
 		image-rendering: pixelated;

@@ -1,0 +1,17 @@
+---
+import ReleaseNotesPage from "../../../../components/pages/ReleaseNotesPage.astro"
+import { containerNotes } from "../../../../lib/releases"
+import type { ContainerNotes } from "../../../../releases/types"
+
+export function getStaticPaths() {
+	return containerNotes.map((notes) => ({ params: { version: notes.version }, props: { notes } }))
+}
+
+interface Props {
+	notes: ContainerNotes
+}
+
+const { notes } = Astro.props
+---
+
+<ReleaseNotesPage notes={notes} distro="acornoci" />

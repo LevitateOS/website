@@ -1,11 +1,14 @@
 ---
-// Two rows on every page, in normal flow above the content. The first has a tab for each enabled system, in
-// that system's own accent, and the open system's tab is the page-coloured one. The second holds the open system's
-// own pages on the left and the pages every system shares on the right.
+// The navigation of every page. From 860px up: a tab for each system, in that system's own accent, and under
+// them the open system's pages, its Tools panel among them. On phones: one bar with the system's name and a Menu
+// button that opens a sheet with the same. The panel and the sheet are <details>, so they work without
+// scripts; the script adds Escape and the click outside.
+import SystemMark from "../SystemMark.astro"
 import { docsStart } from "../../lib/docs"
 import { EDITIONS } from "../../lib/editions"
-import { releaseInfoOf } from "../../lib/releases"
+import { latestNotesPath, releaseInfoOf } from "../../lib/releases"
 import { DEFAULT_DISTRO, distroName, href, unprefixed, type SystemId } from "../../lib/flavor"
+import { toolGroupsOf, toolHref, toolName } from "../../lib/tools"
 import { pageIn } from "../../lib/twin"
 
 interface Props {
@@ -13,120 +16,212 @@ interface Props {
 }
 
 const { distro = DEFAULT_DISTRO } = Astro.props
-const path = unprefixed(Astro.url.pathname, distro)
-
-function normalize(input: string): string {
-	if (input === "/") return "/"
-	return input.endsWith("/") ? input.slice(0, -1) : input
-}
-
-/** The page a nav item stands for, matched by its section where it has one. */
-function isCurrent(item: { path?: string; match?: string }): boolean {
-	const target = item.match ?? item.path
-	if (!target) return false
-	const current = normalize(path)
-	return current === normalize(target) || current.startsWith(`${normalize(target)}/`)
-}
-
 // `path` is the LevitateOS (unprefixed) URL, used to tell which page is open.
+const path = unprefixed(Astro.url.pathname, distro)
+const under = (section: string) => path === section || path === `${section}/` || path.startsWith(`${section}/`)
+const current = (on: boolean) => (on ? "page" : undefined)
+
+const onTools = under("/tools")
+const notesHref = latestNotesPath(distro)
+const overview = { href: href("/", distro), label: "Overview", current: path === "/" }
 const ownPages = [
-	{ href: href("/", distro), label: "Overview", current: normalize(path) === "/" },
-	{ href: href("/download/", distro), label: "Download", current: isCurrent({ path: "/download/" }) },
-	{ href: docsStart(distro), label: "Docs", current: isCurrent({ match: "/docs" }) },
+	{ href: href("/recipe/", distro), label: "Recipe", current: under("/recipe") },
+	{ href: href("/download/", distro), label: "Download", current: under("/download") },
+	{ href: docsStart(distro), label: "Docs", current: under("/docs") },
 ]
-const sharedPages = [
-	{ href: href("/recipe/", distro), label: "Recipe", current: isCurrent({ path: "/recipe/" }) },
-	{ href: href("/systems/", distro), label: "Compare", current: isCurrent({ path: "/systems/" }) },
+const otherPages = [
+	...(notesHref ? [{ href: notesHref, label: "Releases", current: under("/releases") }] : []),
+	{ href: href("/systems/", distro), label: "Compare", current: under("/systems") },
 	{ href: "https://github.com/LevitateOS/LevitateOS", label: "Source", current: false },
 ]
 
-// Each system's tab leads to this page as it is in that system, and the open system's own to its home. One
-// without a release says so beside its form; that follows the release data.
+// Each system's tab leads to this page as it is in that system, and the open system's own to its home.
 const systems = EDITIONS.map(({ id, name, formLabel }) => {
-	const current = id === distro
-	const target = current ? href("/", id) : pageIn(Astro.url.pathname, distro, id)
+	const open = id === distro
+	const target = open ? href("/", id) : pageIn(Astro.url.pathname, distro, id)
 	return {
 		id,
 		name,
 		formLabel,
 		href: target,
-		current,
+		current: open,
 		page: target === Astro.url.pathname,
 		soon: releaseInfoOf(id) === null,
 	}
 })
 const osName = distroName(distro)
 
-/** Each system's mark: a filled shape, and a rounded stroke under it where it has one. AcornOCI has its own: an acorn looking out of a crate. */
-const marks: Record<SystemId, { fill: string; stroke?: string }> = {
-	levitate: {
-		fill: "M3.1 13.4C3.8 7.4 8.4 4.6 14.6 4.6c2.8 0 4.6-.7 6.8-2.2-.2 6.2-3.5 11.1-8.4 12.4-2.5.7-4.9.3-6.5-.8 1.9-2.5 4.2-4.2 7.4-5.7-4.1.9-7 2.7-9.3 5.4-.6.7-1.6.7-1.5-.3Z",
-		stroke: "M4.1 20.5c4.8-2.5 10.9-2.5 15.7-.2",
-	},
-	acorn: {
-		fill: "M8.725 5.657 C7.308 3.983 7.814 1.757 9.984 1.343 L10.865 2.963 C9.712 3.294 9.644 4.145 10.551 5.133 C14.492 4.003 18.051 5.167 19.73 8.119 C20.17 8.929 19.223 9.617 18.221 10.112 C19.626 14.287 18.654 18.518 15.498 21.296 C15.127 21.818 14.523 21.888 13.96 21.737 C9.688 21.714 6.553 18.763 5.725 14.424 C4.461 14.37 3.362 14.165 3.196 12.86 C2.863 9.522 5.196 6.773 8.725 5.657 Z M5.846 11.58 C9.72 12.03 13.785 10.968 16.777 9.07 C15.256 12.107 10.367 13.925 5.846 11.58 Z M8.253 15.259 C8.64 18.061 10.593 19.79 12.928 19.952 C11.347 18.429 10.287 16.548 10.066 15.051 C9.517 15.313 8.913 15.382 8.253 15.259 Z",
-	},
-	acornoci: {
-		fill: "M9.578 5.178 C8.331 3.705 8.776 1.746 10.686 1.382 L11.461 2.807 C10.447 3.099 10.387 3.848 11.185 4.717 C14.653 3.723 17.785 4.747 19.262 7.345 C19.65 8.058 18.816 8.663 17.934 9.099 C18.25 10.037 18.429 10.978 18.475 11.9 L4.803 11.9 C4.761 11.786 4.731 11.659 4.712 11.517 C4.419 8.579 6.472 6.16 9.578 5.178 Z M7.044 10.39 C10.454 10.786 14.031 9.852 16.664 8.182 C15.325 10.854 11.023 12.454 7.044 10.39 Z M2.6 13.5H21.4V19.3A2.5 2.5 0 0 1 18.9 21.8H5.1A2.5 2.5 0 0 1 2.6 19.3Z M9.2 16.2A.9 .9 0 0 0 9.2 18H14.8A.9 .9 0 0 0 14.8 16.2Z",
-	},
-	ember: {
-		fill: "M12 2.4C15.2 5.9 18.2 8.9 18.2 12.9C18.2 16.4 15.5 18.6 12 18.6C8.5 18.6 5.8 16.4 5.8 12.9C5.8 10.2 7.3 8.1 9.1 6.4C9.1 8.1 9.9 9.2 10.9 9.7C10.4 7.3 10.8 4.7 12 2.4ZM12 10.8C13.5 12.3 14.3 13.5 14.3 14.8C14.3 16.1 13.3 17 12 17C10.7 17 9.7 16.1 9.7 14.8C9.7 13.5 10.5 12.3 12 10.8Z",
-		stroke: "M5.2 21.1H18.8",
-	},
-}
-const markOf = (id: SystemId) => marks[id]
+// Recipe has a column of its own in the panel; on a phone it is a page in the list above the tools.
+const groups = toolGroupsOf(distro)
+const panelGroups = groups.filter((group) => group.title !== "Software")
+const phoneTools = panelGroups.flatMap((group) => group.tools)
 ---
 
-<header class="site-head" style={`--systems: ${systems.length}; --systems-rest: ${systems.length - 1}`}>
-	<nav class="systems" aria-label="Systems">
-		<div class="systems__inner">
-		<ul class="systems__list">
-			{systems.map((system) => {
-				const mark = markOf(system.id)
-				return (
-					<li class:list={["system", { "system--current": system.current }]} data-system={system.id}>
-						<a href={system.href} aria-current={system.page ? "page" : system.current ? "true" : undefined} aria-label={system.soon ? `${system.name} ${system.formLabel}, coming soon` : undefined}>
-							<svg class="system__mark" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
-								<path d={mark.fill} fill="currentColor" fill-rule="evenodd" />
-								{mark.stroke && <path d={mark.stroke} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />}
-							</svg>
-							<span class="system__text">
-								<span class="system__name">{system.name}</span>
-								<span class="system__form">{system.formLabel}{system.soon && <span class="system__soon">, coming soon</span>}</span>
-							</span>
-						</a>
+<header class="site-head" style={`--systems: ${systems.length}`}>
+	<div class="wide">
+		<nav class="systems" aria-label="Systems">
+			<div class="systems__inner">
+				<ul class="systems__list">
+					{systems.map((system) => (
+						<li class:list={["system", { "system--current": system.current }]} data-system={system.id}>
+							<a href={system.href} aria-current={system.page ? "page" : system.current ? "true" : undefined} aria-label={system.soon ? `${system.name} ${system.formLabel}, coming soon` : undefined}>
+								<SystemMark system={system.id} size={30} />
+								<span class="system__text">
+									<span class="system__name">{system.name}</span>
+									<span class="system__form">{system.formLabel}{system.soon && <span class="system__soon">, coming soon</span>}</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</nav>
+		<nav class="pages" aria-label={osName}>
+			<div class="pages__group">
+				<a class="pages__link" href={overview.href} aria-current={current(overview.current)}>{overview.label}</a>
+				<details class="tools-menu" data-menu>
+					<summary class:list={["pages__link", { "pages__link--section": onTools }]}>
+						Tools
+						<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+					</summary>
+					<div class="panel">
+						<div class="panel__inner">
+							<div class="panel__columns">
+								<div class="panel__recipe">
+									<p class="panel__label">Software</p>
+									<p class="panel__name">Recipe</p>
+									<p class="panel__line">Your agent writes the recipe. You read it, and Recipe installs the program.</p>
+									<a href={href("/recipe/", distro)}>About Recipe</a>
+								</div>
+								{panelGroups.map((group) => (
+									<div>
+										<p class="panel__label">{group.title}</p>
+										<ul>
+											{group.tools.map((tool) => (
+												<li><a href={toolHref(tool, distro)} aria-current={current(path === `/tools/${tool.id}/`)}>{toolName(tool)}</a></li>
+											))}
+										</ul>
+									</div>
+								))}
+							</div>
+							<a class="panel__all" href={href("/tools/", distro)} aria-current={current(path === "/tools/")}>All {osName} tools</a>
+						</div>
+					</div>
+				</details>
+				{ownPages.map((item) => (
+					<a class="pages__link" href={item.href} aria-current={current(item.current)}>{item.label}</a>
+				))}
+			</div>
+			<div class="pages__group pages__group--other">
+				{otherPages.map((item) => (
+					<a class="pages__link" href={item.href} aria-current={current(item.current)}>{item.label}</a>
+				))}
+			</div>
+		</nav>
+	</div>
+
+	<div class="phone">
+		<a class="phone__home" href={href("/", distro)}><SystemMark system={distro} size={28} />{osName}</a>
+		<details class="sheet-menu" data-menu>
+			<summary><span class="when-closed">Menu</span><span class="when-open">Close</span></summary>
+			<nav class="sheet" aria-label="Menu">
+				<ul class="sheet__systems">
+					{systems.map((system) => (
+						<li data-system={system.id}>
+							<a class:list={{ "is-current": system.current }} href={system.href} aria-current={system.page ? "page" : system.current ? "true" : undefined}>
+								<SystemMark system={system.id} size={24} />
+								<span>
+									<span class="sheet__name">{system.name}</span>
+									<span class="sheet__form">{system.formLabel}{system.soon && ", coming soon"}</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ul>
+				<ul class="sheet__pages">
+					<li><a href={overview.href} aria-current={current(overview.current)}>Overview</a></li>
+					<li>
+						<details class="sheet__tools">
+							<summary>
+								Tools
+								<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 4.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+							</summary>
+							<ul>
+								{phoneTools.map((tool) => (
+									<li><a href={toolHref(tool, distro)} aria-current={current(path === `/tools/${tool.id}/`)}>{toolName(tool)}</a></li>
+								))}
+							</ul>
+							<a class="sheet__all" href={href("/tools/", distro)}>All {osName} tools</a>
+						</details>
 					</li>
-				)
-			})}
-		</ul>
-		</div>
-	</nav>
-	<nav class="pages" aria-label={osName}>
-		<div class="pages__group">
-			{ownPages.map((item) => (
-				<a class:list={["pages__link", { "pages__link--overview": item.label === "Overview" }]} href={item.href} aria-current={item.current ? "page" : undefined}>{item.label}</a>
-			))}
-		</div>
-		<div class="pages__group pages__group--shared">
-			{sharedPages.map((item) => (
-				<a class="pages__link" href={item.href} aria-current={item.current ? "page" : undefined}>{item.label}</a>
-			))}
-		</div>
-	</nav>
+					{ownPages.map((item) => (
+						<li><a href={item.href} aria-current={current(item.current)}>{item.label}</a></li>
+					))}
+				</ul>
+				<p class="sheet__other">
+					{otherPages.map((item) => (
+						<a href={item.href} aria-current={current(item.current)}>{item.label}</a>
+					))}
+				</p>
+			</nav>
+		</details>
+	</div>
 </header>
+
+<script>
+	// Escape and a click outside close the Tools panel or the phone's sheet; Escape and a second press give the
+	// focus back to the button.
+	const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>("details[data-menu]"))
+	const close = (menu: HTMLDetailsElement, focus: boolean) => {
+		menu.open = false
+		if (focus) menu.querySelector("summary")?.focus()
+	}
+	document.addEventListener("keydown", (event) => {
+		if (event.key !== "Escape") return
+		for (const menu of menus) if (menu.open) close(menu, true)
+	})
+	document.addEventListener("click", (event) => {
+		for (const menu of menus) if (menu.open && !menu.contains(event.target as Node)) close(menu, false)
+	})
+	// Tabbing out of the panel closes it, so it never hides what has the focus.
+	for (const menu of menus) {
+		menu.addEventListener("focusout", (event) => {
+			const next = event.relatedTarget as Node | null
+			if (menu.open && next && !menu.contains(next)) close(menu, false)
+		})
+	}
+</script>
 
 <style>
 	.site-head {
+		position: relative;
+		z-index: 20;
 		background: var(--fn-surface);
 		color: var(--fn-text);
 		/* The rings are drawn inside the tabs, which touch the top of the window. */
 		--c-accent: var(--fn-brand);
 	}
-	.system a:focus-visible {
-		outline-offset: -3px;
+	.site-head a {
+		color: inherit;
+		text-decoration: none;
 	}
-	.pages__link:focus-visible {
-		outline-offset: 4px;
+	summary {
+		list-style: none;
+		cursor: pointer;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	p {
+		margin: 0;
+	}
+	.phone {
+		display: none;
 	}
 
 	/* ---------- Row 1: a tab for each system ---------- */
@@ -144,15 +239,11 @@ const markOf = (id: SystemId) => marks[id]
 		display: grid;
 		grid-template-columns: repeat(var(--systems), minmax(0, 1fr));
 		margin: 0 -20px;
-		padding: 0;
-		list-style: none;
 	}
 	.system {
 		position: relative;
 	}
 	.system a {
-		color: inherit;
-		text-decoration: none;
 		display: flex;
 		align-items: center;
 		gap: 12px;
@@ -160,9 +251,8 @@ const markOf = (id: SystemId) => marks[id]
 		height: 76px;
 		padding: 0 20px;
 	}
-	.system__mark {
-		flex: none;
-		color: var(--fn-system);
+	.system a:focus-visible {
+		outline-offset: -3px;
 	}
 	.system__name {
 		display: block;
@@ -199,7 +289,7 @@ const markOf = (id: SystemId) => marks[id]
 		color: var(--fn-system);
 	}
 
-	/* ---------- Row 2: this system's pages, then the shared ones ---------- */
+	/* ---------- Row 2: this system's pages, then the rest ---------- */
 	.pages {
 		display: flex;
 		justify-content: space-between;
@@ -216,25 +306,115 @@ const markOf = (id: SystemId) => marks[id]
 	.pages__link {
 		display: inline-flex;
 		align-items: center;
+		gap: 7px;
 		min-height: 52px;
 		font-size: var(--fn-text-support);
 		font-weight: 500;
 		white-space: nowrap;
-		color: inherit;
-		text-decoration: none;
-		text-underline-offset: 7px;
 	}
-	.pages__group--shared {
+	.pages__link:focus-visible {
+		outline-offset: 4px;
+	}
+	.pages__group--other {
 		color: var(--fn-text-secondary);
 	}
 	.pages__link:hover,
-	.pages__link[aria-current="page"] {
+	.pages__link[aria-current="page"],
+	.pages__link--section,
+	.tools-menu[open] > summary {
 		color: var(--fn-text);
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
+		box-shadow: inset 0 -2px 0 var(--fn-brand);
+	}
+	summary svg {
+		color: var(--fn-brand);
+		transition: transform var(--fn-duration-control) var(--fn-ease);
+	}
+	details[open] > summary svg {
+		transform: rotate(180deg);
 	}
 
-	@media (max-width: 900px) {
+	/* The Tools panel floats over the page, as wide as the window. */
+	.panel {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		left: 0;
+		background: var(--fn-surface-raised);
+		box-shadow: 0 18px 40px rgb(0 0 0 / 0.25);
+	}
+	.panel__inner {
+		max-width: var(--fn-page-max);
+		margin: 0 auto;
+		padding: 34px var(--fn-page-padding) 36px;
+		box-sizing: border-box;
+	}
+	.panel__columns {
+		display: grid;
+		grid-template-columns: 1.15fr repeat(3, minmax(0, 1fr));
+		gap: 40px;
+	}
+	.panel__label {
+		margin-bottom: 6px;
+		font-size: var(--fn-text-small);
+		line-height: 28px;
+		color: var(--fn-text-secondary);
+	}
+	.panel__recipe {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+	}
+	.panel__recipe .panel__label {
+		margin: 0;
+	}
+	.panel__name {
+		font-family: var(--fn-font-display);
+		font-size: 34px;
+		font-weight: 500;
+		line-height: 1.06;
+		letter-spacing: -0.025em;
+	}
+	.panel__line {
+		max-width: 19em;
+		font-size: var(--fn-text-action);
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.panel li a {
+		display: flex;
+		align-items: center;
+		min-height: var(--fn-control-min);
+		font-size: var(--fn-text-body);
+	}
+	.panel__recipe a,
+	.panel__all {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--fn-control-min);
+		font-size: var(--fn-text-action);
+	}
+	.site-head .panel__recipe a,
+	.site-head .panel__all {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 6px;
+	}
+	.panel__all {
+		margin-top: 22px;
+		font-weight: 500;
+	}
+	.site-head .panel li a:hover,
+	.site-head .panel li a[aria-current="page"] {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 6px;
+	}
+	.tools-menu[open] > .panel {
+		animation: drop var(--fn-duration-control) var(--fn-ease);
+	}
+
+	@media (max-width: 960px) {
 		.systems__list {
 			margin-inline: -14px;
 		}
@@ -248,65 +428,177 @@ const markOf = (id: SystemId) => marks[id]
 		.system__soon {
 			display: none;
 		}
-	}
-	/* Phones: a tab stacks its mark, name and form, and the page's own name is the open tab's. */
-	@media (max-width: 640px) {
-		.systems__list {
-			grid-template-columns: 1.12fr repeat(var(--systems-rest), minmax(0, 1fr));
-			margin-inline: calc(-1 * var(--fn-page-padding));
-		}
-		.system a {
-			flex-direction: column;
-			align-items: flex-start;
-			justify-content: center;
-			gap: 5px;
-			height: 88px;
-			padding: 0 4px 0 12px;
-		}
-		.system:first-child a {
-			padding-left: var(--fn-page-padding);
-		}
-		.system__mark {
-			width: 22px;
-			height: 22px;
-		}
-		.system__name {
-			font-size: var(--fn-text-action);
-		}
-		.system__form {
-			font-size: var(--fn-text-label);
-		}
-		.pages {
-			gap: 12px;
+		.panel__columns {
+			gap: 24px;
 		}
 		.pages__group {
-			gap: 16px;
+			gap: 22px;
 		}
-		.pages__link {
+	}
+
+	/* ---------- Phones: one bar and a sheet ---------- */
+	@media (max-width: 859px) {
+		.wide {
+			display: none;
+		}
+		.phone {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			min-height: 68px;
+			padding: 0 var(--fn-page-padding);
+			background: var(--fn-surface-sunken);
+		}
+		.phone__home {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
 			min-height: 48px;
-			font-size: var(--fn-text-small);
+			font-family: var(--fn-font-display);
+			font-size: 21px;
+			font-weight: 500;
 		}
-		.pages__link--overview {
+		.sheet-menu > summary {
+			display: inline-flex;
+			align-items: center;
+			min-height: 48px;
+			padding: 0 var(--fn-space-4);
+			border: var(--fn-rule-width) solid var(--fn-rule);
+			border-radius: var(--fn-radius-control);
+			font-size: var(--fn-text-action);
+			font-weight: 500;
+		}
+		.sheet-menu[open] .when-closed,
+		.sheet-menu:not([open]) .when-open {
+			display: none;
+		}
+		.sheet {
+			position: absolute;
+			top: 100%;
+			right: 0;
+			left: 0;
+			box-sizing: border-box;
+			min-height: calc(100dvh - 68px);
+			padding: 18px var(--fn-page-padding) 34px;
+			background: var(--fn-surface);
+		}
+		.sheet-menu[open] > .sheet {
+			animation: drop var(--fn-duration-control) var(--fn-ease);
+		}
+		.sheet__systems {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 10px;
+		}
+		.sheet__systems a {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			height: 100%;
+			min-height: 60px;
+			box-sizing: border-box;
+			padding: 6px 10px;
+			border: var(--fn-rule-width) solid var(--fn-rule);
+			border-radius: var(--fn-radius-control);
+		}
+		.sheet__systems a.is-current {
+			border-color: var(--fn-system);
+			background: var(--fn-surface-raised);
+		}
+		.sheet__name {
+			display: block;
+			font-family: var(--fn-font-display);
+			font-size: 17px;
+			font-weight: 500;
+			line-height: 1.2;
+		}
+		.sheet__form {
+			display: block;
+			font-size: var(--fn-text-small);
+			line-height: 1.4;
+			color: var(--fn-text-secondary);
+		}
+		.sheet__pages {
+			margin-top: 26px;
+		}
+		.sheet__pages > li {
+			border-top: var(--fn-rule-width) solid var(--fn-rule);
+		}
+		.sheet__pages > li > a,
+		.sheet__tools > summary {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			min-height: 58px;
+			font-family: var(--fn-font-display);
+			font-size: 24px;
+			font-weight: 500;
+		}
+		.sheet__tools[open] {
+			padding-bottom: 14px;
+		}
+		.sheet__tools[open] > summary,
+		.sheet__pages > li > a[aria-current="page"] {
+			color: var(--fn-brand);
+		}
+		.sheet__tools ul {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: var(--fn-space-4);
+		}
+		.sheet__tools li a {
+			display: flex;
+			align-items: center;
+			min-height: var(--fn-control-min);
+			font-size: var(--fn-text-body);
+		}
+		.sheet__all {
+			display: inline-flex;
+			align-items: center;
+			min-height: var(--fn-control-min);
+			font-size: var(--fn-text-action);
+			font-weight: 500;
+		}
+		.site-head .sheet__all,
+		.site-head .sheet__tools a[aria-current="page"] {
+			text-decoration: underline;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 6px;
+		}
+		.sheet__other {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 26px;
+			padding-top: 10px;
+			border-top: var(--fn-rule-width) solid var(--fn-rule);
+		}
+		.sheet__other a {
+			display: inline-flex;
+			align-items: center;
+			min-height: 48px;
+			min-width: var(--fn-control-min);
+			font-size: var(--fn-text-action);
+			color: var(--fn-text-secondary);
+		}
+	}
+
+	/* While the phone's sheet is open, it is the page. */
+	@media (max-width: 859px) {
+		:global(body:has(.sheet-menu[open]) .site-head ~ *) {
 			display: none;
 		}
 	}
-	@media (max-width: 380px) {
-		.system__name {
-			font-size: 15px;
+
+	@keyframes drop {
+		from {
+			opacity: 0;
+			transform: translateY(-6px);
 		}
 	}
-	@media (max-width: 350px) {
-		.system__name {
-			font-size: 13.5px;
-		}
-		.system a {
-			padding-left: 8px;
-		}
-		.pages__group {
-			gap: 12px;
-		}
-		.pages__link {
-			font-size: var(--fn-text-label);
+	@media (prefers-reduced-motion: reduce) {
+		.site-head * {
+			animation: none !important;
+			transition: none !important;
 		}
 	}
 </style>

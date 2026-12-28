@@ -18,6 +18,10 @@ export type OgCard =
 	| "docs-acornoci"
 	| "docs-acorn"
 	| "docs-ember"
+	| "tools"
+	| "tools-acornoci"
+	| "tools-acorn"
+	| "tools-ember"
 	| "blood"
 
 const RECIPE_ALT = "The package manager where your AI is the maintainer. Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it."
@@ -47,11 +51,15 @@ export const OG_ALT: Record<OgCard, string> = {
 	"docs-acornoci": "The AcornOCI docs over a full-width dark brown photograph: pull the image or build it, run it in Podman, and manage packages with Recipe.",
 	"docs-acorn": "The AcornOS docs over a full-width dark brown photograph: install the system, manage packages with Recipe, and work across A/B roots.",
 	"docs-ember": "The EmberOS docs over a full-width dark red photograph: install the headless server, manage packages with Recipe, and work across A/B roots.",
+	tools: "The tools that run LevitateOS, over a full-width dark green photograph.",
+	"tools-acornoci": "The two tools inside AcornOCI, over a full-width dark brown photograph.",
+	"tools-acorn": "The tools that run AcornOS, over a full-width dark brown photograph.",
+	"tools-ember": "The tools that run EmberOS, over a full-width dark red photograph.",
 	blood: "Two anatomical hearts drawn in dots on black, joined by one red vessel, over the words Blood OS, coming soon.",
 }
 
 /** The card of a kind of page in a flavour. Pages without a card of their own use "home". */
-export function ogCardOf(kind: "home" | "recipe" | "download" | "docs", distro: SystemId): OgCard {
+export function ogCardOf(kind: "home" | "recipe" | "download" | "docs" | "tools", distro: SystemId): OgCard {
 	if (kind === "home") return distro
 	return (distro === DEFAULT_DISTRO ? kind : `${kind}-${distro}`) as OgCard
 }

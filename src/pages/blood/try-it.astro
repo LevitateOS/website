@@ -1,0 +1,50 @@
+---
+import Code from "../../components/blood/Code.astro"
+import Lab from "../../components/blood/Lab.astro"
+import PageTop from "../../components/blood/PageTop.astro"
+import Title from "../../components/blood/Title.astro"
+import { SOURCE } from "../../data/blood"
+import { href } from "../../lib/flavor"
+
+const steps = [
+	{ title: "Get Blood 0.0.25", before: "The language is new and changes fast, so take exactly this version. You also need clang 16 or newer, on a 64-bit PC with Linux." },
+	{ title: "Get the tools", label: "to get the tools", code: [`git clone ${SOURCE}`, "cd blood", "blood check"] },
+	{ title: "Build one", label: "to build one", code: ["mkdir -p .artifacts/blood", "blood build fstab.main --release -o .artifacts/blood/fstab"], after: "bloodfstab is a good first one. It reads your disks and changes nothing until you ask it to write." },
+	{ title: "Run it", label: "to run it", code: [".artifacts/blood/fstab /"], after: "It prints which disk goes where on your computer." },
+]
+---
+
+<Lab title="Build it yourself" description="Get the source of the Blood tools, build one and run it on your computer. There is no Blood OS to download." current="try-it" next={{ href: "/blood/desktop/", title: "What it looks like", em: 9.12, line: "Black, bone, and one red line that beats." }}>
+	<PageTop lines={["Build it", "yourself"]} em={4.58} cap={240}>
+		There's no Blood OS to download. The tools are there, though: get the source, build one, and see what it says about your computer.
+	</PageTop>
+	<div class="lab side">
+		<ol class="steps">
+			{steps.map((step, i) => (
+				<li>
+					<div aria-hidden="true"><Title tag="span" lines={[String(i + 1)]} em={0.78} cap={96} /></div>
+					<div>
+						<h2>{step.title}</h2>
+						{step.before && <p class="say say--small">{step.before}</p>}
+						{step.code && <Code label={step.label!} lines={step.code} />}
+						{step.after && <p class="say say--small">{step.after}</p>}
+					</div>
+				</li>
+			))}
+		</ol>
+		<aside class="lab-box">
+			<img src="/photos/blood/drop-plaster.webp" width="657" height="640" alt="A drop of blood with a plaster on its head" />
+			<Title lines={["This is a lab"]} em={5.83} cap={62} />
+			<p class="say say--small">Blood is very young. Nobody has checked its cryptography from the outside yet.</p>
+			<p class="say say--small say--bone">Don't sign anything real with bloodkey, and don't let bloodupdate update a computer.</p>
+			<p class="say say--small say--bone">Don't let bloodpart near a disk you need.</p>
+		</aside>
+	</div>
+	<section class="lab halves halves--middle">
+		<div><Title lines={["Want a system", "for today?"]} em={7.01} cap={96} /></div>
+		<div class="stack">
+			<p class="say" style="font-size: 20px">LevitateOS is what these tools were written for first. It's ready to install, and your own AI is its package maintainer.</p>
+			<p><a class="button button--red" href={href("/download/", "levitate")}>try LevitateOS</a></p>
+		</div>
+	</section>
+</Lab>

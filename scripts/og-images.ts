@@ -122,6 +122,16 @@ for (const { id: system } of FLAVORS) {
 		line: text.docs,
 		url: `${domain}/docs`,
 	})
+	cards.push({
+		file: `tools${suffix}.png`,
+		system,
+		brand: "distro",
+		photo: photo("quiet"),
+		headline: system === "acornoci" ? ["The two tools", `inside ${name}.`] : ["The tools that", `run ${name}.`],
+		size: 68,
+		line: "Your agent uses them to look after the system. You can read how each one works.",
+		url: `${domain}/tools`,
+	})
 }
 
 function render(card: Card): string {
