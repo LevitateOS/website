@@ -11,7 +11,7 @@ export const NAV = [
 export type Section = (typeof NAV)[number]["id"]
 
 /** The teaser film and its stills: swap a new cut in here. */
-const CUT = 15
+const CUT = 16
 export const TEASER = { version: CUT, file: `/photos/blood/teaser-v${CUT}.mp4`, poster: "/photos/blood/eye-closed.webp", posterOpen: "/photos/blood/eye-open.webp" }
 
 export const SOURCE = "https://github.com/LevitateOS/blood"
