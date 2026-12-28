@@ -1,0 +1,179 @@
+---
+// Rust against Blood in bars, for the programs and jobs of one tool: size, time to start, and its work.
+import { difference, JOBS, SIZES, STARTS, times } from "../../data/blood-measures"
+
+interface Props {
+	programs: string[]
+	/** The name of the tool's page. */
+	tool: string
+}
+
+const { programs, tool } = Astro.props
+
+const FAST = ["faster", "slower"] as const
+const rowsOf = (table: typeof SIZES) => programs.flatMap((program) => table.filter(([name]) => name === program))
+const share = (value: number, of: number) => (value / of).toFixed(4)
+
+const graph = (title: string, rows: { name: string; values: [number, number]; said: [string, string]; spoken: [string, string]; differs: string; scale: number }[], code: boolean) => ({
+	title,
+	code,
+	rows: rows.map((row) => ({ ...row, widths: row.values.map((value) => share(value, row.scale)) })),
+})
+
+const sizes = rowsOf(SIZES)
+const starts = rowsOf(STARTS)
+const largest = Math.max(...sizes.flatMap(([, rust, blood]) => [rust, blood]))
+const longest = Math.max(...starts.flatMap(([, rust, blood]) => [rust, blood]))
+const kib = (n: number) => Math.round(n).toLocaleString("en-US")
+
+const graphs = [
+	graph(
+		"Size in KiB, shorter is better",
+		sizes.map(([name, rust, blood]) => ({ name, values: [rust, blood], said: [kib(rust), kib(blood)], spoken: [`${kib(rust)} KiB`, `${kib(blood)} KiB`], differs: difference(rust, blood, ["smaller", "bigger"]), scale: largest })),
+		true,
+	),
+	graph(
+		"Time to start in milliseconds, shorter is better",
+		starts.map(([name, rust, blood]) => ({ name, values: [rust, blood], said: times(rust, blood), spoken: times(rust, blood), differs: difference(rust, blood, FAST), scale: longest })),
+		true,
+	),
+	graph(
+		"Time its work takes, shorter is better",
+		JOBS.filter((job) => job.tool === tool).map((job) => ({ name: job.job, values: [job.rust, job.blood], said: times(job.rust, job.blood, job), spoken: times(job.rust, job.blood, job), differs: difference(job.rust, job.blood, FAST, job.same), scale: Math.max(job.rust, job.blood) })),
+		false,
+	),
+].filter(({ rows }) => rows.length > 0)
+---
+
+<div class="versus">
+	{graphs.map(({ title, code, rows }) => (
+		<div class="versus__graph">
+			<h3>{title}</h3>
+			<ul>
+				{rows.map((row) => (
+					<li>
+						<span class:list={["versus__name", { "versus__name--code": code }]}>{row.name}</span><span class="sr-only">{`: Rust ${row.spoken[0]}, Blood ${row.spoken[1]},`}</span>{" "}
+						<span class="versus__bars" aria-hidden="true">
+							{(["Rust", "Blood"] as const).map((language, at) => (
+								<span class="versus__line">
+									<span class="versus__language">{language}</span>
+									<span class="versus__track"><i style={`--share:${row.widths[at]}`}></i><b>{row.said[at]}</b></span>
+								</span>
+							))}
+						</span>
+						<span class="versus__differs">{row.differs}</span>
+					</li>
+				))}
+			</ul>
+		</div>
+	))}
+	<p class="versus__where">Measured on a computer that runs LevitateOS, with an Intel Core i5-1240P. <a href="/bloodloss/rust-or-blood/">all measurements</a></p>
+</div>
+
+<style>
+	.versus {
+		container-type: inline-size;
+		margin-top: 28px;
+	}
+	.versus__graph + .versus__graph {
+		margin-top: 52px;
+	}
+	h3 {
+		margin-bottom: 14px;
+		font: 500 19px/1.4 var(--sans);
+	}
+	ul {
+		border-bottom: 1px solid var(--rule);
+	}
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: "name differs" "bars bars";
+		align-items: center;
+		gap: 10px 16px;
+		padding: 14px 0 16px;
+		border-top: 1px solid var(--rule);
+	}
+	.versus__name {
+		grid-area: name;
+		color: var(--quiet-bone);
+		font: 400 17px/1.35 var(--sans);
+	}
+	.versus__name--code {
+		font-family: var(--mono);
+		font-size: 16px;
+	}
+	.versus__bars {
+		grid-area: bars;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		min-width: 0;
+	}
+	.versus__line {
+		display: flex;
+		align-items: center;
+		height: 14px;
+	}
+	.versus__language {
+		flex: none;
+		width: 50px;
+		color: var(--muted);
+		font-size: 14px;
+		line-height: 14px;
+	}
+	/* The longest bar takes the whole track but the room for its value. */
+	.versus__track {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		min-width: 0;
+	}
+	i {
+		flex: none;
+		width: calc((100% - 84px) * var(--share));
+		min-width: 2px;
+		height: 14px;
+		background: var(--muted);
+	}
+	.versus__line + .versus__line i {
+		background: var(--red);
+	}
+	b {
+		margin-left: 10px;
+		color: var(--quiet-bone);
+		font-size: 16px;
+		line-height: 14px;
+		white-space: nowrap;
+	}
+	.versus__line + .versus__line b {
+		color: var(--bone);
+	}
+	.versus__differs {
+		grid-area: differs;
+		justify-self: end;
+		font-size: 20px;
+		white-space: nowrap;
+	}
+	.versus__where {
+		margin-top: 18px;
+		color: var(--muted);
+		font: 400 16px/1.6 var(--sans);
+	}
+	.versus__where a {
+		display: inline-block;
+		padding-block: 10px;
+		font: 400 16px/1.4 var(--mono);
+		text-underline-offset: 6px;
+	}
+	@container (min-width: 700px) {
+		li {
+			grid-template-columns: 180px minmax(0, 1fr) 180px;
+			grid-template-areas: "name bars differs";
+			gap: 24px;
+		}
+		.versus__differs {
+			font-size: 24px;
+		}
+	}
+</style>

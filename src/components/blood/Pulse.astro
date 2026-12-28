@@ -1,0 +1,65 @@
+---
+// A piece of the red line, as wide as what holds it: beating, being changed, flat, just ended, or gone.
+import { ticks, trace } from "../../lib/pulse"
+
+interface Props {
+	is: "beats" | "ticks" | "flat" | "off" | "gone"
+	/** How many heartbeats, when it beats. */
+	beats?: number
+}
+
+const { is, beats = 1 } = Astro.props
+const beat = trace(66, 34, [[30, 0.95]])
+---
+
+<span class:list={["pulse", `pulse--${is}`]} aria-hidden="true">
+	<i></i>
+	{is === "beats" && Array.from({ length: beats }, () => (<><svg width="66" height="48" viewBox="0 0 66 48"><path d={beat} /></svg><i></i></>))}
+	{is === "ticks" && [0, 1, 2].map(() => (<><svg width="20" height="48" viewBox="0 0 20 48"><path d={ticks(34, [0])} /></svg><i class="pulse__gap"></i></>))}
+	{(is === "ticks" || is === "off") && <i></i>}
+</span>
+
+<style>
+	.pulse {
+		display: flex;
+		width: 100%;
+		height: 48px;
+		overflow: hidden;
+	}
+	i {
+		flex: 1;
+		height: 2px;
+		margin-top: 33px;
+		background: var(--muted);
+	}
+	svg {
+		flex: none;
+		overflow: visible;
+	}
+	path {
+		fill: none;
+		stroke: var(--red);
+		stroke-width: 2;
+		stroke-linejoin: round;
+	}
+	.pulse--beats i {
+		background: var(--red);
+	}
+	.pulse--ticks path {
+		stroke: var(--bone);
+	}
+	.pulse__gap {
+		flex: none;
+		width: 10px;
+	}
+	.pulse--off i:first-child {
+		flex: none;
+		width: 30%;
+		background: var(--red);
+	}
+	.pulse--off i + i,
+	.pulse--gone i {
+		height: 1px;
+		background: var(--rule);
+	}
+</style>

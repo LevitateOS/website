@@ -1,6 +1,9 @@
 ---
 import Lab from "../../../components/blood/Lab.astro"
+import Scene from "../../../components/blood/Scene.astro"
 import Title from "../../../components/blood/Title.astro"
+import Versus from "../../../components/blood/Versus.astro"
+import { PAGES } from "../../../data/blood-pages"
 import { nextTool, TOOLS, toolUrl, type Tool } from "../../../data/blood-tools"
 
 export const getStaticPaths = () => TOOLS.map((tool) => ({ params: { name: tool.name }, props: { tool } }))
@@ -10,6 +13,7 @@ interface Props {
 }
 
 const { tool } = Astro.props
+const page = PAGES[tool.name]!
 const after = nextTool(tool.name)
 const next = after
 	? { href: toolUrl(after.name), title: after.name, em: after.em, line: `The next tool: ${after.next}` }
@@ -44,14 +48,25 @@ const next = after
 					/>
 				</div>
 			)}
-			<div class="halves tool-page__facts">
-				<div class="stack">
-					{tool.text.map((words) => <p class="say">{words}</p>)}
-				</div>
-				<dl class="numbers">
-					{tool.numbers.map(([value, label]) => <div><dt>{value}</dt><dd>{label}</dd></div>)}
-				</dl>
+			<Scene scene={page.scene} caption={page.caption} />
+			<div class="stack tool-page__text">
+				{tool.text.map((words) => <p class="say">{words}</p>)}
 			</div>
+			<section class="tool-page__part">
+				<Title lines={["Against Rust"]} em={6.29} cap={72} />
+				<Versus programs={page.programs} tool={tool.name} />
+			</section>
+			<section class="tool-page__part">
+				<Title lines={["What it can do"]} em={7.27} cap={72} />
+				<dl class="rows holds tool-page__details">
+					{page.details.map(([name, does]) => (
+						<div>
+							<dt>{name}</dt>
+							<dd>{does}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
 			<section class="tool-page__part">
 				<Title lines={["What you type"]} em={7.06} cap={72} />
 				<dl class="rows commands">
@@ -63,6 +78,13 @@ const next = after
 					))}
 				</dl>
 			</section>
+			{page.sample && (
+				<section class="tool-page__part">
+					<Title lines={["What it says"]} em={6.14} cap={72} />
+					<pre class="terminal" tabindex="0" role="region" aria-label={`What ${tool.name} answers`}><code><span class="terminal__command">{`$ ${page.sample.command}`}</span>{`\n${page.sample.lines.join("\n")}`}</code></pre>
+					<p class="say terminal__note">{page.sample.note}</p>
+				</section>
+			)}
 			<section class="tool-page__part">
 				<Title lines={[tool.moment.title]} em={tool.moment.em} cap={72} />
 				<p class="say">{tool.moment.text}</p>

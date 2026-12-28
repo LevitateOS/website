@@ -1,0 +1,60 @@
+---
+import Pulse from "../Pulse.astro"
+
+interface Props {
+	rows: { bytes: string; changed?: number; says: string; good: boolean }[]
+}
+
+const { rows } = Astro.props
+---
+
+<ul>
+	{rows.map(({ bytes, changed, says, good }) => (
+		<li>
+			<p class="bytes__row">{bytes.split(" ").map((byte, at) => <>{at > 0 && " "}<span class:list={{ "bytes__changed": at === changed }}>{byte}</span></>)}</p>
+			<Pulse is={good ? "beats" : "flat"} beats={3} />
+			<p class:list={["bytes__says", { "quiet": !good }]}>{says}</p>
+		</li>
+	))}
+</ul>
+
+<style>
+	li {
+		padding: 28px 0 22px;
+		border-top: 1px solid var(--rule);
+	}
+	li:last-child {
+		border-bottom: 1px solid var(--rule);
+	}
+	.bytes__row {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 4px 12px;
+		margin-bottom: 8px;
+		font-size: 22px;
+	}
+	.bytes__changed {
+		color: var(--red);
+		text-decoration: underline;
+		text-decoration-thickness: 3px;
+		text-underline-offset: 7px;
+	}
+	.bytes__says {
+		margin-top: 8px;
+		font: 400 17px/1.5 var(--sans);
+	}
+	/* On a phone, six bytes to a line. */
+	@container (max-width: 519px) {
+		.bytes__row {
+			display: grid;
+			grid-template-columns: repeat(6, max-content);
+		}
+	}
+	@container (min-width: 800px) {
+		.bytes__row {
+			flex-wrap: nowrap;
+			font-size: 28px;
+		}
+	}
+</style>

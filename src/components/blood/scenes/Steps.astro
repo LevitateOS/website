@@ -1,0 +1,121 @@
+---
+import { trace } from "../../../lib/pulse"
+import Pulse from "../Pulse.astro"
+
+interface Props {
+	steps: { title: string; text: string }[]
+	good: string
+}
+
+const { steps, good } = Astro.props
+// The same heartbeat, turned to run down the left side where the steps stand under each other.
+const beat = trace(66, 0, [[30, 0.95]])
+---
+
+<div class="steps-drawing">
+	<ol style={`--steps:${steps.length}`}>
+		{steps.map(({ title, text }) => (
+			<li>
+				<span class="steps-drawing__across"><Pulse is="beats" /></span>
+				<svg class="steps-drawing__down" width="48" height="66" viewBox="0 0 48 66" aria-hidden="true"><path d={beat} transform="translate(14 0) rotate(90)" /></svg>
+				<div>
+					<p class="steps-drawing__title">{title}</p>
+					<p class="steps-drawing__text">{text}</p>
+				</div>
+			</li>
+		))}
+	</ol>
+	<p class="steps-drawing__good">{good}</p>
+</div>
+
+<style>
+	li {
+		position: relative;
+		display: grid;
+		grid-template-columns: 48px minmax(0, 1fr);
+		column-gap: 12px;
+		padding-bottom: 26px;
+	}
+	li::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 13px;
+		width: 2px;
+		background: var(--red);
+	}
+	.steps-drawing__across {
+		display: none;
+	}
+	svg {
+		position: relative;
+		background: var(--ground);
+	}
+	path {
+		fill: none;
+		stroke: var(--red);
+		stroke-width: 2;
+		stroke-linejoin: round;
+	}
+	li > div {
+		padding-top: 20px;
+	}
+	.steps-drawing__title {
+		font-size: 19px;
+		line-height: 1.35;
+	}
+	.steps-drawing__text {
+		margin-top: 6px;
+		color: var(--quiet-bone);
+		font: 400 16px/1.55 var(--sans);
+		text-wrap: pretty;
+	}
+	/* The line ends in what is there at the end. */
+	.steps-drawing__good {
+		position: relative;
+		padding: 2px 0 0 34px;
+		font: 500 22px/1.4 var(--sans);
+		text-wrap: balance;
+	}
+	.steps-drawing__good::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 13px;
+		width: 14px;
+		height: 18px;
+		border-bottom: 2px solid var(--red);
+		border-left: 2px solid var(--red);
+	}
+	@container (min-width: 800px) {
+		ol {
+			display: grid;
+			grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+		}
+		li {
+			display: block;
+			padding: 0;
+		}
+		li::before,
+		svg {
+			display: none;
+		}
+		.steps-drawing__across {
+			display: block;
+		}
+		li > div {
+			padding: 14px 20px 0 0;
+		}
+		.steps-drawing__good {
+			margin-top: 34px;
+			padding: 22px 0 0;
+			border-top: 1px solid var(--rule);
+			font-size: 27px;
+			text-align: right;
+		}
+		.steps-drawing__good::before {
+			content: none;
+		}
+	}
+</style>

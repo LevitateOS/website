@@ -1,0 +1,137 @@
+---
+import Pulse from "../Pulse.astro"
+
+interface Props {
+	moments: { title: string; text: string }[]
+	lanes: { name: string; is: ("beats" | "ticks" | "flat" | "off")[]; says: string[] }[]
+}
+
+const { moments, lanes } = Astro.props
+---
+
+<ol style={`--moments:${moments.length};--lanes:${lanes.length}`}>
+	{moments.map(({ title, text }, at) => (
+		<li>
+			<p class="lanes__title">{title}</p>
+			<p class="lanes__text">{text}</p>
+			<dl>
+				{lanes.map(({ name, is, says }) => (
+					<div>
+						<dt>{name}</dt>
+						<dd>
+							<Pulse is={is[at] === "off" && is[at - 1] === "off" ? "gone" : is[at]!} />
+							<span>{says[at]}</span>
+						</dd>
+					</div>
+				))}
+			</dl>
+		</li>
+	))}
+</ol>
+
+<style>
+	li {
+		padding: 22px 0 8px;
+		border-top: 1px solid var(--rule);
+	}
+	.lanes__title {
+		font-size: 19px;
+		line-height: 1.35;
+	}
+	.lanes__text {
+		margin-top: 4px;
+		color: var(--quiet-bone);
+		font: 400 16px/1.55 var(--sans);
+		text-wrap: pretty;
+	}
+	dl {
+		margin-top: 14px;
+	}
+	dl > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		margin-bottom: 14px;
+	}
+	dt {
+		color: var(--bone);
+		font: 400 15px/1.4 var(--sans);
+	}
+	dd {
+		color: var(--muted);
+		font: 400 15px/1.4 var(--sans);
+	}
+	dd > span {
+		display: block;
+		margin-top: 4px;
+	}
+	/* Under each other: a lane's name and its word share a line, above its piece. */
+	@container (max-width: 619px) {
+		dl > div {
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: baseline;
+			margin-bottom: 4px;
+		}
+		dd {
+			display: contents;
+		}
+		dd > :global(.pulse) {
+			grid-row: 2;
+			grid-column: 1 / -1;
+		}
+		dd > span {
+			grid-row: 1;
+			grid-column: 2;
+			color: var(--muted);
+			font: 400 15px/1.4 var(--sans);
+		}
+	}
+	@container (min-width: 620px) {
+		ol {
+			display: grid;
+			grid-template-columns: repeat(var(--moments), minmax(0, 1fr));
+			grid-template-rows: auto auto repeat(var(--lanes), auto);
+			border-block: 1px solid var(--rule);
+		}
+		li {
+			display: grid;
+			grid-row: 1 / -1;
+			grid-template-rows: subgrid;
+			padding: 20px 0 6px;
+			border: 0;
+		}
+		li + li {
+			border-left: 1px solid var(--rule);
+		}
+		.lanes__title,
+		.lanes__text {
+			padding-inline: 14px;
+		}
+		.lanes__text {
+			padding-bottom: 14px;
+		}
+		dl {
+			display: grid;
+			grid-row: span var(--lanes);
+			grid-template-rows: subgrid;
+			margin: 0;
+		}
+		dl > div {
+			align-content: start;
+			margin: 0;
+			padding: 14px 0 18px;
+			border-top: 1px solid var(--rule);
+		}
+		dt {
+			padding-inline: 14px;
+			white-space: nowrap;
+		}
+		/* Each lane is named once, where its line begins. */
+		li + li dt {
+			opacity: 0;
+			user-select: none;
+		}
+		dd > span {
+			padding-inline: 14px;
+		}
+	}
+</style>

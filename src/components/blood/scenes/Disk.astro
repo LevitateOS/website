@@ -1,0 +1,96 @@
+---
+interface Props {
+	bars: { title: string; parts: { name: string; gib: number; is: "old" | "start" | "root" | "yours"; text: string }[] }[]
+}
+
+const { bars } = Astro.props
+// What a part says inside the bar: its name where there is room, a root its letter.
+const inside = ({ name, is }: (typeof bars)[number]["parts"][number]) => (is === "root" ? name.replace("root ", "") : is === "start" ? "" : name)
+---
+
+<div class="disk">
+	{bars.map(({ title, parts }) => (
+		<div class="disk__one">
+			<p class="disk__title">{title}</p>
+			<div class="disk__bar" aria-hidden="true">
+				{parts.map((part) => <span class={`fill--${part.is}`} style={`flex-grow:${part.gib}`}>{inside(part) && <b>{inside(part)}</b>}</span>)}
+			</div>
+			<ul>
+				{parts.map((part) => (
+					<li><i class={`fill--${part.is}`} aria-hidden="true"></i><span class="disk__name">{part.name}</span>{" "}<span class="disk__text">{part.text}</span></li>
+				))}
+			</ul>
+		</div>
+	))}
+</div>
+
+<style>
+	.disk__one + .disk__one {
+		margin-top: 40px;
+	}
+	.disk__title {
+		margin-bottom: 10px;
+		color: var(--muted);
+		font: 500 17px/1.4 var(--sans);
+	}
+	.disk__bar {
+		display: flex;
+		height: 72px;
+	}
+	.disk__bar span {
+		display: flex;
+		flex-basis: 0;
+		align-items: center;
+		justify-content: center;
+		min-width: 0;
+		overflow: hidden;
+		font-size: 15px;
+		white-space: nowrap;
+	}
+	.disk__bar span + span.fill--root {
+		border-left: 2px solid var(--ground);
+	}
+	.fill--old {
+		background: repeating-linear-gradient(135deg, var(--muted) 0 2px, var(--ground) 2px 8px);
+	}
+	.disk__bar .fill--old b {
+		padding: 4px 10px;
+		background: var(--ground);
+	}
+	.fill--start {
+		background: var(--bone);
+	}
+	.fill--root {
+		background: var(--red);
+		color: var(--ground);
+	}
+	.fill--yours {
+		background: #3b3533;
+		color: var(--bone);
+	}
+	ul {
+		margin-top: 16px;
+	}
+	li {
+		display: grid;
+		grid-template-columns: 14px 92px minmax(0, 1fr);
+		align-items: baseline;
+		gap: 12px;
+		padding: 9px 0;
+		border-top: 1px solid var(--rule);
+	}
+	li:has(.fill--old) {
+		grid-template-columns: 14px minmax(0, max-content) minmax(0, 1fr);
+	}
+	i {
+		width: 14px;
+		height: 14px;
+	}
+	.disk__name {
+		font-size: 15px;
+	}
+	.disk__text {
+		color: var(--quiet-bone);
+		font: 400 15px/1.5 var(--sans);
+	}
+</style>

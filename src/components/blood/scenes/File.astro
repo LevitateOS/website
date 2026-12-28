@@ -1,0 +1,122 @@
+---
+interface Props {
+	name: string
+	lines: { code: string; note?: string }[]
+}
+
+const { name, lines } = Astro.props
+---
+
+<div class="file">
+	<p class="file__name">{name}</p>
+	<ul>
+		{lines.map(({ code, note }) => (
+			<li class:list={{ "file__noted": note, "file__blank": !code }}>
+				{code && (
+					<span class="file__code"><code>{code}</code><i aria-hidden="true"></i></span>
+				)}
+				{note && <span class="file__note">{note}</span>}
+			</li>
+		))}
+	</ul>
+</div>
+
+<style>
+	.file {
+		border: 1px solid var(--rule);
+	}
+	.file__name {
+		padding: 14px 20px;
+		border-bottom: 1px solid var(--rule);
+		font-size: 17px;
+	}
+	ul {
+		padding: 16px 14px 18px;
+	}
+	li {
+		padding-block: 3px;
+	}
+	.file__blank {
+		height: 18px;
+		padding: 0;
+	}
+	code {
+		display: block;
+		min-width: 0;
+		color: var(--quiet-bone);
+		font: 400 14px/1.7 var(--mono);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		padding-left: 2ch;
+		text-indent: -2ch;
+	}
+	.file__noted code {
+		color: var(--bone);
+	}
+	i {
+		display: none;
+	}
+	.file__note {
+		display: block;
+		position: relative;
+		margin: 2px 0 10px;
+		padding-left: 34px;
+		color: var(--quiet-bone);
+		font: 400 15px/1.5 var(--sans);
+	}
+	.file__note::before {
+		content: "";
+		position: absolute;
+		top: 0.75em;
+		left: 6px;
+		width: 18px;
+		height: 1px;
+		background: var(--red);
+	}
+	@container (min-width: 860px) {
+		ul {
+			display: grid;
+			grid-template-columns: max-content minmax(0, 1fr);
+			column-gap: 16px;
+			padding: 20px 24px 22px;
+		}
+		li {
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+			align-items: center;
+			min-height: 36px;
+		}
+		.file__blank {
+			min-height: 18px;
+		}
+		.file__code {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+		}
+		code {
+			flex: none;
+			font-size: 15px;
+			padding: 0;
+			white-space: pre;
+			text-indent: 0;
+		}
+		.file__noted i {
+			display: block;
+			flex: 1;
+			min-width: 24px;
+			height: 1px;
+			background: var(--red);
+		}
+		.file__note {
+			margin: 0;
+			padding: 0;
+			color: var(--bone);
+			font-size: 16px;
+		}
+		.file__note::before {
+			content: none;
+		}
+	}
+</style>

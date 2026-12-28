@@ -1,0 +1,73 @@
+---
+interface Props {
+	groups: { title: string; tools: [name: string, does: string][] }[]
+	reads: string[]
+}
+
+const { groups, reads } = Astro.props
+---
+
+<div class="wall">
+	{groups.map(({ title, tools }) => (
+		<div class="wall__group">
+			<p>{title}</p>
+			<dl>
+				{tools.map(([name, does]) => (
+					<div>
+						<dt class:list={{ "wall__reads": reads.includes(name) }}>{name}</dt>
+						<dd>{does}</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+	))}
+</div>
+
+<style>
+	.wall__group {
+		break-inside: avoid;
+		padding-bottom: 34px;
+	}
+	p {
+		padding-bottom: 10px;
+		border-bottom: 1px solid var(--muted);
+		color: var(--muted);
+		font: 500 17px/1.4 var(--sans);
+	}
+	dl > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		padding: 8px 0;
+		border-bottom: 1px solid var(--rule);
+	}
+	dt {
+		font-size: 15px;
+		overflow-wrap: anywhere;
+	}
+	.wall__reads {
+		color: var(--muted);
+	}
+	dd {
+		color: var(--quiet-bone);
+		font: 400 15px/1.45 var(--sans);
+	}
+	@container (min-width: 440px) {
+		dl > div {
+			grid-template-columns: 196px minmax(0, 1fr);
+			align-items: baseline;
+			gap: 14px;
+		}
+	}
+	@container (min-width: 620px) and (max-width: 879px) {
+		dl > div {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+		}
+	}
+	@container (min-width: 620px) {
+		.wall {
+			columns: 2;
+			column-gap: 40px;
+		}
+	}
+</style>

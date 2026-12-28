@@ -3,7 +3,7 @@ import Lab from "../../components/blood/Lab.astro"
 import PageTop from "../../components/blood/PageTop.astro"
 import Title from "../../components/blood/Title.astro"
 import { SOURCE } from "../../data/blood"
-import { JOBS, SIZES } from "../../data/blood-measures"
+import { faster, JOBS, SIZES, STARTS, times, winner } from "../../data/blood-measures"
 import { ticks, trace } from "../../lib/pulse"
 
 const largest = Math.max(...SIZES.map(([, rust]) => rust))
@@ -24,10 +24,15 @@ const rows = [...SIZES]
 	})
 const all = (column: 1 | 2) => (SIZES.reduce((sum, row) => sum + row[column], 0) / 1024).toFixed(0)
 // The timed jobs: how many there are, and how many each language wins. The rest count as the same.
-const jobs = { total: 30, blood: 15, rust: 5 }
+const wins = (language: "rust" | "blood") => JOBS.filter((job) => winner(job) === language).length
+const jobs = { total: JOBS.length, blood: wins("blood"), rust: wins("rust") }
 const same = jobs.total - jobs.blood - jobs.rust
 // The programs that were timed at their start, and how many of them start faster in Blood.
-const starts = { total: 27, faster: 26 }
+const starts = { total: STARTS.length, faster: STARTS.filter(([, rust, blood]) => faster(rust, blood) === "blood").length }
+const listed = JOBS.filter((job) => job.listed).map((job) => {
+	const [rust, blood] = times(job.rust, job.blood, job)
+	return { job: `${job.tool.replace(/^blood/, "")}: ${job.job}`, rust, blood, faster: winner(job) }
+})
 // The jobs on a line 1312 wide: a beat for each of Blood's, a small white one for each of Rust's,
 // and the line stays flat for those that are the same.
 const step = 1312 / jobs.total
@@ -72,7 +77,7 @@ const rust = ticks(36, Array.from({ length: jobs.rust }, (_, i) => Math.round((j
 			<table class="jobs">
 				<thead><tr><th scope="col">the job</th><th scope="col">Rust</th><th scope="col">Blood</th></tr></thead>
 				<tbody>
-					{JOBS.map((job) => (
+					{listed.map((job) => (
 						<tr>
 							<th scope="row">{job.job}</th>
 							<td class:list={{ "jobs__white": job.faster !== "blood" }}>{job.rust}</td>

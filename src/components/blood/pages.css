@@ -219,28 +219,14 @@
 .tool-page__shot {
 	margin-top: 40px;
 }
-.tool-page__facts {
-	margin-top: 56px;
-}
-.tool-page__facts .stack {
-	gap: 20px;
-}
-.numbers {
-	display: flex;
-	flex-direction: column;
-	gap: 26px;
-}
-.numbers dt {
-	font-size: 34px;
-	line-height: 1.2;
-}
-.numbers dd {
-	margin-top: 4px;
-	color: var(--quiet-bone);
-	font: 400 17px/1.6 var(--sans);
-}
 .tool-page__part {
-	margin-top: 64px;
+	margin-top: clamp(64px, 7.2vw, 100px);
+}
+.tool-page__text {
+	margin-top: clamp(64px, 6.4vw, 92px);
+}
+.tool-page__text .say {
+	max-width: 38em;
 }
 .tool-page__part > .rows,
 .tool-page__part > .say {
@@ -708,4 +694,42 @@ figure {
 /* The room under a title's last line, as between its lines. */
 .lab .tall {
 	padding-bottom: 0.14em;
+}
+
+/* ---------- One tool: what it can do, and what it says ---------- */
+
+.holds.tool-page__details {
+	margin-top: 28px;
+}
+.tool-page__details dt {
+	font-size: 18px;
+}
+.tool-page__details dd {
+	max-width: 34em;
+	font-size: 17px;
+}
+.terminal {
+	margin: 28px 0 0;
+	padding: 22px 24px;
+	overflow-x: auto;
+	border: 1px solid var(--rule);
+	color: var(--quiet-bone);
+	font: 400 15px/1.8 var(--mono);
+}
+.terminal code {
+	font: inherit;
+}
+.terminal__command {
+	color: var(--bone);
+}
+.tool-page__part > .say.terminal__note {
+	margin-top: 14px;
+	color: var(--muted);
+	font-size: 16px;
+}
+@media (min-width: 721px) {
+	.holds.tool-page__details div {
+		grid-template-columns: 250px minmax(0, 1fr);
+		align-items: baseline;
+	}
 }

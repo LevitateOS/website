@@ -1,0 +1,190 @@
+---
+interface Props {
+	wall: string
+	lines: { who: string; what: string; passes: boolean; why: string }[]
+}
+
+const { wall, lines } = Astro.props
+---
+
+<div class="reach">
+	<p class="reach__wall">{wall}</p>
+	<ul>
+		{lines.map(({ who, what, passes, why }) => (
+			<li class={passes ? "reach__passes" : "reach__stops"}>
+				<p class="reach__who">{who} <code>{what}</code></p>
+				<span class="reach__line" aria-hidden="true"></span>
+				<p class="reach__why"><span class="sr-only">{passes ? "Gets through: " : "Stays out: "}</span>{why}</p>
+			</li>
+		))}
+	</ul>
+</div>
+
+<style>
+	.reach {
+		--wall: 34%;
+	}
+	.reach__wall {
+		padding: 0 0 12px;
+		color: var(--bone);
+		font: 500 17px/1.4 var(--sans);
+		text-align: right;
+	}
+	/* Narrow: the wall is a band down the right side, from the first row to the last. */
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 64px;
+		grid-template-areas: "who edge" "line edge" "why edge";
+	}
+	li > p {
+		padding-right: 18px;
+	}
+	.reach__who {
+		padding-top: 16px;
+		border-top: 1px solid var(--rule);
+	}
+	.reach__who {
+		grid-area: who;
+		font: 400 17px/1.45 var(--sans);
+	}
+	code {
+		display: block;
+		color: var(--muted);
+		font: 400 14px/1.6 var(--mono);
+	}
+	/* The line ends at the bone edge, or short of it with a stroke across. */
+	.reach__line {
+		grid-area: line;
+		position: relative;
+		height: 26px;
+	}
+	.reach__line::before {
+		content: "";
+		position: absolute;
+		top: 12px;
+		right: 0;
+		left: 0;
+		height: 2px;
+		background: var(--red);
+	}
+	li::after {
+		content: "";
+		grid-area: edge;
+		border-inline: 1px solid var(--bone);
+	}
+	li:first-child::after {
+		border-top: 1px solid var(--bone);
+	}
+	li:last-child::after {
+		border-bottom: 1px solid var(--bone);
+	}
+	/* What gets through runs on into the wall. */
+	.reach__passes .reach__line::before {
+		right: -36px;
+		z-index: 1;
+	}
+	.reach__stops .reach__line::before {
+		right: 18px;
+		background: var(--muted);
+	}
+	.reach__stops .reach__line::after {
+		content: "";
+		position: absolute;
+		top: 5px;
+		right: 18px;
+		width: 2px;
+		height: 16px;
+		background: var(--bone);
+	}
+	.reach__why {
+		grid-area: why;
+		padding-block: 4px 16px;
+		font: 400 15px/1.5 var(--sans);
+	}
+	.reach__stops .reach__why {
+		color: var(--muted);
+	}
+	@container (min-width: 700px) {
+		.reach {
+			position: relative;
+		}
+		/* The wall: one block from the first line to the last. */
+		.reach::after {
+			content: "";
+			position: absolute;
+			inset: 0 0 0 auto;
+			width: var(--wall);
+			border: 1px solid var(--bone);
+			pointer-events: none;
+		}
+		.reach__wall {
+			width: var(--wall);
+			margin-left: auto;
+			padding: 18px 24px;
+			text-align: left;
+		}
+		ul {
+			padding-bottom: 14px;
+		}
+		li {
+			grid-template-columns: 230px minmax(0, 1fr) var(--wall);
+			grid-template-areas: "who line why";
+			align-items: center;
+			min-height: 86px;
+			padding: 0;
+			border: 0;
+		}
+		li::after {
+			content: none;
+		}
+		li > p {
+			padding: 0;
+			border: 0;
+		}
+		.reach__passes .reach__line::before {
+			right: 0;
+		}
+		.reach__line {
+			height: 100%;
+		}
+		.reach__line::before,
+		.reach__stops .reach__line::before {
+			top: 50%;
+		}
+		.reach__stops .reach__line::before {
+			right: 18px;
+		}
+		.reach__stops .reach__line::after {
+			top: calc(50% - 9px);
+			right: 18px;
+			height: 20px;
+		}
+		.reach__why {
+			margin: 0;
+			font-size: 17px;
+		}
+		.reach__passes .reach__why {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+			padding-right: 20px;
+		}
+		.reach__passes .reach__why::before {
+			content: "";
+			flex: none;
+			width: 56px;
+			height: 2px;
+			margin-top: 2px;
+			background: var(--red);
+		}
+		/* What keeps it out stands before the wall, above its line. */
+		.reach__stops .reach__why {
+			grid-area: line;
+			align-self: start;
+			justify-self: end;
+			padding: 14px 18px 0 0;
+			font-size: 15px;
+			text-align: right;
+		}
+	}
+</style>

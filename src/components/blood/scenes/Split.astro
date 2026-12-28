@@ -1,0 +1,63 @@
+---
+interface Props {
+	left: string[]
+	right: string[]
+}
+
+const { left, right } = Astro.props
+---
+
+<div class="split">
+	<div class="split__panes">
+		<pre class="split__active" tabindex="0" role="region" aria-label="The left side"><code>{left.join("\n")}</code></pre>
+		<pre tabindex="0" role="region" aria-label="The right side"><code>{right.join("\n")}</code></pre>
+	</div>
+	<p>Ctrl-] switch&nbsp;&nbsp; Ctrl-q quit</p>
+</div>
+
+<style>
+	.split {
+		border: 1px solid var(--rule);
+	}
+	.split__panes {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	pre {
+		min-width: 0;
+		margin: 0;
+		padding: 20px 14px 24px;
+		overflow-x: auto;
+		border-top: 2px solid var(--rule);
+		color: var(--muted);
+		font: 400 14px/1.9 var(--mono);
+	}
+	code {
+		font: inherit;
+	}
+	.split__active {
+		border-top-color: var(--red);
+		color: var(--bone);
+	}
+	p {
+		padding: 10px 14px;
+		border-top: 1px solid var(--rule);
+		color: var(--quiet-bone);
+		font-size: 14px;
+	}
+	@container (min-width: 680px) {
+		.split__panes {
+			grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		}
+		pre {
+			padding: 26px 24px 40px;
+			font-size: 15px;
+		}
+		pre + pre {
+			border-left: 1px solid var(--rule);
+		}
+		p {
+			padding-inline: 24px;
+		}
+	}
+</style>

@@ -1,0 +1,34 @@
+---
+interface Props {
+	shots: { src: string; small: string; title: string; text: string; alt: string }[]
+}
+
+const { shots } = Astro.props
+---
+
+<div class="shots">
+	{shots.map(({ src, small, title, text, alt }) => (
+		<figure>
+			<div class="shot">
+				<img src={src} srcset={`${small} 960w, ${src} 1920w`} sizes="(min-width: 1440px) 510px, (min-width: 1001px) calc(46vw - 150px), (min-width: 760px) 46vw, 92vw" width="1920" height="1080" alt={alt} loading="lazy" />
+			</div>
+			<figcaption>
+				<p>{title}</p>
+				<p class="say">{text}</p>
+			</figcaption>
+		</figure>
+	))}
+</div>
+
+<style>
+	.shots {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 34px 20px;
+	}
+	@container (min-width: 600px) {
+		.shots {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>

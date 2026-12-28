@@ -19,7 +19,6 @@ export interface Tool {
 	/** What it does for the person, under its name. */
 	line: string
 	text: string[]
-	numbers: [value: string, label: string][]
 	commands: [command: string, does: string][]
 	/** A moment of using it: a title of its own, the title's width in ems, and what happens. */
 	moment: { title: string; em: number; text: string }
@@ -42,12 +41,6 @@ export const TOOLS: Tool[] = [
 			"You see what a program may reach on the network before it runs, and every download is checked against the recipe.",
 			"Install something for yourself, or for everyone on the computer.",
 		],
-		// No size here: the Blood and Rust programs of recipe don't hold the same yet.
-		numbers: [
-			["8.3 ms", "to list all 88 recipes. In Rust: 25."],
-			["0.62 ms", "to say what one recipe does. In Rust: 1.9."],
-			["0.47 ms", "to start. In Rust: 1.3."],
-		],
 		commands: [
 			["recipe install ripgrep", "Get it, check it, install it."],
 			["recipe info ripgrep", "What it is, and what it may do."],
@@ -66,14 +59,9 @@ export const TOOLS: Tool[] = [
 		icon: "icon-mcp.png",
 		line: "The agent you already use, connected to your system. It asks, you say yes, it gets to work.",
 		text: [
-			"It speaks MCP, so Claude Code, Codex, OpenCode and others connect to it. Its 26 tools find and install software, run commands and follow long jobs.",
+			"It speaks MCP, so Claude Code, Codex, OpenCode and others connect to it. Its 42 tools look after your software, your system, your desktop and your login screen.",
 			"You see what a change would do before you say yes. You can also give your agent more room for a while, and take it back.",
 			"There's no AI inside it, and it opens no network port.",
-		],
-		numbers: [
-			["3,191 KiB", "its size. In Rust: 4,637."],
-			["0.41 ms", "to start. In Rust: 0.55."],
-			["24,435", "lines of Blood, and 1,460 of C. In Rust: 31,718."],
 		],
 		commands: [
 			["mcp connect", "Put it in the settings of the agent programs you have."],
@@ -95,9 +83,6 @@ export const TOOLS: Tool[] = [
 		text: [
 			"Your agent works as you, in your folder, and sudo inside it asks for nothing more. So it can get on with the job.",
 			"Every start is recorded, and one command shows what runs.",
-		],
-		numbers: [
-			["0.35 ms", "for agent to start. In Rust: 0.39."],
 		],
 		commands: [
 			["agent run claude", "Start your agent."],
@@ -121,10 +106,6 @@ export const TOOLS: Tool[] = [
 			"If it doesn't start, the computer goes back to the one that did. Your files and settings are shared by both, so they come with you.",
 			"Once you're happy with the new root, copy it over the old one. Until then, the old one is your way back.",
 		],
-		numbers: [
-			["2,451 KiB", "its size. In Rust: 4,343."],
-			["0.40 ms", "to start. In Rust: 0.58."],
-		],
 		commands: [
 			["ab status", "Which root is running, and which starts next."],
 			["ab changes", "What one root has that the other hasn't."],
@@ -144,10 +125,6 @@ export const TOOLS: Tool[] = [
 		text: [
 			"It takes a release only when it's signed with a key your system already trusts. A download that was cut off goes on from where it stopped.",
 		],
-		numbers: [
-			["1,511 KiB", "its size. In Rust: 4,515."],
-			["0.38 ms", "to start. In Rust: 0.54."],
-		],
 		commands: [
 			["update check", "Is there a newer version?"],
 			["sudo update fetch", "Download it and check it."],
@@ -166,10 +143,6 @@ export const TOOLS: Tool[] = [
 			"boot status shows what's on the boot partition, what the system brought along and what the firmware will try. Looking changes nothing.",
 			"init-boot is the first thing that runs when your installed system starts. It asks for your disk password and hands over.",
 		],
-		numbers: [
-			["595 KiB", "the size of boot, the main one of two programs. In Rust: 986."],
-			["0.32 ms", "for boot to start. In Rust: 0.40."],
-		],
 		commands: [
 			["boot status", "What starts this computer."],
 			["boot status --json", "The same, for your agent."],
@@ -187,10 +160,6 @@ export const TOOLS: Tool[] = [
 		text: [
 			"Every opening says who may come in and what it's for. Your agent can add one, and gives the reason.",
 			"Ask what a change would do before it happens, or whether a device can connect and what's in the way.",
-		],
-		numbers: [
-			["1,363 KiB", "its size. In Rust: 2,049."],
-			["0.34 ms", "to start. In Rust: 0.46."],
 		],
 		commands: [
 			["firewall state", "What can reach this computer now, and why."],
@@ -219,10 +188,6 @@ export const TOOLS: Tool[] = [
 			height: 1080,
 			alt: "The login screen: a closed eye drawn in dots with one red thread, a large clock, the list of people and the password.",
 		},
-		numbers: [
-			["939 KiB", "the size of login-greeter, the one you see, of three programs. In Rust: 6,686."],
-			["0.51 ms", "for login-greeter to start. In Rust: 1.25."],
-		],
 		commands: [
 			["login-page guide", "What your agent reads before it designs one."],
 			["login-page check --html page.html --css page.css", "Is this page allowed? If not, which line?"],
@@ -244,11 +209,13 @@ export const TOOLS: Tool[] = [
 			"You see what a change does before it happens. Close the browser and the work goes on. Open it again and you see how far it is.",
 			"You sign in with your own account, and it loads nothing from other websites.",
 		],
-		numbers: [
-			["0.78 s", "to open the list of your programs. In Rust: 1.42."],
-			["3,231 KiB", "its size. In Rust: 5,513."],
-			["0.37 ms", "to start. In Rust: 0.50."],
-		],
+		picture: {
+			src: "/photos/blood/web-roots.webp",
+			small: "/photos/blood/web-roots-960.webp",
+			width: 1920,
+			height: 1080,
+			alt: "The web console: root A is in use and locked, and root B has three changes to try.",
+		},
 		commands: [
 			["web", "Open it on port 9090."],
 			["web --bind 127.0.0.1:9090", "The same, for this computer alone."],
@@ -266,9 +233,6 @@ export const TOOLS: Tool[] = [
 		text: [
 			"It answers to the usual names: poweroff, reboot, halt and shutdown. It stops services properly and writes the disks first.",
 			"On systems with OpenRC, such as AcornOS, it skips two seconds of waiting that do nothing.",
-		],
-		numbers: [
-			["0.43 ms", "to start. In Rust: 0.46."],
 		],
 		commands: [
 			["poweroff", "Stop the services and turn off."],
@@ -289,9 +253,6 @@ export const TOOLS: Tool[] = [
 			"It answers five requests: a ping, two ways to get back in step, what it can do, and shutting down.",
 			"Everything else is refused, so the host can't run commands in your system through it.",
 		],
-		numbers: [
-			["0.31 ms", "to start. In Rust: 0.35."],
-		],
 		commands: [
 			["guest", "Answer the host on the usual port."],
 			["guest --dry-run-shutdown", "The same, but don't really shut down. For trying."],
@@ -311,10 +272,6 @@ export const TOOLS: Tool[] = [
 			"Dividing it takes a separate command and the word DESTROY typed out.",
 			"It makes the two roots that bloodab needs.",
 		],
-		numbers: [
-			["991 KiB", "its size. In Rust: 1,649."],
-			["0.33 ms", "to start. In Rust: 0.46."],
-		],
 		commands: [
 			["part list-disks", "Which disks there are."],
 			["part inspect --disk /dev/sda", "What's on one now."],
@@ -333,10 +290,6 @@ export const TOOLS: Tool[] = [
 		text: [
 			"It's three programs. One unpacks the system onto the disk, one lets you step inside it, and one sets the time zone, the language, the keyboard, the computer's name and your account.",
 			"The setting up can show every command before it runs one, and answers in a form your agent reads. So your agent can do this part while you read along.",
-		],
-		numbers: [
-			["479 KiB", "the size of strap, the main one of three programs. In Rust: 892."],
-			["0.32 ms", "for strap to start. In Rust: 0.41."],
 		],
 		commands: [
 			["sudo strap /mnt", "Unpack the system onto the disk at /mnt."],
@@ -358,11 +311,6 @@ export const TOOLS: Tool[] = [
 			"Point it at a folder and it prints the list for the disks under it. Nothing is written until you ask.",
 			"Your existing entries are safe. It replaces one only when you tell it to.",
 		],
-		numbers: [
-			["723 KiB", "its size. In Rust: 828."],
-			["0.33 ms", "to start. In Rust: 0.42."],
-			["1,306", "lines of Blood. In Rust: about 1,400."],
-		],
 		commands: [
 			["fstab /mnt", "Print the list for what's at /mnt."],
 			["fstab -U /mnt", "The same, naming disks by UUID."],
@@ -382,10 +330,6 @@ export const TOOLS: Tool[] = [
 			"It packs the kernel's drivers, a few tools and a script into one file. One kind starts the installer from a stick, the other starts your installed system.",
 			"Building it needs no root.",
 		],
-		numbers: [
-			["1,355 KiB", "its size. In Rust: 2,170."],
-			["0.37 ms", "to start. In Rust: 0.48."],
-		],
 		commands: [
 			["init build-tiny --modules-dir modules --busybox busybox-static --iso-label MY_LIVE", "The one that starts the installer."],
 			["init build-install --rootfs /mnt --busybox busybox-static --modules-dir /mnt/usr/lib/modules/VERSION", "The one for the installed system."],
@@ -402,10 +346,6 @@ export const TOOLS: Tool[] = [
 		text: [
 			"It's a small terminal inside your terminal, with a shell on one side and the guide on the other. Ctrl-] switches, Ctrl-q quits, and Enter restarts a program that has ended.",
 			"The installer starts it with the system's colours.",
-		],
-		numbers: [
-			["415 KiB", "its size. In Rust: 782."],
-			["0.31 ms", "to start. In Rust: 0.40."],
 		],
 		commands: [
 			["install-split --help", "The options and the keys."],
@@ -427,10 +367,6 @@ export const TOOLS: Tool[] = [
 			"It makes a disc image for UEFI computers, with a boot menu and a checksum beside it. It can sign it for Secure Boot with your key.",
 			"It runs the programs that do the heavy work, at the same time where it can.",
 		],
-		numbers: [
-			["811 KiB", "its size. In Rust: 945."],
-			["0.34 ms", "to start. In Rust: 0.44."],
-		],
 		commands: [
 			["iso --kernel vmlinuz --initrd initramfs.img --rootfs rootfs.erofs --label MY_LIVE --output my.iso --build-uki Normal::live.efi", "An image with one entry in its menu."],
 			["iso --help", "Everything else it takes."],
@@ -447,10 +383,6 @@ export const TOOLS: Tool[] = [
 		text: [
 			"It asks for your passphrase at the keyboard only, and it needs no network.",
 			"Change one byte of the file, and the check fails.",
-		],
-		numbers: [
-			["767 KiB", "its size. In Rust: 1,035."],
-			["221 ms", "to sign a 64 MB file. In Rust: 239."],
 		],
 		commands: [
 			["levitate-release-key sign", "Sign a file."],

@@ -1,0 +1,47 @@
+---
+// The drawing on top of a tool's page, with what it shows beneath.
+import type { Scene } from "../../data/blood-pages"
+import Bytes from "./scenes/Bytes.astro"
+import Disk from "./scenes/Disk.astro"
+import File from "./scenes/File.astro"
+import Lanes from "./scenes/Lanes.astro"
+import Reach from "./scenes/Reach.astro"
+import Shots from "./scenes/Shots.astro"
+import Split from "./scenes/Split.astro"
+import Steps from "./scenes/Steps.astro"
+import Wall from "./scenes/Wall.astro"
+
+interface Props {
+	scene: Scene
+	caption: string
+}
+
+const { scene, caption } = Astro.props
+---
+
+{(scene.kind !== "shots" || scene.shots.length > 0) && (
+	<figure class="scene">
+		{scene.kind === "file" && <File {...scene} />}
+		{scene.kind === "wall" && <Wall {...scene} />}
+		{scene.kind === "lanes" && <Lanes {...scene} />}
+		{scene.kind === "steps" && <Steps {...scene} />}
+		{scene.kind === "reach" && <Reach {...scene} />}
+		{scene.kind === "disk" && <Disk {...scene} />}
+		{scene.kind === "split" && <Split {...scene} />}
+		{scene.kind === "bytes" && <Bytes {...scene} />}
+		{scene.kind === "shots" && <Shots {...scene} />}
+		<figcaption>{caption}</figcaption>
+	</figure>
+)}
+
+<style>
+	.scene {
+		container-type: inline-size;
+		margin-top: clamp(44px, 4.4vw, 64px);
+	}
+	figcaption {
+		margin-top: 18px;
+		color: var(--muted);
+		font: 400 16px/1.6 var(--sans);
+	}
+</style>
