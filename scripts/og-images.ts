@@ -153,15 +153,15 @@ h1 .accent{color:${look.accent}}
 <div class="url">${esc(card.url)}</div></div></div></body></html>`
 }
 
-/** Blood OS's card is of its film's world: its two hearts, its red and its tall lettering (src/pages/blood.astro). */
+/** Blood OS's card is of its page: its two hearts and its tall lettering (src/pages/blood.astro). */
 function renderBlood(): string {
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:"Playfair Blood";src:url("${pub("fonts/playfair-blood-os.woff2")}") format("woff2")}
+@font-face{font-family:"Playfair Blood";src:url("${pub("fonts/playfair-blood-titles.woff2")}") format("woff2")}
 @font-face{font-family:"JetBrains Mono";src:url("${pub("fonts/jetbrains-mono-500.woff2")}") format("woff2");font-weight:500}
 *{margin:0}
 html,body{width:1200px;height:630px;overflow:hidden;background:#0a0909}
 img{position:absolute;top:18px;left:337px;width:526px;image-rendering:pixelated}
-h1{position:absolute;top:334px;left:40px;font:400 261px/normal "Playfair Blood";color:#dc2440;white-space:nowrap;transform:scaleY(1.3);transform-origin:0 0}
+h1{position:absolute;top:334px;left:40px;font:400 261px/normal "Playfair Blood";color:#f1eeea;white-space:nowrap;transform:scaleY(1.3);transform-origin:0 0}
 p{position:absolute;bottom:14px;width:100%;text-align:center;font:500 50px/1.2 "JetBrains Mono";color:#f1eeea}
 </style></head><body><img src="${pub("photos/blood/hearts-two-m.png")}" alt=""><h1>BLOOD OS</h1><p>coming soon</p></body></html>`
 }

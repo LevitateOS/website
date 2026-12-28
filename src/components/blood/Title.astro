@@ -1,0 +1,18 @@
+---
+// A title of the Blood OS page: tall, narrow capitals, one <span> a line. The font (public/fonts/playfair-blood-titles.woff2)
+// has a line box exactly as high as its capitals, and the letters are stretched upwards.
+interface Props {
+	tag?: "h1" | "h2" | "h3"
+	id?: string
+	lines: string[]
+	/** The width of the longest line in ems. */
+	em: number
+	/** The largest letter size in pixels. */
+	cap?: number
+	class?: string
+}
+
+const { tag: Tag = "h2", id, lines, em, cap = 124, class: className } = Astro.props
+---
+
+<Tag id={id} class:list={["tall", className]} style={`--em:${em};--cap:${cap}px`}>{lines.map((line) => <><span>{line}</span>{" "}</>)}</Tag>
