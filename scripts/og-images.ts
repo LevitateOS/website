@@ -16,6 +16,7 @@ import { homedir, tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { NAME_FADE, NAME_HTML } from "../src/data/blood"
 import { DEFAULT_DISTRO, distroName, FLAVORS, href, sourceOf, type SystemId } from "../src/lib/flavor"
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..")
@@ -163,7 +164,7 @@ h1 .accent{color:${look.accent}}
 <div class="url">${esc(card.url)}</div></div></div></body></html>`
 }
 
-/** Blood OS's card is of its page: its two hearts and its tall lettering (src/pages/blood.astro). */
+/** Bloodloss's card is of its page: its two hearts and its tall lettering (src/pages/blood.astro). */
 function renderBlood(): string {
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:"Playfair Blood";src:url("${pub("fonts/playfair-blood-titles.woff2")}") format("woff2")}
@@ -171,9 +172,10 @@ function renderBlood(): string {
 *{margin:0}
 html,body{width:1200px;height:630px;overflow:hidden;background:#0a0909}
 img{position:absolute;top:18px;left:337px;width:526px;image-rendering:pixelated}
-h1{position:absolute;top:334px;left:40px;font:400 261px/normal "Playfair Blood";color:#f1eeea;white-space:nowrap;transform:scaleY(1.3);transform-origin:0 0}
+h1{position:absolute;top:350px;left:40px;font:400 219px/normal "Playfair Blood";color:#f1eeea;white-space:nowrap;transform:scaleY(1.3);transform-origin:0 0;text-transform:uppercase}
+.faded{opacity:${NAME_FADE}}
 p{position:absolute;bottom:14px;width:100%;text-align:center;font:500 50px/1.2 "JetBrains Mono";color:#f1eeea}
-</style></head><body><img src="${pub("photos/blood/hearts-two-m.png")}" alt=""><h1>BLOOD OS</h1><p>An operating system your AI runs</p></body></html>`
+</style></head><body><img src="${pub("photos/blood/hearts-two-m.png")}" alt=""><h1>${NAME_HTML}</h1><p>An operating system your AI runs</p></body></html>`
 }
 
 // ---------- screenshot ----------

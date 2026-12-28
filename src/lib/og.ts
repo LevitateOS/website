@@ -55,7 +55,7 @@ export const OG_ALT: Record<OgCard, string> = {
 	"tools-acornoci": "The two tools inside AcornOCI, over a full-width dark brown photograph.",
 	"tools-acorn": "The tools that run AcornOS, over a full-width dark brown photograph.",
 	"tools-ember": "The tools that run EmberOS, over a full-width dark red photograph.",
-	blood: "Two anatomical hearts drawn in dots on black, joined by one red vessel, over the words Blood OS, an operating system your AI runs.",
+	blood: "Two anatomical hearts drawn in dots on black, joined by one red vessel, over the words Bloodloss, an operating system your AI runs.",
 }
 
 /** The card of a kind of page in a flavour. Pages without a card of their own use "home". */

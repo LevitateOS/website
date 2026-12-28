@@ -1,6 +1,8 @@
 ---
-// A title of the Blood OS page: tall, narrow capitals, one <span> a line. The font (public/fonts/playfair-blood-titles.woff2)
+// A title of the Bloodloss page: tall, narrow capitals, one <span> a line. The font (public/fonts/playfair-blood-titles.woff2)
 // has a line box exactly as high as its capitals, and the letters are stretched upwards.
+import { NAME, NAME_FADE, NAME_HTML } from "../../data/blood"
+
 interface Props {
 	tag?: "h1" | "h2" | "h3" | "span"
 	id?: string
@@ -15,6 +17,9 @@ interface Props {
 }
 
 const { tag: Tag = "h2", id, lines, em, cap = 124, class: className, stretch } = Astro.props
+// The name has its two faded letters wherever it is set in these capitals. It stays one word: nothing may
+// come between the tags.
+const named = lines.includes(NAME)
 ---
 
-<Tag id={id} class:list={["tall", className]} style={`--em:${em};--cap:${cap}px${stretch ? `;--stretch:${stretch}` : ""}`}>{lines.map((line) => <><span>{line}</span>{" "}</>)}</Tag>
+<Tag id={id} class:list={["tall", className]} aria-label={named ? NAME : undefined} style={`--em:${em};--cap:${cap}px${stretch ? `;--stretch:${stretch}` : ""}${named ? `;--fade:${NAME_FADE}` : ""}`}>{lines.map((line, at) => <>{at > 0 && " "}{line === NAME ? <span set:html={NAME_HTML} /> : <span>{line}</span>}</>)}</Tag>

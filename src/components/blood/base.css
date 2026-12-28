@@ -1,4 +1,4 @@
-/* What every Blood OS page has: its fonts, colours, lettering, running text and buttons. */
+/* What every Bloodloss page has: its fonts, colours, lettering, running text and buttons. */
 @import "../../styles/field-notes/fonts.css";
 
 /* In a layer: what a page or a component says about these classes wins, in whatever order the bundles load. */
@@ -112,6 +112,10 @@
 		white-space: nowrap;
 		transform: scaleY(var(--stretch));
 		transform-origin: 0 0;
+	}
+	/* The faded letters of the name (data/blood.ts). */
+	.tall .faded {
+		opacity: var(--fade);
 	}
 	.tall > span + span {
 		margin-top: 0.14em;
