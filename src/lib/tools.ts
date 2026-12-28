@@ -14,9 +14,9 @@ export interface ToolContent {
 	benefit: string
 	intro: string
 	helps: string
-	/** The heading and the text of what the tool does not do. */
-	limitTitle: string
-	limit: string
+	/** The heading and the text of a moment of use, with the advice that protects you in it. */
+	momentTitle: string
+	moment: string
 	/** What a person types. Absent where nobody types anything. */
 	commands?: readonly (readonly [command: string, meaning: string])[]
 }
@@ -66,10 +66,10 @@ export const TOOLS: readonly Tool[] = [
 			if (s === "acornoci") {
 				return {
 					benefit: "Your agent gets to work, and asks before it changes anything.",
-					intro: "recmcp connects the AI agent you already use to AcornOCI. It finds and installs software, runs commands and follows long jobs, all inside the container.",
-					helps: "The agent works in the container as an ordinary account, not on your computer. Before it installs, removes or runs something, you're asked. recmcp calls no AI model and opens no network port.",
-					limitTitle: "What it doesn't protect",
-					limit: "A command you allow can do all that the container's account can do, and can use the network. Folders you mount into the container are within its reach. If your chat program can't show recmcp's question, add --host-asks to the connect command: the program's own approval is then the only check.",
+					intro: "Ask for a program or a job, and your agent gets it done inside the container. recmcp connects the AI agent you already use to AcornOCI.",
+					helps: "Your agent gets real work done apart from your computer. It works in the container as an ordinary account, and you're asked before it installs, removes or runs something. recmcp calls no AI model and opens no network port.",
+					momentTitle: "Trying something new",
+					moment: "Let your agent try an unfamiliar program here first: it runs in the container, not on your computer. Mount only what the job needs, since a command you allow can reach it and the network. If your chat program can't show the question, add --host-asks to the connect command and keep the program's own approval on.",
 					commands: [
 						[`podman run -d --init --name acornoci -v acornoci-home:${CONTAINER.home} ${CONTAINER.tag} sleep infinity`, "Start the container, with a home folder that stays."],
 						["claude mcp add acornoci -- podman exec -i acornoci recmcp", "Connect Claude Code."],
@@ -83,10 +83,10 @@ export const TOOLS: readonly Tool[] = [
 					: ["recmcp connect --list", "Which agent programs are connected."]
 			return {
 				benefit: "Your agent does the work. You say yes first.",
-				intro: `recmcp connects the AI agent you already use to this ${machine(s)}. It can find and install software, read how the system is doing and, when you allow it, change the system.`,
-				helps: `An agent program installed on the ${machine(s)} is connected by itself. Before it installs, updates or removes software, you're asked, and only a yes counts. To let it change the system, you give it a level, which ends after 8 hours unless you say otherwise. recmcp calls no AI model and opens no network port.`,
-				limitTitle: "What the question doesn't cover",
-				limit: "The question is not a wall. While a level is given, any program of your account can use it without asking you. A command you allow can do all that your account can do, and can use the network. If your chat program can't show recmcp's question, its own approval is the only check.",
+				intro: `Tell your agent what you want done on this ${machine(s)}, and it can do it. recmcp connects the AI agent you already use: it finds and installs software, reads how the system is doing and, when you allow it, changes the system.`,
+				helps: `You get the work done by asking, and you decide what changes. An agent program installed on the ${machine(s)} is connected by itself. Before it installs, updates or removes software, you're asked, and only a yes counts. To let it change the system, you give it a level, which ends after 8 hours unless you say otherwise. recmcp calls no AI model and opens no network port.`,
+				momentTitle: "When you hand it a bigger job",
+				moment: "Give your agent a level for the job, and take it back when you're done. A long job goes on as a run, also when your connection ends, and your agent can follow it later. Read what you're asked: a command you allow can do all your account can. If your chat program can't show the question, keep its own approval on.",
 				commands: [
 					connect,
 					["sudo recmcp allow prepare", "Let your agent prepare the other root. Nothing there runs until you restart into it."],
@@ -105,10 +105,10 @@ export const TOOLS: readonly Tool[] = [
 		line: () => "Starts your agent as root, records it, and stops it with one command.",
 		page: (s) => ({
 			benefit: "Give your agent root. Stop it with one command.",
-			intro: `recagent starts your AI agent as you, with a sudo that asks for no password. Your own terminals on the ${machine(s)} keep asking.`,
-			helps: "Your password is asked once, when the agent starts. Each start is recorded, and you can see what runs. When the agent ends, the programs it started end with it. A rule can also start an agent when a service fails, a disk is nearly full, a new release is out or the system fell back to its other root.",
-			limitTitle: "What it doesn't limit",
-			limit: "An agent with root can do everything you can do with sudo. recagent makes it visible and lets you stop it, but it doesn't fence it in. The stop is for an agent that doesn't hide itself. Only an administrator's agent can have root.",
+			intro: `Hand your agent a whole job and let it run, while your own terminals on the ${machine(s)} keep asking for your password. recagent starts the agent as you, with a sudo that asks for none.`,
+			helps: "Your agent can finish a job without stopping for your password: you give it once, at the start. Each start is recorded, you can see what runs, and when the agent ends, the programs it started end with it. Start an agent you trust, because it can do all you can with sudo.",
+			momentTitle: "When something fails and you're away",
+			moment: "Set a rule, and an agent starts by itself when a service fails, a disk is nearly full, a new release is out or the system fell back to its other root. You write what it should do, such as finding the cause and telling you.",
 			commands: [
 				["recagent run claude", "Start Claude Code with root. Codex, OpenCode or any program works too."],
 				["recagent list", "Which agents run now."],
@@ -130,10 +130,10 @@ export const TOOLS: readonly Tool[] = [
 			const settings = s === "acorn" ? "" : " A bad setting has a way back of its own: recab settings."
 			return {
 				benefit: "Go back when a change goes wrong.",
-				intro: `Your agent administers this ${machine(s)}, and one day it gets something wrong. recab keeps the system you came from, so you can return to it.`,
-				helps: `The system is on two roots, A and B. The one you're using is locked. Your agent changes the other one, and you restart into it. If it doesn't start, the ${machine(s)} goes back to the one that did.${running}`,
-				limitTitle: "What it doesn't undo",
-				limit: `Only the root is on A and B. Your files and the settings in /etc are shared by both, so keep backups. The way back lasts until you copy over it.${settings}`,
+				intro: `Let your agent run the whole ${machine(s)}. recab keeps the system you came from, so you can return to it.`,
+				helps: `Your agent can change the system while the one that works stays as it is. There are two roots, A and B, and the one you're using is locked. The agent changes the other one, and you restart into it. If it doesn't start, the ${machine(s)} goes back to the one that did.${running}`,
+				momentTitle: "When something turns out wrong",
+				moment: `A change your agent made doesn't work out. Run recab boot-other, restart, and you're back in the system you came from.${settings} Only the root is on A and B, so back up your files and /etc. The way back lasts until you copy over it, so copy once you're happy.`,
 				commands:
 					s === "acorn"
 						? [
@@ -161,10 +161,10 @@ export const TOOLS: readonly Tool[] = [
 		line: () => "Finds, checks and installs new versions of the system.",
 		page: (s) => ({
 			benefit: "Hear about new releases. Install them when you choose.",
-			intro: `recupdate looks once a day for a new release of ${name(s)} and ${s === "ember" ? "notes it in the system log" : "shows a notice"}. It downloads or installs a release only when you ask.`,
-			helps: "A release is accepted only when it is signed with a key your system already trusts, and each downloaded file is checked. An interrupted download goes on where it stopped. With two roots, the release goes into the other root, and the one you're using stays as it is.",
-			limitTitle: "What it doesn't do",
-			limit: "With one root, an update changes the running system and there is no other root to go back to. A program you installed yourself can need reinstalling after a new release. To stop the daily check, write check = off in /etc/recupdate.conf.",
+			intro: `recupdate looks once a day for a new release of ${name(s)} and ${s === "ember" ? "notes it in the system log" : "shows a notice"}. The rest is up to you: it downloads or installs only when you ask.`,
+			helps: "You know that what you install is the real release: it is accepted only when signed with a key your system already trusts, and each downloaded file is checked. An interrupted download goes on where it stopped. With two roots, the release goes into the other root, and the one you're using stays as it is. To stop the daily check, write check = off in /etc/recupdate.conf.",
+			momentTitle: "The day a release is out",
+			moment: "You see that it's there and choose when. With two roots, ask your agent to install it, keep working, and restart when it suits you. With one root there is no other root to go back to, so back up first.",
 			commands: [
 				["recupdate check", "Is there a newer release?"],
 				[`${root(s)} recab update`, "Install it, with two roots."],
@@ -179,11 +179,11 @@ export const TOOLS: readonly Tool[] = [
 		repo: "recboot",
 		line: () => "Looks after how the computer starts.",
 		page: (s) => ({
-			benefit: "A new boot loader only after a good start.",
-			intro: `recboot keeps this ${machine(s)} able to start. It puts the boot loader on the disk and keeps it up to date.`,
-			helps: "It replaces the boot loader with a newer one only after the system has started well, and keeps the previous one as a second choice. It leaves the boot loader of another system on the same disk alone. A service runs it at each start, so you normally don't have to.",
-			limitTitle: "Where it stops",
-			limit: "It is for computers that start through UEFI. It looks after the boot loader, not the entries in the boot menu: recab and recupdate write those. It tells you whether Secure Boot is on, and doesn't turn it on or off.",
+			benefit: "Your computer keeps starting, also after an update.",
+			intro: `recboot looks after the boot loader, the first thing your ${machine(s)} loads from the disk. It puts it there and keeps it up to date.`,
+			helps: "You don't have to look after the boot loader: a service runs recboot at each start. It takes a newer boot loader only after the system has started well, and keeps the previous one as a second choice. It leaves the boot loader of another system on the same disk alone.",
+			momentTitle: "When you want to know how it starts",
+			moment: "Ask your agent to run recboot status. It shows what is on the boot partition and whether Secure Boot is on.",
 			commands: [
 				["sudo recboot status", "What is on the boot partition, and whether Secure Boot is on."],
 				["sudo recboot refresh", "Put the newer boot loader there, if there is one."],
@@ -198,10 +198,10 @@ export const TOOLS: readonly Tool[] = [
 		line: () => "The server in your browser: software, services, logs and a terminal.",
 		page: () => ({
 			benefit: "Look after your server from a browser.",
-			intro: "recweb is the web console of EmberOS, for a computer or a phone. It comes installed.",
-			helps: "Install and update software, prepare the next version of the system and go back if it fails, and see services, logs, disks and the network. There is a terminal too. It works through the same commands you'd type, so the browser and the command line agree. It has no AI in it.",
-			limitTitle: "What to know first",
-			limit: "The firewall keeps its port closed, so you reach it through an SSH tunnel. It makes its own certificate, so your browser warns you the first time. You sign in with your own account on the server, not as root.",
+			intro: "Install, update, read the logs and open a terminal, from a computer or a phone. recweb is the web console of EmberOS, and it comes installed.",
+			helps: "You can run the server without remembering commands. Install and update software, prepare the next version of the system and go back if it fails, see services, logs, disks and the network, or open a terminal. It works through the same commands you'd type, so the browser and the command line agree. It has no AI in it.",
+			momentTitle: "The first time you open it",
+			moment: "Its port stays closed to the network, so you reach it through an SSH tunnel. It makes its own certificate, and your browser asks you about it once. Sign in with your own account on the server, not as root.",
 			commands: [
 				["ssh -L 9090:localhost:9090 you@your-server", "On your computer. Then open https://localhost:9090 in your browser."],
 				["systemctl status recweb.socket", "On the server: is it waiting for you?"],
@@ -215,11 +215,11 @@ export const TOOLS: readonly Tool[] = [
 		repo: "reclogin",
 		line: () => "The login screen.",
 		page: (s) => ({
-			benefit: "A login screen with no rights of its own.",
-			intro: `reclogin is the login screen of ${name(s)}. You sign in, and it starts your desktop.`,
-			helps: "The part you see runs as an account without rights, with no network. It has an on-screen keyboard and works with touch, several monitors and several keyboard layouts. Automatic login, and a guest whose files are erased at logout, stay off until you turn them on in /etc/reclogin.conf. If the login screen can't run, you can still sign in on a text console.",
-			limitTitle: "What it doesn't do",
-			limit: `There is no screen reader, magnifier or high-contrast mode. While a desktop is open, nobody else can sign in at the login screen.${s === "acorn" ? " It has had much less use on AcornOS than on LevitateOS." : ""}`,
+			benefit: "Sign in, and your desktop starts.",
+			intro: `Touch or keys, one monitor or three: sign in the way that suits you. reclogin is the login screen of ${name(s)}.`,
+			helps: "You can use an on-screen keyboard, touch, several monitors and several keyboard layouts. The part you see runs as an account without rights and with no network. If the login screen can't run, you can still sign in on a text console. Automatic login stays off until you turn it on in /etc/reclogin.conf.",
+			momentTitle: "When someone borrows your computer",
+			moment: "Turn on the guest in /etc/reclogin.conf and they get a session of their own, whose files are erased at logout.",
 		}),
 	},
 	{
@@ -230,10 +230,10 @@ export const TOOLS: readonly Tool[] = [
 		line: () => "Shows how the disk will be divided, then divides it.",
 		page: (s) => ({
 			benefit: "See every change to the disk before it happens.",
-			intro: `recpart prepares the disk for ${name(s)}. You or your agent look first, and write only what you confirmed.`,
-			helps: "It shows what is on the disk and plans the new layout. It can use the whole disk, or shrink a Windows or ext4 partition and install next to it, and it can encrypt the new system. Nothing is written until you confirm with the word DESTROY.",
-			limitTitle: "What it can't save",
-			limit: "Unless you give it a layout of your own, it erases the whole disk. Back up first. It can shrink only Windows and ext4 partitions.",
+			intro: `Get your disk ready for ${name(s)}, with nothing written until you confirm. You or your agent look first.`,
+			helps: "You know what will happen to your disk before it does. recpart shows what is there and plans the new layout. It can use the whole disk, or shrink a Windows or ext4 partition and install next to it, and it can encrypt the new system.",
+			momentTitle: "Installing next to Windows",
+			moment: "Ask your agent for a plan that keeps Windows. recpart can shrink its partition and shows the new layout before anything happens. Nothing is written until you confirm with DESTROY. Back up first: a plan that takes the whole disk erases it.",
 			commands: [
 				["recpart list-disks", "The disks in this machine."],
 				["recpart inspect --disk /dev/sda", "What is on one of them."],
@@ -250,10 +250,10 @@ export const TOOLS: readonly Tool[] = [
 		line: () => "Puts the system on the disk.",
 		page: (s) => ({
 			benefit: "The system goes on the disk in one step.",
-			intro: `recstrap copies ${name(s)} from the live ISO to the disk you mounted at /mnt.`,
-			helps: "It checks the target before it writes: it refuses the system you're running and wants an empty, mounted partition with enough room. Then it copies and checks the result. It does this one job, so your agent can run and check each install step on its own.",
-			limitTitle: "What it doesn't do",
-			limit: "It doesn't divide or format the disk, create users or make the disk start. recpart and recsetup do that.",
+			intro: `recstrap copies ${name(s)} from the live ISO to the disk you mounted at /mnt, and checks the copy.`,
+			helps: "You get a checked copy of the system. Before it writes, recstrap refuses the system you're running and wants an empty, mounted partition with enough room; after copying, it checks the result. It does this one job, so your agent can run and check each install step on its own.",
+			momentTitle: "When your agent does the install",
+			moment: "It can check the target first and tell you what it found, then copy. recpart divides and formats the disk before this step, and recsetup sets the system up after it.",
 			commands: [
 				["recstrap --check /mnt", "Only check the target."],
 				["recstrap /mnt", "Copy the system to it."],
@@ -268,10 +268,10 @@ export const TOOLS: readonly Tool[] = [
 		line: () => "Writes down which disk goes where.",
 		page: () => ({
 			benefit: "The new system finds its disks.",
-			intro: "recfstab writes the list of filesystems the new system mounts when it starts, from what is mounted now.",
-			helps: "It prints the list first, so you can read it before it goes anywhere. With --write it adds it to the new system. It names partitions by their partition ID, which stays the same when a root is made anew.",
-			limitTitle: "What it doesn't do",
-			limit: "It lists only what is mounted, and mounts nothing itself. Mount the partitions first.",
+			intro: "recfstab writes the list of filesystems your system mounts when it starts, from what is mounted now.",
+			helps: "You don't have to write the list by hand. recfstab shows it, and changes nothing until you add --write. It names partitions by their partition ID, which stays the same when a root is made anew.",
+			momentTitle: "Before you restart into it",
+			moment: "Mount the new system's partitions, run recfstab and read the list. When it looks right, add it with --write.",
 			commands: [
 				["recfstab /mnt", "Show the list."],
 				["recfstab /mnt --write", "Add it to the new system."],
@@ -291,10 +291,10 @@ export const TOOLS: readonly Tool[] = [
 			const choices = `--root /mnt --hostname ${host} --timezone Europe/Brussels`
 			return {
 				benefit: "Set up the new system, after seeing every step.",
-				intro: `recsetup sets the time zone, language, keyboard, host name, accounts and services, installs ${software} and makes the disk start.`,
-				helps: "plan shows the exact commands and changes nothing. apply runs them. If it is cut off, run it again: the steps that finished are skipped.",
-				limitTitle: "What it needs",
-				limit: "The default software is downloaded during setup, so you need a network, or the release parts in a folder. Passwords are never stored, so you give them again on each run that sets one.",
+				intro: `Finish the install with the system set up the way you choose. recsetup sets the time zone, language, keyboard, host name, accounts and services, installs ${software} and makes the disk start.`,
+				helps: "You see the whole setup before it happens: plan shows the exact commands and changes nothing, and apply runs them. Your agent can prepare the plan, and you read it first.",
+				momentTitle: "If the install is interrupted",
+				moment: "Run apply again: the steps that finished are skipped. Passwords are never stored, so give them again. Have a network ready, or the release parts in a folder, for the software setup installs.",
 				commands: [
 					["recsetup inspect --root /mnt --list timezones", "The time zones you can choose."],
 					[`recsetup plan ${choices}`, "What it would do."],
@@ -311,10 +311,10 @@ export const TOOLS: readonly Tool[] = [
 		line: () => "Opens a shell inside a system that isn't running.",
 		page: () => ({
 			benefit: "Work inside a system that isn't running.",
-			intro: "recchroot opens a shell inside an installed system from the live ISO, such as the one you just put on the disk.",
-			helps: "It sets up what a shell inside needs, the network included, and takes it all down when you leave, also after a dropped connection. It can run one command and come straight back.",
-			limitTitle: "What it doesn't do",
-			limit: "It sets nothing up by itself. What you change inside is written to the disk. Mount the system's partitions before you go in.",
+			intro: "Fix or finish an installed system without starting it. recchroot opens a shell inside it from the live ISO.",
+			helps: "You can work inside the system you just put on the disk, or one that needs repair. recchroot sets up what a shell inside needs, the network included, and takes it all down when you leave, also after a dropped connection. It can run one command and come straight back.",
+			momentTitle: "When an installed system needs a fix",
+			moment: "Start the live ISO, mount the system's partitions and go in. Set a password or repair a file, then leave. What you change inside is written to the disk.",
 			commands: [
 				["recchroot /mnt", "Open a shell in the system at /mnt."],
 				["recchroot /mnt passwd", "Run one command there: set the root password."],

@@ -1,6 +1,5 @@
 ---
 import Lab from "../../../components/blood/Lab.astro"
-import State from "../../../components/blood/State.astro"
 import Title from "../../../components/blood/Title.astro"
 import { nextTool, TOOLS, toolUrl, type Tool } from "../../../data/blood-tools"
 
@@ -15,10 +14,9 @@ const after = nextTool(tool.name)
 const next = after
 	? { href: toolUrl(after.name), title: after.name, em: after.em, line: `The next tool: ${after.next}` }
 	: { href: "/blood/tools/", title: "Fifteen tools", em: 6.76, line: "Back to all of them." }
-const waits = tool.waits
 ---
 
-<Lab title={tool.warning ? `${tool.name}, don't use it` : tool.name} description={`${tool.name}: ${tool.does}`} current="tools" next={next}>
+<Lab title={tool.name} description={`${tool.name}: ${tool.does}`} current="tools" next={next}>
 	<div class="lab tool-page">
 		<nav class="tool-page__side" aria-label="The tools" data-markdown="skip">
 			<p>the tools</p>
@@ -33,16 +31,9 @@ const waits = tool.waits
 				{tool.icon && <img src={`/photos/blood/${tool.icon}`} width="48" height="48" alt="" />}
 				<Title tag="h1" lines={[tool.name]} em={tool.em} cap={190} />
 				<p class="say">{tool.line}</p>
-				<State state={tool.state} />
 			</div>
 			<div class="halves tool-page__facts">
 				<div class="stack">
-					{tool.warning && (
-						<div class="warning">
-							<Title lines={["Don't use it"]} em={5.65} cap={62} />
-							<p class="say say--small">{tool.warning}</p>
-						</div>
-					)}
 					{tool.text.map((words) => <p class="say">{words}</p>)}
 				</div>
 				<dl class="numbers">
@@ -61,8 +52,8 @@ const waits = tool.waits
 				</dl>
 			</section>
 			<section class="tool-page__part">
-				<Title lines={[waits ? "What it waits for" : "What it still has to do"]} em={waits ? 8.52 : 11.11} cap={72} />
-				<p class="say">{tool.still}</p>
+				<Title lines={[tool.moment.title]} em={tool.moment.em} cap={72} />
+				<p class="say">{tool.moment.text}</p>
 			</section>
 		</div>
 	</div>

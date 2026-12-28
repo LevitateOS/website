@@ -1,5 +1,5 @@
 ---
-// One tool of a system: what it gives you, where it stops, what you type and which systems have it. The words
+// One tool of a system: what it gives you, a moment of use, what you type and which systems have it. The words
 // are in src/lib/tools.ts.
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
@@ -50,8 +50,8 @@ const stacked = content.commands?.some(([command]) => command.length > 26)
 					<p>{content.helps}</p>
 				</section>
 				<section>
-					<h2>{content.limitTitle}</h2>
-					<p>{content.limit}</p>
+					<h2>{content.momentTitle}</h2>
+					<p>{content.moment}</p>
 				</section>
 			</div>
 			{content.commands && (

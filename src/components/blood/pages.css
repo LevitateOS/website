@@ -258,15 +258,6 @@
 	color: var(--quiet-bone);
 	font: 400 17px/1.5 var(--sans);
 }
-.warning {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-	align-self: stretch;
-	padding: 26px;
-	border: 2px solid var(--red);
-	--box: calc(var(--full) - 56px);
-}
 
 /* ---------- Rust or Blood ---------- */
 
@@ -441,7 +432,7 @@
 	align-self: start;
 	gap: 18px;
 	padding: 28px;
-	border: 2px solid var(--red);
+	border: 1px solid var(--rule);
 	--box: calc(var(--full) - 60px);
 }
 .lab-box img {
@@ -542,7 +533,7 @@ figure {
 	font-size: 17px;
 }
 .score .say {
-	margin-top: 12px;
+	margin-top: 26px;
 }
 .wide-hand {
 	width: 100%;
@@ -618,7 +609,7 @@ figure {
 
 @media (min-width: 721px) {
 	.group li {
-		grid-template-columns: 200px minmax(0, 1fr) 330px;
+		grid-template-columns: 200px minmax(0, 1fr);
 		gap: 24px;
 		padding: 0;
 	}
@@ -695,9 +686,6 @@ figure {
 	}
 	.tool-page__main {
 		--box: calc(var(--full) - 272px);
-	}
-	.tool-page__main .warning {
-		--box: calc((var(--full) - 272px - var(--gap)) / 2 - 56px);
 	}
 	.side {
 		grid-template-columns: minmax(0, 1fr) 380px;

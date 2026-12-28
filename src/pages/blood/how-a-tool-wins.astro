@@ -10,17 +10,16 @@ const stages = [
 	["it survives real use", "On a real disk, in a real start, with a real mistake in it."],
 	["it takes over", "It gets the old name back, and you update to it like to any other version."],
 ]
-const holds = [
-	["the cryptography", "Blood's own is unchecked. That keeps bloodkey and bloodupdate out, however fast they are."],
-	["the compiler", "It's an early version, and it still misses mistakes it should catch."],
-	["real hardware", "The tools that change a disk, the start or the running system are built, but none has done it for real."],
-	["AcornOS", "It uses a smaller C library that Blood can't build for yet."],
+const ahead = [
+	["all fifteen", "Every tool that runs the system, written in one language."],
+	["your computer", "An operating system you install, where your agent does the maintenance and a broken change has a way back."],
+	["LevitateOS", "A tool that wins moves into LevitateOS too."],
 ]
 ---
 
-<Lab title="How a tool wins" description="What a Blood tool has to do before it replaces the Rust one in LevitateOS." current="how-a-tool-wins" next={{ href: "/blood/log/", title: "The log", em: 3.84, line: "What was rewritten, and what we found." }}>
+<Lab title="How a tool wins" description="What a tool written in Blood has to do to get its job in Blood OS." current="how-a-tool-wins" next={{ href: "/blood/log/", title: "The log", em: 3.84, line: "How it's being built." }}>
 	<PageTop lines={["The better one", "gets the job"]} em={7.34} cap={190}>
-		Blood OS is a lab, not a fifth system. We rewrite our own tools in a new language to find out which ones deserve it. A tool that wins moves into LevitateOS.
+		Blood OS is an operating system your AI runs, with its own tools written in Blood. Each one has to beat the Rust tool it came from.
 	</PageTop>
 	<div class="lab">
 		<ol class="stages">
@@ -35,19 +34,19 @@ const holds = [
 	</div>
 	<div class="lab halves halves--end score">
 		<div>
-			<Title lines={["15 rewritten"]} em={6.17} />
-			<p class="say">and doing most of what the Rust ones do.</p>
+			<Title lines={["Less to carry"]} em={6.64} />
+			<p class="say">A smaller system to download and to keep on your disk.</p>
 		</div>
 		<div>
-			<Title lines={["None hired yet"]} em={7.41} />
-			<p class="say">LevitateOS, EmberOS and AcornOS still run on Rust.</p>
+			<Title lines={["Quick to answer"]} em={8.09} />
+			<p class="say">Tools that start sooner, for you and for your agent.</p>
 		</div>
 	</div>
 	<img class="wide-hand" src="/photos/blood/hand.webp" width="2880" height="1620" alt="A hand holding a red thread" loading="lazy" decoding="async" />
 	<section class="lab" style="padding-top: clamp(28px, 3vw, 44px)">
-		<Title lines={["What holds it back"]} em={9.41} cap={110} />
+		<Title lines={["What you get"]} em={6.55} cap={110} />
 		<dl class="rows holds">
-			{holds.map(([what, why]) => <div><dt>{what}</dt><dd>{why}</dd></div>)}
+			{ahead.map(([what, why]) => <div><dt>{what}</dt><dd>{why}</dd></div>)}
 		</dl>
 	</section>
 </Lab>

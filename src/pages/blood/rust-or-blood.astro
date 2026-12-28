@@ -22,9 +22,7 @@ const rows = [...SIZES]
 			said: percent === 0 ? "the same size" : `${percent}% ${blood < rust ? "smaller" : "bigger"}`,
 		}
 	})
-const count = (word: string) => rows.filter((row) => row.said.endsWith(word)).length
 const all = (column: 1 | 2) => (SIZES.reduce((sum, row) => sum + row[column], 0) / 1024).toFixed(0)
-const WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 // The 15 timed jobs on a line 1312 wide: a beat for each of Blood's 5, a small white one for Rust's 1,
 // and the line stays flat for the 9 that are the same.
 const step = 1312 / 15
@@ -34,13 +32,11 @@ const rust = ticks(36, [Math.round(5.5 * step) - 8])
 
 <Lab title="Rust or Blood" description="The same tools in Rust and in Blood, measured: their size and how fast they are." current="rust-or-blood" next={{ href: "/blood/try-it/", title: "Build it yourself", em: 8.54, line: "The first one takes about 13 seconds." }}>
 	<PageTop lines={["Rust or Blood"]} em={6.84} cap={260} stretch={1.7}>
-		The same tool, twice: once in Rust, once in Blood. Same commands, same answers. So the only thing left to compare is which one is better.
+		Smaller tools that start sooner, doing the same jobs. Each one is built twice, in Rust and in Blood, with the same commands and the same answers.
 	</PageTop>
 	<section class="lab">
-		<Title lines={["Smaller, mostly"]} em={8.07} />
-		<p class="say" style="margin-top: 24px">
-			{count("smaller")} of the {rows.length} programs got smaller, {WORDS[count("size")]} stayed the same and {WORDS[count("bigger")]} got bigger. All of them together went from {all(1)} to {all(2)} MiB.
-		</p>
+		<Title lines={["Smaller"]} em={4.12} />
+		<p class="say" style="margin-top: 24px">All {rows.length} programs together went from {all(1)} to {all(2)} MiB. The updater is a third of its old size.</p>
 		<p class="key"><span><i></i>Rust</span> <span><i class="key__blood"></i>Blood</span> <span class="quiet">size in KiB, smaller is better</span></p>
 		<ul class="sizes">
 			{rows.map((row) => (
@@ -57,7 +53,7 @@ const rust = ticks(36, [Math.round(5.5 * step) - 8])
 	</section>
 	<section class="lab">
 		<Title lines={["Faster to start"]} em={7.46} />
-		<p class="say" style="margin-top: 24px">On a real LevitateOS computer, 20 of the 21 programs start faster in Blood. Once they're running it's mostly a draw. bloodab was 12 times slower at saying which root is running, until we measured it here. Now it keeps up with Rust.</p>
+		<p class="say" style="margin-top: 24px">On a real LevitateOS computer, 20 of the 21 programs start faster in Blood. In 14 of 15 jobs they're as fast as Rust, or faster.</p>
 		<div class="tally">
 			<svg viewBox="0 0 1312 56" preserveAspectRatio="none" aria-hidden="true">
 				<path d={beats}></path>
@@ -81,7 +77,7 @@ const rust = ticks(36, [Math.round(5.5 * step) - 8])
 			</table>
 			<div class="stack" style="gap: 20px">
 				<p class="say say--small say--bone">In white: the faster one.</p>
-				<p class="say say--small">Measured on a computer that runs LevitateOS, with an Intel Core i5-1240P and Blood 0.0.25. A difference under 3% counts as the same. Your numbers will differ.</p>
+				<p class="say say--small">Measured on 28 December 2026 on a computer that runs LevitateOS, with an Intel Core i5-1240P and Blood 0.0.25. Blood OS is built every day, so the numbers move. A difference under 3% counts as the same.</p>
 				<p class="say say--small">The script that measures it is in the repository, so you can run it yourself.</p>
 				<p><a class="button" href={`${SOURCE}/blob/main/docs/perf-comparison.md`}>see the measurements</a></p>
 			</div>

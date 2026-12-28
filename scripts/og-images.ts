@@ -173,7 +173,7 @@ html,body{width:1200px;height:630px;overflow:hidden;background:#0a0909}
 img{position:absolute;top:18px;left:337px;width:526px;image-rendering:pixelated}
 h1{position:absolute;top:334px;left:40px;font:400 261px/normal "Playfair Blood";color:#f1eeea;white-space:nowrap;transform:scaleY(1.3);transform-origin:0 0}
 p{position:absolute;bottom:14px;width:100%;text-align:center;font:500 50px/1.2 "JetBrains Mono";color:#f1eeea}
-</style></head><body><img src="${pub("photos/blood/hearts-two-m.png")}" alt=""><h1>BLOOD OS</h1><p>coming soon</p></body></html>`
+</style></head><body><img src="${pub("photos/blood/hearts-two-m.png")}" alt=""><h1>BLOOD OS</h1><p>An operating system your AI runs</p></body></html>`
 }
 
 // ---------- screenshot ----------

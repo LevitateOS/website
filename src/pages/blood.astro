@@ -1,5 +1,5 @@
 ---
-// The page of Blood OS, a coming system: its name, its desktop and the line that shows what the system does, the
+// The page of Blood OS: its name, its desktop and the line that shows what the system does, the
 // four tools and what each does for its owner, one change from start to finish, the film, and LevitateOS, which it
 // is based on and which can be used today.
 // The tools are LevitateOS's Recipe, recab, recmcp and recagent; what is said here is true of those.
@@ -47,10 +47,10 @@ const story = [
 type Root = { line: string; is: string; red?: boolean; second?: string; gone?: boolean }
 
 const commands = [
-	["bloodagent run claude", "Start your agent."],
-	["bloodagent list", "See which agents are running."],
-	["bloodagent stop", "End them all, and the services they started."],
-	["bloodagent resume", "Allow them again."],
+	["agent run claude", "Start your agent."],
+	["agent list", "See which agents are running."],
+	["agent stop", "End them all, and the services they started."],
+	["sudo agent resume", "Allow them again."],
 ]
 const change = [
 	{ tool: "bloodagent", text: "starts your agent. You ask for the ripgrep that came out this morning." },
@@ -61,7 +61,7 @@ const change = [
 const oneBeat = trace(CELL, 42, [[60, 1]])
 ---
 
-<BloodLayout title="Blood OS: coming soon" description="Every system has a heart. This one has two." ogImage="blood" ogImageAlt={OG_ALT.blood}>
+<BloodLayout title="Blood OS: Your AI runs it" description="An operating system your own AI agent looks after, with two hearts and a way back." ogImage="blood" ogImageAlt={OG_ALT.blood}>
 	<main>
 		<header class="wrap opening">
 			<Title tag="h1" class="opening__name" lines={["Blood OS"]} em={4.286} cap={340} />
@@ -79,10 +79,9 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			<path class="pulse__spark" d={rest}></path>
 		</svg>
 		<div class="wrap intro">
-			<p>A Linux distribution where your own AI agent looks after the system, and you can undo what it gets wrong. Based on LevitateOS. All tools are written in Blood.</p>
+			<p>A Linux distribution where your own AI agent looks after the system, and a change that breaks it has a way back. Based on LevitateOS. All tools are written in Blood.</p>
 			<p class="actions">
 				<a class="button button--red" id="to-teaser" href="#teaser"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor"></path></svg>play the teaser</a>
-				<span>coming soon</span>
 			</p>
 		</div>
 
@@ -104,7 +103,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 					</ul>
 					<div class="window window--bare" data-in="work" hidden>
 						<p class="window__bar">terminal</p>
-						<p class="window__text"><i>$</i> <b>bloodagent list</b><br />claude is running, 38 minutes<br /><i>$</i> <b>recipe install ripgrep</b><br />checksum matches<br />ripgrep 15.2.0 is in B</p>
+						<p class="window__text"><i>$</i> <b>agent list</b><br />claude is running, 38 minutes<br /><i>$</i> <b>recipe install ripgrep</b><br />checksum matches<br />ripgrep 15.2.0 is in B</p>
 					</div>
 					<div class="window window--asks" data-in="ask" hidden>
 						<p class="quiet">claude asks</p>
@@ -147,7 +146,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			</div>
 			<div class="recipe">
 				<div class="copy">
-					<p>A new version is out and nobody has packaged it. Your agent writes a short recipe, you read it, and Recipe installs the program the same day.</p>
+					<p>You get a new version the day it's out. Your agent writes a short recipe, you read it, and Recipe installs the program.</p>
 					<p>You see what it downloads and from where before you say yes. A download that doesn't match its checksum is refused.</p>
 					<p>Builds run isolated, away from your home folder. When you remove a program, its files go too.</p>
 				</div>
@@ -166,9 +165,9 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			<div class="halves halves--middle">
 				<img src="/photos/blood/hearts-broken.webp" width="1470" height="848" alt="Two hearts joined by one red vessel. The right one is cracked." loading="lazy" decoding="async" />
 				<div class="copy">
-					<p>An agent with root will get something wrong one day. So the root is there twice, as A and B. The one you're running is locked. Your agent changes the other one, and you restart into it.</p>
+					<p>Let your agent work on the whole system. The root is there twice, as A and B: your agent changes one while you use the other, and you restart into it. When it gets something wrong one day, you return to the one that worked.</p>
 					<p>If it doesn't start, the computer goes back to the one that did.</p>
-					<p>Only the root is there twice. Your files and settings are shared by both, so keep backups.</p>
+					<p>Only the root is there twice. Your files and settings are shared by both, so they come with you.</p>
 					<p><a href={docLink("atomic-updates", "levitate")}>how A and B work</a></p>
 				</div>
 			</div>
@@ -233,7 +232,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			<div class="copy">
 				<Title id="bloodagent" lines={["Give it root.", "Keep the off switch."]} em={9.98} />
 				<p>You type your password once, when your agent starts. After that it works as root without stopping to ask for it. Every start is recorded, and one command stops every agent.</p>
-				<p>An agent with root can do everything you can. bloodagent doesn't limit that. It shows you what runs, and lets you end it.</p>
+				<p>Your agent can do everything you can. You see what runs, and you can end it.</p>
 			</div>
 			<div>
 				<p class="tool"><a href={toolUrl("bloodagent")}><img src="/photos/blood/icon-agent.png" width="72" height="72" alt="" loading="lazy" />bloodagent</a></p>

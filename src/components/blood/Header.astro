@@ -4,7 +4,6 @@
 import { NAV, type Section } from "../../data/blood"
 import { href } from "../../lib/flavor"
 import { trace } from "../../lib/pulse"
-import State from "./State.astro"
 import Title from "./Title.astro"
 
 interface Props {
@@ -44,13 +43,17 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 					<li>
 						<a href={path} aria-current={here(id, path)}>
 							<Title tag="span" lines={[label]} em={menuEm[id]} cap={44} />
-							{id === current && <State state="ok" bare width={72} />}
+							{id === current && (
+								<svg class="bhead__mark" width="72" height="22" viewBox="0 0 190 56" aria-hidden="true">
+									<path d={trace(190, 40, [[50, 1], [134, 1]])}></path>
+								</svg>
+							)}
 						</a>
 					</li>
 				))}
 			</ul>
 		</nav>
-		<p>Blood OS is an experiment by LevitateOS.</p>
+		<p>Blood OS, by LevitateOS</p>
 		<p><a class="bhead__home" href={href("/", "levitate")}>go to levitateos.org</a></p>
 	</div>
 </header>
@@ -132,11 +135,18 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 		background: linear-gradient(var(--ground), var(--ground)) 0 100% / 100% 12px no-repeat;
 		pointer-events: none;
 	}
+	.bhead__mark {
+		flex: none;
+	}
+	.bhead__mark path,
 	.bhead__beat path {
 		fill: none;
 		stroke: var(--red);
 		stroke-width: 2;
 		stroke-linejoin: round;
+	}
+	.bhead__mark path {
+		vector-effect: non-scaling-stroke;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.bhead__beat path {
