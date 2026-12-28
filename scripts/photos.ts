@@ -5,7 +5,9 @@
 // Each image is requested from OpenAI (model gpt-image-2, 1920x1088, high
 // quality) and the PNG original is saved under <superproject>/.artifacts/
 // website-art/<set>/ together with a contact sheet (contact-sheet.png).
-// public/photos/<set>/<name>.webp (quality 82, 1920x1088) is written only
+// The LevitateOS photographs were remade at 3840x2160 and also lie there as
+// <name>-2880.webp and <name>-3840.webp; src/lib/pictures.ts offers whatever
+// sizes exist. public/photos/<set>/<name>.webp (quality 82, 1920x1088) is written only
 // with --write; without it no webp is created or replaced. --dry-run prints
 // the requests and calls nothing. The key is read only from OPENAI_API_KEY and
 // is never printed.

@@ -1,10 +1,11 @@
 import type { DocsSlug } from "@levitate/docs-content";
 import type { DistroId } from "./flavor";
+import { srcset } from "./pictures";
 
 /** The note under screenshots that show sample data. */
 export const SAMPLE_NOTE = "Screenshot with sample data.";
 
-// Lossless, uncropped captures. Desktop frames retain the wallpaper and bottom panel.
+// Uncropped captures. LevitateOS has each at double size too (`-2200`, `-3840`), for sharp screens.
 const images = {
 	desktop: {
 		width: 1920,
@@ -117,10 +118,15 @@ export type ScreenshotId = keyof typeof images;
 export function screenshot(id: ScreenshotId, distro: DistroId) {
 	const image = images[id];
 	const caption = (id === "desktop" || id === "desktop-recipe" ? desktops[distro] : undefined) ?? image.caption;
+	const src = `/screenshots/${distro}/${id}.webp`;
+	const large = srcset(src, image.width, [image.width * 2]);
 	return {
 		...image,
 		caption,
-		src: `/screenshots/${distro}/${id}.webp`,
+		src,
+		srcset: large,
+		/** The largest file there is, for "View full size". */
+		full: large ? src.replace(/\.webp$/, `-${image.width * 2}.webp`) : src,
 		alt: `Screenshot: ${image.title}`,
 	};
 }

@@ -18,9 +18,11 @@ const image = screenshot(id, sourceOf(distro).id)
 ---
 
 <figure class:list={["screenshot", { "screenshot--bare": bare }]}>
-	<a class="screenshot__image" href={image.src} tabindex="-1">
+	<a class="screenshot__image" href={image.full} tabindex="-1">
 		<img
 			src={image.src}
+			srcset={image.srcset}
+			sizes={image.srcset && (priority ? "(max-width: 760px) 92vw, 1142px" : "auto, (max-width: 760px) 92vw, 1142px")}
 			alt={bare ? `${image.title} ${image.caption}` : image.alt}
 			width={image.width}
 			height={image.height}
@@ -32,7 +34,7 @@ const image = screenshot(id, sourceOf(distro).id)
 	{!bare && <figcaption>
 		<strong>{image.title}</strong> {image.caption}
 		{showStatus && <span class="screenshot__status">{SAMPLE_NOTE}</span>}
-		<a href={image.src}>View full size</a>
+		<a href={image.full}>View full size</a>
 	</figcaption>}
 	{bare && sample && <figcaption>{SAMPLE_NOTE}</figcaption>}
 </figure>

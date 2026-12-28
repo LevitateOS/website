@@ -1,4 +1,5 @@
 ---
+import { photoSrcset } from "../../lib/pictures"
 // The shared layout of the text pages (licences, privacy, update channel): solid header, a short photo strip that fades
 // into the page, a small side nav with the current page marked, and the article column.
 import BaseLayout from "../../layouts/BaseLayout.astro"
@@ -29,7 +30,7 @@ const article = datePublished && dateModified ? { headline: title, datePublished
 <BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} article={article}>
 	<Header distro={distro} />
 	<div class="strip" aria-hidden="true">
-		<img src={`/photos/${distro}/quiet.webp`} width="1920" height="1088" alt="" loading="eager" decoding="async" />
+		<img src={`/photos/${distro}/quiet.webp`} srcset={photoSrcset(`/photos/${distro}/quiet.webp`)} sizes="100vw" width="1920" height="1088" alt="" loading="eager" decoding="async" />
 		<div class="strip__fade"></div>
 	</div>
 	<div class="legal">

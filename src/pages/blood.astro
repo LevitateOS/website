@@ -2,6 +2,7 @@
 // The page of Blood OS, a coming system: its name, the four tools it will have and what each does for its owner,
 // one change from start to finish, the film, and LevitateOS, which it is based on and which can be used today.
 // The tools are LevitateOS's Recipe, recab, recmcp and recagent; what is said here is true of those.
+import { photoSrcset } from "../lib/pictures"
 import BloodLayout from "../layouts/BloodLayout.astro"
 import DotArt from "../components/blood/DotArt.astro"
 import { docLink } from "../lib/docs"
@@ -155,7 +156,7 @@ const change = [
 		</section>
 
 		<section class="day" style={daylight}>
-			<img src="/photos/levitate/home-hero.webp" width="1920" height="1088" alt="A laptop on a wooden desk by a window with plants. LevitateOS runs on it, with the Recipe app open." loading="lazy" decoding="async" />
+			<img src="/photos/levitate/home-hero.webp" srcset={photoSrcset("/photos/levitate/home-hero.webp")} sizes="(max-width: 899px) max(100vw, 82vh), max(55vw, 178vh)" width="1920" height="1088" alt="A laptop on a wooden desk by a window with plants. LevitateOS runs on it, with the Recipe app open." loading="lazy" decoding="async" />
 			<div class="day__copy">
 				<h2>Blood OS is based on LevitateOS. <em>Your AI is the package maintainer.</em></h2>
 				<p class="day__actions">

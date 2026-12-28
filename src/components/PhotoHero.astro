@@ -1,4 +1,6 @@
 ---
+import { photoSrcset } from "../lib/pictures"
+
 // A full-bleed photograph that opens a page, directly under the header: the headline sits in the dark left
 // third over a left-to-right scrim, and the bottom fades into the page. The photograph is decoration
 // (alt=""); the lettering is light in both themes because it sits on the photo.
@@ -16,10 +18,12 @@ interface Props {
 }
 
 const { src, width = 1920, height = 1088, position = "72% 50%", labelledby, shift = 0 } = Astro.props
+// The photograph covers its box: it is drawn as wide as the box, or wider where the box is tall.
+const sizes = `(max-width: 760px) 134vw, max(${100 - shift}vw, 1460px)`
 ---
 
 <section class:list={["photo-hero", { "photo-hero--shifted": shift > 0 }]} aria-labelledby={labelledby} style={`--shift: ${shift}`}>
-	<img src={src} width={width} height={height} alt="" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${position}`} />
+	<img src={src} srcset={photoSrcset(src)} sizes={sizes} width={width} height={height} alt="" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${position}`} />
 	<div class="photo-hero__scrim" aria-hidden="true"></div>
 	<div class="photo-hero__fade" aria-hidden="true"></div>
 	<div class="photo-hero__inner">

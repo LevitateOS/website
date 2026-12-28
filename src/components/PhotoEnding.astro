@@ -1,4 +1,6 @@
 ---
+import { photoSrcset } from "../lib/pictures"
+
 // Full-bleed photograph closing band: fades in from the page surface at the top and carries
 // a left-to-right dark scrim so the closing copy and actions stay legible in both themes.
 interface Props {
@@ -14,7 +16,7 @@ const { src, id, labelledby, position = "65% 50%", width = 1920, height = 1088 }
 ---
 
 <section class="photo-ending" id={id} aria-labelledby={labelledby}>
-	<img src={src} width={width} height={height} alt="" loading="lazy" decoding="async" style={`object-position: ${position}`} />
+	<img src={src} srcset={photoSrcset(src)} sizes="max(100vw, 1000px)" width={width} height={height} alt="" loading="lazy" decoding="async" style={`object-position: ${position}`} />
 	<div class="photo-ending__scrim" aria-hidden="true"></div>
 	<div class="photo-ending__fade" aria-hidden="true"></div>
 	<div class="photo-ending__row">
