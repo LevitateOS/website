@@ -82,6 +82,8 @@ the rules for new work.
   made from `brand/acorn-micro-ink.svg`) per flavour; AcornOCI has its own (`favicon-acornoci*`, `apple-touch-icon-acornoci.png`, made from
   `brand/acornoci-micro-ink.svg`: the crate on the same paper background). `manifest.json` is a single static file
   and stays LevitateOS's.
+- The strip of photograph above every docs page uses small cuts of `photos/<system>/quiet.webp`
+  (`docs-strip-*.webp`), made by `bun scripts/docs-strips.ts`. Run it again after replacing a `quiet.webp`.
 - `public/brand/` holds the selected marks (standard and micro) and the outlined
   monochrome lockups: `-ink` on paper, `-paper` on dark surfaces. Use them as
   supplied.

@@ -1,5 +1,5 @@
 ---
-import { photoSrcset } from "../../lib/pictures"
+import { STRIP_POSITION, stripSources } from "../../lib/pictures"
 import Header from "./Header.astro"
 import Footer from "./Footer.astro"
 import DocsSidebar from "./DocsSidebar.astro"
@@ -25,13 +25,17 @@ const pageDescription = description || `${title}: ${osName} documentation.`
 // A shared page reads the same in every flavour, so the copies point at the LevitateOS one.
 const canonicalPath = isDistroPage(currentSlug) ? undefined : href(`/docs/${currentSlug}/`, "levitate")
 const dates = datesForDoc(currentSlug)
+const [wide, narrow] = stripSources(distro)
 const pageTitle = `${title} · ${osName} docs`
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} distro={distro} canonicalPath={canonicalPath} ogImage={ogCardOf("docs", distro)} article={{ headline: title, datePublished: dates.datePublished, dateModified: dates.dateModified }} schema={schema}>
 	<Header distro={distro} />
 	<div class="docs-strip" aria-hidden="true">
-		<img src={`/photos/${distro}/quiet.webp`} srcset={photoSrcset(`/photos/${distro}/quiet.webp`)} sizes="100vw" width="1920" height="1088" alt="" loading="eager" decoding="async" />
+		<picture>
+			<source media={`(min-width: ${wide!.from}px)`} srcset={wide!.srcset} sizes="100vw" />
+			<img src={narrow!.src} srcset={narrow!.srcset} sizes="100vw" alt="" loading="eager" decoding="async" style={`object-position: 50% ${STRIP_POSITION * 100}%`} />
+		</picture>
 		<div class="docs-strip__fade"></div>
 	</div>
 	<div class="wrap docs-layout">
@@ -50,14 +54,13 @@ const pageTitle = `${title} · ${osName} docs`
 		overflow: hidden;
 		background: var(--fn-photo-surface);
 	}
-	.docs-strip > img {
+	.docs-strip img {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
 		max-width: none;
 		object-fit: cover;
-		object-position: 50% 62%;
 	}
 	.docs-strip__fade {
 		position: absolute;
