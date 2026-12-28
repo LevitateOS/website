@@ -1,4 +1,4 @@
-// The red line of Bloodloss: a flat trace with heartbeats in it, as SVG path data.
+// The red line of BloodLoss: a flat trace with heartbeats in it, as SVG path data.
 
 /** A beat: where it is, and how tall (1 is an ordinary one). */
 export type Beat = readonly [x: number, height: number]

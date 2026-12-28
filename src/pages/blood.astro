@@ -1,17 +1,20 @@
 ---
-// The page of Bloodloss: its name, its desktop and the line that shows what the system does, the
+// The page of BloodLoss: its name, its desktop and the line that shows what the system does, the
 // four tools and what each does for its owner, one change from start to finish, the film, and LevitateOS, which it
 // is based on and which can be used today.
 // The tools are LevitateOS's Recipe, recab, recmcp and recagent; what is said here is true of those.
 import DotArt from "../components/blood/DotArt.astro"
 import Title from "../components/blood/Title.astro"
 import BloodLayout from "../layouts/BloodLayout.astro"
+import { TEASER } from "../data/blood"
 import { toolUrl } from "../data/blood-tools"
 import { docLink } from "../lib/docs"
 import { href } from "../lib/flavor"
 import { OG_ALT } from "../lib/og"
 import { photoSrcset } from "../lib/pictures"
 import { ticks, trace, type Beat } from "../lib/pulse"
+// The animated name, served as the file it is: it runs in the browser only.
+import nameScript from "../scripts/bloodloss.js?url"
 
 // The line across the window: drawn 2400 wide and cut on both sides, so that its beats keep their size.
 const WIDE = 2400
@@ -61,10 +64,10 @@ const change = [
 const oneBeat = trace(CELL, 42, [[60, 1]])
 ---
 
-<BloodLayout title="Bloodloss: Your AI runs it" description="An operating system your own AI agent looks after, with two hearts and a way back." ogImage="blood" ogImageAlt={OG_ALT.blood}>
+<BloodLayout title="BloodLoss: Your AI runs it" description="An operating system your own AI agent looks after, with two hearts and a way back." ogImage="bloodloss-share" ogImageAlt={OG_ALT["bloodloss-share"]}>
 	<main>
 		<header class="wrap opening">
-			<Title tag="h1" class="opening__name" lines={["Bloodloss"]} em={5.092} cap={340} />
+			<h1 class="opening__name"><blood-loss><img src="/photos/blood/bloodloss-still.webp" alt="BloodLoss" width="1880" height="900" fetchpriority="high" /></blood-loss></h1>
 			<div class="hearts">
 				<p class="root-name"><b>A</b> the one you're using <small>locked</small></p>
 				<div class="hearts__art" id="hearts">
@@ -79,7 +82,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			<path class="pulse__spark" d={rest}></path>
 		</svg>
 		<div class="wrap intro">
-			<p>A Linux distribution where your own AI agent looks after the system, and a change that breaks it has a way back. Based on LevitateOS. All tools are written in Blood.</p>
+			<p>A Linux distribution where your own AI agent looks after the system, and a change that breaks it has a way back. Based on LevitateOS. All tools are written in Blood. BloodLoss was called Blood OS. The old name is still in there.</p>
 			<p class="actions">
 				<a class="button button--red" id="to-teaser" href="#teaser"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor"></path></svg>play the teaser</a>
 			</p>
@@ -95,7 +98,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			</div>
 			<div class="desktop" id="desktop" data-markdown="skip">
 				<div class="desktop__screen">
-					<img class="desktop__lungs" src="/photos/blood/lungs.webp" width="2880" height="1620" alt="The Bloodloss desktop: a pair of lungs drawn in dots on black." loading="lazy" decoding="async" />
+					<img class="desktop__lungs" src="/photos/blood/lungs.webp" width="2880" height="1620" alt="The BloodLoss desktop: a pair of lungs drawn in dots on black." loading="lazy" decoding="async" />
 					<ul class="desktop__icons" aria-hidden="true">
 						<li><img src="/photos/blood/folder.png" width="60" height="48" alt="" />home</li>
 						<li><img src="/photos/blood/folder-red.png" width="60" height="48" alt="" />projects</li>
@@ -259,8 +262,8 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		<section class="wrap film" id="teaser" aria-labelledby="film">
 			<div class="film__still">
 				<div class="film__eye">
-					<img src="/photos/blood/eye-closed.webp" width="2880" height="1620" alt="A closed eye. A red thread runs from its corner." loading="lazy" decoding="async" />
-					<img class="film__open" src="/photos/blood/eye-open.webp" width="2880" height="1620" alt="" loading="lazy" decoding="async" />
+					<img src={TEASER.poster} width="2880" height="1620" alt="A closed eye. A red thread runs from its corner." loading="lazy" decoding="async" />
+					<img class="film__open" src={TEASER.posterOpen} width="2880" height="1620" alt="" loading="lazy" decoding="async" />
 				</div>
 				<div class="copy film__copy">
 					<Title id="film" lines={["Wake it up"]} em={4.99} cap={190} />
@@ -268,8 +271,8 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 					<p><button class="button button--red film__play" type="button" hidden><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor"></path></svg>play, one minute</button></p>
 				</div>
 			</div>
-			<video controls playsinline preload="none" width="1920" height="1080" aria-label="Bloodloss teaser, one minute, with sound">
-				<source src="/photos/blood/teaser-v15.mp4" type="video/mp4" />
+			<video controls playsinline preload="none" width="1920" height="1080" poster={TEASER.poster} aria-label="BloodLoss teaser, one minute, with sound">
+				<source src={TEASER.file} type="video/mp4" />
 			</video>
 		</section>
 
@@ -278,7 +281,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			<div class="wrap day__copy">
 				<div class="copy">
 					<Title id="levitateos" lines={["Install it today"]} em={7.77} cap={86} />
-					<p>Bloodloss is based on LevitateOS, and LevitateOS is ready. Your AI is the package maintainer there too.</p>
+					<p>BloodLoss is based on LevitateOS, and LevitateOS is ready. Your AI is the package maintainer there too.</p>
 					<p class="actions">
 						<a class="button button--bone" href={href("/download/", "levitate")}>try LevitateOS now</a>
 						<a class="button" href="https://github.com/LevitateOS">follow on GitHub</a>
@@ -289,6 +292,8 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	</main>
 	<footer class="wrap foot"><p>Not made by, or affiliated with, the makers of Blood.</p></footer>
 </BloodLayout>
+
+<script is:inline defer src={nameScript}></script>
 
 <script>
 	// The desktop and the talk with the agent: [data-go] shows the parts of that state, [data-in], and hides the others.
@@ -480,8 +485,15 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	.opening {
 		padding-top: clamp(28px, 4vw, 56px);
 	}
-	.opening__name {
-		--stretch: 1.42;
+	.opening__name blood-loss {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1880 / 900;
+	}
+	.opening__name img {
+		display: block;
+		width: 100%;
+		height: auto;
 	}
 	.hearts {
 		--room: 44svh;

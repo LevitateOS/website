@@ -1,4 +1,5 @@
-// The link-preview cards in public/og, drawn by scripts/og-images.ts, and what each shows.
+// The link-preview cards in public/og and what each shows. scripts/og-images.ts draws them, all but
+// bloodloss-share, which is supplied as a picture.
 import { DEFAULT_DISTRO, type SystemId } from "./flavor"
 
 export type OgCard =
@@ -22,7 +23,7 @@ export type OgCard =
 	| "tools-acornoci"
 	| "tools-acorn"
 	| "tools-ember"
-	| "blood"
+	| "bloodloss-share"
 
 const RECIPE_ALT = "The package manager where your AI is the maintainer. Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it."
 
@@ -55,7 +56,7 @@ export const OG_ALT: Record<OgCard, string> = {
 	"tools-acornoci": "The two tools inside AcornOCI, over a full-width dark brown photograph.",
 	"tools-acorn": "The tools that run AcornOS, over a full-width dark brown photograph.",
 	"tools-ember": "The tools that run EmberOS, over a full-width dark red photograph.",
-	blood: "Two anatomical hearts drawn in dots on black, joined by one red vessel, over the words Bloodloss, an operating system your AI runs.",
+	"bloodloss-share": "BloodLoss, coming soon",
 }
 
 /** The card of a kind of page in a flavour. Pages without a card of their own use "home". */

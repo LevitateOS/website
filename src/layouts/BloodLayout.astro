@@ -1,5 +1,5 @@
 ---
-// The document of the Bloodloss pages. It does not use BaseLayout: the page is always dark, keeps no
+// The document of the BloodLoss pages. It does not use BaseLayout: the page is always dark, keeps no
 // theme choice, loads none of the site's styles (the fonts aside) and counts no visits.
 import "../components/blood/base.css"
 import Header from "../components/blood/Header.astro"
@@ -9,7 +9,7 @@ import { DEFAULT_DISTRO, distroName } from "../lib/flavor"
 interface Props {
 	title: string
 	description: string
-	/** The link-preview card, a file in public/og without its extension (see scripts/og-images.ts). */
+	/** The link-preview card, a file in public/og without its extension. */
 	ogImage: string
 	ogImageAlt: string
 	/** The header link of the page that is open, if it has one. */

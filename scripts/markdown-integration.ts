@@ -114,6 +114,8 @@ function convert(html: string, pageUrl: string, td: TurndownService, base: { url
 		for (const child of [...h.children].slice(1)) child.before(document.createTextNode(" "))
 		for (const br of h.querySelectorAll("br")) br.replaceWith(document.createTextNode(" "))
 	}
+	// The animated name (/blood/) reads as its text, not as its picture.
+	for (const name of main.querySelectorAll("blood-loss")) name.replaceWith(document.createTextNode(name.querySelector("img")?.getAttribute("alt") ?? ""))
 	// A linked image that points at itself is just the image.
 	for (const a of main.querySelectorAll("a")) {
 		const img = a.children.length === 1 && a.children[0]!.tagName === "IMG" ? a.children[0]! : undefined

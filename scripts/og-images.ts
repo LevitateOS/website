@@ -16,7 +16,6 @@ import { homedir, tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { NAME_FADE, NAME_HTML } from "../src/data/blood"
 import { DEFAULT_DISTRO, distroName, FLAVORS, href, sourceOf, type SystemId } from "../src/lib/flavor"
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..")
@@ -164,20 +163,6 @@ h1 .accent{color:${look.accent}}
 <div class="url">${esc(card.url)}</div></div></div></body></html>`
 }
 
-/** Bloodloss's card is of its page: its two hearts and its tall lettering (src/pages/blood.astro). */
-function renderBlood(): string {
-	return `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:"Playfair Blood";src:url("${pub("fonts/playfair-blood-titles.woff2")}") format("woff2")}
-@font-face{font-family:"JetBrains Mono";src:url("${pub("fonts/jetbrains-mono-500.woff2")}") format("woff2");font-weight:500}
-*{margin:0}
-html,body{width:1200px;height:630px;overflow:hidden;background:#0a0909}
-img{position:absolute;top:18px;left:337px;width:526px;image-rendering:pixelated}
-h1{position:absolute;top:350px;left:40px;font:400 219px/normal "Playfair Blood";color:#f1eeea;white-space:nowrap;transform:scaleY(1.3);transform-origin:0 0;text-transform:uppercase}
-.faded{opacity:${NAME_FADE}}
-p{position:absolute;bottom:14px;width:100%;text-align:center;font:500 50px/1.2 "JetBrains Mono";color:#f1eeea}
-</style></head><body><img src="${pub("photos/blood/hearts-two-m.png")}" alt=""><h1>${NAME_HTML}</h1><p>An operating system your AI runs</p></body></html>`
-}
-
 // ---------- screenshot ----------
 
 function chrome(): string {
@@ -195,10 +180,9 @@ mkdirSync(outDir, { recursive: true })
 const work = mkdtempSync(join(tmpdir(), "og-cards-"))
 const bin = chrome()
 const only = process.argv.slice(2)
-const documents = [...cards.map((card) => ({ file: card.file, html: () => render(card) })), { file: "blood.png", html: renderBlood }]
-for (const card of documents.filter(({ file }) => !only.length || only.includes(file.replace(/\.png$/, "")))) {
+for (const card of cards.filter(({ file }) => !only.length || only.includes(file.replace(/\.png$/, "")))) {
 	const html = join(work, card.file.replace(/\.png$/, ".html"))
-	writeFileSync(html, card.html())
+	writeFileSync(html, render(card))
 	const out = join(outDir, card.file)
 	const run = spawnSync(
 		bin,

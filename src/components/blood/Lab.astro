@@ -17,7 +17,7 @@ interface Props {
 const { title, description, current, next } = Astro.props
 ---
 
-<BloodLayout title={`${title} | Bloodloss`} description={description} ogImage="blood" ogImageAlt={OG_ALT.blood} current={current}>
+<BloodLayout title={`${title} | BloodLoss`} description={description} ogImage="bloodloss-share" ogImageAlt={OG_ALT["bloodloss-share"]} current={current}>
 	<main>
 		<slot />
 		<Next {...next} />

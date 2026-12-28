@@ -75,6 +75,10 @@
 	color: var(--quiet-bone);
 	font-size: 15px;
 }
+.labfoot img {
+	display: inline-block;
+	vertical-align: middle;
+}
 .labfoot a {
 	display: inline-block;
 	padding-block: 11px;
