@@ -130,7 +130,7 @@
 	display: block;
 }
 
-/* ---------- Fifteen tools ---------- */
+/* ---------- Eighteen tools ---------- */
 
 .groups {
 	display: flex;
@@ -215,6 +215,9 @@
 	max-width: 27em;
 	color: var(--bone);
 	font-size: 23px;
+}
+.tool-page__shot {
+	margin-top: 40px;
 }
 .tool-page__facts {
 	margin-top: 56px;
@@ -637,9 +640,9 @@ figure {
 	.sizes__numbers {
 		display: block;
 	}
-	/* The words stand under their part of the line: 5 jobs, 1 and 9. */
+	/* The words stand under their part of the line: Blood's jobs, Rust's and the same ones. */
 	.tally p {
-		grid-template-columns: 5fr 1fr 9fr;
+		grid-template-columns: var(--blood) var(--rust) var(--same);
 		column-gap: 24px;
 		white-space: nowrap;
 	}

@@ -1,7 +1,9 @@
-// The fifteen Blood tools, one page each (src/pages/bloodloss/tools/[name].astro).
+// The eighteen Blood tools, one page each (src/pages/bloodloss/tools/[name].astro).
 // Facts: the Blood repository (README.md and docs/perf-comparison.md: sizes and times of section 7, of one computer
 // and one Blood version) and each program's own help text. Lines are counted in the sources of both (commit 57a0030):
 // every .blood and .c file of the Blood package, and the Rust files it rewrites.
+// recipe, bloodlogin and bloodweb: commit 6fdef11, against the Rust programs of the same day, measured with
+// bench/on_levitateos_software.py in the Blood repository.
 
 export const GROUPS = ["your agent", "the running system", "installing", "making a release"] as const
 
@@ -21,11 +23,41 @@ export interface Tool {
 	commands: [command: string, does: string][]
 	/** A moment of using it: a title of its own, the title's width in ems, and what happens. */
 	moment: { title: string; em: number; text: string }
+	/** A picture of it on the screen, above what it does. */
+	picture?: { src: string; small: string; width: number; height: number; alt: string }
 	/** What the "next" link to this page says under its name. */
 	next: string
 }
 
 export const TOOLS: Tool[] = [
+	{
+		name: "recipe",
+		group: "your agent",
+		does: "Gets, installs, updates and removes your software.",
+		em: 3.25,
+		icon: "icon-recipe.png",
+		line: "You get a new version the day it's out, because your own agent writes the recipe.",
+		text: [
+			"A recipe is a short file that says where a program comes from and how it's installed. Your agent writes it, and you can read every line.",
+			"You see what a program may reach on the network before it runs, and every download is checked against the recipe.",
+			"Install something for yourself, or for everyone on the computer.",
+		],
+		// No size here: the Blood and Rust programs of recipe don't hold the same yet.
+		numbers: [
+			["8.3 ms", "to list all 88 recipes. In Rust: 25."],
+			["0.62 ms", "to say what one recipe does. In Rust: 1.9."],
+			["0.47 ms", "to start. In Rust: 1.3."],
+		],
+		commands: [
+			["recipe install ripgrep", "Get it, check it, install it."],
+			["recipe info ripgrep", "What it is, and what it may do."],
+			["recipe updates", "What has a newer version."],
+			["recipe update", "Install those versions."],
+			["recipe remove ripgrep", "Take it off again."],
+		],
+		moment: { title: "This morning's version", em: 11.25, text: "ripgrep has a new version. You ask your agent for it, it updates the recipe, and you see what changed. You say yes, and you have it." },
+		next: "where your software comes from.",
+	},
 	{
 		name: "bloodmcp",
 		group: "your agent",
@@ -168,6 +200,62 @@ export const TOOLS: Tool[] = [
 		],
 		moment: { title: "Letting the TV in", em: 8.29, text: "The TV wants your films. You ask your agent. It finds what's in the way, shows what opening the port would do, then opens it, with the reason written beside it." },
 		next: "what may reach you.",
+	},
+	{
+		name: "bloodlogin",
+		group: "the running system",
+		does: "The login screen, which your agent can redesign.",
+		em: 5.82,
+		line: "The first thing you see is yours. Tell your agent how it should look.",
+		text: [
+			"It opens on a closed eye with one red thread, a big clock and your name. Want something else? Your agent designs a new page and shows you a picture of it before it goes live.",
+			"The part you see has no rights and no network. A separate program checks your password.",
+			"It has an on-screen keyboard, room for more than one screen, and a guest who leaves nothing behind.",
+		],
+		picture: {
+			src: "/photos/blood/login.webp",
+			small: "/photos/blood/login-960.webp",
+			width: 1920,
+			height: 1080,
+			alt: "The login screen: a closed eye drawn in dots with one red thread, a large clock, the list of people and the password.",
+		},
+		numbers: [
+			["939 KiB", "the size of login-greeter, the one you see, of three programs. In Rust: 6,686."],
+			["0.51 ms", "for login-greeter to start. In Rust: 1.25."],
+		],
+		commands: [
+			["login-page guide", "What your agent reads before it designs one."],
+			["login-page check --html page.html --css page.css", "Is this page allowed? If not, which line?"],
+			["login-page preview --html page.html --css page.css", "A picture of it, before anyone sees it."],
+			["login-page list", "The pages you can change."],
+			["sudo login-page remove --confirm", "Back to the one it came with."],
+		],
+		moment: { title: "Your own photo", em: 7.91, text: "You want your own photo there, and a bigger clock. Your agent writes the page and shows you a picture. You say yes, and it's there the next time you log in." },
+		next: "the first thing you see.",
+	},
+	{
+		name: "bloodweb",
+		group: "the running system",
+		does: "Your computer in a browser.",
+		em: 4.98,
+		line: "Look after your computer from your phone, or from any other computer.",
+		text: [
+			"Install and update software, see what A has that B hasn't, read the logs, and open a terminal. All in the browser.",
+			"You see what a change does before it happens. Close the browser and the work goes on. Open it again and you see how far it is.",
+			"You sign in with your own account, and it loads nothing from other websites.",
+		],
+		numbers: [
+			["0.78 s", "to open the list of your programs. In Rust: 1.42."],
+			["3,231 KiB", "its size. In Rust: 5,513."],
+			["0.37 ms", "to start. In Rust: 0.50."],
+		],
+		commands: [
+			["web", "Open it on port 9090."],
+			["web --bind 127.0.0.1:9090", "The same, for this computer alone."],
+			["web --idle-exit-secs 600", "Stop when nobody has used it for ten minutes."],
+		],
+		moment: { title: "From the sofa", em: 6.89, text: "Your computer upstairs has an update waiting. You open it on your phone, see what the update does, and start it. You close the browser, and it finishes." },
+		next: "your computer in a browser.",
 	},
 	{
 		name: "bloodpower",

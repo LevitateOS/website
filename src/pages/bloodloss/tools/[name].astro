@@ -13,7 +13,7 @@ const { tool } = Astro.props
 const after = nextTool(tool.name)
 const next = after
 	? { href: toolUrl(after.name), title: after.name, em: after.em, line: `The next tool: ${after.next}` }
-	: { href: "/bloodloss/tools/", title: "Fifteen tools", em: 6.76, line: "Back to all of them." }
+	: { href: "/bloodloss/tools/", title: "Eighteen tools", em: 7.58, line: "Back to all of them." }
 ---
 
 <Lab title={tool.name} description={`${tool.name}: ${tool.does}`} current="tools" next={next}>
@@ -32,6 +32,18 @@ const next = after
 				<Title tag="h1" lines={[tool.name]} em={tool.em} cap={190} />
 				<p class="say">{tool.line}</p>
 			</div>
+			{tool.picture && (
+				<div class="shot tool-page__shot">
+					<img
+						src={tool.picture.src}
+						srcset={`${tool.picture.small} 960w, ${tool.picture.src} ${tool.picture.width}w`}
+						sizes="(min-width: 1440px) 1040px, (min-width: 1001px) calc(91vw - 272px), 92vw"
+						width={tool.picture.width}
+						height={tool.picture.height}
+						alt={tool.picture.alt}
+					/>
+				</div>
+			)}
 			<div class="halves tool-page__facts">
 				<div class="stack">
 					{tool.text.map((words) => <p class="say">{words}</p>)}

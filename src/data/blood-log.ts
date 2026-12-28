@@ -1,5 +1,7 @@
 /** What was done, newest first; `em` is the title's width. */
 export const LOG: { date: string; title: string; em: number; text: string }[] = [
+	{ date: "28 december", title: "Eighteen now", em: 6.86, text: "Recipe, the login screen and the web console join. Listing every recipe takes a third of the time, and the web console opens your list of programs in about half." },
+	{ date: "28 december", title: "The eye closes", em: 7.29, text: "The login screen draws itself: the eye, the red thread and the big clock." },
 	{ date: "28 december", title: "bloodab catches up", em: 9.72, text: "Asking which root is running now takes 27 ms, as fast as in Rust." },
 	{ date: "28 december", title: "Measured on a real computer", em: 14.65, text: "Most tools start faster, most jobs take the same time." },
 	{ date: "28 december", title: "A second pass over all fifteen", em: 14.95, text: "More of what the Rust tools do." },

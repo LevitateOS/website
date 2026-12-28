@@ -1,5 +1,8 @@
 // Rust against Blood, from docs/perf-comparison.md section 7 in the Blood repository (commit 57a0030,
 // measured on a computer that runs LevitateOS).
+// recipe-guard, web, logind, login-greeter, login-page and the recipe, web and login jobs: commit 6fdef11, against
+// the Rust programs of the same day, measured with bench/on_levitateos_software.py in the Blood repository.
+// recipe has no size row: its Blood and Rust programs don't hold the same yet.
 
 /** Each program's size in KiB, stripped: Rust, Blood. */
 export const SIZES: [name: string, rust: number, blood: number][] = [
@@ -24,9 +27,14 @@ export const SIZES: [name: string, rust: number, blood: number][] = [
 	["agent", 760.5, 978.9],
 	["power", 347.3, 550.8],
 	["guest", 429.9, 746.8],
+	["web", 5512.9, 3231.2],
+	["logind", 2670.3, 587.1],
+	["login-greeter", 6686.1, 939.2],
+	["login-page", 6646.2, 1087.1],
+	["recipe-guard", 695.0, 495.2],
 ]
 
-/** Nine of the timed jobs; `faster` is left out where the two count as the same. */
+/** Thirteen of the timed jobs; `faster` is left out where the two count as the same. */
 export const JOBS: { job: string; rust: string; blood: string; faster?: "rust" | "blood" }[] = [
 	{ job: "mcp: start and list its tools", rust: "1.75 ms", blood: "1.51 ms", faster: "blood" },
 	{ job: "guest: 20,000 answers", rust: "116 ms", blood: "108 ms", faster: "blood" },
@@ -37,4 +45,8 @@ export const JOBS: { job: string; rust: string; blood: string; faster?: "rust" |
 	{ job: "part: list the disks", rust: "2.7 ms", blood: "2.6 ms" },
 	{ job: "ab: say which root runs", rust: "28 ms", blood: "27 ms" },
 	{ job: "init: build the start system", rust: "13.9 ms", blood: "18.3 ms", faster: "rust" },
+	{ job: "recipe: list all 88 recipes", rust: "25 ms", blood: "8.3 ms", faster: "blood" },
+	{ job: "web: open the list of programs", rust: "1.42 s", blood: "0.78 s", faster: "blood" },
+	{ job: "web: open the logs", rust: "46 ms", blood: "18 ms", faster: "blood" },
+	{ job: "login: check a page's design", rust: "3.0 ms", blood: "4.6 ms", faster: "rust" },
 ]

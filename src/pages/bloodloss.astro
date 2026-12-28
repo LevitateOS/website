@@ -145,7 +145,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		<section class="wrap" aria-labelledby="recipe">
 			<div class="heading">
 				<Title id="recipe" lines={["Your agent is", "the maintainer"]} em={7.57} />
-				<p class="tool"><img src="/photos/blood/icon-recipe.png" width="72" height="72" alt="" loading="lazy" />recipe</p>
+				<p class="tool"><a href={toolUrl("recipe")}><img src="/photos/blood/icon-recipe.png" width="72" height="72" alt="" loading="lazy" />recipe</a></p>
 			</div>
 			<div class="recipe">
 				<div class="copy">
@@ -251,7 +251,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 				{change.map(({ tool, text }) => (
 					<li>
 						<svg class="cell" viewBox={`0 0 ${CELL} 64`} preserveAspectRatio="none" aria-hidden="true"><path d={oneBeat}></path></svg>
-						<h3>{tool === "recipe" ? tool : <a href={toolUrl(tool)}>{tool}</a>}</h3>
+						<h3><a href={toolUrl(tool)}>{tool}</a></h3>
 						<p>{text}</p>
 					</li>
 				))}
