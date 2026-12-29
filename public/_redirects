@@ -22,6 +22,7 @@
 /docs/acorn/* /acorn/docs/:splat 301
 /blood /bloodloss/ 301
 /blood/ /bloodloss/ 301
+/og/blood.png /og/bloodloss-share.png 301
 /blood.md /bloodloss.md 301
 /blood.txt /bloodloss.txt 301
 /blood/* /bloodloss/:splat 301

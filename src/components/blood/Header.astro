@@ -1,5 +1,5 @@
 ---
-// The header of every BloodLoss page: the wordmark, the six pages and the red line, which beats under the link of
+// The header of every BloodLoss page: LevitateOS's logo, the six pages and the red line, which beats under the link of
 // the open one. Under 1000px the links are a sheet behind a menu button; without scripts they stay in the header.
 import { NAV, type Section } from "../../data/blood"
 import { href } from "../../lib/flavor"
@@ -13,14 +13,17 @@ interface Props {
 const { current } = Astro.props
 // A page below one of the six (a tool's) marks its link without being it.
 const here = (id: Section, path: string) => (id !== current ? undefined : Astro.url.pathname.replace(/\/?$/, "/") === path ? "page" : "true")
+// The bar carries LevitateOS's logo, so the pages below BloodLoss's front page get a link back to it.
+const below = Astro.url.pathname.replace(/\/?$/, "/") !== "/bloodloss/"
 const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "try-it": 2.8, desktop: 4.05, "how-a-tool-wins": 8, log: 1.89 }
 ---
 
 <header class="bhead">
 	<div class="bhead__bar">
-		<a class="bhead__word" href="/bloodloss/" aria-label="BloodLoss"><img src="/photos/blood/bloodloss-small.svg" alt="" width="128" height="60" /></a>
+		<a class="bhead__word" href={href("/", "levitate")} aria-label="LevitateOS"><img src="/brand/levitate-lockup-paper.svg" alt="" width="181" height="34" /></a>
 		<nav class="bhead__nav" aria-label="BloodLoss">
 			<ul>
+				{below && <li><a href="/bloodloss/">overview</a></li>}
 				{NAV.map(({ id, label, href: path }) => (
 					<li>
 						<a href={path} aria-current={here(id, path)}>{label}</a>
@@ -53,7 +56,7 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 				))}
 			</ul>
 		</nav>
-		<p>BloodLoss, by LevitateOS</p>
+		<p>{below ? <a class="bhead__home" href="/bloodloss/">BloodLoss overview</a> : "BloodLoss, by LevitateOS"}</p>
 		<p><a class="bhead__home" href={href("/", "levitate")}>go to levitateos.org</a></p>
 	</div>
 </header>
@@ -102,7 +105,7 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 	}
 	.bhead__word img {
 		width: auto;
-		height: 60px;
+		height: 34px;
 	}
 	.bhead ul {
 		margin: 0;
@@ -112,7 +115,7 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 	.bhead__nav ul {
 		display: flex;
 		flex-wrap: wrap;
-		column-gap: clamp(20px, 2.6vw, 38px);
+		column-gap: clamp(18px, 18px + (100vw - 1001px) * 0.043, 38px);
 	}
 	.bhead__nav li {
 		position: relative;
@@ -243,7 +246,7 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 			min-height: 72px;
 		}
 		.bhead__word img {
-			height: 54px;
+			height: 30px;
 		}
 	}
 </style>
