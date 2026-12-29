@@ -27,7 +27,12 @@ const outDir = join(root, "public", "og")
 // src/lib/releases.ts needs Vite (import.meta.glob), so its inputs are read directly.
 type CardRelease = { version: string; date: string; serial: number; container?: unknown }
 const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, CardRelease | null>
-const RELEASE_LABEL = readFileSync(join(root, "src/lib/releases.ts"), "utf8").match(/RELEASE_LABEL = "([^"]+)"/)?.[1] ?? "preview"
+/** What a release is called: a preview while its notes list that limit, else a production release (src/lib/releases.ts). */
+const labelOf = (system: SystemId, version: string): string => {
+	const os = sourceOf(system === "acornoci" ? "acorn" : system).osId
+	const notes = JSON.parse(readFileSync(join(root, `src/releases/${os}-${version}.json`), "utf8")) as { limits: string[] }
+	return notes.limits.includes("preview") ? "preview" : "production release"
+}
 /** AcornOCI's image is published in the AcornOS release entry's `container` field. */
 const releaseOf = (system: SystemId) =>
 	system === "acornoci"
@@ -109,7 +114,7 @@ for (const { id: system } of FLAVORS) {
 		photo: photo("download-hero"),
 		headline: release ? [`Download ${name}`, release.version] : [name, "is coming soon."],
 		size: 80,
-		line: release ? `A ${release.serial === 1 ? "first " : ""}${RELEASE_LABEL}, released on ${longDate(release.date)}.` : text.unreleased,
+		line: release ? `A ${release.serial === 1 ? "first " : ""}${labelOf(system, release.version)}, released on ${longDate(release.date)}.` : text.unreleased,
 		url: `${domain}/download`,
 	})
 	cards.push({

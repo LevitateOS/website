@@ -7,7 +7,7 @@
 	},
 	"what": [
 		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
-		"1.4 is a preview release. Compared with 1.3, the system's own programs are ordinary Recipe packages with signed updates of their own, your passwords are kept by our own password store, and our own firewall takes the place of firewalld."
+		"1.4 is a production release. Compared with 1.3, the system's own programs are ordinary Recipe packages with signed updates of their own, your passwords are kept by our own password store, and our own firewall takes the place of firewalld."
 	],
 	"new": [
 		"The system's own programs (Recipe, recab, recagent, recmcp, recupdate, recboot, recguest and the Recab or Updater app) are Recipe packages. `recipe --system installed` lists them with everything else, and each gets its own signed update. Only updates signed with the release key are accepted for them.",
@@ -53,7 +53,6 @@
 		"`mv` is the Rust one too. Files it moves to another disk or partition get the time of the move, and programs inside a moved folder lose their set-user-ID bit. To keep both, use `cp -a` and remove the original. Remove `/usr/lib/gnu-coreutils/bin` from your `PATH` if you added it."
 	],
 	"limits": [
-		"preview",
 		"uefi-only",
 		"secure-boot-off",
 		"vm-only",
