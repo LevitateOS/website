@@ -14,4 +14,4 @@ export type Section = (typeof NAV)[number]["id"]
 const CUT = 16
 export const TEASER = { version: CUT, file: `/photos/blood/teaser-v${CUT}.mp4`, poster: "/photos/blood/eye-closed.webp", posterOpen: "/photos/blood/eye-open.webp" }
 
-export const SOURCE = "https://github.com/LevitateOS/blood"
+export const SOURCE = "https://github.com/LevitateOS/bloodloss"
