@@ -20,7 +20,7 @@
 		"Downloads that are cut off go on where they stopped."
 	],
 	"fixed": [
-		"Programs that save passwords, such as gpg and KDE programs, work from the first sign-in.",
+		"Programs that keep passwords through the Secret Service can do so in every session, also after an automatic login.",
 		"Shutting down no longer waits 40 seconds for the desktop shell.",
 		"A file that the image brought and nobody touched is no longer reported by recab as changed by hand.",
 		"The Bluetooth file transfer service no longer fills the log.",
@@ -62,5 +62,22 @@
 		"no-mac",
 		"plain-key"
 	],
-	"security": []
+	"security": [],
+	"tested": [
+		{
+			"scenario": "update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2sWXPRE2kkC1E76",
+			"finished": "2026-12-29T19:24:08Z"
+		},
+		{
+			"scenario": "update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2shdaA60Uif5eSH",
+			"finished": "2026-12-29T21:39:38Z"
+		}
+	],
+	"tested_source": "runs"
 }

@@ -38,6 +38,7 @@
     "serial": 2,
     "version": "1.1"
   },
+  "bloodloss": null,
   "emberos": {
     "date": "2026-12-25",
     "iso": {
@@ -56,17 +57,17 @@
     "version": "1.3"
   },
   "levitateos": {
-    "date": "2026-12-25",
+    "date": "2026-12-29",
     "iso": {
-      "sha512": "652da9d7c1107e6baa69bfad8d2fda1cf00190b3cc4a228aa5f30d864608a825a06d305e2ba66177e83370061fe9d48d90183c51414b720fbb6e76cafdfc0005",
-      "size": 1901455360,
-      "url": "https://github.com/LevitateOS/releases/releases/download/levitateos-5/levitateos-1.3-x86_64.iso"
+      "sha512": "8d4c94e0bbacdc5eae6bc642414fa891bde3193b0608d855d23a2c8471af214a6b19b6fcaf98f8cf44fd03b9a9e7d6e3d12949a7a4b1e0a57a3272204e7ed88d",
+      "size": 1938493440,
+      "url": "https://github.com/LevitateOS/releases/releases/download/levitateos-6/levitateos-1.4-x86_64.iso"
     },
-    "notes": "https://levitateos.org/releases/levitateos/1.3",
+    "notes": "https://levitateos.org/releases/levitateos/1.4",
     "parts": [
       {
         "name": "parts-desktop",
-        "size": 544024820
+        "size": 546229250
       },
       {
         "name": "parts-browser",
@@ -74,7 +75,7 @@
       },
       {
         "name": "parts-system",
-        "size": 78009669
+        "size": 78418980
       },
       {
         "name": "parts-fonts",
@@ -82,10 +83,10 @@
       },
       {
         "name": "parts-apps",
-        "size": 15059656
+        "size": 15375647
       }
     ],
-    "serial": 5,
-    "version": "1.3"
+    "serial": 6,
+    "version": "1.4"
   }
 }
