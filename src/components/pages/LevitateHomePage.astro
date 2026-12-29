@@ -10,7 +10,7 @@ import Fit from "../Fit.astro"
 import Screenshot from "../Screenshot.astro"
 import { docLink } from "../../lib/docs"
 import { DISK, memoryOf } from "../../lib/hardware"
-import { hasLimit, notesFor, osKey, previewOf, releaseLabelOf, releaseOf } from "../../lib/releases"
+import { hasLimit, notesFor, osKey, previewOf, downloadLabelOf, releaseOf } from "../../lib/releases"
 import { href, sourceOf } from "../../lib/flavor"
 import { variantOf } from "../../lib/variants"
 
@@ -83,7 +83,7 @@ const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/
 	</Section>
 
 	<Fit title="Is it" accent="for you?" yes={{ lead: "Yes, if", text: "you want Recipe's AI-maintained packaging and an A/B safety net on a daily Linux workstation, and have a spare machine or VM to try it on." }} no={{ lead: "Not yet, if", text: `it would be your only computer. ${preview}` }} good={good}>
-		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {releaseLabelOf(notes)}</a>}
+		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>{downloadLabelOf(release.version, notes)}</a>}
 		<a class="text-action" href={href("/systems/", distro)}>Compare our four systems</a>
 	</Fit>
 </HomeLayout>

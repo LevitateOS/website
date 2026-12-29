@@ -10,7 +10,7 @@ import Fit from "../Fit.astro"
 import Screenshot from "../Screenshot.astro"
 import { docLink } from "../../lib/docs"
 import { DISK, memoryOf } from "../../lib/hardware"
-import { hasLimit, notesFor, osKey, previewOf, releaseLabelOf, releaseOf } from "../../lib/releases"
+import { hasLimit, notesFor, osKey, previewOf, downloadLabelOf, releaseOf } from "../../lib/releases"
 import { href, sourceOf } from "../../lib/flavor"
 import { variantOf } from "../../lib/variants"
 
@@ -82,7 +82,7 @@ const good = [
 		no={{ lead: "Choose LevitateOS if", text: "you want the widest choice of Linux programs. Software built for glibc, such as Steam, runs on LevitateOS and not AcornOS." }}
 		good={good}
 	>
-		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>Download the {release.version} {releaseLabelOf(notes)}</a>}
+		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>{downloadLabelOf(release.version, notes)}</a>}
 		<a class="text-action" href={href("/systems/", distro)}>Compare our four systems</a>
 	</Fit>
 </HomeLayout>

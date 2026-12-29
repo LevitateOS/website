@@ -67,6 +67,10 @@ export function containerReleaseOf(): ReleaseInfo | null {
 /** The release of any system, ISO or container. */
 export const releaseInfoOf = (system: SystemId): ReleaseInfo | null => (system === "acornoci" ? containerReleaseOf() : releaseOf(system))
 
+/** The words on a download button: "Download the 1.1 preview", or "Download 1.4" for a production release. */
+export const downloadLabelOf = (version: string, notes: ReleaseNotes | undefined): string =>
+	isPreview(notes) ? `Download the ${version} ${RELEASE_LABEL}` : `Download ${version}`
+
 /** What a release is called in a sentence: the first preview is "first preview", a production release "production release". */
 export const previewOf = (release: Pick<Release, "serial">, notes?: ReleaseNotes): string => {
 	if (notes && !isPreview(notes)) return release.serial === 1 ? "first production release" : "production release"
