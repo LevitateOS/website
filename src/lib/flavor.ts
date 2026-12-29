@@ -3,10 +3,12 @@
 // This file is the one place that knows the systems, their order, their names and their prefixes.
 // What each is and how a person gets it is src/lib/editions.ts; which pages a system lacks is
 // src/lib/twin.ts.
-import { DISTROS, type Distro, type DistroId } from "@levitate/docs-content/distros"
+import { DISTROS, type Distro as AnyDistro } from "@levitate/docs-content/distros"
 import { FEATURES } from "./features"
 
-export type { DistroId }
+/** A generated distro record of a system on this site. BLOODLOSS has its own pages, src/pages/bloodloss. */
+export type Distro = Exclude<AnyDistro, { id: "bloodloss" }>
+export type DistroId = Distro["id"]
 
 /**
  * A system on this site. AcornOCI has no entry in the generated DISTROS, because it is built from
@@ -23,7 +25,11 @@ export interface System {
 	source: Distro
 }
 
-const distro = (id: DistroId): Distro => DISTROS.find((d) => d.id === id)!
+const isShown = (d: AnyDistro): d is Distro => d.id !== "bloodloss"
+const SHOWN: readonly Distro[] = DISTROS.filter(isShown)
+const distro = (id: DistroId): Distro => SHOWN.find((d) => d.id === id)!
+
+export const distroOfOs = (os: string): DistroId | undefined => SHOWN.find((d) => d.osId === os)?.id
 
 /** Every system, in the order the site names them in. */
 const SYSTEMS: readonly System[] = [

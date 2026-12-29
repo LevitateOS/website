@@ -4,8 +4,7 @@
 // src/releases/limits.json.
 import data from "../data/releases.json"
 import limitsData from "../releases/limits.json"
-import { distroByOsId } from "@levitate/docs-content/distros"
-import { flavorEnabled, href, sourceOf, type DistroId, type SystemId } from "./flavor"
+import { distroOfOs, flavorEnabled, href, sourceOf, type DistroId, type SystemId } from "./flavor"
 import type { Before, ContainerNotes, Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
 
 /** The AcornOCI OCI archive published inside an AcornOS release manifest. */
@@ -39,8 +38,6 @@ export interface ReleaseInfo {
 
 /** The key of a flavour in releases.json and in the notes URLs: the os-release ID. */
 export const osKey = (distro: DistroId): OsKey => sourceOf(distro).osId
-
-export const distroOfOs = (os: string): DistroId | undefined => distroByOsId(os)?.id
 
 /** The label of a preview release; production releases say so instead. */
 export const RELEASE_LABEL = "preview"

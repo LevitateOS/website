@@ -1,0 +1,66 @@
+{
+	"os": "levitateos",
+	"version": "1.4",
+	"shipped": {
+		"base": "Fedora 45",
+		"kernel": "7.3.11"
+	},
+	"what": [
+		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.4 is a preview release. Compared with 1.3, the system's own programs are ordinary Recipe packages with signed updates of their own, your passwords are kept by our own password store, and our own firewall takes the place of firewalld."
+	],
+	"new": [
+		"The system's own programs (Recipe, recab, recagent, recmcp, recupdate, recboot, recguest and the Recab or Updater app) are Recipe packages. `recipe --system installed` lists them with everything else, and each gets its own signed update. Only updates signed with the release key are accepted for them.",
+		"recsecret keeps your passwords, in place of KDE Wallet. It opens when you sign in, with no second password. Programs reach it through the usual Secret Service, and you or your agent use `recsecret list`, `get` and `set`. It can import a KDE Wallet or a GNOME keyring.",
+		"recfirewall takes the place of firewalld. One file, `/etc/recfirewall.toml`, says what may reach the computer, from where and why. `recfirewall check 8096/tcp --from 192.168.1.20` tells you why a device can or cannot connect. It takes over firewalld's settings at its first start, and the Recab and Updater apps and the web console have a Firewall page.",
+		"Recab names the state of each root in plain words, with what you can do next. The app, the command and the web console say the same.",
+		"The login screen says which root you are about to start. Its design is a page that you or your agent can change.",
+		"Your agent can read the log by service, by time and by what is new, find what floods it, and change how much is kept, through recmcp.",
+		"`recagent run` asks for your password at each start, and `recagent open` starts an agent by its own name.",
+		"Downloads that are cut off go on where they stopped."
+	],
+	"fixed": [
+		"Programs that save passwords, such as gpg and KDE programs, work from the first sign-in.",
+		"Shutting down no longer waits 40 seconds for the desktop shell.",
+		"A file that the image brought and nobody touched is no longer reported by recab as changed by hand.",
+		"The Bluetooth file transfer service no longer fills the log.",
+		"A recipe folder that you added yourself shows up in the Recipe app."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
+		"The minimal base system: kernel, systemd, Rust core utilities (uutils 0.13.0) with GNU coreutils kept beside them, sudo-rs, the rec* tools, and Recipe.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: KDE Plasma and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum, and flash it to a USB drive.",
+		"Turn Secure Boot off in the firmware settings, and boot from the USB drive in UEFI mode.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release parts ahead of time and pass their folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, normally 12 GiB each and sized in erase mode, or mutable single-root by explicit choice; disk encryption is preselected), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system and sign in at the login screen."
+	],
+	"updating": [
+		"Back up `/home` first.",
+		"On an A/B install, update from the Recab app or with `recab update`. On an install with one root, use the Updater app or `recupdate apply`.",
+		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
+		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it."
+	],
+	"limits": [
+		"preview",
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"nouveau-only",
+		"codecs-unrun",
+		"network-for-desktop",
+		"no-disk-swap",
+		"daily-check",
+		"boot-files-unencrypted",
+		"hardware-unverified",
+		"mcp-background-tasks",
+		"no-revocation",
+		"no-mac",
+		"plain-key"
+	],
+	"security": []
+}

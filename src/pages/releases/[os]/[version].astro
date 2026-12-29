@@ -1,6 +1,7 @@
 ---
 import ReleaseNotesPage from "../../../components/pages/ReleaseNotesPage.astro"
-import { allNotes, distroOfOs } from "../../../lib/releases"
+import { distroOfOs } from "../../../lib/flavor"
+import { allNotes } from "../../../lib/releases"
 import type { ReleaseNotes } from "../../../releases/types"
 
 export function getStaticPaths() {
