@@ -1,4 +1,4 @@
-/* What every BloodLoss page has: its fonts, colours, lettering, running text and buttons. */
+/* What every BLOODLOSS page has: its fonts, colours, lettering, running text and buttons. */
 @import "../../styles/field-notes/fonts.css";
 
 /* In a layer: what a page or a component says about these classes wins, in whatever order the bundles load. */

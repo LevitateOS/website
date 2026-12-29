@@ -1,4 +1,4 @@
-/* BloodLoss: the animated name. One file, no dependencies, no network requests.
+/* BLOODLOSS: the animated name. One file, no dependencies, no network requests.
    <blood-loss>            red letters, for a black background
    <blood-loss tone="red"> white letters, for a red background
    <blood-loss still>      the final pose, no movement
@@ -72,7 +72,7 @@ const css=new CSSStyleSheet();css.replaceSync(':host{display:block;position:rela
 class BloodLoss extends HTMLElement{
  static observedAttributes=['tone','still'];
  connectedCallback(){if(!this.c){const r=this.attachShadow({mode:'open'});r.adoptedStyleSheets=[css];this.c=document.createElement('canvas');this.c.setAttribute('aria-hidden','true');this.v=document.createElement('canvas');r.append(this.c);this.t=0}
-  if(!this.hasAttribute('role')){this.setAttribute('role','img');this.setAttribute('aria-label','BloodLoss')}
+  if(!this.hasAttribute('role')){this.setAttribute('role','img');this.setAttribute('aria-label','BLOODLOSS')}
   this.ro=new ResizeObserver(()=>this.size());this.ro.observe(this);this.io=new IntersectionObserver(e=>{this.on=e[e.length-1].isIntersecting;this.kick()},{threshold:.25});this.io.observe(this);this.mq=()=>{this.paint();this.kick()};calm.addEventListener('change',this.mq);this.size()}
  disconnectedCallback(){this.ro.disconnect();this.io.disconnect();calm.removeEventListener('change',this.mq);cancelAnimationFrame(this.raf);this.raf=0;this.on=false}
  attributeChangedCallback(){if(this.c){this.paint();this.kick()}}

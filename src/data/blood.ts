@@ -1,4 +1,4 @@
-// The pages of BloodLoss and where they are. The order of NAV is the header's.
+// The pages of BLOODLOSS and where they are. The order of NAV is the header's.
 export const NAV = [
 	{ id: "tools", label: "tools", href: "/bloodloss/tools/" },
 	{ id: "rust-or-blood", label: "rust or blood", href: "/bloodloss/rust-or-blood/" },
