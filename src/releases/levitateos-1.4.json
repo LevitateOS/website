@@ -12,12 +12,13 @@
 	"new": [
 		"The system's own programs (Recipe, recab, recagent, recmcp, recupdate, recboot, recguest and the Recab or Updater app) are Recipe packages. `recipe --system installed` lists them with everything else, and each gets its own signed update. Only updates signed with the release key are accepted for them.",
 		"recsecret keeps your passwords, in place of KDE Wallet. It opens when you sign in, with no second password. Programs reach it through the usual Secret Service, and you or your agent use `recsecret list`, `get` and `set`. It can import a KDE Wallet or a GNOME keyring.",
-		"recfirewall takes the place of firewalld. One file, `/etc/recfirewall.toml`, says what may reach the computer, from where and why. `recfirewall check 8096/tcp --from 192.168.1.20` tells you why a device can or cannot connect. It takes over firewalld's settings at its first start, and the Recab and Updater apps and the web console have a Firewall page.",
+		"recfirewall replaces firewalld. One file, `/etc/recfirewall.toml`, says what may reach this computer, from where and why; everything else is refused, as before. Your agent sees, opens, closes and checks ports with the tools `firewall_state`, `firewall_change` and `firewall_check`; you use the command `recfirewall` or the Firewall page of the Recab app, the Updater app and the web console. SSH stays open to everyone when you turn it on. A small service holds the rules, so that no other program can change or wipe them. Plasma's firewall page is gone with firewalld.",
 		"Recab names the state of each root in plain words, with what you can do next. The app, the command and the web console say the same.",
 		"The login screen says which root you are about to start. Its design is a page that you or your agent can change.",
 		"Your agent can read the log by service, by time and by what is new, find what floods it, and change how much is kept, through recmcp.",
 		"`recagent run` asks for your password at each start, and `recagent open` starts an agent by its own name.",
-		"Downloads that are cut off go on where they stopped."
+		"Downloads that are cut off go on where they stopped.",
+		"The core utilities are the Rust ones alone. `/usr/lib/gnu-coreutils` is gone, and so are `chcon` and `runcon`."
 	],
 	"fixed": [
 		"Programs that keep passwords through the Secret Service can do so in every session, also after an automatic login.",
@@ -29,7 +30,7 @@
 	"contents": [
 		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
 		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
-		"The minimal base system: kernel, systemd, Rust core utilities (uutils 0.13.0) with GNU coreutils kept beside them, sudo-rs, the rec* tools, and Recipe.",
+		"The minimal base system: kernel, systemd, the Rust core utilities (uutils), sudo-rs, the rec* tools, and Recipe.",
 		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: KDE Plasma and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
 	],
 	"install": [
@@ -43,7 +44,13 @@
 		"Back up `/home` first.",
 		"On an A/B install, update from the Recab app or with `recab update`. On an install with one root, use the Updater app or `recupdate apply`.",
 		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
-		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it."
+		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it.",
+		"The settings of all firewalld zones in use, rich rules included, are taken over at the first start of the new release. A port opens only for those who got in on every network; SSH stays open. `sudo recfirewall state` lists what was not taken over, such as port forwards and rules with a limit.",
+		"If you had turned firewalld off, the new firewall is on after the update.",
+		"Updating with one root: the new firewall starts with the restart that ends the update. Until then firewalld goes on with its old rules; do not restart it by itself, because its files are gone already.",
+		"Updating with two roots: the older root still has firewalld, with its own old settings. Ports you open or close in the new release are not opened or closed there.",
+		"In 1.3 a program that could not reach the password store may have saved your sign-in unencrypted. Sign in to it again, for example with `cf auth login --use-keyring`.",
+		"`mv` is the Rust one too. Files it moves to another disk or partition get the time of the move, and programs inside a moved folder lose their set-user-ID bit. To keep both, use `cp -a` and remove the original. Remove `/usr/lib/gnu-coreutils/bin` from your `PATH` if you added it."
 	],
 	"limits": [
 		"preview",
