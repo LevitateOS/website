@@ -7,11 +7,10 @@
 	},
 	"what": [
 		"LevitateOS is an independent operating system whose userland is built from signed Fedora 45 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
-		"1.4 is a production release. Compared with 1.3, the system's own programs are ordinary Recipe packages with signed updates of their own, your passwords are kept by our own password store, and our own firewall takes the place of firewalld."
+		"1.4 is a production release. Compared with 1.3, the system's own programs are ordinary Recipe packages with signed updates of their own, and our own firewall takes the place of firewalld."
 	],
 	"new": [
 		"The system's own programs (Recipe, recab, recagent, recmcp, recupdate, recboot, recguest and the Recab or Updater app) are Recipe packages. `recipe --system installed` lists them with everything else, and each gets its own signed update. Only updates signed with the release key are accepted for them.",
-		"recsecret keeps your passwords, in place of KDE Wallet. It opens when you sign in, with no second password. Programs reach it through the usual Secret Service, and you or your agent use `recsecret list`, `get` and `set`. It can import a KDE Wallet or a GNOME keyring.",
 		"recfirewall replaces firewalld. One file, `/etc/recfirewall.toml`, says what may reach this computer, from where and why; everything else is refused, as before. Your agent sees, opens, closes and checks ports with the tools `firewall_state`, `firewall_change` and `firewall_check`; you use the command `recfirewall` or the Firewall page of the Recab app, the Updater app and the web console. SSH stays open to everyone when you turn it on. A small service holds the rules, so that no other program can change or wipe them. Plasma's firewall page is gone with firewalld.",
 		"Recab names the state of each root in plain words, with what you can do next. The app, the command and the web console say the same.",
 		"The login screen says which root you are about to start. Its design is a page that you or your agent can change.",
@@ -21,6 +20,8 @@
 		"The core utilities are the Rust ones alone. `/usr/lib/gnu-coreutils` is gone, and so are `chcon` and `runcon`."
 	],
 	"fixed": [
+		"The first 1.4 (release 6) turned KDE Wallet off, so programs on a computer updated from 1.3 could not save or read passwords. KDE Wallet keeps your passwords again, and a computer updated from 1.3 still has the ones it had.",
+		"Another account on the same computer could make the login screen hang or use a lot of memory (RUSTSEC-2026-0740).",
 		"Programs that keep passwords through the Secret Service can do so in every session, also after an automatic login.",
 		"Shutting down no longer waits 40 seconds for the desktop shell.",
 		"A file that the image brought and nobody touched is no longer reported by recab as changed by hand.",
@@ -45,6 +46,7 @@
 		"On an A/B install, update from the Recab app or with `recab update`. On an install with one root, use the Updater app or `recupdate apply`.",
 		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
 		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it.",
+		"If you installed the first 1.4 (release 6) from its ISO, passwords you saved there are in `recsecret`. The update leaves them, and `recsecret list` and `recsecret get` show them; sign in to a program once more and KDE Wallet keeps it.",
 		"The settings of all firewalld zones in use, rich rules included, are taken over at the first start of the new release. A port opens only for those who got in on every network; SSH stays open. `sudo recfirewall state` lists what was not taken over, such as port forwards and rules with a limit.",
 		"If you had turned firewalld off, the new firewall is on after the update.",
 		"Updating with one root: the new firewall starts with the restart that ends the update. Until then firewalld goes on with its old rules; do not restart it by itself, because its files are gone already.",
@@ -69,21 +71,6 @@
 		"plain-key"
 	],
 	"security": [],
-	"tested": [
-		{
-			"scenario": "update",
-			"mode": "ab",
-			"flavour": "desktop",
-			"run": "A2sWXPRE2kkC1E76",
-			"finished": "2026-12-29T19:24:08Z"
-		},
-		{
-			"scenario": "update",
-			"mode": "mutable",
-			"flavour": "desktop",
-			"run": "A2shdaA60Uif5eSH",
-			"finished": "2026-12-29T21:39:38Z"
-		}
-	],
+	"tested": [],
 	"tested_source": "runs"
 }
