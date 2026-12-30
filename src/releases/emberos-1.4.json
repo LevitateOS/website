@@ -1,0 +1,74 @@
+{
+	"os": "emberos",
+	"version": "1.4",
+	"shipped": {
+		"base": "Rocky Linux 10.3",
+		"kernel": "6.18.71"
+	},
+	"what": [
+		"EmberOS is an independent operating system whose userland is built from Rocky Linux 10.3 RPM packages. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.4 is a production release. Compared with 1.3, the system's own programs are ordinary Recipe packages with signed updates of their own, our own firewall takes the place of firewalld, and the core utilities are the Rust ones alone."
+	],
+	"new": [
+		"The system's own programs (Recipe, recab, recagent, recmcp, recupdate, recboot and recguest) are Recipe packages. `recipe --system installed` lists them with everything else, and each gets its own signed update. Only updates signed with the release key are accepted for them.",
+		"recfirewall replaces firewalld. One file, `/etc/recfirewall.toml`, says what may reach this computer, from where and why; everything else is refused, as before. Your agent sees, opens, closes and checks ports with the tools `firewall_state`, `firewall_change` and `firewall_check`; you use the command `recfirewall` or the Firewall page of the web console. SSH stays open to everyone when you turn it on. A small service holds the rules, so that no other program can change or wipe them.",
+		"Recab names the state of each root in plain words, with what you can do next, and recupdate names the state of the computer and the channel the same way. The commands and the web console say the same.",
+		"Your agent can read the log by service, by time and by what is new, find what floods it, and change how much is kept, through recmcp.",
+		"`recagent run` asks for your password at each start, and `recagent open` starts an agent by its own name.",
+		"Downloads that are cut off go on where they stopped.",
+		"The core utilities are the Rust ones alone. `/usr/lib/gnu-coreutils` is gone, and so are `chcon` and `runcon`.",
+		"EmberOS keeps up to 100 MB of audit log in each of ten files and reports a full or failing disk to the system log instead of pausing audit. Audit rules also watch clock changes, mounts and changes under `/etc/sysctl.d`, `/etc/modprobe.d`, `/etc/systemd/user` and `/var/log/audit`.",
+		"New passwords are hashed with yescrypt."
+	],
+	"fixed": [
+		"A file that the image brought and nobody touched is no longer reported by recab as changed by hand.",
+		"A copy that ends early leaves the other root and its record alone."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (disk-plan, base-system, system-setup) alongside the manual tools (recpart, recstrap, recfstab, recsetup).",
+		"The minimal base system: kernel, systemd, glibc, sudo-rs, the Rust core utilities (uutils), the rec* tools, auditd with baseline rules, PAM lockout and password quality, and Recipe. There is no desktop, no login screen and no dnf.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed part: the server groups network, firewall, manuals, filesystems, web-console and backup. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum, and flash it to a USB drive.",
+		"Boot from the USB drive in UEFI mode with Secure Boot disabled.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release part ahead of time and pass its folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system. Log in at the text console or over SSH. The web console is installed from the default set but port 9090 is closed in the firewall; open it only for a trusted network with `recfirewall`."
+	],
+	"updating": [
+		"Back up `/home` first, for example with restic from the default set.",
+		"Before you update, keep a root shell open, and run `visudo -c` after the update: sudo is now sudo-rs, which skips rules of kinds it does not support. The kinds it skips are listed on the Variants page in the docs, part sudo: https://levitateos.org/ember/docs/variants#sudo.",
+		"On an A/B install run `recab update`; on a mutable install run `recupdate apply`.",
+		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
+		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library the new base no longer has; reinstall it.",
+		"The settings of all firewalld zones in use, rich rules included, are taken over at the first start of the new release. A port opens only for those who got in on every network; SSH stays open. `sudo recfirewall state` lists what was not taken over, such as port forwards and rules with a limit.",
+		"If you had turned firewalld off, the new firewall is on after the update.",
+		"Updating with one root: the new firewall starts with the restart that ends the update. Until then firewalld goes on with its old rules; do not restart it by itself, because its files are gone already.",
+		"Updating with two roots: the older root still has firewalld, with its own old settings. Ports you open or close in the new release are not opened or closed there.",
+		"`mv` is the Rust one too. Files it moves to another disk or partition get the time of the move, and programs inside a moved folder lose their set-user-ID bit. To keep both, use `cp -a` and remove the original. Remove `/usr/lib/gnu-coreutils/bin` from your `PATH` if you added it.",
+		"A system installed as 1.2 or later boots with `audit=1` and `lockdown=integrity`. An older one keeps its boot options through an update; add both to the `options` line of every entry under `/boot/loader/entries/` (an A/B install has several for each copy)."
+	],
+	"limits": [
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"network-for-desktop",
+		"daily-check",
+		"hardware-unverified",
+		"no-revocation",
+		"no-mac",
+		"ember-1.0-installer",
+		"plain-key",
+		"boot-files-unencrypted",
+		"web-console-signin-untested",
+		"recmcp-partly-tested",
+		"ember-start-hang-once",
+		"microcode-with-release",
+		"shared-accounts"
+	],
+	"security": [],
+	"tested": [],
+	"tested_source": "runs"
+}
