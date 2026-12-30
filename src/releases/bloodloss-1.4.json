@@ -46,6 +46,42 @@
 		"plain-key"
 	],
 	"security": [],
-	"tested_source": "runs",
-	"tested": []
+	"tested_source": "hand-checked",
+	"tested": [
+		{
+			"scenario": "desktop-boot",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2uD2s0oUBDXUVuk",
+			"finished": "2026-12-30T17:05:55Z"
+		},
+		{
+			"scenario": "install",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2uD77xbat0oDXmf",
+			"finished": "2026-12-30T17:34:56Z"
+		},
+		{
+			"scenario": "login",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2uFQ0vphFO9Ev59",
+			"finished": "2026-12-30T17:35:15Z"
+		},
+		{
+			"scenario": "session",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2uFRVQp1PomyXbj",
+			"finished": "2026-12-30T17:36:22Z"
+		},
+		{
+			"scenario": "test-installed-boot",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2uFX3R3XuaXetLp",
+			"finished": "2026-12-30T17:36:39Z"
+		}
+	]
 }

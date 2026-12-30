@@ -38,7 +38,39 @@
     "serial": 3,
     "version": "1.4"
   },
-  "bloodloss": null,
+  "bloodloss": {
+    "date": "2026-12-30",
+    "iso": {
+      "sha512": "4e3d3cb630365a7a3f9ef10910339dabf2c164395f5d1308f4961196ba4c091a8248f64eaccb0e9c746bfac8413ceb59e3c425913c82757e238bf3e7d7119076",
+      "size": 1928957952,
+      "url": "https://github.com/LevitateOS/releases/releases/download/bloodloss-1/bloodloss-1.4-x86_64.iso"
+    },
+    "notes": "https://levitateos.org/releases/bloodloss/1.4",
+    "parts": [
+      {
+        "name": "parts-desktop",
+        "size": 534136784
+      },
+      {
+        "name": "parts-browser",
+        "size": 98015041
+      },
+      {
+        "name": "parts-system",
+        "size": 76038856
+      },
+      {
+        "name": "parts-fonts",
+        "size": 121266769
+      },
+      {
+        "name": "parts-apps",
+        "size": 17253317
+      }
+    ],
+    "serial": 1,
+    "version": "1.4"
+  },
   "emberos": {
     "date": "2026-12-30",
     "iso": {

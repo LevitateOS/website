@@ -1,7 +1,7 @@
 ---
 // The page of BLOODLOSS: its name, its desktop and the line that shows what the system does, the
-// four tools and what each does for its owner, one change from start to finish, the film, and LevitateOS, which it
-// is based on and which can be used today.
+// four tools and what each does for its owner, one change from start to finish, the film, and the download, with
+// LevitateOS, which it is based on.
 // The tools are LevitateOS's Recipe, recab, recmcp and recagent; what is said here is true of those.
 import DotArt from "../components/blood/DotArt.astro"
 import Title from "../components/blood/Title.astro"
@@ -13,6 +13,7 @@ import { href } from "../lib/flavor"
 import { OG_ALT } from "../lib/og"
 import { photoSrcset } from "../lib/pictures"
 import { ticks, trace, type Beat } from "../lib/pulse"
+import { bloodRelease } from "../lib/releases"
 // The animated name, served as the file it is: it runs in the browser only.
 import nameScript from "../scripts/bloodloss.js?url"
 
@@ -84,7 +85,8 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		<div class="wrap intro">
 			<p>A Linux distribution where your own AI agent looks after the system, and a change that breaks it has a way back. Based on LevitateOS. All tools are written in Blood. BLOODLOSS was called Blood OS. The old name is still in there.</p>
 			<p class="actions">
-				<a class="button button--red" id="to-teaser" href="#teaser"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor"></path></svg>play the teaser</a>
+				{bloodRelease && <a class="button button--red" href={`/releases/bloodloss/${bloodRelease.version}/`}>get BLOODLOSS {bloodRelease.version}</a>}
+				<a class:list={["button", !bloodRelease && "button--red"]} id="to-teaser" href="#teaser"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor"></path></svg>play the teaser</a>
 			</p>
 		</div>
 
@@ -281,9 +283,10 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			<div class="wrap day__copy">
 				<div class="copy">
 					<Title id="levitateos" lines={["Install it today"]} em={7.77} cap={86} />
-					<p>BLOODLOSS is based on LevitateOS, and LevitateOS is ready. Your AI is the package maintainer there too.</p>
+					<p>Download BLOODLOSS and install it on your computer. It is based on LevitateOS, where your AI is the package maintainer too.</p>
 					<p class="actions">
-						<a class="button button--bone" href={href("/download/", "levitate")}>try LevitateOS now</a>
+						{bloodRelease && <a class="button button--red" href={`/releases/bloodloss/${bloodRelease.version}/`}>get BLOODLOSS {bloodRelease.version}</a>}
+						<a class="button button--bone" href={href("/download/", "levitate")}>try LevitateOS</a>
 						<a class="button" href="https://github.com/LevitateOS">follow on GitHub</a>
 					</p>
 				</div>

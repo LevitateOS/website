@@ -5,6 +5,7 @@ import PageTop from "../../components/blood/PageTop.astro"
 import Title from "../../components/blood/Title.astro"
 import { SOURCE } from "../../data/blood"
 import { href } from "../../lib/flavor"
+import { bloodRelease } from "../../lib/releases"
 
 const steps = [
 	{ title: "Get Blood 0.0.25", before: "The tools are written for exactly this version. You also need clang 16 or newer, on a 64-bit PC with Linux." },
@@ -38,11 +39,20 @@ const steps = [
 			<p class="say say--small">Every tool is open source. Read it, build it, change it.</p>
 		</aside>
 	</div>
+	{bloodRelease && (
+		<section class="lab halves halves--middle">
+			<div><Title lines={["Install", "BLOODLOSS"]} em={5.9} cap={96} /></div>
+			<div class="stack">
+				<p class="say" style="font-size: 20px">The whole system, with every tool in it: the desktop, two roots, and your own AI as its maintainer.</p>
+				<p><a class="button button--red" href={`/releases/bloodloss/${bloodRelease.version}/`}>get BLOODLOSS {bloodRelease.version}</a></p>
+			</div>
+		</section>
+	)}
 	<section class="lab halves halves--middle">
 		<div><Title lines={["Meet", "LevitateOS"]} em={5.34} cap={96} /></div>
 		<div class="stack">
 			<p class="say" style="font-size: 20px">LevitateOS is where these tools come from. Your own AI is its package maintainer, and you can install it.</p>
-			<p><a class="button button--red" href={href("/download/", "levitate")}>try LevitateOS</a></p>
+			<p><a class="button" href={href("/download/", "levitate")}>try LevitateOS</a></p>
 		</div>
 	</section>
 </Lab>
