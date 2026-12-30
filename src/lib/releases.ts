@@ -97,7 +97,13 @@ const modules = import.meta.glob<{ default: ReleaseNotes }>("../releases/*-*.jso
 /** Every written release note for a flavour the site shows. */
 export const allNotes: ReleaseNotes[] = Object.values(modules)
 	.map((mod) => mod.default)
-	.filter((notes) => flavorEnabled(distroOfOs(notes.os)!))
+	.filter((notes) => notes.os !== "bloodloss" && flavorEnabled(distroOfOs(notes.os)!))
+
+/** BLOODLOSS has pages of its own: its notes and its release. */
+export const bloodNotes: ReleaseNotes[] = Object.values(modules)
+	.map((mod) => mod.default)
+	.filter((notes) => notes.os === "bloodloss")
+export const bloodRelease: Release | null = releases.bloodloss
 
 const limits = limitsData as Record<string, Limit>
 

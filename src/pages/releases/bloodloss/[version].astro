@@ -1,0 +1,60 @@
+---
+// BLOODLOSS's releases: the download, what is in it, how to install it and what it lacks.
+import Code from "../../../components/blood/Code.astro"
+import Lab from "../../../components/blood/Lab.astro"
+import PageTop from "../../../components/blood/PageTop.astro"
+import Title from "../../../components/blood/Title.astro"
+import { bloodNotes, bloodRelease, formatSize, inline, limitAnchor, limitText, longDate, testedSentence, verifyCommand } from "../../../lib/releases"
+import type { ReleaseNotes } from "../../../releases/types"
+
+export function getStaticPaths() {
+	return bloodNotes.map((notes) => ({ params: { version: notes.version }, props: { notes } }))
+}
+
+interface Props {
+	notes: ReleaseNotes
+}
+
+const { notes } = Astro.props
+const release = bloodRelease?.version === notes.version ? bloodRelease : null
+const tested = testedSentence(notes)
+---
+
+<Lab title={`BLOODLOSS ${notes.version}`} description={`Download BLOODLOSS ${notes.version}, see what is in it and how to install it.`} current="try-it" next={{ href: "/bloodloss/desktop/", title: "What it looks like", em: 9.12, line: "Black, bone, and one red line that beats." }}>
+	<PageTop lines={["Get", "BLOODLOSS"]} em={5.9} cap={240}>
+		{notes.what[0]}
+	</PageTop>
+	{release && (
+		<section class="lab stack">
+			<p><a class="button button--red" href={release.iso.url}>Download BLOODLOSS {release.version}</a></p>
+			<p class="say say--small">{formatSize(release.iso.size)}, for a 64-bit PC with UEFI. Released on {longDate(release.date)}.</p>
+			<Code label="to check the download" lines={[verifyCommand(release)]} />
+		</section>
+	)}
+	<section class="lab halves halves--middle">
+		<div><Title lines={["What you get"]} em={6.6} cap={96} /></div>
+		<ul class="stack">{notes.new?.map((text) => <li class="say">{inline(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</li>)}</ul>
+	</section>
+	<section class="lab">
+		<Title lines={["Install it"]} em={4.6} cap={96} />
+		<ol class="steps" style="padding-top: 40px">
+			{notes.install.map((text, i) => (
+				<li>
+					<div aria-hidden="true"><Title tag="span" lines={[String(i + 1)]} em={0.78} cap={96} /></div>
+					<div><p class="say">{inline(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</p></div>
+				</li>
+			))}
+		</ol>
+	</section>
+	<section class="lab halves">
+		<div><Title lines={["What is in it"]} em={5.6} cap={96} /></div>
+		<ul class="stack">{notes.contents.map((text) => <li class="say">{inline(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</li>)}</ul>
+	</section>
+	<section class="lab halves">
+		<div><Title lines={["Good to know"]} em={6.6} cap={96} /></div>
+		<ul class="stack">
+			{notes.limits.map((id) => <li class="say say--small" id={limitAnchor(id)}>{inline(limitText(id, notes.os)).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</li>)}
+			{tested && <li class="say say--small">{tested}</li>}
+		</ul>
+	</section>
+</Lab>

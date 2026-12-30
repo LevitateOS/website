@@ -35,13 +35,15 @@
 		"os": [
 			"levitateos",
 			"acornos",
-			"emberos"
+			"emberos",
+			"bloodloss"
 		],
 		"text": "x86_64 and UEFI only, with Secure Boot disabled (boot binaries are unsigned).",
 		"fixed_in": {
 			"levitateos": null,
 			"acornos": null,
-			"emberos": null
+			"emberos": null,
+			"bloodloss": null
 		}
 	},
 	"no-encryption": {
@@ -69,12 +71,14 @@
 		"os": [
 			"levitateos",
 			"acornos",
-			"emberos"
+			"emberos",
+			"bloodloss"
 		],
 		"text": {
 			"levitateos": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
 			"acornos": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified.",
-			"emberos": "Tested in virtual machines only. Real server hardware, network cards and storage controllers are unverified."
+			"emberos": "Tested in virtual machines only. Real server hardware, network cards and storage controllers are unverified.",
+			"bloodloss": "Tested in virtual machines only. Real-hardware Wi-Fi, GPU drivers, suspend, and laptop audio are unverified."
 		},
 		"before": {
 			"levitateos": {
@@ -91,32 +95,42 @@
 				"order": 20,
 				"lead": "We've only tested it in virtual machines.",
 				"text": "Real server hardware is unknown."
+			},
+			"bloodloss": {
+				"order": 20,
+				"lead": "We've only tested it in virtual machines.",
+				"text": "Wi-Fi, graphics, sleep and sound on real laptops are unknown."
 			}
 		},
 		"fixed_in": {
 			"levitateos": null,
 			"acornos": null,
-			"emberos": null
+			"emberos": null,
+			"bloodloss": null
 		}
 	},
 	"nouveau-only": {
 		"os": [
 			"levitateos",
-			"acornos"
+			"acornos",
+			"bloodloss"
 		],
 		"text": "NVIDIA GPUs use the open-source nouveau driver only.",
 		"fixed_in": {
 			"levitateos": null,
-			"acornos": null
+			"acornos": null,
+			"bloodloss": null
 		}
 	},
 	"codecs-unrun": {
 		"os": [
-			"levitateos"
+			"levitateos",
+			"bloodloss"
 		],
 		"text": "H.264 and AAC playback require the `codecs` recipe, which is not baked into the image and has not been run yet.",
 		"fixed_in": {
-			"levitateos": null
+			"levitateos": null,
+			"bloodloss": null
 		}
 	},
 	"no-bluetooth-audio": {
@@ -169,17 +183,20 @@
 		"os": [
 			"levitateos",
 			"acornos",
-			"emberos"
+			"emberos",
+			"bloodloss"
 		],
 		"text": {
 			"levitateos": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
 			"acornos": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
-			"emberos": "Installing the default server software requires a network connection or pre-downloaded release parts (`--parts-from DIR`)."
+			"emberos": "Installing the default server software requires a network connection or pre-downloaded release parts (`--parts-from DIR`).",
+			"bloodloss": "Installing the default desktop requires a network connection or pre-downloaded release parts (`--parts-from DIR`)."
 		},
 		"fixed_in": {
 			"levitateos": null,
 			"acornos": null,
-			"emberos": null
+			"emberos": null,
+			"bloodloss": null
 		}
 	},
 	"etc-readonly-ab": {
@@ -309,13 +326,15 @@
 		"os": [
 			"levitateos",
 			"acornos",
-			"emberos"
+			"emberos",
+			"bloodloss"
 		],
 		"text": "Once a day the system asks GitHub whether a newer release exists. GitHub sees the machine's IP address, the time and which OS asked; no account or usage data is sent. See the privacy page for what is sent and how to turn it off.",
 		"fixed_in": {
 			"levitateos": null,
 			"acornos": null,
-			"emberos": null
+			"emberos": null,
+			"bloodloss": null
 		}
 	},
 	"dead-pin-workaround": {
@@ -344,13 +363,15 @@
 		"os": [
 			"levitateos",
 			"acornos",
-			"emberos"
+			"emberos",
+			"bloodloss"
 		],
 		"text": "Secure Boot must be off. The boot files are not signed with a key your firmware trusts, so with Secure Boot on the installed system does not start. Turn Secure Boot off in the firmware settings before you install.",
 		"fixed_in": {
 			"levitateos": null,
 			"acornos": null,
-			"emberos": null
+			"emberos": null,
+			"bloodloss": null
 		}
 	},
 	"new-unrun": {
@@ -367,12 +388,14 @@
 	"no-disk-swap": {
 		"os": [
 			"levitateos",
-			"acornos"
+			"acornos",
+			"bloodloss"
 		],
 		"text": "The installer sets up no swap partition or file. Compressed memory swap (zram) is configured, so a machine with little memory can still run short.",
 		"fixed_in": {
 			"levitateos": null,
-			"acornos": null
+			"acornos": null,
+			"bloodloss": null
 		}
 	},
 	"encryption-unrun": {
@@ -390,13 +413,15 @@
 		"os": [
 			"levitateos",
 			"acornos",
-			"emberos"
+			"emberos",
+			"bloodloss"
 		],
 		"text": "The boot files on the EFI partition are not encrypted or protected, so disk encryption does not guard against someone who can change that partition.",
 		"fixed_in": {
 			"levitateos": null,
 			"acornos": null,
-			"emberos": null
+			"emberos": null,
+			"bloodloss": null
 		}
 	},
 	"update-unrun": {
@@ -436,17 +461,20 @@
 		"os": [
 			"levitateos",
 			"acornos",
-			"emberos"
+			"emberos",
+			"bloodloss"
 		],
 		"text": {
 			"levitateos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
 			"acornos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware.",
-			"emberos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical server hardware."
+			"emberos": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical server hardware.",
+			"bloodloss": "This release is published with `--allow-missing-hardware` because the real-hardware checklist records are missing; it was tested in virtual machines only, not on physical hardware."
 		},
 		"fixed_in": {
 			"levitateos": null,
 			"acornos": null,
-			"emberos": null
+			"emberos": null,
+			"bloodloss": null
 		}
 	},
 	"recmcp-unverified": {
@@ -471,7 +499,8 @@
 		"os": [
 			"levitateos",
 			"emberos",
-			"acornos"
+			"acornos",
+			"bloodloss"
 		],
 		"text": "This release carries no root key, so a withdrawn release key cannot be refused until you update to a release that carries one.",
 		"before": {
@@ -482,20 +511,23 @@
 		"fixed_in": {
 			"levitateos": null,
 			"emberos": null,
-			"acornos": null
+			"acornos": null,
+			"bloodloss": null
 		}
 	},
 	"plain-key": {
 		"os": [
 			"levitateos",
 			"emberos",
-			"acornos"
+			"acornos",
+			"bloodloss"
 		],
 		"text": "The key that signs releases is kept unencrypted on the computer that publishes them. Someone who gets that file could sign a release your system would accept.",
 		"fixed_in": {
 			"levitateos": null,
 			"emberos": null,
-			"acornos": null
+			"acornos": null,
+			"bloodloss": null
 		}
 	},
 	"web-console-signin-untested": {
@@ -528,24 +560,28 @@
 	"mcp-background-tasks": {
 		"os": [
 			"levitateos",
-			"acornos"
+			"acornos",
+			"bloodloss"
 		],
 		"text": "The official MCP conformance tests cover the protocol core and hardly any background tasks; our own tests and the release scenarios exercise tasks and events.",
 		"fixed_in": {
 			"levitateos": null,
-			"acornos": null
+			"acornos": null,
+			"bloodloss": null
 		}
 	},
 	"no-mac": {
 		"os": [
 			"levitateos",
 			"emberos",
-			"acornos"
+			"acornos",
+			"bloodloss"
 		],
 		"text": {
 			"levitateos": "No SELinux policy is installed, so there is no mandatory access control. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter.",
 			"emberos": "SELinux is built into the kernel but no SELinux policy is installed, so services run with systemd limits rather than a mandatory access control policy. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter.",
-			"acornos": "There is no mandatory access control policy. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter."
+			"acornos": "There is no mandatory access control policy. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter.",
+			"bloodloss": "No SELinux policy is installed, so there is no mandatory access control. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter."
 		},
 		"before": {
 			"levitateos": {
@@ -562,12 +598,18 @@
 				"order": 45,
 				"lead": "There is no mandatory access control.",
 				"text": "Services run as ordinary OpenRC services."
+			},
+			"bloodloss": {
+				"order": 45,
+				"lead": "There is no SELinux policy yet.",
+				"text": "Services run with systemd's limits, not mandatory access control."
 			}
 		},
 		"fixed_in": {
 			"levitateos": null,
 			"emberos": null,
-			"acornos": null
+			"acornos": null,
+			"bloodloss": null
 		}
 	},
 	"ember-1.0-installer": {

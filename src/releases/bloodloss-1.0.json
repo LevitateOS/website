@@ -1,0 +1,51 @@
+{
+	"os": "bloodloss",
+	"version": "1.0",
+	"shipped": {
+		"base": "Fedora 45",
+		"kernel": "7.3.11"
+	},
+	"what": [
+		"BLOODLOSS is an operating system that your own AI agent runs, and whose system tools are written in Blood. Its userland is built from signed Fedora 45 RPM packages, its kernel from pinned upstream source, and the tools, the A/B roots and Recipe are our own.",
+		"1.0 is the first release."
+	],
+	"new": [
+		"Your agent is the maintainer. It writes a short recipe, you read it, and `recipe` installs the program.",
+		"The root filesystem exists twice, as A and B. When a change breaks the system, `recab` takes you back to the root that worked. `/etc` and your home folder are shared by both, so going back does not undo a change there.",
+		"`recmcp` connects the agent you already use, such as Claude Code, Codex or OpenCode, and shows you what it would do first.",
+		"`recagent` starts your agent with root after one password, records every start, and stops them all with one command.",
+		"The desktop is KDE Plasma in black, bone, and one red line that beats. The login screen, the lock screen and the apps have the same look."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
+		"The minimal base system: kernel, systemd, the Rust core utilities (uutils), sudo-rs, the BLOODLOSS tools, and Recipe.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: KDE Plasma and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum, and flash it to a USB drive.",
+		"Turn Secure Boot off in the firmware settings, and boot from the USB drive in UEFI mode.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release parts ahead of time and pass their folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, normally 12 GiB each and sized in erase mode, or mutable single-root by explicit choice; disk encryption is preselected), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system and sign in at the login screen."
+	],
+	"limits": [
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"nouveau-only",
+		"codecs-unrun",
+		"network-for-desktop",
+		"no-disk-swap",
+		"daily-check",
+		"boot-files-unencrypted",
+		"hardware-unverified",
+		"mcp-background-tasks",
+		"no-revocation",
+		"no-mac",
+		"plain-key"
+	],
+	"security": [],
+	"tested_source": "runs",
+	"tested": []
+}
