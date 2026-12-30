@@ -15,14 +15,17 @@ interface Props {
 	/** From 1024 px up: how far to the right the photograph starts, in percent of the width, so its subject
 	 * sits right of the headline. The gap on the left fades into the page's dark. */
 	shift?: number
+	/** From 1024 px up: the content starts at a fixed distance from the top, so the actions in it can sit at the
+	 * same place on every page (see PageHero). */
+	fromTop?: boolean
 }
 
-const { src, width = 1920, height = 1088, position = "72% 50%", labelledby, shift = 0 } = Astro.props
+const { src, width = 1920, height = 1088, position = "72% 50%", labelledby, shift = 0, fromTop = false } = Astro.props
 // The photograph covers its box: it is drawn as wide as the box, or wider where the box is tall.
 const sizes = `(max-width: 760px) 134vw, max(${100 - shift}vw, 1460px)`
 ---
 
-<section class:list={["photo-hero", { "photo-hero--shifted": shift > 0 }]} aria-labelledby={labelledby} style={`--shift: ${shift}`}>
+<section class:list={["photo-hero", { "photo-hero--shifted": shift > 0, "photo-hero--from-top": fromTop }]} aria-labelledby={labelledby} style={`--shift: ${shift}`}>
 	<img src={src} srcset={photoSrcset(src)} sizes={sizes} width={width} height={height} alt="" loading="eager" fetchpriority="high" decoding="async" style={`object-position: ${position}`} />
 	<div class="photo-hero__scrim" aria-hidden="true"></div>
 	<div class="photo-hero__fade" aria-hidden="true"></div>
@@ -86,6 +89,12 @@ const sizes = `(max-width: 760px) 134vw, max(${100 - shift}vw, 1460px)`
 			mask-image: linear-gradient(90deg, transparent 0, #000 28%);
 		}
 		.photo-hero--shifted .photo-hero__inner {
+			padding-block: 64px 112px;
+		}
+		.photo-hero--from-top {
+			align-items: flex-start;
+		}
+		.photo-hero--from-top .photo-hero__inner {
 			padding-block: 64px 112px;
 		}
 	}

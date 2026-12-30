@@ -14,11 +14,12 @@ interface Props {
 }
 
 const { src, title, lead, position, shift } = Astro.props
+const actions = Astro.slots.has("default")
 ---
 
-<PhotoHero src={src} position={position} shift={shift} labelledby="hero-title">
+<PhotoHero src={src} position={position} shift={shift} fromTop={actions} labelledby="hero-title">
 	<div class="hero-copy">
-		<div class="hero-text">
+		<div class:list={["hero-text", { "hero-text--actions": actions }]}>
 			<h1 id="hero-title"><span>{title[0]}</span><span class="accent">{title[1]}</span></h1>
 			{lead && <p class="hero-lead">{lead}</p>}
 		</div>
@@ -64,6 +65,12 @@ const { src, title, lead, position, shift } = Astro.props
 	@media (min-width: 1024px) {
 		.hero-copy {
 			max-width: min(46vw, 760px);
+		}
+		/* The button sits at the same place on every page: the text above it always gets the room of the longest
+		   one, four headline lines and five lead lines, and a shorter one leaves it free on top. */
+		.hero-text--actions {
+			justify-content: flex-end;
+			min-height: calc(4 * var(--h1-size) * var(--fn-leading-hero) + 28px + 5 * 1.55 * var(--fn-text-lead));
 		}
 	}
 	@media (max-width: 760px) {
