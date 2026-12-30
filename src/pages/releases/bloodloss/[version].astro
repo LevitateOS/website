@@ -1,10 +1,14 @@
 ---
-// BLOODLOSS's releases: the download, what is in it, how to install it and what it lacks.
+// A release of BLOODLOSS. On top its name stands on the red thread that the hand holds, and the version hangs from
+// it. Then what it is, what comes down with it, the install as one line that goes from flat to beating, what it
+// needs, how to check the file, and what to know first.
 import Code from "../../../components/blood/Code.astro"
 import Lab from "../../../components/blood/Lab.astro"
-import PageTop from "../../../components/blood/PageTop.astro"
 import Title from "../../../components/blood/Title.astro"
-import { bloodNotes, bloodRelease, formatSize, inline, limitAnchor, limitText, longDate, testedSentence, verifyCommand } from "../../../lib/releases"
+import { docLink } from "../../../lib/docs"
+import { DISK, memoryOf } from "../../../lib/hardware"
+import { trace, type Beat } from "../../../lib/pulse"
+import { beforeLines, bloodNotes, bloodRelease, formatSize, inline, limitAnchor, limitText, longDate, RELEASE_KEYS_TREE, signatureCommand, testedSentence, verifyCommand } from "../../../lib/releases"
 import type { ReleaseNotes } from "../../../releases/types"
 
 export function getStaticPaths() {
@@ -18,43 +22,565 @@ interface Props {
 const { notes } = Astro.props
 const release = bloodRelease?.version === notes.version ? bloodRelease : null
 const tested = testedSentence(notes)
+
+const tools = [
+	{ icon: "recipe", name: "recipe", text: "New software the day it's out. Your agent writes a short recipe, you read it, and Recipe installs the program." },
+	{ icon: "mcp", name: "recmcp", text: "Connects the agent you already use, such as Claude Code, Codex or OpenCode. You see what it would do before it does it." },
+	{ icon: "agent", name: "recagent", text: "Gives your agent root after one password. Every start is recorded, and one command stops them all." },
+]
+
+// What each signed part brings, in the order it is drawn: the largest first.
+const PARTS: Record<string, string> = {
+	"parts-desktop": "KDE Plasma and its apps",
+	"parts-fonts": "fonts, spelling and the screen reader",
+	"parts-browser": "Firefox",
+	"parts-system": "sound, network, Bluetooth and printing",
+	"parts-apps": "our own apps",
+}
+const parts = (release?.parts ?? []).map((part) => ({ name: PARTS[part.name] ?? part.name.replace("parts-", ""), size: part.size })).sort((a, b) => b.size - a.size)
+const partsSize = parts.reduce((total, part) => total + part.size, 0)
+const downloads = release ? [{ name: "the ISO: it starts your computer and guides you", size: release.iso.size }, ...parts] : []
+
+// The line over the five steps: flat at first, a flicker, and in the end a heart that beats.
+const CELL = 260
+const beats: Beat[][] = [[], [[130, 0.14]], [[130, 0.34]], [[74, 0.6], [186, 0.6]], [[60, 1], [146, 1], [232, 1]].map(([x, h]) => [x - 8, h] as const)]
+const steps = [
+	{ title: "Put it on a USB drive", text: "This erases the drive.", link: { href: `${docLink("getting-started", "levitate")}#creating-bootable-media`, label: "how to do it" } },
+	{ title: "Start from the drive", text: "Turn Secure Boot off in the firmware settings first, and start in UEFI mode." },
+	{ title: "Get online", text: "Or download the parts ahead of time and pass their folder with `--parts-from DIR`." },
+	{ title: "Follow the guide", text: "It sits beside a terminal: your disk, the two roots, encryption and your account." },
+	{ title: "Wake it up", text: "Restart, and sign in. The heart beats." },
+]
+
+const needs = [
+	["processor", "64-bit Intel or AMD"],
+	["memory", memoryOf("levitate")],
+	["disk", DISK],
+	["firmware", "UEFI, with Secure Boot off"],
+	...(release ? [["network", `about ${formatSize(partsSize)} during the install`]] : []),
+]
+const before = beforeLines(notes)
 ---
 
-<Lab title={`BLOODLOSS ${notes.version}`} description={`Download BLOODLOSS ${notes.version}, see what is in it and how to install it.`} current="try-it" next={{ href: "/bloodloss/desktop/", title: "What it looks like", em: 9.12, line: "Black, bone, and one red line that beats." }}>
-	<PageTop lines={["Get", "BLOODLOSS"]} em={5.9} cap={240}>
-		{notes.what[0]}
-	</PageTop>
+<Lab title={`BLOODLOSS ${notes.version}`} description={`Download BLOODLOSS ${notes.version}, the operating system your own AI agent looks after. See what is in it and how to install it.`} current="try-it" next={{ href: "/bloodloss/desktop/", title: "What it looks like", em: 9.12, line: "Black, bone, and one red line that beats." }}>
+	<header class="hang">
+		<img class="hang__hand" src="/photos/blood/hand.webp" width="2880" height="1620" alt="" fetchpriority="high" />
+		<h1 class="hang__title">
+			<span class="tall hang__name" style="--em:5.11"><span>BLOODLOSS</span></span>{" "}
+			<span class="tall hang__version" style="--em:1.01"><span>{notes.version}</span></span>
+		</h1>
+		<div class="hang__get">
+			<p class="say say--bone">The operating system your own AI agent looks after. When a change breaks it, you go back to the root that worked.</p>
+			{release && (
+				<>
+					<p class="actions">
+						<a class="button button--red" href={release.iso.url}>download the ISO</a>
+						<a class="button" href="#install">how to install it</a>
+					</p>
+					<p class="hang__facts">{formatSize(release.iso.size)}, released on {longDate(release.date)}</p>
+				</>
+			)}
+		</div>
+	</header>
+
+	<section class="lab" aria-labelledby="get">
+		<Title id="get" lines={["You use it.", "Your agent runs it."]} em={9.25} cap={150} />
+		<figure class="screen">
+			<img src="/photos/blood/desktop.webp" srcset="/photos/blood/desktop-960.webp 960w, /photos/blood/desktop.webp 1920w" sizes="(min-width: 1440px) 1312px, 92vw" width="1920" height="1080" alt="The BLOODLOSS desktop: a pair of lungs drawn in dots, and a panel along the bottom with a red line that beats" loading="lazy" decoding="async" />
+			<figcaption>KDE Plasma in black, bone, and one red line that beats. The login screen, the lock screen and the apps have the same look.</figcaption>
+		</figure>
+		<ul class="kit">
+			{tools.map(({ icon, name, text }) => (
+				<li>
+					<img src={`/photos/blood/icon-${icon}.png`} width="72" height="72" alt="" loading="lazy" />
+					<h3>{name}</h3>
+					<p class="say">{text}</p>
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<section class="lab halves halves--middle" aria-labelledby="roots">
+		<img class="wounded" src="/photos/blood/hearts-broken.webp" width="1470" height="848" alt="Two hearts joined by one red vessel. The right one is cracked." loading="lazy" decoding="async" />
+		<div class="stack">
+			<Title id="roots" lines={["One breaks,", "the other beats"]} em={7.82} cap={110} />
+			<p class="say">The root is there twice, as A and B. When a change breaks one, <code>recab</code> takes you back to the one that worked.</p>
+			<p class="say">Your files and settings are shared by both, so they stay with you.</p>
+		</div>
+	</section>
+
 	{release && (
-		<section class="lab stack">
-			<p><a class="button button--red" href={release.iso.url}>Download BLOODLOSS {release.version}</a></p>
-			<p class="say say--small">{formatSize(release.iso.size)}, for a 64-bit PC with UEFI. Released on {longDate(release.date)}.</p>
-			<Code label="to check the download" lines={[verifyCommand(release)]} />
+		<section class="lab" aria-labelledby="down">
+			<div class="halves halves--end">
+				<Title id="down" lines={["What comes", "down the line"]} em={7.03} cap={124} />
+				<p class="say">You download the ISO. The rest comes in during the install, and every piece is checked against our signature before it goes on your disk.</p>
+			</div>
+			<div class="flow" aria-hidden="true">
+				{downloads.map(({ size }, i) => <i style={`flex-grow:${(size / 2 ** 20).toFixed(1)}`} class:list={{ flow__iso: i === 0 }}></i>)}
+			</div>
+			<dl class="loads">
+				{downloads.map(({ name, size }, i) => (
+					<div class:list={{ loads__iso: i === 0 }}>
+						<dt>{name}</dt>
+						<dd>{formatSize(size)}</dd>
+					</div>
+				))}
+			</dl>
 		</section>
 	)}
-	<section class="lab halves halves--middle">
-		<div><Title lines={["What you get"]} em={6.6} cap={96} /></div>
-		<ul class="stack">{notes.new?.map((text) => <li class="say">{inline(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</li>)}</ul>
-	</section>
-	<section class="lab">
-		<Title lines={["Install it"]} em={4.6} cap={96} />
-		<ol class="steps" style="padding-top: 40px">
-			{notes.install.map((text, i) => (
+
+	<section class="lab" id="install" aria-labelledby="install-title">
+		<Title id="install-title" lines={["From flat line", "to heartbeat"]} em={7.07} cap={150} />
+		<ol class="wake">
+			{steps.map(({ title, text, link }, i) => (
 				<li>
-					<div aria-hidden="true"><Title tag="span" lines={[String(i + 1)]} em={0.78} cap={96} /></div>
-					<div><p class="say">{inline(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</p></div>
+					<svg viewBox={`0 0 ${CELL} 64`} preserveAspectRatio="none" class:list={{ wake__flat: i === 0 }} aria-hidden="true"><path d={trace(CELL, 42, beats[i])}></path></svg>
+					<div>
+						<h3>{title}</h3>
+						<p class="say">{inline(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</p>
+						{link && <p><a href={link.href}>{link.label}</a></p>}
+					</div>
 				</li>
 			))}
 		</ol>
 	</section>
-	<section class="lab halves">
-		<div><Title lines={["What is in it"]} em={5.6} cap={96} /></div>
-		<ul class="stack">{notes.contents.map((text) => <li class="say">{inline(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</li>)}</ul>
+
+	<section class="lab halves" aria-labelledby="need">
+		<div>
+			<Title id="need" lines={["What you need"]} em={7.23} cap={96} />
+			<dl class="needs">
+				{needs.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+			</dl>
+		</div>
+		<div>
+			<Title lines={["Know this first"]} em={7.61} cap={96} />
+			<ul class="first">
+				{before.map(({ lead, text }) => <li class="say"><span>{lead}</span> {text}</li>)}
+			</ul>
+		</div>
 	</section>
-	<section class="lab halves">
-		<div><Title lines={["Good to know"]} em={6.6} cap={96} /></div>
-		<ul class="stack">
-			{notes.limits.map((id) => <li class="say say--small" id={limitAnchor(id)}>{inline(limitText(id, notes.os)).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</li>)}
-			{tested && <li class="say say--small">{tested}</li>}
-		</ul>
-	</section>
+
+	{release && (
+		<section class="lab" id="check" aria-labelledby="check-title">
+			<div class="halves halves--end">
+				<Title id="check-title" lines={["Is it really ours?"]} em={8.34} cap={96} />
+				<p class="say">Run this in your downloads folder. It answers <code>OK</code> when the file arrived whole.</p>
+			</div>
+			<div class="check">
+				<Code label="to check that the download is complete" lines={[verifyCommand(release)]} />
+				<details>
+					<summary>check our signature too</summary>
+					<p class="say say--small">This shows that the file came from us. It uses our <a href={RELEASE_KEYS_TREE}>public release key</a>, and needs curl and OpenSSL 3.</p>
+					<div class="check__script">
+						<pre tabindex="0" aria-label="Commands to check our signature"><code>{signatureCommand(release)}</code></pre>
+						<button class="copy-button" type="button" data-code={signatureCommand(release)} aria-label="Copy the commands to check our signature">Copy</button>
+					</div>
+				</details>
+				<details>
+					<summary>what is on the ISO</summary>
+					<ul>{notes.contents.map((text) => <li class="say say--small">{inline(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</li>)}</ul>
+				</details>
+				<details id="limits">
+					<summary>everything else to know about {notes.version}</summary>
+					<ul>
+						{notes.limits.map((id) => <li class="say say--small" id={limitAnchor(id)}>{inline(limitText(id, notes.os)).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</li>)}
+						{tested && <li class="say say--small">{tested}</li>}
+					</ul>
+				</details>
+			</div>
+		</section>
+	)}
+
+	{release && (
+		<section class="awake" aria-labelledby="awake">
+			<img src="/photos/blood/eye-open.webp" width="2880" height="1620" alt="An open eye. A red thread runs from its corner." loading="lazy" decoding="async" />
+			<div class="awake__copy">
+				<Title id="awake" lines={["Wake it up"]} em={4.99} cap={190} />
+				<p><a class="button button--red" href={release.iso.url}>download BLOODLOSS {release.version}</a></p>
+			</div>
+		</section>
+	)}
 </Lab>
+
+<style>
+	code {
+		font-family: var(--mono);
+		font-size: 0.9em;
+	}
+
+	/* ---------- The name on the thread, the version under it ---------- */
+
+	/* The drawing is --w wide and stands at the right. Its thread is at 0.2723 of the width; the top 0.1 is cut off. */
+	.hang {
+		--w: min(100vw, 1840px);
+		--left: max(var(--edge), (100vw - 1440px) / 2 + var(--edge));
+		--thread: calc(var(--w) * 0.1723);
+		position: relative;
+		overflow: hidden;
+	}
+	.hang__hand {
+		position: absolute;
+		top: calc(var(--w) * -0.1);
+		right: 0;
+		width: var(--w);
+		height: auto;
+	}
+	/* The thread as one clean line up to the fingers, also in a window wider than the drawing. */
+	.hang::after {
+		content: "";
+		position: absolute;
+		top: calc(var(--thread) - 1px);
+		left: 0;
+		width: calc(100vw - var(--w) * 0.442);
+		height: 3px;
+		background: var(--red);
+		box-shadow: 0 3px 0 var(--ground), 0 -3px 0 var(--ground);
+	}
+	.hang__get {
+		position: relative;
+		z-index: 1;
+	}
+	.hang__title .tall {
+		width: max-content;
+	}
+	.hang__title .tall > span {
+		margin-bottom: 0;
+	}
+
+	.hang {
+		min-height: calc(var(--w) * 0.475);
+	}
+	.hang__title .tall {
+		position: absolute;
+		z-index: 1;
+		left: var(--left);
+		height: calc(var(--size) * 0.571 * var(--stretch));
+	}
+	.hang__name {
+		--size: calc((100vw - var(--w) * 0.445 - var(--left)) / 5.11);
+		--stretch: 2.1;
+		top: calc(var(--thread) - var(--size) * 0.571 * 2.1 - var(--w) * 0.007);
+	}
+	.hang__version {
+		--size: calc(var(--w) * 0.245);
+		top: calc(var(--thread) + var(--w) * 0.018);
+		color: var(--red);
+	}
+	@media (min-width: 1101px) {
+		.hang__get {
+			position: absolute;
+			top: calc(var(--w) * 0.284);
+			left: calc(var(--left) + var(--w) * 0.31);
+			width: min(500px, 44vw);
+		}
+	}
+	.hang__get {
+		display: flex;
+		flex-direction: column;
+		gap: clamp(16px, 1.7vw, 24px);
+	}
+	.hang__get .say {
+		font-size: clamp(18px, 1.5vw, 21px);
+		line-height: 1.5;
+	}
+	.hang__facts {
+		color: var(--muted);
+		font-size: 15px;
+	}
+	@media (max-width: 1100px) {
+		.hang {
+			--thread: calc(var(--w) * 0.1723 + 20px);
+			padding: calc(var(--w) * 0.72 + 20px) var(--edge) 0;
+		}
+		.hang__hand {
+			top: calc(var(--w) * -0.1 + 20px);
+		}
+		.hang__version {
+			--size: calc(var(--w) * 0.42);
+			top: calc(var(--thread) + var(--w) * 0.03);
+		}
+	}
+
+	/* ---------- What it is ---------- */
+
+	.screen {
+		margin-top: clamp(20px, 2.4vw, 36px);
+	}
+	.screen img {
+		width: 100%;
+		height: auto;
+		border: 1px solid var(--rule);
+	}
+	.screen figcaption {
+		margin-top: 16px;
+		color: var(--muted);
+		font: 400 17px/1.55 var(--sans);
+	}
+	.kit {
+		display: grid;
+		gap: 44px var(--gap);
+		margin-top: clamp(48px, 5vw, 76px);
+	}
+	.kit img {
+		width: 72px;
+		height: 72px;
+		image-rendering: pixelated;
+	}
+	.kit h3 {
+		margin: 16px 0 8px;
+		font-size: 22px;
+	}
+	.kit .say {
+		font-size: 18px;
+	}
+	.wounded {
+		width: 100%;
+		height: auto;
+	}
+
+	/* ---------- The downloads, as one vessel ---------- */
+
+	.flow {
+		display: flex;
+		gap: 4px;
+		height: clamp(56px, 6vw, 88px);
+		margin-top: clamp(28px, 3vw, 44px);
+	}
+	.flow i {
+		flex: 1 1 0;
+		min-width: 3px;
+		background: var(--bone);
+	}
+	.flow .flow__iso {
+		background: var(--red);
+	}
+	.loads {
+		margin-top: 20px;
+	}
+	.loads div {
+		display: flex;
+		justify-content: space-between;
+		gap: 24px;
+		padding: 13px 0;
+		border-bottom: 1px solid var(--rule);
+		font-size: 17px;
+	}
+	.loads dt {
+		display: flex;
+		gap: 16px;
+	}
+	.loads dt::before {
+		content: "";
+		flex: none;
+		width: 10px;
+		height: 10px;
+		margin-top: 8px;
+		background: var(--bone);
+	}
+	.loads .loads__iso dt::before {
+		background: var(--red);
+	}
+	.loads dd {
+		flex: none;
+		color: var(--quiet-bone);
+	}
+
+	/* ---------- The install ---------- */
+
+	#install,
+	#check {
+		scroll-margin-top: 0;
+	}
+	.wake {
+		display: grid;
+	}
+	.wake li {
+		display: grid;
+		grid-template-columns: 96px minmax(0, 1fr);
+		gap: 0 22px;
+		padding-bottom: 34px;
+	}
+	.wake svg {
+		width: 100%;
+		height: 64px;
+		overflow: visible;
+	}
+	.wake path {
+		fill: none;
+		stroke: var(--red);
+		stroke-width: 2;
+		stroke-linejoin: round;
+		vector-effect: non-scaling-stroke;
+	}
+	.wake .wake__flat path {
+		stroke: var(--muted);
+	}
+	.wake li > div {
+		padding-top: 26px;
+	}
+	.wake h3 {
+		margin-bottom: 8px;
+		font-size: 20px;
+	}
+	.wake .say {
+		font-size: 17px;
+	}
+	.wake a {
+		display: inline-block;
+		padding-block: 11px;
+		text-underline-offset: 6px;
+	}
+
+	/* ---------- What it needs, what to know ---------- */
+
+	.needs {
+		margin-top: 12px;
+	}
+	.needs div {
+		display: grid;
+		grid-template-columns: 130px minmax(0, 1fr);
+		gap: 20px;
+		padding: 15px 0;
+		border-bottom: 1px solid var(--rule);
+		font-size: 17px;
+	}
+	.needs dt {
+		color: var(--muted);
+	}
+	.first {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		margin-top: 26px;
+	}
+	.first .say {
+		font-size: 18px;
+	}
+	.first span {
+		color: var(--bone);
+	}
+
+	/* ---------- The check, and what folds out ---------- */
+
+	.check {
+		margin-top: 28px;
+	}
+	details {
+		border-bottom: 1px solid var(--rule);
+	}
+	.check .code + details {
+		margin-top: 20px;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20px;
+		min-height: 64px;
+		font-size: 18px;
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary::after {
+		content: "+";
+		color: var(--red-fill);
+		font-size: 26px;
+	}
+	details[open] summary::after {
+		content: "\2212";
+	}
+	summary:hover {
+		text-decoration: underline;
+		text-underline-offset: 6px;
+	}
+	details ul {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 8px 0 34px;
+	}
+	details .say {
+		max-width: 42em;
+	}
+	details p a {
+		text-underline-offset: 4px;
+	}
+	.check__script {
+		position: relative;
+		margin: 20px 0 34px;
+		border: 1px solid var(--muted);
+	}
+	.check__script pre {
+		margin: 0;
+		padding: 22px;
+		overflow-x: auto;
+		font: 400 15px/1.75 var(--mono);
+	}
+	.check__script code {
+		font: inherit;
+	}
+	.check__script .copy-button {
+		position: absolute;
+		top: 0;
+		right: 0;
+	}
+
+	/* ---------- Awake ---------- */
+
+	.awake {
+		position: relative;
+		max-width: 1840px;
+		margin: clamp(68px, 6vw, 110px) auto 0;
+	}
+	.awake img {
+		width: 100%;
+		height: clamp(300px, 46vw, 820px);
+		object-fit: cover;
+		object-position: 82% 50%;
+	}
+	.awake__copy {
+		--box: min(var(--full), 38vw);
+		position: absolute;
+		inset: 0 auto 0 max(var(--edge), (100% - 1440px) / 2 + var(--edge));
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 30px;
+	}
+
+	@media (min-width: 721px) {
+		.kit {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1001px) {
+		.wake {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			margin-top: 8px;
+		}
+		.wake li {
+			display: block;
+			padding: 0;
+		}
+		.wake svg {
+			height: 96px;
+		}
+		.wake li > div {
+			padding: 18px 28px 0 0;
+		}
+	}
+	@media (max-width: 720px) {
+		.awake__copy {
+			--box: var(--full);
+			position: static;
+			padding-inline: var(--edge);
+		}
+		.awake img {
+			height: 62vw;
+		}
+	}
+</style>

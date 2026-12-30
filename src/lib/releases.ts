@@ -90,6 +90,30 @@ export const isoFileName = (release: Release): string => decodeURIComponent(new 
 /** The command that checks a downloaded ISO against the published SHA-512. */
 export const verifyCommand = (release: Release): string => `echo "${release.iso.sha512}  ${isoFileName(release)}" | sha512sum -c -`
 
+// The release key the signed manifest is checked against, from the public source repository.
+const RELEASE_KEY = "https://raw.githubusercontent.com/LevitateOS/LevitateOS/master/distro/keys/release/2026-11.pub"
+export const RELEASE_KEYS_TREE = "https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release"
+// The key itself, the line in distro/keys/release/2026-11.pub.
+export const RELEASE_KEY_VALUE = "9G114LTUFWh3s/hKJGfg2HPtkQcemxX+baWHA/C0ScE="
+
+/** The commands that check the release's signed manifest, and the ISO against the SHA-256 it lists. */
+export function signatureCommand(r: Release): string {
+	const assets = new URL(".", r.iso.url).href
+	const iso = isoFileName(r)
+	return [
+		"# This release's signed manifest, and the release key from the source repository",
+		`curl -LO ${assets}release.json -LO ${assets}release.json.sig`,
+		`printf -- '-----BEGIN PUBLIC KEY-----\\nMCowBQYDK2VwAyEA%s\\n-----END PUBLIC KEY-----\\n' "$(curl -sL ${RELEASE_KEY})" > release-key.pem`,
+		"",
+		"# Check the signature: prints Signature Verified Successfully",
+		"base64 -d release.json.sig > release.json.sig.bin",
+		"openssl pkeyutl -verify -pubin -inkey release-key.pem -rawin -in release.json -sigfile release.json.sig.bin",
+		"",
+		`# Check the ISO against the SHA-256 the manifest lists: prints ${iso}: OK`,
+		`sed -n '/"iso"/,/}/s/.*"sha256": "\\([0-9a-f]*\\)".*/\\1  ${iso}/p' release.json | sha256sum -c -`,
+	].join("\n")
+}
+
 // ---------- Release notes ----------
 
 const modules = import.meta.glob<{ default: ReleaseNotes }>("../releases/*-*.json", { eager: true })
