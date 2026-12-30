@@ -25,43 +25,43 @@ const { wall, lines } = Astro.props
 		--wall: 34%;
 	}
 	.reach__wall {
-		padding: 0 0 12px;
+		padding: 0 0 calc(12 * var(--t));
 		color: var(--bone);
-		font: 500 17px/1.4 var(--sans);
+		font: 500 calc(17 * var(--t))/1.4 var(--sans);
 		text-align: right;
 	}
 	/* Narrow: the wall is a band down the right side, from the first row to the last. */
 	li {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 64px;
+		grid-template-columns: minmax(0, 1fr) calc(64 * var(--t));
 		grid-template-areas: "who edge" "line edge" "why edge";
 	}
 	li > p {
-		padding-right: 18px;
+		padding-right: calc(18 * var(--t));
 	}
 	.reach__who {
-		padding-top: 16px;
+		padding-top: calc(16 * var(--t));
 		border-top: 1px solid var(--rule);
 	}
 	.reach__who {
 		grid-area: who;
-		font: 400 17px/1.45 var(--sans);
+		font: 400 calc(17 * var(--t))/1.45 var(--sans);
 	}
 	code {
 		display: block;
 		color: var(--muted);
-		font: 400 14px/1.6 var(--mono);
+		font: 400 calc(14 * var(--t))/1.6 var(--mono);
 	}
 	/* The line ends at the bone edge, or short of it with a stroke across. */
 	.reach__line {
 		grid-area: line;
 		position: relative;
-		height: 26px;
+		height: calc(26 * var(--t));
 	}
 	.reach__line::before {
 		content: "";
 		position: absolute;
-		top: 12px;
+		top: calc(12 * var(--t));
 		right: 0;
 		left: 0;
 		height: 2px;
@@ -80,26 +80,26 @@ const { wall, lines } = Astro.props
 	}
 	/* What gets through runs on into the wall. */
 	.reach__passes .reach__line::before {
-		right: -36px;
+		right: calc(-36 * var(--t));
 		z-index: 1;
 	}
 	.reach__stops .reach__line::before {
-		right: 18px;
+		right: calc(18 * var(--t));
 		background: var(--muted);
 	}
 	.reach__stops .reach__line::after {
 		content: "";
 		position: absolute;
-		top: 5px;
-		right: 18px;
+		top: calc(5 * var(--t));
+		right: calc(18 * var(--t));
 		width: 2px;
-		height: 16px;
+		height: calc(16 * var(--t));
 		background: var(--bone);
 	}
 	.reach__why {
 		grid-area: why;
-		padding-block: 4px 16px;
-		font: 400 15px/1.5 var(--sans);
+		padding-block: 4px calc(16 * var(--t));
+		font: 400 calc(15 * var(--t))/1.5 var(--sans);
 	}
 	.reach__stops .reach__why {
 		color: var(--muted);
@@ -120,17 +120,17 @@ const { wall, lines } = Astro.props
 		.reach__wall {
 			width: var(--wall);
 			margin-left: auto;
-			padding: 18px 24px;
+			padding: calc(18 * var(--t)) calc(24 * var(--t));
 			text-align: left;
 		}
 		ul {
-			padding-bottom: 14px;
+			padding-bottom: calc(14 * var(--t));
 		}
 		li {
-			grid-template-columns: 230px minmax(0, 1fr) var(--wall);
+			grid-template-columns: calc(230 * var(--t)) minmax(0, 1fr) var(--wall);
 			grid-template-areas: "who line why";
 			align-items: center;
-			min-height: 86px;
+			min-height: calc(86 * var(--t));
 			padding: 0;
 			border: 0;
 		}
@@ -152,27 +152,27 @@ const { wall, lines } = Astro.props
 			top: 50%;
 		}
 		.reach__stops .reach__line::before {
-			right: 18px;
+			right: calc(18 * var(--t));
 		}
 		.reach__stops .reach__line::after {
-			top: calc(50% - 9px);
-			right: 18px;
-			height: 20px;
+			top: calc(50% - calc(9 * var(--t)));
+			right: calc(18 * var(--t));
+			height: calc(20 * var(--t));
 		}
 		.reach__why {
 			margin: 0;
-			font-size: 17px;
+			font-size: calc(17 * var(--t));
 		}
 		.reach__passes .reach__why {
 			display: flex;
 			align-items: center;
-			gap: 16px;
-			padding-right: 20px;
+			gap: calc(16 * var(--t));
+			padding-right: calc(20 * var(--t));
 		}
 		.reach__passes .reach__why::before {
 			content: "";
 			flex: none;
-			width: 56px;
+			width: calc(56 * var(--t));
 			height: 2px;
 			margin-top: 2px;
 			background: var(--red);
@@ -182,8 +182,8 @@ const { wall, lines } = Astro.props
 			grid-area: line;
 			align-self: start;
 			justify-self: end;
-			padding: 14px 18px 0 0;
-			font-size: 15px;
+			padding: calc(14 * var(--t)) calc(18 * var(--t)) 0 0;
+			font-size: calc(15 * var(--t));
 			text-align: right;
 		}
 	}

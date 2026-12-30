@@ -1,5 +1,5 @@
 ---
-// The header of every BLOODLOSS page: LevitateOS's logo, the six pages and the red line, which beats under the link of
+// The header of every BLOODLOSS page: LevitateOS's logo, the four pages and the red line, which beats under the link of
 // the open one. Under 1000px the links are a sheet behind a menu button; without scripts they stay in the header.
 import { NAV, type Section } from "../../data/blood"
 import { href } from "../../lib/flavor"
@@ -11,11 +11,11 @@ interface Props {
 }
 
 const { current } = Astro.props
-// A page below one of the six (a tool's) marks its link without being it.
+// A page below one of the four (a tool's) marks its link without being it.
 const here = (id: Section, path: string) => (id !== current ? undefined : Astro.url.pathname.replace(/\/?$/, "/") === path ? "page" : "true")
 // The bar carries LevitateOS's logo, so the pages below BLOODLOSS's front page get a link back to it.
 const below = Astro.url.pathname.replace(/\/?$/, "/") !== "/bloodloss/"
-const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "try-it": 2.8, desktop: 4.05, "how-a-tool-wins": 8, log: 1.89 }
+const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, desktop: 4.05, releases: 4.4 }
 ---
 
 <header class="bhead">
@@ -86,7 +86,7 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 	.bhead {
 		position: relative;
 		z-index: 20;
-		max-width: 1440px;
+		max-width: var(--page);
 		margin-inline: auto;
 	}
 	.bhead__bar {
@@ -94,18 +94,18 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		column-gap: 24px;
-		min-height: 84px;
+		column-gap: calc(24 * var(--t));
+		min-height: calc(84 * var(--t));
 		padding-inline: var(--edge);
 	}
 	.bhead__word {
 		display: inline-flex;
 		align-items: center;
-		min-height: 48px;
+		min-height: calc(48 * var(--t));
 	}
 	.bhead__word img {
 		width: auto;
-		height: 34px;
+		height: calc(34 * var(--t));
 	}
 	.bhead ul {
 		margin: 0;
@@ -115,7 +115,7 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 	.bhead__nav ul {
 		display: flex;
 		flex-wrap: wrap;
-		column-gap: clamp(18px, 18px + (100vw - 1001px) * 0.043, 38px);
+		column-gap: clamp(18px, 18px + (100vw - 1001px) * 0.043, 38 * var(--t));
 	}
 	.bhead__nav li {
 		position: relative;
@@ -123,8 +123,8 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 	.bhead__nav a {
 		display: inline-flex;
 		align-items: center;
-		min-width: 44px;
-		min-height: 48px;
+		min-width: calc(44 * var(--t));
+		min-height: calc(48 * var(--t));
 		color: var(--quiet-bone);
 		text-decoration: none;
 	}
@@ -134,11 +134,13 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 	}
 	.bhead__beat {
 		position: absolute;
-		bottom: -29px;
+		bottom: calc(-29 * var(--t));
 		left: 50%;
-		margin-left: -52px;
+		width: calc(104 * var(--t));
+		height: calc(44 * var(--t));
+		margin-left: calc(-52 * var(--t));
 		/* Hides the straight line under the beat. */
-		background: linear-gradient(var(--ground), var(--ground)) 0 100% / 100% 12px no-repeat;
+		background: linear-gradient(var(--ground), var(--ground)) 0 100% / 100% calc(12 * var(--t)) no-repeat;
 		pointer-events: none;
 	}
 	.bhead__mark {
@@ -174,8 +176,8 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 	}
 	.bhead__button {
 		display: none;
-		min-height: 48px;
-		padding: 0 18px;
+		min-height: calc(48 * var(--t));
+		padding: 0 calc(18 * var(--t));
 		border: 1px solid var(--muted);
 		background: transparent;
 		color: var(--bone);
@@ -185,8 +187,8 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 		top: 100%;
 		right: 0;
 		left: 0;
-		min-height: calc(100svh - 74px);
-		padding: 18px var(--edge) 34px;
+		min-height: calc(100svh - calc(74 * var(--t)));
+		padding: calc(18 * var(--t)) var(--edge) calc(34 * var(--t));
 		background: var(--ground);
 	}
 	.bhead__sheet li {
@@ -196,27 +198,27 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
-		min-height: 84px;
+		gap: calc(12 * var(--t));
+		min-height: calc(84 * var(--t));
 		color: var(--bone);
 		text-decoration: none;
 	}
 	/* The open page's line stands beside its name, which gets the rest of the row. */
 	.bhead__sheet a[aria-current] {
-		--box: calc(var(--full) - 84px);
+		--box: calc(var(--full) - calc(84 * var(--t)));
 	}
 	.bhead__sheet > p:first-of-type {
-		margin-top: 26px;
+		margin-top: calc(26 * var(--t));
 		color: var(--quiet-bone);
 	}
 	.bhead__sheet p + p {
-		margin-top: 6px;
+		margin-top: calc(6 * var(--t));
 	}
 	.bhead__home {
 		display: inline-flex;
 		align-items: center;
-		min-height: 48px;
-		text-underline-offset: 6px;
+		min-height: calc(48 * var(--t));
+		text-underline-offset: calc(6 * var(--t));
 	}
 	@media (max-width: 1000px) {
 		.bhead__beat {
@@ -230,10 +232,10 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 		}
 		html:not(.js) .bhead__nav a[aria-current] {
 			text-decoration: underline;
-			text-underline-offset: 6px;
+			text-underline-offset: calc(6 * var(--t));
 		}
 		html:not(.js) .bhead__bar {
-			padding-block: 10px;
+			padding-block: calc(10 * var(--t));
 		}
 	}
 	@media (min-width: 1001px) {
@@ -243,10 +245,10 @@ const menuEm: Record<Section, number> = { tools: 2.88, "rust-or-blood": 6.82, "t
 	}
 	@media (max-width: 720px) {
 		.bhead__bar {
-			min-height: 72px;
+			min-height: calc(72 * var(--t));
 		}
 		.bhead__word img {
-			height: 30px;
+			height: calc(30 * var(--t));
 		}
 	}
 </style>

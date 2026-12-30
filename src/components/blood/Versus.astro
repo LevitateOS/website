@@ -73,14 +73,14 @@ const graphs = [
 <style>
 	.versus {
 		container-type: inline-size;
-		margin-top: 28px;
+		margin-top: calc(28 * var(--t));
 	}
 	.versus__graph + .versus__graph {
-		margin-top: 52px;
+		margin-top: calc(52 * var(--t));
 	}
 	h3 {
-		margin-bottom: 14px;
-		font: 500 19px/1.4 var(--sans);
+		margin-bottom: calc(14 * var(--t));
+		font: 500 calc(19 * var(--t))/1.4 var(--sans);
 	}
 	ul {
 		border-bottom: 1px solid var(--rule);
@@ -90,18 +90,18 @@ const graphs = [
 		grid-template-columns: minmax(0, 1fr) auto;
 		grid-template-areas: "name differs" "bars bars";
 		align-items: center;
-		gap: 10px 16px;
-		padding: 14px 0 16px;
+		gap: calc(10 * var(--t)) calc(16 * var(--t));
+		padding: calc(14 * var(--t)) 0 calc(16 * var(--t));
 		border-top: 1px solid var(--rule);
 	}
 	.versus__name {
 		grid-area: name;
 		color: var(--quiet-bone);
-		font: 400 17px/1.35 var(--sans);
+		font: 400 calc(17 * var(--t))/1.35 var(--sans);
 	}
 	.versus__name--code {
 		font-family: var(--mono);
-		font-size: 16px;
+		font-size: calc(16 * var(--t));
 	}
 	.versus__bars {
 		grid-area: bars;
@@ -113,14 +113,14 @@ const graphs = [
 	.versus__line {
 		display: flex;
 		align-items: center;
-		height: 14px;
+		height: calc(14 * var(--t));
 	}
 	.versus__language {
 		flex: none;
-		width: 50px;
+		width: calc(50 * var(--t));
 		color: var(--muted);
-		font-size: 14px;
-		line-height: 14px;
+		font-size: calc(14 * var(--t));
+		line-height: calc(14 * var(--t));
 	}
 	/* The longest bar takes the whole track but the room for its value. */
 	.versus__track {
@@ -131,19 +131,19 @@ const graphs = [
 	}
 	i {
 		flex: none;
-		width: calc((100% - 84px) * var(--share));
+		width: calc((100% - calc(84 * var(--t))) * var(--share));
 		min-width: 2px;
-		height: 14px;
+		height: calc(14 * var(--t));
 		background: var(--muted);
 	}
 	.versus__line + .versus__line i {
 		background: var(--red);
 	}
 	b {
-		margin-left: 10px;
+		margin-left: calc(10 * var(--t));
 		color: var(--quiet-bone);
-		font-size: 16px;
-		line-height: 14px;
+		font-size: calc(16 * var(--t));
+		line-height: calc(14 * var(--t));
 		white-space: nowrap;
 	}
 	.versus__line + .versus__line b {
@@ -152,28 +152,28 @@ const graphs = [
 	.versus__differs {
 		grid-area: differs;
 		justify-self: end;
-		font-size: 20px;
+		font-size: calc(20 * var(--t));
 		white-space: nowrap;
 	}
 	.versus__where {
-		margin-top: 18px;
+		margin-top: calc(18 * var(--t));
 		color: var(--muted);
-		font: 400 16px/1.6 var(--sans);
+		font: 400 calc(16 * var(--t))/1.6 var(--sans);
 	}
 	.versus__where a {
 		display: inline-block;
-		padding-block: 10px;
-		font: 400 16px/1.4 var(--mono);
-		text-underline-offset: 6px;
+		padding-block: calc(10 * var(--t));
+		font: 400 calc(16 * var(--t))/1.4 var(--mono);
+		text-underline-offset: calc(6 * var(--t));
 	}
 	@container (min-width: 700px) {
 		li {
-			grid-template-columns: 180px minmax(0, 1fr) 180px;
+			grid-template-columns: calc(180 * var(--t)) minmax(0, 1fr) calc(180 * var(--t));
 			grid-template-areas: "name bars differs";
-			gap: 24px;
+			gap: calc(24 * var(--t));
 		}
 		.versus__differs {
-			font-size: 24px;
+			font-size: calc(24 * var(--t));
 		}
 	}
 </style>

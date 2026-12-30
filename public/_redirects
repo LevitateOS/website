@@ -20,6 +20,22 @@
 /acorn/docs/acornos-container.txt /acorn/docs/acornoci.txt 301
 /docs/levitate/* /docs/:splat 301
 /docs/acorn/* /acorn/docs/:splat 301
+# Pages that BLOODLOSS no longer needs, and its releases without a version
+/bloodloss/try-it /releases/bloodloss/1.4/ 301
+/bloodloss/try-it/ /releases/bloodloss/1.4/ 301
+/bloodloss/try-it.md /releases/bloodloss/1.4/ 301
+/bloodloss/try-it.txt /releases/bloodloss/1.4/ 301
+/bloodloss/how-a-tool-wins /bloodloss/rust-or-blood/ 301
+/bloodloss/how-a-tool-wins/ /bloodloss/rust-or-blood/ 301
+/bloodloss/how-a-tool-wins.md /bloodloss/rust-or-blood/ 301
+/bloodloss/how-a-tool-wins.txt /bloodloss/rust-or-blood/ 301
+/bloodloss/log /releases/bloodloss/1.4/ 301
+/bloodloss/log/ /releases/bloodloss/1.4/ 301
+/bloodloss/log.md /releases/bloodloss/1.4/ 301
+/bloodloss/log.txt /releases/bloodloss/1.4/ 301
+/releases/bloodloss /releases/bloodloss/1.4/ 301
+/releases/bloodloss/ /releases/bloodloss/1.4/ 301
+
 /blood /bloodloss/ 301
 /blood/ /bloodloss/ 301
 /og/blood.png /og/bloodloss-share.png 301

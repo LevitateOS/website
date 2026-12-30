@@ -20,7 +20,7 @@ const { rows } = Astro.props
 
 <style>
 	li {
-		padding: 28px 0 22px;
+		padding: calc(28 * var(--t)) 0 calc(22 * var(--t));
 		border-top: 1px solid var(--rule);
 	}
 	li:last-child {
@@ -30,19 +30,19 @@ const { rows } = Astro.props
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 4px 12px;
-		margin-bottom: 8px;
-		font-size: 22px;
+		gap: 4px calc(12 * var(--t));
+		margin-bottom: calc(8 * var(--t));
+		font-size: calc(22 * var(--t));
 	}
 	.bytes__changed {
 		color: var(--red);
 		text-decoration: underline;
 		text-decoration-thickness: 3px;
-		text-underline-offset: 7px;
+		text-underline-offset: calc(7 * var(--t));
 	}
 	.bytes__says {
-		margin-top: 8px;
-		font: 400 17px/1.5 var(--sans);
+		margin-top: calc(8 * var(--t));
+		font: 400 calc(17 * var(--t))/1.5 var(--sans);
 	}
 	/* On a phone, six bytes to a line. */
 	@container (max-width: 519px) {
@@ -54,7 +54,7 @@ const { rows } = Astro.props
 	@container (min-width: 800px) {
 		.bytes__row {
 			flex-wrap: nowrap;
-			font-size: 28px;
+			font-size: calc(28 * var(--t));
 		}
 	}
 </style>

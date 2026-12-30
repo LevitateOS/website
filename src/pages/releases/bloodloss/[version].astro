@@ -62,7 +62,7 @@ const needs = [
 const before = beforeLines(notes)
 ---
 
-<Lab title={`BLOODLOSS ${notes.version}`} description={`Download BLOODLOSS ${notes.version}, the operating system your own AI agent looks after. See what is in it and how to install it.`} current="try-it" next={{ href: "/bloodloss/desktop/", title: "What it looks like", em: 9.12, line: "Black, bone, and one red line that beats." }}>
+<Lab title={`BLOODLOSS ${notes.version}`} description={`Download BLOODLOSS ${notes.version}, the operating system your own AI agent looks after. See what is in it and how to install it.`} current="releases" next={{ href: "/bloodloss/desktop/", title: "What it looks like", em: 9.12, line: "Black, bone, and one red line that beats." }}>
 	<header class="hang">
 		<img class="hang__hand" src="/photos/blood/hand.webp" width="2880" height="1620" alt="" fetchpriority="high" />
 		<h1 class="hang__title">
@@ -86,7 +86,7 @@ const before = beforeLines(notes)
 	<section class="lab" aria-labelledby="get">
 		<Title id="get" lines={["You use it.", "Your agent runs it."]} em={9.25} cap={150} />
 		<figure class="screen">
-			<img src="/photos/blood/desktop.webp" srcset="/photos/blood/desktop-960.webp 960w, /photos/blood/desktop.webp 1920w" sizes="(min-width: 1440px) 1312px, 92vw" width="1920" height="1080" alt="The BLOODLOSS desktop: a pair of lungs drawn in dots, and a panel along the bottom with a red line that beats" loading="lazy" decoding="async" />
+			<img src="/photos/blood/desktop.webp" srcset="/photos/blood/desktop-960.webp 960w, /photos/blood/desktop.webp 1920w" sizes="92vw" width="1920" height="1080" alt="The BLOODLOSS desktop: a pair of lungs drawn in dots, and a panel along the bottom with a red line that beats" loading="lazy" decoding="async" />
 			<figcaption>KDE Plasma in black, bone, and one red line that beats. The login screen, the lock screen and the apps have the same look.</figcaption>
 		</figure>
 		<ul class="kit">
@@ -206,14 +206,15 @@ const before = beforeLines(notes)
 	code {
 		font-family: var(--mono);
 		font-size: 0.9em;
+		white-space: nowrap;
 	}
 
 	/* ---------- The name on the thread, the version under it ---------- */
 
 	/* The drawing is --w wide and stands at the right. Its thread is at 0.2723 of the width; the top 0.1 is cut off. */
 	.hang {
-		--w: min(100vw, 1840px);
-		--left: max(var(--edge), (100vw - 1440px) / 2 + var(--edge));
+		--w: var(--page);
+		--left: max(var(--edge), (100vw - var(--page)) / 2 + var(--edge));
 		--thread: calc(var(--w) * 0.1723);
 		position: relative;
 		overflow: hidden;
@@ -232,9 +233,9 @@ const before = beforeLines(notes)
 		top: calc(var(--thread) - 1px);
 		left: 0;
 		width: calc(100vw - var(--w) * 0.442);
-		height: 3px;
+		height: calc(3 * var(--u));
 		background: var(--red);
-		box-shadow: 0 3px 0 var(--ground), 0 -3px 0 var(--ground);
+		box-shadow: 0 calc(4 * var(--u)) 0 var(--ground), 0 calc(-4 * var(--u)) 0 var(--ground);
 	}
 	.hang__get {
 		position: relative;
@@ -271,29 +272,29 @@ const before = beforeLines(notes)
 			position: absolute;
 			top: calc(var(--w) * 0.284);
 			left: calc(var(--left) + var(--w) * 0.31);
-			width: min(500px, 44vw);
+			width: min(calc(500 * var(--t)), 44vw);
 		}
 	}
 	.hang__get {
 		display: flex;
 		flex-direction: column;
-		gap: clamp(16px, 1.7vw, 24px);
+		gap: clamp(16px, 1.7vw, 24 * var(--u));
 	}
 	.hang__get .say {
-		font-size: clamp(18px, 1.5vw, 21px);
+		font-size: clamp(18px, 1.5vw, 21 * var(--u));
 		line-height: 1.5;
 	}
 	.hang__facts {
 		color: var(--muted);
-		font-size: 15px;
+		font-size: calc(15 * var(--t));
 	}
 	@media (max-width: 1100px) {
 		.hang {
-			--thread: calc(var(--w) * 0.1723 + 20px);
-			padding: calc(var(--w) * 0.72 + 20px) var(--edge) 0;
+			--thread: calc(var(--w) * 0.1723 + calc(20 * var(--t)));
+			padding: calc(var(--w) * 0.72 + calc(20 * var(--t))) var(--edge) 0;
 		}
 		.hang__hand {
-			top: calc(var(--w) * -0.1 + 20px);
+			top: calc(var(--w) * -0.1 + calc(20 * var(--t)));
 		}
 		.hang__version {
 			--size: calc(var(--w) * 0.42);
@@ -304,7 +305,7 @@ const before = beforeLines(notes)
 	/* ---------- What it is ---------- */
 
 	.screen {
-		margin-top: clamp(20px, 2.4vw, 36px);
+		margin-top: clamp(20px, 2.4vw, 36 * var(--u));
 	}
 	.screen img {
 		width: 100%;
@@ -312,26 +313,26 @@ const before = beforeLines(notes)
 		border: 1px solid var(--rule);
 	}
 	.screen figcaption {
-		margin-top: 16px;
+		margin-top: calc(16 * var(--t));
 		color: var(--muted);
-		font: 400 17px/1.55 var(--sans);
+		font: 400 calc(17 * var(--t))/1.55 var(--sans);
 	}
 	.kit {
 		display: grid;
-		gap: 44px var(--gap);
-		margin-top: clamp(48px, 5vw, 76px);
+		gap: calc(44 * var(--t)) var(--gap);
+		margin-top: clamp(48px, 5vw, 76 * var(--u));
 	}
 	.kit img {
-		width: 72px;
-		height: 72px;
+		width: calc(72 * var(--t));
+		height: calc(72 * var(--t));
 		image-rendering: pixelated;
 	}
 	.kit h3 {
-		margin: 16px 0 8px;
-		font-size: 22px;
+		margin: calc(16 * var(--t)) 0 calc(8 * var(--t));
+		font-size: calc(22 * var(--t));
 	}
 	.kit .say {
-		font-size: 18px;
+		font-size: calc(18 * var(--t));
 	}
 	.wounded {
 		width: 100%;
@@ -343,8 +344,8 @@ const before = beforeLines(notes)
 	.flow {
 		display: flex;
 		gap: 4px;
-		height: clamp(56px, 6vw, 88px);
-		margin-top: clamp(28px, 3vw, 44px);
+		height: clamp(56px, 6vw, 88 * var(--u));
+		margin-top: clamp(28px, 3vw, 44 * var(--u));
 	}
 	.flow i {
 		flex: 1 1 0;
@@ -355,26 +356,26 @@ const before = beforeLines(notes)
 		background: var(--red);
 	}
 	.loads {
-		margin-top: 20px;
+		margin-top: calc(20 * var(--t));
 	}
 	.loads div {
 		display: flex;
 		justify-content: space-between;
-		gap: 24px;
-		padding: 13px 0;
+		gap: calc(24 * var(--t));
+		padding: calc(13 * var(--t)) 0;
 		border-bottom: 1px solid var(--rule);
-		font-size: 17px;
+		font-size: calc(17 * var(--t));
 	}
 	.loads dt {
 		display: flex;
-		gap: 16px;
+		gap: calc(16 * var(--t));
 	}
 	.loads dt::before {
 		content: "";
 		flex: none;
-		width: 10px;
-		height: 10px;
-		margin-top: 8px;
+		width: calc(10 * var(--t));
+		height: calc(10 * var(--t));
+		margin-top: calc(8 * var(--t));
 		background: var(--bone);
 	}
 	.loads .loads__iso dt::before {
@@ -396,13 +397,13 @@ const before = beforeLines(notes)
 	}
 	.wake li {
 		display: grid;
-		grid-template-columns: 96px minmax(0, 1fr);
-		gap: 0 22px;
-		padding-bottom: 34px;
+		grid-template-columns: calc(96 * var(--t)) minmax(0, 1fr);
+		gap: 0 calc(22 * var(--t));
+		padding-bottom: calc(34 * var(--t));
 	}
 	.wake svg {
 		width: 100%;
-		height: 64px;
+		height: calc(64 * var(--t));
 		overflow: visible;
 	}
 	.wake path {
@@ -416,33 +417,33 @@ const before = beforeLines(notes)
 		stroke: var(--muted);
 	}
 	.wake li > div {
-		padding-top: 26px;
+		padding-top: calc(26 * var(--t));
 	}
 	.wake h3 {
-		margin-bottom: 8px;
-		font-size: 20px;
+		margin-bottom: calc(8 * var(--t));
+		font-size: calc(20 * var(--t));
 	}
 	.wake .say {
-		font-size: 17px;
+		font-size: calc(17 * var(--t));
 	}
 	.wake a {
 		display: inline-block;
-		padding-block: 11px;
-		text-underline-offset: 6px;
+		padding-block: calc(11 * var(--t));
+		text-underline-offset: calc(6 * var(--t));
 	}
 
 	/* ---------- What it needs, what to know ---------- */
 
 	.needs {
-		margin-top: 12px;
+		margin-top: calc(12 * var(--t));
 	}
 	.needs div {
 		display: grid;
-		grid-template-columns: 130px minmax(0, 1fr);
-		gap: 20px;
-		padding: 15px 0;
+		grid-template-columns: calc(130 * var(--t)) minmax(0, 1fr);
+		gap: calc(20 * var(--t));
+		padding: calc(15 * var(--t)) 0;
 		border-bottom: 1px solid var(--rule);
-		font-size: 17px;
+		font-size: calc(17 * var(--t));
 	}
 	.needs dt {
 		color: var(--muted);
@@ -450,11 +451,11 @@ const before = beforeLines(notes)
 	.first {
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
-		margin-top: 26px;
+		gap: calc(16 * var(--t));
+		margin-top: calc(26 * var(--t));
 	}
 	.first .say {
-		font-size: 18px;
+		font-size: calc(18 * var(--t));
 	}
 	.first span {
 		color: var(--bone);
@@ -463,21 +464,21 @@ const before = beforeLines(notes)
 	/* ---------- The check, and what folds out ---------- */
 
 	.check {
-		margin-top: 28px;
+		margin-top: calc(28 * var(--t));
 	}
 	details {
 		border-bottom: 1px solid var(--rule);
 	}
 	.check .code + details {
-		margin-top: 20px;
+		margin-top: calc(20 * var(--t));
 	}
 	summary {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 20px;
-		min-height: 64px;
-		font-size: 18px;
+		gap: calc(20 * var(--t));
+		min-height: calc(64 * var(--t));
+		font-size: calc(18 * var(--t));
 		cursor: pointer;
 		list-style: none;
 	}
@@ -487,20 +488,20 @@ const before = beforeLines(notes)
 	summary::after {
 		content: "+";
 		color: var(--red-fill);
-		font-size: 26px;
+		font-size: calc(26 * var(--t));
 	}
 	details[open] summary::after {
 		content: "\2212";
 	}
 	summary:hover {
 		text-decoration: underline;
-		text-underline-offset: 6px;
+		text-underline-offset: calc(6 * var(--t));
 	}
 	details ul {
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
-		padding: 8px 0 34px;
+		gap: calc(16 * var(--t));
+		padding: calc(8 * var(--t)) 0 calc(34 * var(--t));
 	}
 	details .say {
 		max-width: 42em;
@@ -510,17 +511,18 @@ const before = beforeLines(notes)
 	}
 	.check__script {
 		position: relative;
-		margin: 20px 0 34px;
+		margin: calc(20 * var(--t)) 0 calc(34 * var(--t));
 		border: 1px solid var(--muted);
 	}
 	.check__script pre {
 		margin: 0;
-		padding: 22px;
+		padding: calc(22 * var(--t));
 		overflow-x: auto;
-		font: 400 15px/1.75 var(--mono);
+		font: 400 calc(15 * var(--t))/1.75 var(--mono);
 	}
 	.check__script code {
 		font: inherit;
+		white-space: inherit;
 	}
 	.check__script .copy-button {
 		position: absolute;
@@ -532,24 +534,24 @@ const before = beforeLines(notes)
 
 	.awake {
 		position: relative;
-		max-width: 1840px;
-		margin: clamp(68px, 6vw, 110px) auto 0;
+		max-width: var(--page);
+		margin: clamp(68px, 6vw, 110 * var(--u)) auto 0;
 	}
 	.awake img {
 		width: 100%;
-		height: clamp(300px, 46vw, 820px);
+		height: clamp(300px, 46vw, 820 * var(--u));
 		object-fit: cover;
 		object-position: 82% 50%;
 	}
 	.awake__copy {
 		--box: min(var(--full), 38vw);
 		position: absolute;
-		inset: 0 auto 0 max(var(--edge), (100% - 1440px) / 2 + var(--edge));
+		inset: 0 auto 0 max(var(--edge), (100% - var(--page)) / 2 + var(--edge));
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
 		justify-content: center;
-		gap: 30px;
+		gap: calc(30 * var(--t));
 	}
 
 	@media (min-width: 721px) {
@@ -560,17 +562,17 @@ const before = beforeLines(notes)
 	@media (min-width: 1001px) {
 		.wake {
 			grid-template-columns: repeat(5, minmax(0, 1fr));
-			margin-top: 8px;
+			margin-top: calc(8 * var(--t));
 		}
 		.wake li {
 			display: block;
 			padding: 0;
 		}
 		.wake svg {
-			height: 96px;
+			height: calc(96 * var(--t));
 		}
 		.wake li > div {
-			padding: 18px 28px 0 0;
+			padding: calc(18 * var(--t)) calc(28 * var(--t)) 0 0;
 		}
 	}
 	@media (max-width: 720px) {

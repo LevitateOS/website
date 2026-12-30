@@ -26,25 +26,25 @@ const { name, lines } = Astro.props
 		border: 1px solid var(--rule);
 	}
 	.file__name {
-		padding: 14px 20px;
+		padding: calc(14 * var(--t)) calc(20 * var(--t));
 		border-bottom: 1px solid var(--rule);
-		font-size: 17px;
+		font-size: calc(17 * var(--t));
 	}
 	ul {
-		padding: 16px 14px 18px;
+		padding: calc(16 * var(--t)) calc(14 * var(--t)) calc(18 * var(--t));
 	}
 	li {
 		padding-block: 3px;
 	}
 	.file__blank {
-		height: 18px;
+		height: calc(18 * var(--t));
 		padding: 0;
 	}
 	code {
 		display: block;
 		min-width: 0;
 		color: var(--quiet-bone);
-		font: 400 14px/1.7 var(--mono);
+		font: 400 calc(14 * var(--t))/1.7 var(--mono);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 		padding-left: 2ch;
@@ -59,17 +59,17 @@ const { name, lines } = Astro.props
 	.file__note {
 		display: block;
 		position: relative;
-		margin: 2px 0 10px;
-		padding-left: 34px;
+		margin: 2px 0 calc(10 * var(--t));
+		padding-left: calc(34 * var(--t));
 		color: var(--quiet-bone);
-		font: 400 15px/1.5 var(--sans);
+		font: 400 calc(15 * var(--t))/1.5 var(--sans);
 	}
 	.file__note::before {
 		content: "";
 		position: absolute;
 		top: 0.75em;
-		left: 6px;
-		width: 18px;
+		left: calc(6 * var(--t));
+		width: calc(18 * var(--t));
 		height: 1px;
 		background: var(--red);
 	}
@@ -77,27 +77,27 @@ const { name, lines } = Astro.props
 		ul {
 			display: grid;
 			grid-template-columns: max-content minmax(0, 1fr);
-			column-gap: 16px;
-			padding: 20px 24px 22px;
+			column-gap: calc(16 * var(--t));
+			padding: calc(20 * var(--t)) calc(24 * var(--t)) calc(22 * var(--t));
 		}
 		li {
 			display: grid;
 			grid-column: 1 / -1;
 			grid-template-columns: subgrid;
 			align-items: center;
-			min-height: 36px;
+			min-height: calc(36 * var(--t));
 		}
 		.file__blank {
-			min-height: 18px;
+			min-height: calc(18 * var(--t));
 		}
 		.file__code {
 			display: flex;
 			align-items: center;
-			gap: 14px;
+			gap: calc(14 * var(--t));
 		}
 		code {
 			flex: none;
-			font-size: 15px;
+			font-size: calc(15 * var(--t));
 			padding: 0;
 			white-space: pre;
 			text-indent: 0;
@@ -105,7 +105,7 @@ const { name, lines } = Astro.props
 		.file__noted i {
 			display: block;
 			flex: 1;
-			min-width: 24px;
+			min-width: calc(24 * var(--t));
 			height: 1px;
 			background: var(--red);
 		}
@@ -113,7 +113,7 @@ const { name, lines } = Astro.props
 			margin: 0;
 			padding: 0;
 			color: var(--bone);
-			font-size: 16px;
+			font-size: calc(16 * var(--t));
 		}
 		.file__note::before {
 			content: none;

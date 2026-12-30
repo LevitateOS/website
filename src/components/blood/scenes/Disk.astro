@@ -26,16 +26,16 @@ const inside = ({ name, is }: (typeof bars)[number]["parts"][number]) => (is ===
 
 <style>
 	.disk__one + .disk__one {
-		margin-top: 40px;
+		margin-top: calc(40 * var(--t));
 	}
 	.disk__title {
-		margin-bottom: 10px;
+		margin-bottom: calc(10 * var(--t));
 		color: var(--muted);
-		font: 500 17px/1.4 var(--sans);
+		font: 500 calc(17 * var(--t))/1.4 var(--sans);
 	}
 	.disk__bar {
 		display: flex;
-		height: 72px;
+		height: calc(72 * var(--t));
 	}
 	.disk__bar span {
 		display: flex;
@@ -44,17 +44,17 @@ const inside = ({ name, is }: (typeof bars)[number]["parts"][number]) => (is ===
 		justify-content: center;
 		min-width: 0;
 		overflow: hidden;
-		font-size: 15px;
+		font-size: calc(15 * var(--t));
 		white-space: nowrap;
 	}
 	.disk__bar span + span.fill--root {
 		border-left: 2px solid var(--ground);
 	}
 	.fill--old {
-		background: repeating-linear-gradient(135deg, var(--muted) 0 2px, var(--ground) 2px 8px);
+		background: repeating-linear-gradient(135deg, var(--muted) 0 2px, var(--ground) 2px calc(8 * var(--t)));
 	}
 	.disk__bar .fill--old b {
-		padding: 4px 10px;
+		padding: 4px calc(10 * var(--t));
 		background: var(--ground);
 	}
 	.fill--start {
@@ -69,28 +69,28 @@ const inside = ({ name, is }: (typeof bars)[number]["parts"][number]) => (is ===
 		color: var(--bone);
 	}
 	ul {
-		margin-top: 16px;
+		margin-top: calc(16 * var(--t));
 	}
 	li {
 		display: grid;
-		grid-template-columns: 14px 92px minmax(0, 1fr);
+		grid-template-columns: calc(14 * var(--t)) calc(92 * var(--t)) minmax(0, 1fr);
 		align-items: baseline;
-		gap: 12px;
-		padding: 9px 0;
+		gap: calc(12 * var(--t));
+		padding: calc(9 * var(--t)) 0;
 		border-top: 1px solid var(--rule);
 	}
 	li:has(.fill--old) {
-		grid-template-columns: 14px minmax(0, max-content) minmax(0, 1fr);
+		grid-template-columns: calc(14 * var(--t)) minmax(0, max-content) minmax(0, 1fr);
 	}
 	i {
-		width: 14px;
-		height: 14px;
+		width: calc(14 * var(--t));
+		height: calc(14 * var(--t));
 	}
 	.disk__name {
-		font-size: 15px;
+		font-size: calc(15 * var(--t));
 	}
 	.disk__text {
 		color: var(--quiet-bone);
-		font: 400 15px/1.5 var(--sans);
+		font: 400 calc(15 * var(--t))/1.5 var(--sans);
 	}
 </style>

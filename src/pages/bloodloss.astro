@@ -6,7 +6,7 @@
 import DotArt from "../components/blood/DotArt.astro"
 import Title from "../components/blood/Title.astro"
 import BloodLayout from "../layouts/BloodLayout.astro"
-import { TEASER } from "../data/blood"
+import { RELEASE, TEASER } from "../data/blood"
 import { toolUrl } from "../data/blood-tools"
 import { docLink } from "../lib/docs"
 import { href } from "../lib/flavor"
@@ -85,7 +85,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		<div class="wrap intro">
 			<p>A Linux distribution where your own AI agent looks after the system, and a change that breaks it has a way back. Based on LevitateOS. All tools are written in Blood. BLOODLOSS was called Blood OS. The old name is still in there.</p>
 			<p class="actions">
-				{bloodRelease && <a class="button button--red" href={`/releases/bloodloss/${bloodRelease.version}/`}>get BLOODLOSS {bloodRelease.version}</a>}
+				{bloodRelease && <a class="button button--red" href={RELEASE}>get BLOODLOSS {bloodRelease.version}</a>}
 				<a class:list={["button", !bloodRelease && "button--red"]} id="to-teaser" href="#teaser"><svg viewBox="0 0 14 16" width="14" height="16" aria-hidden="true"><path d="M0 0l14 8-14 8z" fill="currentColor"></path></svg>play the teaser</a>
 			</p>
 		</div>
@@ -285,7 +285,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 					<Title id="levitateos" lines={["Install it today"]} em={7.77} cap={86} />
 					<p>Download BLOODLOSS and install it on your computer. It is based on LevitateOS, where your AI is the package maintainer too.</p>
 					<p class="actions">
-						{bloodRelease && <a class="button button--red" href={`/releases/bloodloss/${bloodRelease.version}/`}>get BLOODLOSS {bloodRelease.version}</a>}
+						{bloodRelease && <a class="button button--red" href={RELEASE}>get BLOODLOSS {bloodRelease.version}</a>}
 						<a class="button button--bone" href={href("/download/", "levitate")}>try LevitateOS</a>
 						<a class="button" href="https://github.com/LevitateOS">follow on GitHub</a>
 					</p>
@@ -365,45 +365,45 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	/* ---------- Boxes ---------- */
 
 	.wrap {
-		max-width: 1440px;
+		max-width: var(--page);
 		margin-inline: auto;
-		padding: clamp(68px, 5.9vw, 100px) var(--edge) 0;
+		padding: clamp(68px, 5.9vw, 100 * var(--u)) var(--edge) 0;
 	}
 	.wrap--near {
-		padding-top: clamp(28px, 3vw, 44px);
+		padding-top: clamp(28px, 3vw, 44 * var(--u));
 	}
 	.heading {
 		display: grid;
-		gap: 28px;
+		gap: calc(28 * var(--t));
 	}
 	.tool {
 		display: flex;
 		align-items: center;
-		gap: 16px;
+		gap: calc(16 * var(--t));
 		color: var(--bone);
-		font: 400 20px/1.5 var(--mono);
+		font: 400 calc(20 * var(--t))/1.5 var(--mono);
 	}
 	.tool a:not(.button) {
 		display: flex;
 		align-items: center;
-		gap: 16px;
-		min-height: 48px;
+		gap: calc(16 * var(--t));
+		min-height: calc(48 * var(--t));
 		padding: 0;
 		font: inherit;
-		text-underline-offset: 6px;
+		text-underline-offset: calc(6 * var(--t));
 	}
 	.four h3 a {
 		display: inline-block;
-		padding-block: 8px;
-		margin-block: -8px;
-		text-underline-offset: 6px;
+		padding-block: calc(8 * var(--t));
+		margin-block: calc(-8 * var(--t));
+		text-underline-offset: calc(6 * var(--t));
 	}
 	.tool img {
 		image-rendering: pixelated;
 	}
 	.halves {
 		display: grid;
-		gap: 40px var(--gap);
+		gap: calc(40 * var(--t)) var(--gap);
 	}
 	.halves > * {
 		min-width: 0;
@@ -414,20 +414,20 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	}
 	.halves--middle {
 		align-items: center;
-		margin-top: 34px;
+		margin-top: calc(34 * var(--t));
 	}
 	.four {
 		display: grid;
-		gap: 36px 0;
-		margin-top: 40px;
+		gap: calc(36 * var(--t)) 0;
+		margin-top: calc(40 * var(--t));
 	}
 	.four h3 {
-		font-size: 19px;
+		font-size: calc(19 * var(--t));
 	}
 	.four h3 + p {
-		padding-right: 24px;
+		padding-right: calc(24 * var(--t));
 		color: var(--quiet-bone);
-		font: 400 17px/1.6 var(--sans);
+		font: 400 calc(17 * var(--t))/1.6 var(--sans);
 		text-wrap: pretty;
 	}
 
@@ -435,7 +435,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 
 	.pulse {
 		width: 100%;
-		height: 60px;
+		height: calc(60 * var(--t));
 	}
 	.pulse path,
 	.cell path {
@@ -450,7 +450,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	}
 	.cell {
 		width: 100%;
-		height: 64px;
+		height: calc(64 * var(--t));
 	}
 	.cell path {
 		vector-effect: non-scaling-stroke;
@@ -485,16 +485,16 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 
 	/* ---------- The opening ---------- */
 
-	/* The letters' ghosts float over the header, so that they take no room above the fold. */
+	/* In a narrow window the letters' ghosts float over the header, so that they take no room above the fold. */
 	.opening {
-		--name: min(var(--full), max(320px, 92svh));
+		--name: min(var(--full), max(calc(320 * var(--t)), 92svh));
 		padding-top: 0;
 	}
 	/* The solid letters start 22px under the header's line; the empty top of the drawing (13.19% of its width),
 	   where the ghosts float, lies over the header. */
 	.opening__name {
 		width: var(--name);
-		margin: max(-86px, 22px - var(--name) * 0.1319) auto 0;
+		margin: max(calc(-86 * var(--t)), calc(22 * var(--t)) - var(--name) * 0.1319) auto 0;
 		pointer-events: none;
 	}
 	/* Light links, to read well over the grey letters. */
@@ -515,8 +515,8 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		--room: 44svh;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 12px;
-		margin-top: clamp(0px, 14px - 1vw, 14px);
+		gap: calc(12 * var(--t));
+		margin-top: clamp(0px, 14px - 1vw, 14 * var(--u));
 	}
 	.hearts__art {
 		position: relative;
@@ -530,7 +530,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	.root-name b {
 		display: block;
 		color: var(--bone);
-		font-size: 44px;
+		font-size: calc(44 * var(--t));
 		line-height: 1.1;
 	}
 	.root-name small {
@@ -543,8 +543,8 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	}
 	.slogan {
 		min-height: 1.45em;
-		margin: 10px 0 14px;
-		font-size: clamp(19px, 2vw, 27px);
+		margin: calc(10 * var(--t)) 0 calc(14 * var(--t));
+		font-size: clamp(19px, 2vw, 27 * var(--u));
 		line-height: 1.45;
 		text-align: center;
 		text-wrap: balance;
@@ -563,19 +563,19 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 28px 64px;
-		padding-top: 26px;
+		gap: calc(28 * var(--t)) calc(64 * var(--t));
+		padding-top: calc(26 * var(--t));
 	}
 	.intro > p:first-child {
-		flex: 1 1 300px;
+		flex: 1 1 calc(300 * var(--t));
 		max-width: 34em;
 		color: var(--quiet-bone);
-		font: 400 20px/1.6 var(--sans);
+		font: 400 calc(20 * var(--t))/1.6 var(--sans);
 		text-wrap: pretty;
 	}
 	.intro .actions {
-		gap: 14px 24px;
-		font-size: 17px;
+		gap: calc(14 * var(--t)) calc(24 * var(--t));
+		font-size: calc(17 * var(--t));
 	}
 
 	/* ---------- The desktop ---------- */
@@ -583,30 +583,30 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 10px;
-		margin-top: 34px;
+		gap: calc(10 * var(--t));
+		margin-top: calc(34 * var(--t));
 	}
 	.chips button {
-		padding: 0 18px;
-		font-size: 16px;
+		padding: 0 calc(18 * var(--t));
+		font-size: calc(16 * var(--t));
 	}
 	html:not(.js) .chips {
 		display: none;
 	}
 	.says {
 		min-height: 3.2em;
-		margin-top: 22px;
+		margin-top: calc(22 * var(--t));
 		color: var(--quiet-bone);
-		font: 400 19px/1.6 var(--sans);
+		font: 400 calc(19 * var(--t))/1.6 var(--sans);
 	}
 	.desktop {
-		margin-top: 30px;
+		margin-top: calc(30 * var(--t));
 	}
 	/* The picture is the whole screen, 16:9; the panel lies over its lowest ninth. */
 	.desktop__screen {
 		position: relative;
 		overflow: hidden;
-		height: max(var(--full) / 2, 500px);
+		height: max(var(--full) / 2, calc(500 * var(--t)));
 		border: 1px solid var(--rule);
 		border-bottom: 0;
 	}
@@ -620,37 +620,37 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	}
 	.desktop__icons {
 		position: absolute;
-		top: 36px;
-		left: 24px;
+		top: calc(36 * var(--t));
+		left: calc(24 * var(--t));
 		display: none;
 		flex-direction: column;
-		gap: 26px;
-		font-size: 15px;
+		gap: calc(26 * var(--t));
+		font-size: calc(15 * var(--t));
 		text-align: center;
 	}
 	.desktop__icons img {
-		margin: 0 auto 8px;
+		margin: 0 auto calc(8 * var(--t));
 		image-rendering: pixelated;
 	}
 	.window {
-		--box: min(388px, 100vw - 2 * var(--edge) - 84px);
+		--box: min(calc(388 * var(--t)), 100vw - 2 * var(--edge) - calc(84 * var(--t)));
 		position: absolute;
-		bottom: 48px;
-		left: 16px;
+		bottom: calc(48 * var(--t));
+		left: calc(16 * var(--t));
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
-		width: min(440px, 100% - 32px);
-		padding: 24px;
+		gap: calc(14 * var(--t));
+		width: min(calc(440 * var(--t)), 100% - calc(32 * var(--t)));
+		padding: calc(24 * var(--t));
 		border: 1px solid var(--muted);
 		background: var(--ground);
 	}
 	.window > p:not(.actions, .quiet, .window__bar, .window__text) {
 		color: var(--quiet-bone);
-		font: 400 17px/1.6 var(--sans);
+		font: 400 calc(17 * var(--t))/1.6 var(--sans);
 	}
 	.window > img {
-		width: 140px;
+		width: calc(140 * var(--t));
 		height: auto;
 	}
 	.window--bare {
@@ -662,11 +662,11 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		border: 2px solid var(--red);
 	}
 	.window__bar {
-		padding: 9px 18px;
+		padding: calc(9 * var(--t)) calc(18 * var(--t));
 		border-bottom: 1px solid var(--rule);
 	}
 	.window__text {
-		padding: 18px;
+		padding: calc(18 * var(--t));
 		color: var(--quiet-bone);
 		line-height: 1.7;
 	}
@@ -681,22 +681,22 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 14px;
-		height: 54px;
-		padding: 0 16px;
+		gap: calc(14 * var(--t));
+		height: calc(54 * var(--t));
+		padding: 0 calc(16 * var(--t));
 		border: 1px solid var(--muted);
 		border-top: 0;
 	}
 	.panel .pulse {
 		position: absolute;
-		top: -36px;
+		top: calc(-36 * var(--t));
 		left: 0;
 	}
 
 	.panel__apps {
 		display: none;
-		gap: 16px;
-		padding-left: 8px;
+		gap: calc(16 * var(--t));
+		padding-left: calc(8 * var(--t));
 	}
 	.panel__apps path {
 		fill: none;
@@ -709,7 +709,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		margin-left: auto;
 	}
 	.panel__time {
-		font-size: 17px;
+		font-size: calc(17 * var(--t));
 		font-weight: 500;
 	}
 
@@ -717,8 +717,8 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 
 	.recipe {
 		display: grid;
-		gap: 40px 56px;
-		margin-top: 34px;
+		gap: calc(40 * var(--t)) calc(56 * var(--t));
+		margin-top: calc(34 * var(--t));
 	}
 	.app {
 		display: block;
@@ -729,11 +729,11 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		height: auto;
 	}
 	.story li {
-		padding-top: 18px;
+		padding-top: calc(18 * var(--t));
 		border-top: 1px solid var(--rule);
 	}
 	.story .story__root {
-		margin-top: 14px;
+		margin-top: calc(14 * var(--t));
 		color: var(--muted);
 	}
 	.story__root b {
@@ -746,68 +746,68 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	.talk__body {
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
-		padding: clamp(16px, 2vw, 28px);
-		font: 400 18px/1.5 var(--sans);
+		gap: calc(20 * var(--t));
+		padding: clamp(16px, 2vw, 28 * var(--u));
+		font: 400 calc(18 * var(--t))/1.5 var(--sans);
 	}
 	.talk__you {
 		align-self: flex-end;
-		padding: 14px 20px;
+		padding: calc(14 * var(--t)) calc(20 * var(--t));
 		background: var(--bone);
 		color: var(--ground);
 	}
 	.question {
-		--box: calc(var(--full) - 2 * clamp(16px, 2vw, 28px) - 48px);
+		--box: calc(var(--full) - 2 * clamp(16px, 2vw, 28 * var(--u)) - calc(48 * var(--t)));
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
-		padding: 22px;
+		gap: calc(14 * var(--t));
+		padding: calc(22 * var(--t));
 		border: 1px solid var(--muted);
 		color: var(--quiet-bone);
-		font-size: 17px;
+		font-size: calc(17 * var(--t));
 		line-height: 1.6;
 	}
 	.question .tall {
 		color: var(--bone);
 	}
 	.question .quiet {
-		font: 400 15px/1.5 var(--mono);
+		font: 400 calc(15 * var(--t))/1.5 var(--mono);
 	}
 	.hand {
 		width: 100%;
-		height: clamp(230px, 27vw, 640px);
-		margin-top: clamp(68px, 5.9vw, 100px);
+		height: clamp(230px, 27vw, 640 * var(--u));
+		margin-top: clamp(68px, 5.9vw, 100 * var(--u));
 		object-fit: cover;
 		object-position: 88% 47%;
 	}
 	.commands {
-		margin-top: 24px;
+		margin-top: calc(24 * var(--t));
 		border-bottom: 1px solid var(--rule);
 	}
 	.commands div {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 4px 24px;
-		padding: 16px 0;
+		gap: 4px calc(24 * var(--t));
+		padding: calc(16 * var(--t)) 0;
 		border-top: 1px solid var(--rule);
 	}
 	.commands dt {
 		flex: 0 0 14.5em;
-		font-size: 17px;
+		font-size: calc(17 * var(--t));
 	}
 	.commands dt::before {
 		content: "$ ";
 		color: var(--muted);
 	}
 	.commands dd {
-		flex: 1 1 240px;
+		flex: 1 1 calc(240 * var(--t));
 		color: var(--quiet-bone);
-		font: 400 17px/1.5 var(--sans);
+		font: 400 calc(17 * var(--t))/1.5 var(--sans);
 	}
 	.own {
-		margin-top: 34px;
-		font: 400 19px/1.6 var(--sans);
+		margin-top: calc(34 * var(--t));
+		font: 400 calc(19 * var(--t))/1.6 var(--sans);
 	}
 
 	/* ---------- The film ---------- */
@@ -840,10 +840,10 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 	}
 	.film__copy {
 		position: relative;
-		margin-top: 12px;
+		margin-top: calc(12 * var(--t));
 	}
 	.film video {
-		width: min(100%, (100svh - 64px) * 16 / 9);
+		width: min(100%, (100svh - calc(64 * var(--t))) * 16 / 9);
 		height: auto;
 		margin-inline: auto;
 		aspect-ratio: 16 / 9;
@@ -854,25 +854,25 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 
 	.day {
 		position: relative;
-		margin-top: clamp(68px, 5.9vw, 100px);
+		margin-top: clamp(68px, 5.9vw, 100 * var(--u));
 		background: #17201b;
 	}
 	.day > img {
 		width: 100%;
-		height: clamp(300px, 52vw, 520px);
+		height: clamp(300px, 52vw, 520 * var(--u));
 		object-fit: cover;
 		object-position: 70% 50%;
 	}
 	.day__copy {
-		padding-block: 32px 40px;
+		padding-block: calc(32 * var(--t)) calc(40 * var(--t));
 	}
 	.day__copy .copy {
 		color: var(--bone);
 	}
 	.foot {
-		padding-block: 22px 24px;
+		padding-block: calc(22 * var(--t)) calc(24 * var(--t));
 		color: var(--muted);
-		font-size: 15px;
+		font-size: calc(15 * var(--t));
 	}
 
 	/* ---------- Wider windows ---------- */
@@ -888,7 +888,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			align-items: end;
 		}
 		.heading .tall {
-			--box: calc(var(--full) - 210px);
+			--box: calc(var(--full) - calc(210 * var(--t)));
 		}
 		.says {
 			min-height: 1.6em;
@@ -929,8 +929,22 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 		.hearts__art {
 			grid-column: 2;
 		}
+		/* Each name stands beside its heart. */
+		.root-name {
+			padding-right: calc(28 * var(--u));
+			text-align: right;
+		}
 		.root-name--b {
 			grid-column: 3;
+			padding: 0 0 0 calc(28 * var(--u));
+			text-align: left;
+		}
+		/* The ghosts of the letters stay under the header, clear of its links. */
+		.opening {
+			--name: min(var(--full), 82svh);
+		}
+		.opening__name {
+			margin-top: 0;
 		}
 		.halves {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -939,16 +953,16 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 			--box: calc((var(--full) - var(--gap)) / 2);
 		}
 		.question {
-			--box: calc((var(--full) - var(--gap)) / 2 - 2 * clamp(16px, 2vw, 28px) - 48px);
+			--box: calc((var(--full) - var(--gap)) / 2 - 2 * clamp(16px, 2vw, 28 * var(--u)) - calc(48 * var(--t)));
 		}
 		.recipe {
-			grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+			grid-template-columns: minmax(calc(260 * var(--t)), calc(320 * var(--t))) minmax(0, 1fr);
 		}
 		.four {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 		.day > img {
-			height: clamp(600px, 46vw, 1200px);
+			height: clamp(600px, 46vw, 1200 * var(--u));
 		}
 		.day__copy {
 			position: absolute;

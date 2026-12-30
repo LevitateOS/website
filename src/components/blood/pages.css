@@ -1,41 +1,41 @@
-/* The pages under /bloodloss/: tools, rust or blood, try it, desktop, how a tool wins, the log. */
+/* The pages under /bloodloss/: the desktop, the tools, rust or blood, and the releases. */
 
 .lab {
-	max-width: 1440px;
+	max-width: var(--page);
 	margin-inline: auto;
-	padding: clamp(68px, 5.9vw, 100px) var(--edge) 0;
+	padding: clamp(68px, 5.9vw, 100 * var(--u)) var(--edge) 0;
 }
 .lab--top {
-	padding-top: clamp(40px, 4.4vw, 68px);
+	padding-top: clamp(40px, 4.4vw, 68 * var(--u));
 }
 .say {
 	max-width: 34em;
 	color: var(--quiet-bone);
-	font: 400 19px/1.6 var(--sans);
+	font: 400 calc(19 * var(--t))/1.6 var(--sans);
 	text-wrap: pretty;
 }
 .say--bone {
 	color: var(--bone);
 }
 .say--small {
-	font-size: 18px;
+	font-size: calc(18 * var(--t));
 }
 .say--lead {
 	max-width: 30em;
-	margin-top: 20px;
-	font-size: 21px;
+	margin-top: calc(20 * var(--t));
+	font-size: calc(21 * var(--t));
 }
 .halves {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-items: start;
-	gap: 40px var(--gap);
+	gap: calc(40 * var(--t)) var(--gap);
 }
 .stack {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 22px;
+	gap: calc(22 * var(--t));
 	min-width: 0;
 }
 .rows {
@@ -45,7 +45,7 @@
 /* ---------- To the next page, and the foot ---------- */
 
 .next {
-	padding-bottom: 60px;
+	padding-bottom: calc(60 * var(--t));
 }
 .next a {
 	display: block;
@@ -53,27 +53,27 @@
 }
 .next a:hover .say {
 	text-decoration: underline;
-	text-underline-offset: 6px;
+	text-underline-offset: calc(6 * var(--t));
 }
 .next a > p:first-child {
-	margin-bottom: 14px;
+	margin-bottom: calc(14 * var(--t));
 	color: var(--muted);
 }
 .next .say {
-	margin-top: 16px;
-	font-size: 18px;
+	margin-top: calc(16 * var(--t));
+	font-size: calc(18 * var(--t));
 }
 .labfoot {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0 36px;
-	max-width: 1440px;
+	gap: 0 calc(36 * var(--t));
+	max-width: var(--page);
 	margin-inline: auto;
-	padding: 13px var(--edge) 19px;
+	padding: calc(13 * var(--t)) var(--edge) calc(19 * var(--t));
 	border-top: 1px solid var(--rule);
 	color: var(--quiet-bone);
-	font-size: 15px;
+	font-size: calc(15 * var(--t));
 }
 .labfoot img {
 	display: inline-block;
@@ -81,8 +81,8 @@
 }
 .labfoot a {
 	display: inline-block;
-	padding-block: 11px;
-	text-underline-offset: 5px;
+	padding-block: calc(11 * var(--t));
+	text-underline-offset: calc(5 * var(--t));
 }
 
 /* ---------- Commands ---------- */
@@ -97,7 +97,7 @@
 	flex: 1;
 	min-width: 0;
 	overflow-x: auto;
-	padding: 20px 22px;
+	padding: calc(20 * var(--t)) calc(22 * var(--t));
 	line-height: 1.85;
 }
 .code code {
@@ -113,14 +113,14 @@
 .copy-button {
 	display: none;
 	flex: none;
-	min-width: 72px;
-	min-height: 44px;
-	margin: 8px 8px 0 0;
-	padding: 0 10px;
+	min-width: calc(72 * var(--t));
+	min-height: calc(44 * var(--t));
+	margin: calc(8 * var(--t)) calc(8 * var(--t)) 0 0;
+	padding: 0 calc(10 * var(--t));
 	border: 1px solid var(--rule);
 	background: var(--ground);
 	color: var(--quiet-bone);
-	font-size: 14px;
+	font-size: calc(14 * var(--t));
 }
 .copy-button:hover {
 	border-color: var(--bone);
@@ -135,8 +135,8 @@
 .groups {
 	display: flex;
 	flex-direction: column;
-	gap: 46px;
-	padding-top: 54px;
+	gap: calc(46 * var(--t));
+	padding-top: calc(54 * var(--t));
 }
 .group {
 	display: grid;
@@ -144,23 +144,23 @@
 }
 .group h2 {
 	color: var(--muted);
-	font-size: 17px;
-	line-height: 48px;
+	font-size: calc(17 * var(--t));
+	line-height: calc(48 * var(--t));
 }
 .group li {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-items: center;
-	min-height: 72px;
-	padding: 8px 0 14px;
+	min-height: calc(72 * var(--t));
+	padding: calc(8 * var(--t)) 0 calc(14 * var(--t));
 	border-top: 1px solid var(--rule);
 }
 .group li a {
 	display: inline-flex;
 	align-items: center;
-	min-height: 48px;
-	font-size: 20px;
-	text-underline-offset: 6px;
+	min-height: calc(48 * var(--t));
+	font-size: calc(20 * var(--t));
+	text-underline-offset: calc(6 * var(--t));
 }
 
 /* ---------- One tool ---------- */
@@ -168,23 +168,23 @@
 .tool-page {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 72px;
-	padding-top: clamp(36px, 4vw, 60px);
+	gap: calc(72 * var(--t));
+	padding-top: clamp(36px, 4vw, 60 * var(--u));
 }
 .tool-page__side {
 	display: none;
 }
 .tool-page__side p {
-	margin-bottom: 8px;
+	margin-bottom: calc(8 * var(--t));
 	color: var(--muted);
-	font-size: 15px;
+	font-size: calc(15 * var(--t));
 }
 .tool-page__side a {
 	display: flex;
 	align-items: center;
-	min-height: 44px;
-	margin-left: -14px;
-	padding: 0 14px;
+	min-height: calc(44 * var(--t));
+	margin-left: calc(-14 * var(--t));
+	padding: 0 calc(14 * var(--t));
 	color: var(--quiet-bone);
 	text-decoration: none;
 }
@@ -204,44 +204,44 @@
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 24px;
+	gap: calc(24 * var(--t));
 }
 .tool-page__head img {
-	width: 88px;
-	height: 88px;
+	width: calc(88 * var(--t));
+	height: calc(88 * var(--t));
 	image-rendering: pixelated;
 }
 .tool-page__head .say {
 	max-width: 27em;
 	color: var(--bone);
-	font-size: 23px;
+	font-size: calc(23 * var(--t));
 }
 .tool-page__shot {
-	margin-top: 40px;
+	margin-top: calc(40 * var(--t));
 }
 .tool-page__part {
-	margin-top: clamp(64px, 7.2vw, 100px);
+	margin-top: clamp(64px, 7.2vw, 100 * var(--u));
 }
 .tool-page__text {
-	margin-top: clamp(64px, 6.4vw, 92px);
+	margin-top: clamp(64px, 6.4vw, 92 * var(--u));
 }
 .tool-page__text .say {
 	max-width: 38em;
 }
 .tool-page__part > .rows,
 .tool-page__part > .say {
-	margin-top: 24px;
+	margin-top: calc(24 * var(--t));
 }
 .commands > div {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 6px 24px;
-	padding: 14px 0;
+	gap: calc(6 * var(--t)) calc(24 * var(--t));
+	padding: calc(14 * var(--t)) 0;
 	border-top: 1px solid var(--rule);
 }
 .commands dt {
 	min-width: 0;
-	font-size: 17px;
+	font-size: calc(17 * var(--t));
 	overflow-wrap: anywhere;
 }
 .commands dt span {
@@ -249,7 +249,7 @@
 }
 .commands dd {
 	color: var(--quiet-bone);
-	font: 400 17px/1.5 var(--sans);
+	font: 400 calc(17 * var(--t))/1.5 var(--sans);
 }
 
 /* ---------- Rust or Blood ---------- */
@@ -257,34 +257,34 @@
 .key {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px 28px;
-	margin-top: 18px;
+	gap: calc(10 * var(--t)) calc(28 * var(--t));
+	margin-top: calc(18 * var(--t));
 	color: var(--quiet-bone);
 }
 .key span {
 	display: inline-flex;
 	align-items: center;
-	gap: 10px;
+	gap: calc(10 * var(--t));
 }
 .key i {
-	width: 22px;
-	height: 9px;
+	width: calc(22 * var(--t));
+	height: calc(9 * var(--t));
 	background: var(--muted);
 }
 .key i.key__blood {
 	background: var(--red);
 }
 .sizes {
-	margin-top: 30px;
+	margin-top: calc(30 * var(--t));
 }
 .sizes li {
 	position: relative;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 4px 16px;
-	padding: 9px 0;
-	font-size: 17px;
+	gap: 4px calc(16 * var(--t));
+	padding: calc(9 * var(--t)) 0;
+	font-size: calc(17 * var(--t));
 }
 .sizes li:hover,
 .sizes li:focus-visible {
@@ -298,7 +298,7 @@
 	gap: 2px;
 }
 .sizes__bars i {
-	height: 9px;
+	height: calc(9 * var(--t));
 	background: var(--muted);
 }
 .sizes__bars i + i {
@@ -307,7 +307,7 @@
 .sizes__numbers {
 	display: none;
 	color: var(--quiet-bone);
-	font-size: 15px;
+	font-size: calc(15 * var(--t));
 }
 .sizes__numbers span {
 	color: var(--muted);
@@ -321,10 +321,10 @@
 	right: 0;
 	z-index: 1;
 	display: none;
-	padding: 8px 12px;
+	padding: calc(8 * var(--t)) calc(12 * var(--t));
 	border: 1px solid var(--muted);
 	background: var(--ground);
-	font-size: 15px;
+	font-size: calc(15 * var(--t));
 	pointer-events: none;
 }
 .sizes li:hover .sizes__tip,
@@ -332,11 +332,11 @@
 	display: block;
 }
 .tally {
-	margin-top: 26px;
+	margin-top: calc(26 * var(--t));
 }
 .tally svg {
 	width: 100%;
-	height: 56px;
+	height: calc(56 * var(--t));
 }
 .tally path {
 	fill: none;
@@ -354,17 +354,17 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: 4px;
-	margin-top: 8px;
-	font-size: 17px;
+	margin-top: calc(8 * var(--t));
+	font-size: calc(17 * var(--t));
 }
 .jobs {
 	width: 100%;
 	border-collapse: collapse;
 }
 .jobs thead th {
-	padding: 0 0 10px;
+	padding: 0 0 calc(10 * var(--t));
 	color: var(--muted);
-	font-size: 15px;
+	font-size: calc(15 * var(--t));
 	font-weight: 400;
 	text-align: right;
 }
@@ -372,65 +372,24 @@
 	text-align: left;
 }
 .jobs tbody tr {
-	height: 54px;
+	height: calc(54 * var(--t));
 	border-top: 1px solid var(--rule);
 }
 .jobs tbody th {
-	padding: 8px 0;
+	padding: calc(8 * var(--t)) 0;
 	color: var(--quiet-bone);
-	font: 400 17px/1.35 var(--sans);
+	font: 400 calc(17 * var(--t))/1.35 var(--sans);
 	text-align: left;
 }
 .jobs td {
-	padding: 0 0 0 18px;
+	padding: 0 0 0 calc(18 * var(--t));
 	color: var(--muted);
-	font-size: 17px;
+	font-size: calc(17 * var(--t));
 	text-align: right;
 	white-space: nowrap;
 }
 .jobs td.jobs__white {
 	color: var(--bone);
-}
-
-/* ---------- Try it ---------- */
-
-.side {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 64px;
-	padding-top: 60px;
-}
-.steps {
-	display: flex;
-	flex-direction: column;
-	gap: 44px;
-	min-width: 0;
-}
-.steps li {
-	display: grid;
-	grid-template-columns: 52px minmax(0, 1fr);
-}
-.steps li > div {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-	min-width: 0;
-}
-.steps h2 {
-	font-size: 21px;
-}
-.lab-box {
-	display: flex;
-	flex-direction: column;
-	align-self: start;
-	gap: 18px;
-	padding: 28px;
-	border: 1px solid var(--rule);
-	--box: calc(var(--full) - 60px);
-}
-.lab-box img {
-	width: 128px;
-	height: auto;
 }
 
 /* ---------- The desktop ---------- */
@@ -444,38 +403,38 @@
 	height: auto;
 }
 .shot-first {
-	padding-top: 44px;
+	padding-top: calc(44 * var(--t));
 }
 .shot-first p {
-	margin-top: 14px;
+	margin-top: calc(14 * var(--t));
 	color: var(--muted);
 }
 figcaption p:first-child {
-	margin-top: 14px;
-	font-size: 18px;
+	margin-top: calc(14 * var(--t));
+	font-size: calc(18 * var(--t));
 }
 figcaption .say {
 	margin-top: 4px;
-	font-size: 17px;
+	font-size: calc(17 * var(--t));
 }
 figure {
 	margin: 0;
 }
 .pulses {
-	margin-top: 34px;
+	margin-top: calc(34 * var(--t));
 }
 .pulses li {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-items: center;
-	gap: 6px;
-	min-height: 96px;
-	padding: 14px 0;
+	gap: calc(6 * var(--t));
+	min-height: calc(96 * var(--t));
+	padding: calc(14 * var(--t)) 0;
 	border-top: 1px solid var(--rule);
 }
 .pulses svg {
 	width: 100%;
-	height: 60px;
+	height: calc(60 * var(--t));
 }
 .pulses path {
 	fill: none;
@@ -487,136 +446,47 @@ figure {
 	stroke: var(--bone);
 }
 .pulses h3 {
-	font-size: 19px;
+	font-size: calc(19 * var(--t));
 }
 .pulses .say {
-	font-size: 17px;
+	font-size: calc(17 * var(--t));
 }
 .drawings {
-	margin-top: 34px;
+	margin-top: calc(34 * var(--t));
 }
 
-/* ---------- How a tool wins ---------- */
-
-.stages {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	row-gap: 36px;
-}
-.stages li {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-}
-.stages svg {
-	width: 100%;
-	height: 64px;
-}
-.stages path {
-	fill: none;
-	stroke: var(--red);
-	stroke-width: 2;
-	vector-effect: non-scaling-stroke;
-}
-.stages h2 {
-	font-size: 20px;
-}
-.stages .say {
-	padding-right: 24px;
-	font-size: 17px;
-}
-.score .say {
-	margin-top: 26px;
-}
-.wide-hand {
-	width: 100%;
-	height: clamp(230px, 27vw, 540px);
-	margin-top: clamp(68px, 5.9vw, 100px);
-	object-fit: cover;
-	object-position: 88% 47%;
-}
 .holds {
-	margin-top: 34px;
+	margin-top: calc(34 * var(--t));
 }
 .holds div {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 8px 24px;
-	padding: 20px 0;
+	gap: calc(8 * var(--t)) calc(24 * var(--t));
+	padding: calc(20 * var(--t)) 0;
 	border-top: 1px solid var(--rule);
 }
 .holds dt {
-	font-size: 19px;
+	font-size: calc(19 * var(--t));
 }
 .holds dd {
 	color: var(--quiet-bone);
-	font: 400 18px/1.55 var(--sans);
-}
-
-/* ---------- The log ---------- */
-
-.log {
-	padding-top: 50px;
-}
-.log li {
-	position: relative;
-	display: grid;
-	grid-template-columns: 44px minmax(0, 1fr);
-	column-gap: 14px;
-}
-.log li > svg {
-	margin-left: -16px;
-}
-.log li > div {
-	padding: 6px 0 52px;
-	--box: calc(var(--full) - 58px);
-}
-.log li > div > p:first-child {
-	margin-bottom: 10px;
-	color: var(--muted);
-}
-.log .say {
-	margin-top: 14px;
-}
-.log path {
-	fill: none;
-	stroke: var(--red);
-	stroke-width: 2;
-	stroke-linejoin: round;
-}
-.log svg.log__line {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 60px;
-	height: 100%;
-}
-.log__line path {
-	vector-effect: non-scaling-stroke;
-}
-.log__beat {
-	position: relative;
-	margin-top: 4px;
-	background: var(--ground);
+	font: 400 calc(18 * var(--t))/1.55 var(--sans);
 }
 
 @media (min-width: 721px) {
 	.group li {
-		grid-template-columns: 200px minmax(0, 1fr);
-		gap: 24px;
+		grid-template-columns: calc(200 * var(--t)) minmax(0, 1fr);
+		gap: calc(24 * var(--t));
 		padding: 0;
 	}
-	.stages {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
 	.commands > div {
-		grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1fr);
-		padding: 16px 0;
+		grid-template-columns: minmax(calc(260 * var(--t)), 0.8fr) minmax(0, 1fr);
+		padding: calc(16 * var(--t)) 0;
 	}
 	.sizes li {
-		grid-template-columns: 170px minmax(0, 1fr) 150px 70px;
-		gap: 20px;
-		min-height: 44px;
+		grid-template-columns: calc(170 * var(--t)) minmax(0, 1fr) calc(150 * var(--t)) calc(70 * var(--t));
+		gap: calc(20 * var(--t));
+		min-height: calc(44 * var(--t));
 		padding: 0;
 	}
 	.sizes__bars {
@@ -629,29 +499,16 @@ figure {
 	/* The words stand under their part of the line: Blood's jobs, Rust's and the same ones. */
 	.tally p {
 		grid-template-columns: var(--blood) var(--rust) var(--same);
-		column-gap: 24px;
+		column-gap: calc(24 * var(--t));
 		white-space: nowrap;
-	}
-	.steps li {
-		grid-template-columns: 76px minmax(0, 1fr);
 	}
 	.pulses li {
 		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-		gap: 44px;
+		gap: calc(44 * var(--t));
 		padding: 0;
 	}
 	.holds div {
-		grid-template-columns: 300px minmax(0, 1fr);
-	}
-	.log li {
-		grid-template-columns: 60px minmax(0, 1fr);
-		column-gap: 28px;
-	}
-	.log li > svg {
-		margin-left: 0;
-	}
-	.log li > div {
-		--box: calc(var(--full) - 88px);
+		grid-template-columns: calc(300 * var(--t)) minmax(0, 1fr);
 	}
 }
 @media (min-width: 1001px) {
@@ -669,25 +526,16 @@ figure {
 		--box: calc((var(--full) - var(--gap)) / 2);
 	}
 	.group {
-		grid-template-columns: 220px minmax(0, 1fr);
+		grid-template-columns: calc(220 * var(--t)) minmax(0, 1fr);
 	}
 	.tool-page {
-		grid-template-columns: 200px minmax(0, 1fr);
+		grid-template-columns: calc(200 * var(--t)) minmax(0, 1fr);
 	}
 	.tool-page__side {
 		display: block;
 	}
 	.tool-page__main {
-		--box: calc(var(--full) - 272px);
-	}
-	.side {
-		grid-template-columns: minmax(0, 1fr) 380px;
-	}
-	.lab-box {
-		--box: 320px;
-	}
-	.stages {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		--box: calc(var(--full) - calc(272 * var(--t)));
 	}
 }
 
@@ -699,22 +547,22 @@ figure {
 /* ---------- One tool: what it can do, and what it says ---------- */
 
 .holds.tool-page__details {
-	margin-top: 28px;
+	margin-top: calc(28 * var(--t));
 }
 .tool-page__details dt {
-	font-size: 18px;
+	font-size: calc(18 * var(--t));
 }
 .tool-page__details dd {
 	max-width: 34em;
-	font-size: 17px;
+	font-size: calc(17 * var(--t));
 }
 .terminal {
-	margin: 28px 0 0;
-	padding: 22px 24px;
+	margin: calc(28 * var(--t)) 0 0;
+	padding: calc(22 * var(--t)) calc(24 * var(--t));
 	overflow-x: auto;
 	border: 1px solid var(--rule);
 	color: var(--quiet-bone);
-	font: 400 15px/1.8 var(--mono);
+	font: 400 calc(15 * var(--t))/1.8 var(--mono);
 }
 .terminal code {
 	font: inherit;
@@ -723,13 +571,13 @@ figure {
 	color: var(--bone);
 }
 .tool-page__part > .say.terminal__note {
-	margin-top: 14px;
+	margin-top: calc(14 * var(--t));
 	color: var(--muted);
-	font-size: 16px;
+	font-size: calc(16 * var(--t));
 }
 @media (min-width: 721px) {
 	.holds.tool-page__details div {
-		grid-template-columns: 250px minmax(0, 1fr);
+		grid-template-columns: calc(250 * var(--t)) minmax(0, 1fr);
 		align-items: baseline;
 	}
 }

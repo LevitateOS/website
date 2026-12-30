@@ -32,16 +32,16 @@ const beat = trace(66, 0, [[30, 0.95]])
 	li {
 		position: relative;
 		display: grid;
-		grid-template-columns: 48px minmax(0, 1fr);
-		column-gap: 12px;
-		padding-bottom: 26px;
+		grid-template-columns: calc(48 * var(--t)) minmax(0, 1fr);
+		column-gap: calc(12 * var(--t));
+		padding-bottom: calc(26 * var(--t));
 	}
 	li::before {
 		content: "";
 		position: absolute;
 		top: 0;
 		bottom: 0;
-		left: 13px;
+		left: calc(13 * var(--t));
 		width: 2px;
 		background: var(--red);
 	}
@@ -59,32 +59,32 @@ const beat = trace(66, 0, [[30, 0.95]])
 		stroke-linejoin: round;
 	}
 	li > div {
-		padding-top: 20px;
+		padding-top: calc(20 * var(--t));
 	}
 	.steps-drawing__title {
-		font-size: 19px;
+		font-size: calc(19 * var(--t));
 		line-height: 1.35;
 	}
 	.steps-drawing__text {
-		margin-top: 6px;
+		margin-top: calc(6 * var(--t));
 		color: var(--quiet-bone);
-		font: 400 16px/1.55 var(--sans);
+		font: 400 calc(16 * var(--t))/1.55 var(--sans);
 		text-wrap: pretty;
 	}
 	/* The line ends in what is there at the end. */
 	.steps-drawing__good {
 		position: relative;
-		padding: 2px 0 0 34px;
-		font: 500 22px/1.4 var(--sans);
+		padding: 2px 0 0 calc(34 * var(--t));
+		font: 500 calc(22 * var(--t))/1.4 var(--sans);
 		text-wrap: balance;
 	}
 	.steps-drawing__good::before {
 		content: "";
 		position: absolute;
 		top: 0;
-		left: 13px;
-		width: 14px;
-		height: 18px;
+		left: calc(13 * var(--t));
+		width: calc(14 * var(--t));
+		height: calc(18 * var(--t));
 		border-bottom: 2px solid var(--red);
 		border-left: 2px solid var(--red);
 	}
@@ -105,13 +105,13 @@ const beat = trace(66, 0, [[30, 0.95]])
 			display: block;
 		}
 		li > div {
-			padding: 14px 20px 0 0;
+			padding: calc(14 * var(--t)) calc(20 * var(--t)) 0 0;
 		}
 		.steps-drawing__good {
-			margin-top: 34px;
-			padding: 22px 0 0;
+			margin-top: calc(34 * var(--t));
+			padding: calc(22 * var(--t)) 0 0;
 			border-top: 1px solid var(--rule);
-			font-size: 27px;
+			font-size: calc(27 * var(--t));
 			text-align: right;
 		}
 		.steps-drawing__good::before {

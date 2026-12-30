@@ -1,11 +1,14 @@
 // The pages of BLOODLOSS and where they are. The order of NAV is the header's.
+import { bloodRelease, notesPath } from "../lib/releases"
+
+/** The page of the newest release: its download, how to install it, and what is in it. */
+export const RELEASE = notesPath("bloodloss", bloodRelease!.version)
+
 export const NAV = [
+	{ id: "desktop", label: "desktop", href: "/bloodloss/desktop/" },
 	{ id: "tools", label: "tools", href: "/bloodloss/tools/" },
 	{ id: "rust-or-blood", label: "rust or blood", href: "/bloodloss/rust-or-blood/" },
-	{ id: "try-it", label: "try it", href: "/bloodloss/try-it/" },
-	{ id: "desktop", label: "desktop", href: "/bloodloss/desktop/" },
-	{ id: "how-a-tool-wins", label: "how a tool wins", href: "/bloodloss/how-a-tool-wins/" },
-	{ id: "log", label: "log", href: "/bloodloss/log/" },
+	{ id: "releases", label: "releases", href: RELEASE },
 ] as const
 
 export type Section = (typeof NAV)[number]["id"]

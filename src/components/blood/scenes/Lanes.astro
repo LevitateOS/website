@@ -31,34 +31,34 @@ const { moments, lanes } = Astro.props
 
 <style>
 	li {
-		padding: 22px 0 8px;
+		padding: calc(22 * var(--t)) 0 calc(8 * var(--t));
 		border-top: 1px solid var(--rule);
 	}
 	.lanes__title {
-		font-size: 19px;
+		font-size: calc(19 * var(--t));
 		line-height: 1.35;
 	}
 	.lanes__text {
 		margin-top: 4px;
 		color: var(--quiet-bone);
-		font: 400 16px/1.55 var(--sans);
+		font: 400 calc(16 * var(--t))/1.55 var(--sans);
 		text-wrap: pretty;
 	}
 	dl {
-		margin-top: 14px;
+		margin-top: calc(14 * var(--t));
 	}
 	dl > div {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		margin-bottom: 14px;
+		margin-bottom: calc(14 * var(--t));
 	}
 	dt {
 		color: var(--bone);
-		font: 400 15px/1.4 var(--sans);
+		font: 400 calc(15 * var(--t))/1.4 var(--sans);
 	}
 	dd {
 		color: var(--muted);
-		font: 400 15px/1.4 var(--sans);
+		font: 400 calc(15 * var(--t))/1.4 var(--sans);
 	}
 	dd > span {
 		display: block;
@@ -82,7 +82,7 @@ const { moments, lanes } = Astro.props
 			grid-row: 1;
 			grid-column: 2;
 			color: var(--muted);
-			font: 400 15px/1.4 var(--sans);
+			font: 400 calc(15 * var(--t))/1.4 var(--sans);
 		}
 	}
 	@container (min-width: 620px) {
@@ -96,7 +96,7 @@ const { moments, lanes } = Astro.props
 			display: grid;
 			grid-row: 1 / -1;
 			grid-template-rows: subgrid;
-			padding: 20px 0 6px;
+			padding: calc(20 * var(--t)) 0 calc(6 * var(--t));
 			border: 0;
 		}
 		li + li {
@@ -104,10 +104,10 @@ const { moments, lanes } = Astro.props
 		}
 		.lanes__title,
 		.lanes__text {
-			padding-inline: 14px;
+			padding-inline: calc(14 * var(--t));
 		}
 		.lanes__text {
-			padding-bottom: 14px;
+			padding-bottom: calc(14 * var(--t));
 		}
 		dl {
 			display: grid;
@@ -118,11 +118,11 @@ const { moments, lanes } = Astro.props
 		dl > div {
 			align-content: start;
 			margin: 0;
-			padding: 14px 0 18px;
+			padding: calc(14 * var(--t)) 0 calc(18 * var(--t));
 			border-top: 1px solid var(--rule);
 		}
 		dt {
-			padding-inline: 14px;
+			padding-inline: calc(14 * var(--t));
 			white-space: nowrap;
 		}
 		/* Each lane is named once, where its line begins. */
@@ -131,7 +131,7 @@ const { moments, lanes } = Astro.props
 			user-select: none;
 		}
 		dd > span {
-			padding-inline: 14px;
+			padding-inline: calc(14 * var(--t));
 		}
 	}
 </style>

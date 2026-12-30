@@ -37,11 +37,11 @@ const { scene, caption } = Astro.props
 <style>
 	.scene {
 		container-type: inline-size;
-		margin-top: clamp(44px, 4.4vw, 64px);
+		margin-top: clamp(44px, 4.4vw, 64 * var(--u));
 	}
 	figcaption {
-		margin-top: 18px;
+		margin-top: calc(18 * var(--t));
 		color: var(--muted);
-		font: 400 16px/1.6 var(--sans);
+		font: 400 calc(16 * var(--t))/1.6 var(--sans);
 	}
 </style>

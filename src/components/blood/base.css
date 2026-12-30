@@ -21,10 +21,15 @@
 		--red-fill: #e82f4a;
 		--mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 		--sans: "Inter", system-ui, sans-serif;
-		--edge: clamp(16px, 4.45vw, 64px);
-		--gap: clamp(32px, 5vw, 80px);
+		--edge: clamp(16px, 4.45vw, 64 * var(--u));
+		--gap: clamp(32px, 5vw, 80 * var(--u));
+		/* The page fills the window up to 2560px. It is drawn for 1440px; above that a title and the room around things
+		   grow with it (--u is one drawn pixel), and text and controls half as fast (--t). */
+		--page: min(100vw, 2560px);
+		--u: calc(clamp(1440px, 100vw, 2560px) / 1440);
+		--t: calc(0.5px + var(--u) / 2);
 		/* The width of the text, and of what a title stands in. */
-		--full: calc(min(100vw, 1440px) - 2 * var(--edge));
+		--full: calc(var(--page) - 2 * var(--edge));
 		--box: var(--full);
 		color-scheme: dark;
 		background: var(--ground);
@@ -47,7 +52,7 @@
 		overflow-x: clip;
 		background: var(--ground);
 		color: var(--bone);
-		font: 400 16px/1.5 var(--mono);
+		font: 400 calc(16 * var(--t))/1.5 var(--mono);
 		font-variant-ligatures: none;
 	}
 	h1,
@@ -119,22 +124,22 @@
 	.copy {
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
+		gap: calc(20 * var(--t));
 		min-width: 0;
 		max-width: 38em;
 		color: var(--quiet-bone);
-		font: 400 19px/1.6 var(--sans);
+		font: 400 calc(19 * var(--t))/1.6 var(--sans);
 		text-wrap: pretty;
 	}
 	.copy .tall {
-		margin-block: 8px 10px;
+		margin-block: calc(8 * var(--t)) calc(10 * var(--t));
 		color: var(--bone);
 	}
 	.copy a:not(.button) {
 		display: inline-block;
-		padding-block: 10px;
-		font: 400 17px/1.5 var(--mono);
-		text-underline-offset: 6px;
+		padding-block: calc(10 * var(--t));
+		font: 400 calc(17 * var(--t))/1.5 var(--mono);
+		text-underline-offset: calc(6 * var(--t));
 	}
 	.quiet {
 		color: var(--muted);
@@ -143,14 +148,14 @@
 	.chips button {
 		display: inline-flex;
 		align-items: center;
-		gap: 12px;
-		min-height: 48px;
-		padding: 0 22px;
+		gap: calc(12 * var(--t));
+		min-height: calc(48 * var(--t));
+		padding: 0 calc(22 * var(--t));
 		border: 1px solid var(--muted);
 		border-radius: 0;
 		background: transparent;
 		color: var(--bone);
-		font: 400 17px/1.2 var(--mono);
+		font: 400 calc(17 * var(--t))/1.2 var(--mono);
 		text-decoration: none;
 	}
 	.button:hover,
@@ -180,7 +185,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 12px;
+		gap: calc(12 * var(--t));
 	}
 
 	.sr-only {

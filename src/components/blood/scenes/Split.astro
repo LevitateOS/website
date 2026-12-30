@@ -26,11 +26,11 @@ const { left, right } = Astro.props
 	pre {
 		min-width: 0;
 		margin: 0;
-		padding: 20px 14px 24px;
+		padding: calc(20 * var(--t)) calc(14 * var(--t)) calc(24 * var(--t));
 		overflow-x: auto;
 		border-top: 2px solid var(--rule);
 		color: var(--muted);
-		font: 400 14px/1.9 var(--mono);
+		font: 400 calc(14 * var(--t))/1.9 var(--mono);
 	}
 	code {
 		font: inherit;
@@ -40,24 +40,24 @@ const { left, right } = Astro.props
 		color: var(--bone);
 	}
 	p {
-		padding: 10px 14px;
+		padding: calc(10 * var(--t)) calc(14 * var(--t));
 		border-top: 1px solid var(--rule);
 		color: var(--quiet-bone);
-		font-size: 14px;
+		font-size: calc(14 * var(--t));
 	}
 	@container (min-width: 680px) {
 		.split__panes {
 			grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 		}
 		pre {
-			padding: 26px 24px 40px;
-			font-size: 15px;
+			padding: calc(26 * var(--t)) calc(24 * var(--t)) calc(40 * var(--t));
+			font-size: calc(15 * var(--t));
 		}
 		pre + pre {
 			border-left: 1px solid var(--rule);
 		}
 		p {
-			padding-inline: 24px;
+			padding-inline: calc(24 * var(--t));
 		}
 	}
 </style>

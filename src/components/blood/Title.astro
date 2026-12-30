@@ -7,7 +7,7 @@ interface Props {
 	lines: string[]
 	/** The width of the longest line in ems. */
 	em: number
-	/** The largest letter size in pixels. */
+	/** The largest letter size in pixels, in a window 1440px wide. */
 	cap?: number
 	class?: string
 	/** How far the letters are stretched upwards (1.9). */
@@ -17,4 +17,4 @@ interface Props {
 const { tag: Tag = "h2", id, lines, em, cap = 124, class: className, stretch } = Astro.props
 ---
 
-<Tag id={id} class:list={["tall", className]} style={`--em:${em};--cap:${cap}px${stretch ? `;--stretch:${stretch}` : ""}`}>{lines.map((line, at) => <>{at > 0 && " "}<span>{line}</span></>)}</Tag>
+<Tag id={id} class:list={["tall", className]} style={`--em:${em};--cap:calc(${cap} * var(--u))${stretch ? `;--stretch:${stretch}` : ""}`}>{lines.map((line, at) => <>{at > 0 && " "}<span>{line}</span></>)}</Tag>
