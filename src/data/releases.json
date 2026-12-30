@@ -8,7 +8,7 @@
     },
     "date": "2026-12-30",
     "iso": {
-      "sha512": "ca69ceda4d3e2be01794e2304d8f3bb6697f14c3c872bbb8752d921bbd2e6e0b772375cfcc5c2df8adb7cf77699810c6ef4b0af9dde0b01e86b22b51b7830924",
+      "sha512": "397851dd608ea842620952f97dd9b17ea472cd485f725d6fdbed0363e49cc30d94ad450297baa152e9308b8c45337750ba9a3394b137742c5679e77b091ad82a",
       "size": 1652822016,
       "url": "https://github.com/LevitateOS/releases/releases/download/acornos-3/acornos-1.4-x86_64.iso"
     },

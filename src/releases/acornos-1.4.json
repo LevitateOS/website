@@ -91,36 +91,36 @@
 			"scenario": "desktop-boot",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2tbHVXLPlBJPVjN",
-			"finished": "2026-12-30T09:12:34Z"
+			"run": "A2teCfop3MFtrxPq",
+			"finished": "2026-12-30T09:49:09Z"
 		},
 		{
 			"scenario": "install",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2tbIEv4VehgeSYM",
-			"finished": "2026-12-30T09:16:03Z"
+			"run": "A2teDNBPmftuWIUc",
+			"finished": "2026-12-30T09:52:30Z"
 		},
 		{
 			"scenario": "login",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2tbZOrTy349sXr5",
-			"finished": "2026-12-30T09:16:13Z"
+			"run": "A2teTsOOqFcXxLws",
+			"finished": "2026-12-30T09:52:40Z"
 		},
 		{
 			"scenario": "session",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2tbaAIbydhBnRWH",
-			"finished": "2026-12-30T09:17:06Z"
+			"run": "A2teUgJnXyn74j2l",
+			"finished": "2026-12-30T09:53:33Z"
 		},
 		{
 			"scenario": "test-installed-boot",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2tbeblumd557XEL",
-			"finished": "2026-12-30T09:17:18Z"
+			"run": "A2teZ60K8CKAbma4",
+			"finished": "2026-12-30T09:53:45Z"
 		}
 	]
 }
