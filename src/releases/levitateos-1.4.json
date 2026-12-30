@@ -12,6 +12,7 @@
 	"new": [
 		"The system's own programs (Recipe, recab, recagent, recmcp, recupdate, recboot, recguest and the Recab or Updater app) are Recipe packages. `recipe --system installed` lists them with everything else, and each gets its own signed update. Only updates signed with the release key are accepted for them.",
 		"recfirewall replaces firewalld. One file, `/etc/recfirewall.toml`, says what may reach this computer, from where and why; everything else is refused, as before. Your agent sees, opens, closes and checks ports with the tools `firewall_state`, `firewall_change` and `firewall_check`; you use the command `recfirewall` or the Firewall page of the Recab app, the Updater app and the web console. SSH stays open to everyone when you turn it on. A small service holds the rules, so that no other program can change or wipe them. Plasma's firewall page is gone with firewalld.",
+		"`recab copy` makes the other root an exact copy of this one. It first shows what will be gone and asks once; `--yes` answers for your agent. `recab merge` brings this root over and keeps what only the other one has.",
 		"Recab names the state of each root in plain words, with what you can do next. The app, the command and the web console say the same.",
 		"The login screen says which root you are about to start. Its design is a page that you or your agent can change.",
 		"Your agent can read the log by service, by time and by what is new, find what floods it, and change how much is kept, through recmcp.",
@@ -73,40 +74,33 @@
 	"security": [],
 	"tested": [
 		{
-			"scenario": "desktop-boot",
+			"scenario": "update",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2tBjaBahr1jSKxe",
-			"finished": "2026-12-30T03:52:46Z"
+			"run": "A2tFQh7gOkcQqJ8V",
+			"finished": "2026-12-30T04:43:58Z"
 		},
 		{
-			"scenario": "install",
+			"scenario": "update",
 			"mode": "ab",
 			"flavour": "desktop",
-			"run": "A2tBkWqsHDh9FqdU",
-			"finished": "2026-12-30T03:55:59Z"
+			"run": "A2tHbw2MZLH7FI7S",
+			"finished": "2026-12-30T05:11:11Z"
 		},
 		{
-			"scenario": "login",
-			"mode": "ab",
+			"scenario": "update",
+			"mode": "mutable",
 			"flavour": "desktop",
-			"run": "A2tC0Igl79r2pOr6",
-			"finished": "2026-12-30T03:56:13Z"
+			"run": "A2tFqBDK9jpQYVwQ",
+			"finished": "2026-12-30T05:06:08Z"
 		},
 		{
-			"scenario": "session",
-			"mode": "ab",
+			"scenario": "update",
+			"mode": "mutable",
 			"flavour": "desktop",
-			"run": "A2tC1TXYXzRyuyei",
-			"finished": "2026-12-30T03:57:11Z"
-		},
-		{
-			"scenario": "test-installed-boot",
-			"mode": "ab",
-			"flavour": "desktop",
-			"run": "A2tC6GCMwwgflIP8",
-			"finished": "2026-12-30T03:57:26Z"
+			"run": "A2tI0w03s0RvXyaB",
+			"finished": "2026-12-30T05:15:07Z"
 		}
 	],
-	"tested_source": "hand-checked"
+	"tested_source": "runs"
 }
