@@ -113,7 +113,8 @@
 		height: 0.571em;
 		margin-left: -0.038em;
 		margin-bottom: calc(0.571em * (var(--stretch) - 1));
-		line-height: normal;
+		/* As high as the capitals. Not "normal": Firefox then takes a whole em, and the letters hang too low. */
+		line-height: 0.571;
 		white-space: nowrap;
 		transform: scaleY(var(--stretch));
 		transform-origin: 0 0;
