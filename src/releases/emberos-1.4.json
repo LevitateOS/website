@@ -69,6 +69,21 @@
 		"shared-accounts"
 	],
 	"security": [],
-	"tested": [],
+	"tested": [
+		{
+			"scenario": "update",
+			"mode": "ab",
+			"flavour": "desktop",
+			"run": "A2sxnR32Mvrqwe4W",
+			"finished": "2026-12-30T01:12:08Z"
+		},
+		{
+			"scenario": "update",
+			"mode": "mutable",
+			"flavour": "desktop",
+			"run": "A2syuz9CSuU3sHLH",
+			"finished": "2026-12-30T01:20:34Z"
+		}
+	],
 	"tested_source": "runs"
 }

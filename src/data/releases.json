@@ -40,21 +40,21 @@
   },
   "bloodloss": null,
   "emberos": {
-    "date": "2026-12-25",
+    "date": "2026-12-30",
     "iso": {
-      "sha512": "922fec9fdd5bd3d665794db6ed0a39928fe46b1a7a8045e48e370117cde1dd8a1e402371bc9e99929f6e74850532994d0502fdde1cc049d0cd6be06db178ace2",
-      "size": 1087102976,
-      "url": "https://github.com/LevitateOS/releases/releases/download/emberos-4/emberos-1.3-x86_64.iso"
+      "sha512": "92b05f44d5550b620d9549204b60e1a4e597d9dbbaf0dd1cd89e4b0ade3eeed22e2b1f79b00cd62e2fdfdd2d65e8852ff681fbfd1052f1475d95d7e31e689357",
+      "size": 1121976320,
+      "url": "https://github.com/LevitateOS/releases/releases/download/emberos-5/emberos-1.4-x86_64.iso"
     },
-    "notes": "https://levitateos.org/releases/emberos/1.3",
+    "notes": "https://levitateos.org/releases/emberos/1.4",
     "parts": [
       {
         "name": "parts-server",
-        "size": 35273352
+        "size": 35379834
       }
     ],
-    "serial": 4,
-    "version": "1.3"
+    "serial": 5,
+    "version": "1.4"
   },
   "levitateos": {
     "date": "2026-12-29",
