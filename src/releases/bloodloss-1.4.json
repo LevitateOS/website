@@ -1,13 +1,13 @@
 {
 	"os": "bloodloss",
-	"version": "1.0",
+	"version": "1.4",
 	"shipped": {
 		"base": "Fedora 45",
 		"kernel": "7.3.11"
 	},
 	"what": [
 		"BLOODLOSS is an operating system that your own AI agent runs, and whose system tools are written in Blood. Its userland is built from signed Fedora 45 RPM packages, its kernel from pinned upstream source, and the tools, the A/B roots and Recipe are our own.",
-		"1.0 is the first release."
+		"1.4 is the first release of BLOODLOSS. It has the same number as LevitateOS, EmberOS and AcornOS 1.4."
 	],
 	"new": [
 		"Your agent is the maintainer. It writes a short recipe, you read it, and `recipe` installs the program.",
