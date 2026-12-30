@@ -18,21 +18,27 @@ const { src, title, lead, position, shift } = Astro.props
 
 <PhotoHero src={src} position={position} shift={shift} labelledby="hero-title">
 	<div class="hero-copy">
-		<h1 id="hero-title"><span>{title[0]}</span><span class="accent">{title[1]}</span></h1>
-		{lead && <p class="hero-lead">{lead}</p>}
+		<div class="hero-text">
+			<h1 id="hero-title"><span>{title[0]}</span><span class="accent">{title[1]}</span></h1>
+			{lead && <p class="hero-lead">{lead}</p>}
+		</div>
 		<slot />
 	</div>
 </PhotoHero>
 
 <style>
 	.hero-copy {
+		--h1-size: clamp(40px, 4.8vw, 68px);
 		max-width: 820px;
+	}
+	.hero-copy,
+	.hero-text {
 		display: flex;
 		flex-direction: column;
 		gap: 28px;
 	}
 	.hero-copy h1 {
-		font-size: clamp(40px, 4.8vw, 68px);
+		font-size: var(--h1-size);
 		font-weight: var(--fn-weight-hero);
 		line-height: var(--fn-leading-hero);
 		letter-spacing: var(--fn-tracking-hero);
@@ -61,7 +67,8 @@ const { src, title, lead, position, shift } = Astro.props
 		}
 	}
 	@media (max-width: 760px) {
-		.hero-copy {
+		.hero-copy,
+		.hero-text {
 			gap: 20px;
 		}
 	}

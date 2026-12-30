@@ -39,6 +39,17 @@ const { meta } = variantOf(distro)
 	.home__sections {
 		padding-top: 96px;
 	}
+	/* The download button sits at the same place on every home page: the text above it always gets the room of
+	   the longest one, four headline lines and five lead lines, and a shorter one leaves it free on top. */
+	@media (min-width: 1024px) {
+		.home > :global(.photo-hero) {
+			align-items: flex-start;
+		}
+		.home > :global(.photo-hero .hero-text) {
+			justify-content: flex-end;
+			min-height: calc(4 * var(--h1-size) * var(--fn-leading-hero) + 28px + 5 * 1.55 * var(--fn-text-lead));
+		}
+	}
 	@media (max-width: 560px) {
 		.home__sections {
 			padding-top: 72px;
