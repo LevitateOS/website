@@ -1,0 +1,26 @@
+{
+	"os": "acornoci",
+	"version": "1.4",
+	"what": [
+		"AcornOCI is an independent operating system packed as a container image: a computer of its own for your coding agent, inside the one you already have. Its userland is built from Alpine Linux 3.25 APK packages, and Recipe and recmcp are our own.",
+		"1.4 is a production release, alongside AcornOS 1.4: the newest Alpine packages, the newest Recipe and catalog, and recmcp with everything the current MCP standard offers."
+	],
+	"contents": [
+		"A small Linux userland: a shell, BusyBox and musl, with Rust core utilities and the CA certificate bundle. There is no kernel, bootloader, init system or desktop.",
+		"Recipe and its catalog of recipes.",
+		"`recmcp`, the MCP server your agent uses to find and install software and to run commands, asking you before it changes something.",
+		"An ordinary account, `acorn`, with its home in `/var/home/acorn`, and a working folder at `/work`."
+	],
+	"run": [
+		"Pull the image with `podman pull ghcr.io/levitateos/acornoci:1.4`. The tags `stable` and `latest` name the same image. Or download the image archive and load it with `podman pull oci-archive:acornoci.oci.tar`.",
+		"Start it with a home folder that stays: `podman run -d --init --name acornoci -v acornoci-home:/var/home/acorn ghcr.io/levitateos/acornoci:1.4 sleep infinity`.",
+		"Connect your agent, for example `claude mcp add acornoci -- podman exec -i acornoci recmcp`, and ask it to install something."
+	],
+	"limits": [
+		"One root. There is no A/B and no `recab`: when it breaks, start a new container.",
+		"Recipe's compiler image is not in it, and recipes that build from source do not work in the container yet.",
+		"Programs that need glibc do not run, because the system is built on musl.",
+		"It is made for Podman. We haven't tried Docker yet.",
+		"The image has no signature of its own. The signed release manifest carries its digest."
+	]
+}

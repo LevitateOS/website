@@ -1,0 +1,83 @@
+{
+	"os": "acornos",
+	"version": "1.4",
+	"shipped": {
+		"base": "Alpine Linux 3.25",
+		"kernel": "6.18.71"
+	},
+	"what": [
+		"AcornOS is an independent operating system whose userland is built from Alpine Linux 3.25 APK packages, pairing musl, OpenRC, and busybox. Its kernel is built from pinned upstream source, and the installer, rec* tools, A/B booting, and Recipe are all our own.",
+		"1.4 is a production release. Compared with 1.1, the system's own programs are ordinary Recipe packages with signed updates of their own, our own firewall takes the place of firewalld, your agent gets an MCP server for this computer, and passwords have a safe place of their own."
+	],
+	"new": [
+		"The system's own programs (Recipe, recab, recagent, recmcp, recupdate, recboot, recguest, recsecret and the Recab or Updater app) are Recipe packages. `recipe --system installed` lists them with everything else, and each gets its own signed update. Only updates signed with the release key are accepted for them.",
+		"recsecret keeps the passwords and sign-ins of your programs encrypted, and opens with your login. Programs that use the Secret Service find it by themselves; you see what it holds with `recsecret list`.",
+		"`recagent` runs your agent with the rights you give it and asks for your password at each start; `recagent open` starts an agent by its own name.",
+		"`recmcp` is this computer's own MCP server. An agent you install finds it by itself: it reads the state of the system, installs software through Recipe, reads the log by service, by time and by what is new, and changes the system when you started it with `recagent`.",
+		"recfirewall replaces firewalld. One file, `/etc/recfirewall.toml`, says what may reach this computer, from where and why; everything else is refused, as before. Your agent sees, opens, closes and checks ports with the tools `firewall_state`, `firewall_change` and `firewall_check`; you use the command `recfirewall` or the Firewall page of the Recab app and the Updater app. SSH stays open to everyone when you turn it on.",
+		"Recab names the state of each root in plain words, with what you can do next. The app and the command say the same.",
+		"`recab copy` makes the other root an exact copy of this one. It first shows what will be gone and asks once; `--yes` answers for your agent. `recab merge` brings this root over and keeps what only the other one has.",
+		"The login screen says which root you are about to start. Its design is a page that you or your agent can change.",
+		"The processor's security updates (microcode for AMD and Intel) are loaded at every start.",
+		"Memory that runs full is compressed first (zram), so a small computer keeps working.",
+		"When a program crashes, a record of it is kept on this computer for 14 days. Nothing is sent out.",
+		"Bluetooth headphones and speakers play sound, and their buttons work.",
+		"The browser is Firefox ESR, Mozilla's long-term release, in place of Firefox 161. The `firefox` command still starts it, and the menu calls it Firefox ESR.",
+		"The core utilities are the Rust ones (uutils), with GNU coreutils beside them.",
+		"Downloads that are cut off go on where they stopped.",
+		"AcornOCI 1.4 is published alongside AcornOS 1.4."
+	],
+	"fixed": [
+		"The desktop installer no longer fails with `printing: its packages no longer ship /usr/share/applications/cups.desktop` on Alpine 3.25.",
+		"Recipe's system changes and effects no longer fail with `ginux: unable to run command: No such file or directory` when Ginux calls sudo on AcornOS; the wheel group has a doas rule for Recipe's guard.",
+		"A file that the image brought and nobody touched is no longer reported by recab as changed by hand.",
+		"Another account on the same computer could make the login screen hang or use a lot of memory (RUSTSEC-2026-0740)."
+	],
+	"contents": [
+		"A live x86_64 UEFI ISO that boots straight into the split install screen: a root terminal beside the installation guide.",
+		"Interactive install helpers (`disk-plan`, `base-system`, `system-setup`) alongside the manual tools (`recpart`, `recstrap`, `recfstab`, `recsetup`).",
+		"The minimal base system: kernel, OpenRC, busybox, Rust core utilities (uutils 0.13.0) with GNU coreutils kept beside them, doas, the rec* tools, and Recipe.",
+		"Default software is not baked onto the ISO. It downloads during setup from this release's signed parts: LXQt and its apps, Firefox, audio, networking, printing, fonts, and the desktop utilities. The installer verifies the release signature and every part's hash before installing."
+	],
+	"install": [
+		"Download the ISO, verify its SHA-512 checksum, and flash it to a USB drive.",
+		"Turn Secure Boot off in the firmware settings, and boot from the USB drive in UEFI mode.",
+		"Connect to a network (the live environment runs NetworkManager). Installing offline? Download the release parts ahead of time and pass their folder with `--parts-from DIR`.",
+		"Follow the guide on the install screen: partition the disk (two A/B roots by default, or mutable single-root by explicit choice; disk encryption is preselected), extract the base system, write fstab, configure the system, and install boot entries.",
+		"Reboot into the installed system and sign in at the login screen."
+	],
+	"updating": [
+		"Before you update, turn on Firefox Sync, or export your bookmarks and passwords from Firefox. Firefox ESR starts with a new profile and cannot open the one Firefox 161 used. The old profile stays in your home folder.",
+		"Back up `/home` first.",
+		"Start the update from the Updater app, or with `recab update` on an A/B install or `recupdate apply` on a mutable one.",
+		"Updating from 1.0 takes two updates, as before: the first brings the new base and restarts, then the second updates the desktop programs.",
+		"On an A/B install the update goes into the other root and starts it once. If it does not start, the machine starts the root you came from.",
+		"Your `/home` and the machine's own files in `/etc` stay. A program you installed through Recipe may need a library that the new base no longer has; reinstall it.",
+		"The settings of all firewalld zones in use, rich rules included, are taken over at the first start of the new release. A port opens only for those who got in on every network; SSH stays open. `sudo recfirewall state` lists what was not taken over, such as port forwards and rules with a limit.",
+		"If you had turned firewalld off, the new firewall is on after the update.",
+		"Updating with one root: the new firewall starts with the restart that ends the update. Until then firewalld goes on with its old rules; do not restart it by itself, because its files are gone already.",
+		"Updating with two roots: the older root still has firewalld, with its own old settings. Ports you open or close in the new release are not opened or closed there."
+	],
+	"limits": [
+		"uefi-only",
+		"secure-boot-off",
+		"vm-only",
+		"nouveau-only",
+		"lxqt-english",
+		"musl-glibc",
+		"network-for-desktop",
+		"daily-check",
+		"mixed-roots",
+		"update-untested",
+		"hardware-unverified",
+		"boot-files-unencrypted",
+		"no-revocation",
+		"no-mac",
+		"plain-key",
+		"no-disk-swap",
+		"mcp-background-tasks"
+	],
+	"security": [],
+	"tested_source": "runs",
+	"tested": []
+}

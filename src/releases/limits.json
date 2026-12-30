@@ -27,7 +27,7 @@
 		"text": "Preview release: expect rough edges.",
 		"fixed_in": {
 			"levitateos": "1.4",
-			"acornos": null,
+			"acornos": "1.4",
 			"emberos": "1.2"
 		}
 	},
@@ -129,7 +129,7 @@
 			"lead": "Bluetooth audio doesn't work yet."
 		},
 		"fixed_in": {
-			"acornos": null
+			"acornos": "1.4"
 		}
 	},
 	"lxqt-english": {
@@ -211,7 +211,7 @@
 		},
 		"fixed_in": {
 			"levitateos": "1.1",
-			"acornos": null
+			"acornos": "1.4"
 		}
 	},
 	"guest-on": {
@@ -242,7 +242,7 @@
 		},
 		"fixed_in": {
 			"levitateos": "1.1",
-			"acornos": null
+			"acornos": "1.4"
 		}
 	},
 	"locales-13": {
@@ -269,7 +269,7 @@
 			"emberos"
 		],
 		"text": {
-			"acornos": "Updating AcornOS has not been tested yet, including from 1.0 or 1.1 to 1.2; until it has, treat the system as one you may need to reinstall. Back up `/home` first.",
+			"acornos": "Updating AcornOS has not been tested yet, including from 1.0 or 1.1 to 1.4; until it has, treat the system as one you may need to reinstall. Back up `/home` first.",
 			"emberos": "Updating EmberOS has not been tested yet, including from 1.0 to 1.1; until it has, treat the system as one you may need to reinstall. Back up `/home` first."
 		},
 		"before": {
@@ -366,11 +366,13 @@
 	},
 	"no-disk-swap": {
 		"os": [
-			"levitateos"
+			"levitateos",
+			"acornos"
 		],
 		"text": "The installer sets up no swap partition or file. Compressed memory swap (zram) is configured, so a machine with little memory can still run short.",
 		"fixed_in": {
-			"levitateos": null
+			"levitateos": null,
+			"acornos": null
 		}
 	},
 	"encryption-unrun": {
@@ -381,7 +383,7 @@
 		"text": "The installer can encrypt the disk (LUKS2) and offers it preselected, but this has not been run on an installed 1.1 system. The boot files on the EFI partition are not encrypted or protected, so encryption does not guard against someone who can change that partition.",
 		"fixed_in": {
 			"levitateos": "1.2",
-			"acornos": null
+			"acornos": "1.4"
 		}
 	},
 	"boot-files-unencrypted": {
@@ -468,7 +470,8 @@
 	"no-revocation": {
 		"os": [
 			"levitateos",
-			"emberos"
+			"emberos",
+			"acornos"
 		],
 		"text": "This release carries no root key, so a withdrawn release key cannot be refused until you update to a release that carries one.",
 		"before": {
@@ -478,18 +481,21 @@
 		},
 		"fixed_in": {
 			"levitateos": null,
-			"emberos": null
+			"emberos": null,
+			"acornos": null
 		}
 	},
 	"plain-key": {
 		"os": [
 			"levitateos",
-			"emberos"
+			"emberos",
+			"acornos"
 		],
 		"text": "The key that signs releases is kept unencrypted on the computer that publishes them. Someone who gets that file could sign a release your system would accept.",
 		"fixed_in": {
 			"levitateos": null,
-			"emberos": null
+			"emberos": null,
+			"acornos": null
 		}
 	},
 	"web-console-signin-untested": {
@@ -521,30 +527,47 @@
 	},
 	"mcp-background-tasks": {
 		"os": [
-			"levitateos"
+			"levitateos",
+			"acornos"
 		],
 		"text": "The official MCP conformance tests cover the protocol core and hardly any background tasks; our own tests and the release scenarios exercise tasks and events.",
 		"fixed_in": {
-			"levitateos": null
+			"levitateos": null,
+			"acornos": null
 		}
 	},
 	"no-mac": {
 		"os": [
 			"levitateos",
-			"emberos"
+			"emberos",
+			"acornos"
 		],
 		"text": {
 			"levitateos": "No SELinux policy is installed, so there is no mandatory access control. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter.",
-			"emberos": "SELinux is built into the kernel but no SELinux policy is installed, so services run with systemd limits rather than a mandatory access control policy. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter."
+			"emberos": "SELinux is built into the kernel but no SELinux policy is installed, so services run with systemd limits rather than a mandatory access control policy. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter.",
+			"acornos": "There is no mandatory access control policy. Recipe limits its builds in another way: one that starts programs runs inside Ginux, and one that starts none is held to its own folders by path checks and a system call filter."
 		},
 		"before": {
-			"order": 45,
-			"lead": "There is no SELinux policy yet.",
-			"text": "Services run with systemd's limits, not mandatory access control."
+			"levitateos": {
+				"order": 45,
+				"lead": "There is no SELinux policy yet.",
+				"text": "Services run with systemd's limits, not mandatory access control."
+			},
+			"emberos": {
+				"order": 45,
+				"lead": "There is no SELinux policy yet.",
+				"text": "Services run with systemd's limits, not mandatory access control."
+			},
+			"acornos": {
+				"order": 45,
+				"lead": "There is no mandatory access control.",
+				"text": "Services run as ordinary OpenRC services."
+			}
 		},
 		"fixed_in": {
 			"levitateos": null,
-			"emberos": null
+			"emberos": null,
+			"acornos": null
 		}
 	},
 	"ember-1.0-installer": {
