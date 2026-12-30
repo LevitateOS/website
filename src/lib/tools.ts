@@ -146,9 +146,10 @@ export const TOOLS: readonly Tool[] = [
 						: [
 								["recab status", "Which root is running, and which starts next."],
 								[`${as} recab changes`, "What each root has that the other hasn't."],
-								[`${as} recab copy`, "Bring the other root up to date. Its own changes stay."],
+								[`${as} recab copy`, "Make the other root the same as this one. It asks before it erases anything."],
+								[`${as} recab merge`, "Bring the other root up to date and keep its own changes."],
 								[`${as} recab boot-other`, "Start the other root at the next restart."],
-								[`${as} recab update`, "Copy, then install a new version in the other root."],
+								[`${as} recab update`, "Merge, then install a new version in the other root."],
 							],
 			}
 		},
