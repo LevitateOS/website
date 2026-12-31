@@ -106,9 +106,9 @@ cards.push({
 })
 const tool = (name: "recab" | "recmcp" | "recagent", photo: string, headline: [string, string], line: string) =>
 	cards.push({ file: `${name}.png`, system: DEFAULT_DISTRO, brand: name, photo: `photos/levitate/${photo}.webp`, headline, size: 54, line, url: `levitateos.org/${name}` })
-tool("recab", "wallpaper", ["Your agent will make a mistake.", "You can undo it."], "Two copies of your system. One is locked, your agent changes the other.")
-tool("recmcp", "quiet", ["Your agent knows your computer.", "You decide what it changes."], "It connects the AI you already use to your system.")
-tool("recagent", "download-hero", ["Give your agent root.", "Stop it with one command."], "See which agents run, and end them at any moment.")
+tool("recab", "recab-hero", ["Your agent will make a mistake.", "You can undo it."], "Two copies of your system. One is locked, your agent changes the other.")
+tool("recmcp", "recmcp-hero", ["Your agent knows your computer.", "You decide what it changes."], "It connects the AI you already use to your system.")
+tool("recagent", "recagent-hero", ["Give your agent root.", "Stop it with one command."], "See which agents run, and end them at any moment.")
 cards.push({
 	file: "docs.png",
 	system: DEFAULT_DISTRO,
