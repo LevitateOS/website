@@ -1,65 +1,36 @@
 ---
-// EmberOS's home page: Recipe (AI as package maintainer), A/B roots (booted locked, other unlocked),
-// bring your own agent, the web console, the download, and who it is for.
+// EmberOS's home page.
+// The download comes first and is the only loud thing below the hero; then three quiet ideas.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
-import Section from "../Section.astro"
-import Steps from "../Steps.astro"
-import Fit from "../Fit.astro"
 import Download from "../Download.astro"
+import Quiet from "../Quiet.astro"
 import Screenshot from "../Screenshot.astro"
 import { variantOf } from "../../lib/variants"
 
 const distro = "ember"
 const { hero } = variantOf(distro)
-const recipeSteps = [
-	{ lead: "Your AI packages what the server needs.", text: "Missing a tool or waiting on a security release? Your agent writes or updates the recipe instead of waiting on a repository." },
-	{ lead: "You read the recipe first.", text: "Every download is checksummed, every installed file is listed, and builds run isolated away from the host." },
-	{ lead: "System installs target the unlocked root.", text: "Nothing changes under running services until you restart into the other root." },
-]
-const abSteps = [
-	{ lead: "The booted root is locked.", text: "Your services keep running on a read-only root while changes happen elsewhere." },
-	{ lead: "The other root is unlocked.", text: "Your AI installs, updates and reconfigures there. Compare both roots in recab before scheduling a restart." },
-	{ lead: "A bad boot goes back.", text: "If the new root fails to start, the server boots the last working root automatically. The previous system stays in the other root until the new one is copied over it." },
-]
 ---
 
-<HomeLayout distro={distro}>
+<HomeLayout distro={distro} which="LevitateOS and AcornOS are our desktops, and AcornOCI is a container for your agent.">
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={16} title={hero.title} lead={hero.lead}>
 		<HeroActions distro={distro} other={{ label: "How A/B roots work", href: "#ab" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
 	</PageHero>
 
-	<Section id="recipe" title="Recipe: your AI is" accent="the package maintainer" layout="wide">
-		<p>Software on EmberOS comes through Recipe. When a server tool isn't packaged or needs today's release, your coding agent writes or updates the recipe and Recipe installs it cleanly.</p>
-		<Steps slot="wide" steps={recipeSteps} />
-		<a class="text-action" href="/recipe/">How Recipe works</a>
-	</Section>
-
-	<Section id="ab" title="A/B roots: change the server" accent="without betting uptime on it" layout="wide">
-		<p>Letting an AI maintain a server means accepting it will get something wrong one day. EmberOS keeps two root filesystems, managed by <code class="inline-code">recab</code>: the booted root is locked, and the other root is unlocked.</p>
-		<Steps slot="wide" steps={abSteps} />
-		<a class="text-action" href="/docs/atomic-updates/">How A/B roots work</a>
-	</Section>
-
-	<Section id="agent" title="Bring" accent="your own agent">
-		<p>Install EmberOS, run <code class="inline-code">recipe install claude-code</code>, or choose Codex or OpenCode. There is no AI inside EmberOS or Recipe, and nothing requires one—you can run every command yourself over SSH.</p>
-		<a class="text-action" href="/docs/agent/">What your agent can do</a>
-	</Section>
-
-	<Section id="console" title="Headless, with a" accent="web console" layout="beside" flip>
-		<p>No desktop environment and no login screen. Use SSH or open <code class="inline-code">recweb</code> in your browser to inspect services, logs, disks, network, firewall and both A/B roots. The console starts on demand and stops when you close it.</p>
-		<Screenshot slot="media" id="console-services" distro={distro} bare sample />
-	</Section>
-
 	<Download distro={distro} />
 
-	<Fit
-		title="Is it"
-		accent="for you?"
-		yes={{ lead: "Yes, if", text: "you run your own server and want Recipe packaging and A/B roots underneath your AI or your own admin work." }}
-		no={{ lead: "Look at another one if", text: "you want a desktop. LevitateOS and AcornOS are our desktops." }}
-	>
-		<a class="text-action" href="/systems/">Compare our four systems</a>
-	</Fit>
+	<Quiet id="recipe" title="The tools your server needs, today" link={{ label: "How Recipe works", href: "/recipe/" }}>
+		Your AI writes a short recipe, you read it, and Recipe installs the program. There is no repository to wait for.
+	</Quiet>
+
+	<Quiet id="ab" title="Change the server while it runs" link={{ label: "How A/B roots work", href: "/docs/atomic-updates/" }}>
+		Your services stay on a locked system. Changes go into a second one, and if that doesn't start, the server returns to the one that worked.
+		<Screenshot slot="picture" id="console-roots" distro={distro} bare />
+	</Quiet>
+
+	<Quiet id="console" title="Look after it from your browser" link={{ label: "The web console", href: "/docs/emberos/" }}>
+		Services, logs, disks, network and both systems in one place. The console starts when you open it and stops when you leave. SSH works too.
+		<Screenshot slot="picture" id="console-overview" distro={distro} bare sample />
+	</Quiet>
 </HomeLayout>

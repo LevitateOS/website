@@ -110,9 +110,12 @@ quiet drop at the end that leads to BLOODLOSS; and under it the shared pages, th
 | Releases and their notes | `/releases/`, `/releases/<os>/<version>/` |
 | Legal | `/privacy/`, `/licenses/`, `/security/channel/` |
 
-Each system has its own home page body (`LevitateHomePage.astro` and so on), put together from the shared
-pieces in `src/components/` (`HomeLayout`, `PageHero`, `HeroActions`, `Section`, `Steps`, `Download` or
-`AcornociDownload`, `Verify`, `Fit`, `SystemLines`).
+Each system has its own home page body (`LevitateHomePage.astro` and so on). LevitateOS, EmberOS and AcornOS
+have the same calm order: the hero, the download (`Download.astro`: one panel with the only button below the
+hero), three quiet ideas (`Quiet.astro`: a heading, a sentence or two and one link, with a lot of room), and a
+photograph that leads to the comparison. Keep it that way: a new thing to say belongs in the docs, or takes
+the place of an idea. AcornOCI's page is put together from `Section`, `AcornociDownload`, `Verify`, `Fit` and
+`SystemLines`.
 
 The docs are one set for all systems and name a system only where they differ. `src/docs/pages.ts` lists the
 pages and takes their sections from `@levitate/docs-content` (whose own pages, one set per system, are the
@@ -170,7 +173,7 @@ src/
 ├── ember/               # the same for EmberOS, injected unless PUBLIC_FEATURE_EMBER=false
 ├── components/
 │   ├── pages/           # page bodies
-│   ├── Section, Steps, Fit, SystemLines, Fold, PageHero, HeroActions, Download, Verify, HomeLayout   # the pieces the pages are made of
+│   ├── Section, Steps, Fit, SystemLines, Fold, PageHero, HeroActions, Download, Quiet, Verify, HomeLayout   # the pieces the pages are made of
 │   ├── layout/          # Header (the systems and the shared pages), Footer, Sidebar
 │   └── docs/            # Content block renderers
 ├── docs/                # the docs pages: which there are and what they are made from

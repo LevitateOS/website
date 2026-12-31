@@ -1,0 +1,74 @@
+---
+// One idea on a home page: a short heading, a sentence or two and one link, with a lot of room around it. A
+// picture stands beside the words, or across the page ("wide"). It is meant to be quieter than the download.
+interface Props {
+	id: string
+	title: string
+	link: { label: string; href: string }
+	wide?: boolean
+}
+
+const { id, title, link, wide = false } = Astro.props
+const hasPicture = Astro.slots.has("picture")
+---
+
+<section class:list={["quiet", { "quiet--wide": wide, "quiet--beside": hasPicture && !wide }]} id={id} aria-labelledby={`${id}-title`}>
+	<div class="quiet__words">
+		<h2 id={`${id}-title`}>{title}</h2>
+		<p><slot /></p>
+		<a class="text-action" href={link.href}>{link.label}</a>
+	</div>
+	{hasPicture && <div class="quiet__picture"><slot name="picture" /></div>}
+</section>
+
+<style>
+	.quiet {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 56px;
+		padding-bottom: 184px;
+		scroll-margin-top: 64px;
+	}
+	.quiet__words {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+		max-width: 560px;
+	}
+	h2 {
+		font-size: clamp(27px, 2.6vw, 36px);
+		font-weight: 500;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+	p {
+		font-size: var(--fn-text-lead);
+		line-height: 1.6;
+		color: var(--fn-text-secondary);
+		text-wrap: pretty;
+	}
+	.quiet__picture {
+		min-width: 0;
+	}
+	.quiet__picture > :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: var(--fn-radius-panel);
+	}
+	@media (min-width: 960px) {
+		.quiet--beside {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: 88px;
+			align-items: center;
+		}
+	}
+	@media (max-width: 959px) {
+		.quiet {
+			gap: 36px;
+			padding-bottom: 112px;
+		}
+	}
+</style>

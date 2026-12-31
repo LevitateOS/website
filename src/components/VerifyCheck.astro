@@ -1,0 +1,38 @@
+---
+// The commands that check a download: its checksum, and the signature of the release it belongs to.
+import CodeBlock from "./CodeBlock.astro"
+import Fold from "./Fold.astro"
+import type { SystemId } from "../lib/flavor"
+import { RELEASE_KEY_VALUE, RELEASE_KEYS_TREE } from "../lib/releases"
+
+export interface Props {
+	distro: SystemId
+	/** The label of the checksum command. */
+	label: string
+	check: string
+	/** The file it checks. */
+	file: string
+	/** The commands that check the signed manifest the file is listed in. */
+	signature: string
+}
+
+const { distro, label, check, file, signature } = Astro.props
+---
+
+<div class="verify">
+	<CodeBlock language="bash" code={check} label={label} event="verify_cmd_copy" eventGroup={distro} output={`${file}: OK`} />
+	<Fold title="Check that it really came from us">
+		<p>Every release has a signed list of its files with their SHA-256 (<code class="inline-code">release.json</code>). These commands check that signature against our <a href={RELEASE_KEYS_TREE}>public release key</a>, and the file against the list. They need <code class="inline-code">curl</code> and OpenSSL 3.</p>
+		<p>Our release key, to compare with the one the command downloads: <code class="inline-code inline-code--long">{RELEASE_KEY_VALUE}</code></p>
+		<CodeBlock language="bash" code={signature} label="Verify release signature" event="verify_cmd_copy" eventGroup={distro} />
+	</Fold>
+</div>
+
+<style>
+	.verify {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		max-width: 960px;
+	}
+</style>

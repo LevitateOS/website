@@ -1,71 +1,36 @@
 ---
-// AcornOS's home page: Recipe (AI as package maintainer), A/B roots (booted locked, other unlocked),
-// bring your own agent, the minimal/readable desktop, the download, and AcornOS vs LevitateOS.
+// AcornOS's home page.
+// The download comes first and is the only loud thing below the hero; then three quiet ideas.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
-import Section from "../Section.astro"
-import Steps from "../Steps.astro"
-import Fit from "../Fit.astro"
 import Download from "../Download.astro"
+import Quiet from "../Quiet.astro"
 import Screenshot from "../Screenshot.astro"
 import { variantOf } from "../../lib/variants"
 
 const distro = "acorn"
 const { hero } = variantOf(distro)
-const recipeSteps = [
-	{ lead: "Your AI maintains the packages.", text: "When a program isn't in the catalogue or a new release is out, your agent writes or updates the recipe." },
-	{ lead: "Short, readable recipes.", text: "Each recipe lists its download checksum, installed files, and build limits before anything runs." },
-	{ lead: "System installs go to the unlocked root.", text: "Everything above the minimal base—including LXQt—is Recipe-installed and can be removed cleanly." },
-]
-const abSteps = [
-	{ lead: "The booted root is locked.", text: "The system you're running is mounted read-only." },
-	{ lead: "The other root is unlocked.", text: "Your AI—or you—makes system changes there. Compare both roots in recab before restarting." },
-	{ lead: "If it breaks, you go back.", text: "If the changed root fails to start, the machine returns to the last working root. The previous system stays in the other root until the new one is copied over it." },
-]
-const small = [
-	{ lead: "Fewer moving parts.", text: "OpenRC, BusyBox, musl and LXQt leave fewer places to search when something goes wrong." },
-	{ lead: "Readable startup scripts.", text: "Services start from short text files that both you and your AI can read and edit directly." },
-	{ lead: "Light on resources.", text: "A minimal desktop with few background processes." },
-]
 ---
 
-<HomeLayout distro={distro}>
+<HomeLayout distro={distro} which="LevitateOS runs the most Linux programs, Steam among them. EmberOS is for servers, and AcornOCI is a container for your agent.">
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={30} title={hero.title} lead={hero.lead}>
 		<HeroActions distro={distro} other={{ label: "How A/B roots work", href: "#ab" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
 	</PageHero>
 
-	<Section id="recipe" title="Recipe: your AI is" accent="the package maintainer" layout="wide">
-		<p>Software on AcornOS comes through Recipe. Your coding agent writes or updates recipes when a program is missing or outdated, and Recipe checks, builds and installs it.</p>
-		<Steps slot="wide" steps={recipeSteps} />
-		<a class="text-action" href="/recipe/">How Recipe works</a>
-	</Section>
-
-	<Section id="ab" title="A/B roots: break things" accent="without losing your desktop" layout="wide">
-		<p>AcornOS keeps two root filesystems, managed by <code class="inline-code">recab</code>: the booted root is locked, and the other root is unlocked. Let your AI change the system—or experiment yourself—and boot back if it breaks.</p>
-		<Steps slot="wide" steps={abSteps} />
-		<Screenshot slot="media" id="recab-ready" distro={distro} bare />
-		<a class="text-action" href="/docs/atomic-updates/">How A/B roots work</a>
-	</Section>
-
-	<Section id="small" title="Small enough to" accent="read from top to bottom" layout="wide">
-		<Steps slot="wide" steps={small} />
-		<Screenshot slot="media" id="desktop" distro={distro} bare sample />
-	</Section>
-
-	<Section id="agent" title="Bring" accent="your own agent">
-		<p>Install AcornOS, run <code class="inline-code">recipe install claude-code</code>, or choose Codex or OpenCode. There is no AI inside AcornOS or Recipe, and nothing requires one.</p>
-		<a class="text-action" href="/docs/agent/">What your agent can do</a>
-	</Section>
-
 	<Download distro={distro} />
 
-	<Fit
-		title="AcornOS or"
-		accent="LevitateOS?"
-		yes={{ lead: "Choose AcornOS if", text: "you want a minimal, readable desktop with Recipe and A/B roots." }}
-		no={{ lead: "Choose LevitateOS if", text: "you want the widest choice of Linux programs. AcornOS uses musl, so software built for glibc, such as Steam, runs on LevitateOS and not here." }}
-	>
-		<a class="text-action" href="/systems/">Compare our four systems</a>
-	</Fit>
+	<Quiet id="recipe" title="New software, the day it comes out" link={{ label: "How Recipe works", href: "/recipe/" }}>
+		Your AI writes a short recipe, you read it, and Recipe installs the program. There is no packager to wait for.
+	</Quiet>
+
+	<Quiet id="ab" title="When something breaks, go back" link={{ label: "How A/B roots work", href: "/docs/atomic-updates/" }}>
+		The system you are using is locked. Changes go into a second one, and if that doesn't start, your computer returns to the one that worked.
+		<Screenshot slot="picture" id="recab-ready" distro={distro} bare />
+	</Quiet>
+
+	<Quiet id="small" title="Small enough to understand" link={{ label: "What it is made of", href: "/systems/" }} wide>
+		A light LXQt desktop, few moving parts, and startup scripts that you and your AI can read from top to bottom.
+		<Screenshot slot="picture" id="desktop" distro={distro} bare sample />
+	</Quiet>
 </HomeLayout>

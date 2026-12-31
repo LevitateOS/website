@@ -1,78 +1,137 @@
 ---
-// The download on a system's home page: the ISO, what it needs, the steps, what to know before installing,
-// and how to check the file. AcornOCI, which has no ISO, has AcornociDownload.astro.
-import Section from "./Section.astro"
-import Steps from "./Steps.astro"
-import Verify from "./Verify.astro"
+// The download on a system's home page, right under the hero: one panel with one large button, over the
+// photograph made for it. It is the only button below the hero, so nothing else on the page may look like it.
+// AcornOCI, which has no ISO, has AcornociDownload.astro.
+import Fold from "./Fold.astro"
+import VerifyCheck from "./VerifyCheck.astro"
 import { distroName, type DistroId } from "../lib/flavor"
 import { DISK, memoryOf } from "../lib/hardware"
-import { formatSize, isoFileName, isoReleaseOf, longDate, notesPath, osKey, signatureCommand, verifyCommand } from "../lib/releases"
+import { formatSize, isoFileName, isoReleaseOf, notesPath, osKey, signatureCommand, verifyCommand } from "../lib/releases"
+import { photoSrcset } from "../lib/pictures"
 
 interface Props {
 	distro: DistroId
-	/** The agents that have a recipe, after Claude Code. */
-	agents?: string
+	/** The part of the photograph to keep in view. */
+	position?: string
 }
 
-const { distro, agents = "Codex and OpenCode" } = Astro.props
+const { distro, position = "70% 50%" } = Astro.props
 const osName = distroName(distro)
-const server = distro === "ember"
 const release = isoReleaseOf(distro)
-/** What the installer downloads on top of the ISO: the release's signed parts. */
-const partsSize = release.parts.reduce((total, part) => total + part.size, 0)
-
-const steps = [
-	{ lead: "Put it on a USB drive.", text: "This erases the drive.", link: { label: "How to do it", href: "/docs/installation/#creating-bootable-media" } },
-	{ lead: "Start from it and follow the guide.", text: `It sits beside a terminal and takes you from an empty disk to ${server ? "a running server" : "your desktop"} with A/B roots.`, link: { label: "The whole installation", href: "/docs/installation/" } },
-	{ lead: "Install your agent.", text: `Run \`recipe install claude-code\`. There are recipes for ${agents} too.`, link: { label: "Your agent", href: "/docs/agent/" } },
-]
-const before = [
-	{ lead: "Installing erases the disk you choose.", text: "Back up first." },
-	{ lead: "Keep making backups.", text: `The two roots share ${server ? "your websites, databases" : "your home folders"} and the settings in \`/etc\`. Going back to the other root brings back the system, not a deleted file.` },
-	{ lead: "Your agent has its own costs and terms.", text: "You need an account with its maker, and what it reads may be sent to them." },
-]
+/** A number stays on one line with its unit. */
+const joined = (size: string) => size.replaceAll(" ", "\u00a0")
+const photo = `/photos/${distro}/download-hero.webp`
 ---
 
-<Section id="download" title="Download" accent={`${osName} ${release.version}`} layout="wide">
-	<p>Released on {longDate(release.date)}. You need a 64-bit Intel or AMD computer with {memoryOf(distro)} of memory, {DISK} of disk, and UEFI with Secure Boot turned off. The installer downloads about {formatSize(partsSize)} more, or takes it from a folder you filled beforehand.</p>
-	<div class="actions">
-		<a class="button button--large" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download the ISO <span class="button__size">({formatSize(release.iso.size)})</span></a>
-		<a class="text-action text-action--large" href={notesPath(osKey(distro), release.version)} data-event="release_notes_click" data-event-group={distro}>Release notes</a>
+<section class="download" id="download" aria-labelledby="download-title">
+	<div class="download__panel">
+		<div class="download__words">
+			<h2 id="download-title">Download {osName}</h2>
+			<a class="button download__button" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download {release.version}<span class="button__size">{formatSize(release.iso.size)}</span></a>
+			<p>For a 64-bit Intel or AMD computer with {joined(memoryOf(distro))} of memory, {joined(DISK)} of disk, and UEFI with Secure Boot turned off.</p>
+			<div class="download__links">
+				<a class="text-action" href="/docs/installation/">How to install it</a>
+				<a class="text-action" href={notesPath(osKey(distro), release.version)} data-event="release_notes_click" data-event-group={distro}>What's new</a>
+			</div>
+		</div>
+		<img src={photo} srcset={photoSrcset(photo)} sizes="(max-width: 959px) 100vw, 620px" width="1920" height="1088" alt="" fetchpriority="low" decoding="async" style={`object-position: ${position}`} />
 	</div>
-	<Steps slot="wide" steps={steps} />
-</Section>
+	<Fold id="verify" title="Check your download">
+		<p>Run this in your downloads folder. It should answer <code class="inline-code">OK</code>: then the download is complete and unchanged.</p>
+		<VerifyCheck distro={distro} label="Verify SHA-512" check={verifyCommand(release)} file={isoFileName(release)} signature={signatureCommand(release.iso.url, "iso")} />
+	</Fold>
+</section>
 
-<Section id="before" title="Before you" accent="install">
-	<ul class="before">
-		{before.map((line) => {
-			const [start, code, end] = line.text.split("`")
-			return <li><span class="before__lead">{line.lead}</span> {start}{code && <code class="inline-code">{code}</code>}{end}</li>
-		})}
-	</ul>
-</Section>
-
-<Verify
-	distro={distro}
-	label="Verify SHA-512"
-	check={verifyCommand(release)}
-	file={isoFileName(release)}
-	signature={signatureCommand(release.iso.url, "iso")}
-/>
+<script>
+	// A link to #verify opens the fold it leads to.
+	const fold = document.querySelector<HTMLDetailsElement>("details#verify")
+	const openFold = () => {
+		if (fold && location.hash === "#verify") fold.open = true
+	}
+	openFold()
+	window.addEventListener("hashchange", openFold)
+</script>
 
 <style>
-	.before {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		width: 100%;
+	.download {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 12px;
+		padding-bottom: 176px;
+		scroll-margin-top: 24px;
 	}
-	.before li {
+	.download__panel {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		border-radius: var(--fn-radius-panel);
+		overflow: hidden;
+		background: var(--fn-surface-raised);
+	}
+	.download__words {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: clamp(32px, 5.4vw, 72px) clamp(24px, 5vw, 64px);
+	}
+	h2 {
+		font-size: var(--fn-text-display);
+		font-weight: 500;
+		line-height: 1.02;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+	.download__button {
+		min-height: 72px;
+		margin-top: 36px;
+		padding: 0 36px;
+		font-size: 21px;
+		white-space: nowrap;
+	}
+	.download__button .button__size {
+		margin-left: 14px;
+		font-size: var(--fn-text-support);
+	}
+	p {
+		margin-top: 24px;
+		max-width: 34em;
+		color: var(--fn-text-secondary);
 		text-wrap: pretty;
 	}
-	.before__lead {
-		font-weight: 500;
-		color: var(--fn-text);
+	.download__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 28px;
+		margin-top: 12px;
+	}
+	img {
+		display: block;
+		width: 100%;
+		height: 240px;
+		object-fit: cover;
+	}
+	.download :global(.fold summary) {
+		width: fit-content;
+		color: var(--fn-text-secondary);
+		font-size: var(--fn-text-support);
+	}
+	@media (min-width: 960px) {
+		.download__panel {
+			grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+		}
+		img {
+			height: 100%;
+			min-height: 460px;
+		}
+	}
+	@media (max-width: 959px) {
+		.download {
+			padding-bottom: 104px;
+		}
+	}
+	@media (max-width: 480px) {
+		.download__button {
+			width: 100%;
+			padding: 0 16px;
+		}
 	}
 </style>

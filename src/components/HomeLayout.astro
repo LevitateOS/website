@@ -1,6 +1,6 @@
 ---
-// The frame of a home page: header, the sections it is given, the four systems in one line each over a
-// photograph, and the footer. Each system's home page fills the sections with its own words.
+// The frame of a home page: header, the sections it is given, an ending over a photograph, and the footer. The
+// ending asks which system fits, in one sentence (`which`), or lists the four systems in one line each. Each system's home page fills the sections with its own words.
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Header from "./layout/Header.astro"
 import Footer from "./layout/Footer.astro"
@@ -13,9 +13,11 @@ import { variantOf } from "../lib/variants"
 interface Props {
 	distro: SystemId
 	schema?: Record<string, unknown>[]
+	/** When another of our systems fits better. */
+	which?: string
 }
 
-const { distro, schema } = Astro.props
+const { distro, schema, which } = Astro.props
 const { meta } = variantOf(distro)
 ---
 
@@ -26,11 +28,21 @@ const { meta } = variantOf(distro)
 		<div class="wrap home__sections">
 			<slot />
 		</div>
-		<PhotoEnding src={`/photos/${distro}/download-hero.webp`} labelledby="systems-title" position="68% 50%">
-			<div class="ending__copy">
-				<SystemLines distro={distro} headingId="systems-title" />
-			</div>
-		</PhotoEnding>
+		{which ? (
+			<PhotoEnding src={`/photos/${distro}/quiet.webp`} labelledby="which-title" position="68% 50%">
+				<div class="ending__copy which">
+					<h2 id="which-title">Not sure it's this one?</h2>
+					<p>{which}</p>
+					<a class="text-action" href="/systems/">Compare our systems</a>
+				</div>
+			</PhotoEnding>
+		) : (
+			<PhotoEnding src={`/photos/${distro}/download-hero.webp`} labelledby="systems-title" position="68% 50%">
+				<div class="ending__copy">
+					<SystemLines distro={distro} headingId="systems-title" />
+				</div>
+			</PhotoEnding>
+		)}
 	</main>
 	<Footer distro={distro} badge={distro} sponsors />
 </BaseLayout>
@@ -38,6 +50,19 @@ const { meta } = variantOf(distro)
 <style>
 	.home__sections {
 		padding-top: 96px;
+	}
+	.which {
+		align-items: flex-start;
+		padding-block: 72px;
+	}
+	.which h2 {
+		font-size: clamp(27px, 2.6vw, 36px);
+		line-height: 1.15;
+	}
+	.which p {
+		max-width: 30em;
+		font-size: var(--fn-text-lead);
+		line-height: 1.6;
 	}
 	@media (max-width: 560px) {
 		.home__sections {
