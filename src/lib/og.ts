@@ -8,6 +8,9 @@ export type OgCard =
 	| "acornoci"
 	| "ember"
 	| "recipe"
+	| "recab"
+	| "recmcp"
+	| "recagent"
 	| "download"
 	| "download-acornoci"
 	| "download-acorn"
@@ -25,6 +28,9 @@ export const OG_ALT: Record<OgCard, string> = {
 	ember:
 		"EmberOS over a full-width dark red photograph: Let your AI maintain the server. A/B roots keep it running. Headless Linux server. Recipe packages, locked booted root, unlocked other root.",
 	recipe: "Recipe over a full-width dark green photograph: The package manager where your AI is the maintainer. Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it.",
+	recab: "recab over a dark painting of a house at dusk: Your agent will make a mistake. You can undo it. Two copies of your system. One is locked, your agent changes the other.",
+	recmcp: "recmcp over a full-width dark green photograph: Your agent knows your computer. You decide what it changes. It connects the AI you already use to your system.",
+	recagent: "recagent over a full-width dark green photograph: Give your agent root. Stop it with one command. See which agents run, and end them at any moment.",
 	download:
 		"Download LevitateOS over a full-width dark green photograph: the current release number and its publication date.",
 	"download-acornoci":

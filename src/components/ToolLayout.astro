@@ -1,0 +1,58 @@
+---
+// The frame of the page of one of our tools (Recipe, recab, recmcp, recagent): header, hero, quiet sections and
+// footer. A tool belongs to several systems, so its page wears the colours of the shared pages.
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Header from "./layout/Header.astro"
+import Footer from "./layout/Footer.astro"
+import PageHero from "./PageHero.astro"
+import type { OgCard } from "../lib/og"
+
+interface Props {
+	name: string
+	path: string
+	/** The meta tags. */
+	title: string
+	description: string
+	card: OgCard
+	photo: { src: string; position?: string; shift?: number }
+	/** The two lines of the headline, and the first paragraph. */
+	headline: readonly [string, string]
+	lead: string
+	/** The page's one button, if it has one. */
+	button?: { label: string; href: string }
+	docs: { label: string; href: string }
+	/** Which systems have it. */
+	note: string
+	badge?: "recipe"
+}
+
+const { name, path, title, description, card, photo, headline, lead, button, docs, note, badge } = Astro.props
+---
+
+<BaseLayout title={title} description={description} ogImage={card} softwareApp={{ name, applicationCategory: "DeveloperApplication", url: path }}>
+	<Header />
+	<main id="main">
+		<PageHero src={photo.src} position={photo.position ?? "0%"} shift={photo.shift} title={headline} lead={lead}>
+			<div class="actions">
+				{button && <a class="button button--large" href={button.href}>{button.label}</a>}
+				<a class="text-action text-action--large" href={docs.href}>{docs.label}</a>
+			</div>
+			<p class="hero-note">{note}</p>
+		</PageHero>
+		<div class="wrap tool__sections">
+			<slot />
+		</div>
+	</main>
+	<Footer badge={badge} />
+</BaseLayout>
+
+<style>
+	.tool__sections {
+		padding-top: 96px;
+	}
+	@media (max-width: 560px) {
+		.tool__sections {
+			padding-top: 72px;
+		}
+	}
+</style>

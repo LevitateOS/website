@@ -56,6 +56,9 @@ export function llmsIndex(): string {
 		...EDITIONS.map((edition) => `${link(`${edition.name}: what it is, and the download`, edition.path)}: ${edition.summary}`),
 		link(`${SYSTEM_NAMES} compared, and beside NixOS, Fedora and Arch`, "/systems/"),
 		`${link("Recipe", "/recipe/")}: the package manager where your AI is the maintainer`,
+		`${link("recab", "/recab/")}: two roots, A and B, so that an agent's mistake can be undone`,
+		`${link("recmcp", "/recmcp/")}: connects your agent to the system, and you decide what it changes`,
+		`${link("recagent", "/recagent/")}: starts your agent with root, records it and stops it`,
 	]
 	const docs = docsNav.map((group) => [`## Docs: ${group.title}`, "", ...group.pages.map((page) => `${link(page.title, docsHref(page.slug))}: ${plainText(page.intro)}`)].join("\n"))
 	const releases = ["## Releases", "", ...FLAVORS.flatMap((d) => notesOf(d.id).map((notes) => link(`${d.name} ${notes.version} release notes`, notesPath(notes.os, notes.version))))]

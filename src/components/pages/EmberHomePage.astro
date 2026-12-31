@@ -1,6 +1,6 @@
 ---
 // EmberOS's home page.
-// The download comes first and is the only loud thing below the hero; then three quiet ideas.
+// Three quiet ideas, and then the download, last and the only loud thing below the hero.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
@@ -13,18 +13,16 @@ const distro = "ember"
 const { hero } = variantOf(distro)
 ---
 
-<HomeLayout distro={distro} which="LevitateOS and AcornOS are our desktops, and AcornOCI is a container for your agent.">
+<HomeLayout distro={distro}>
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={16} title={hero.title} lead={hero.lead}>
 		<HeroActions distro={distro} other={{ label: "How A/B roots work", href: "#ab" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
 	</PageHero>
-
-	<Download distro={distro} />
 
 	<Quiet id="recipe" title="The tools your server needs, today" link={{ label: "How Recipe works", href: "/recipe/" }}>
 		Your AI writes a short recipe, you read it, and Recipe installs the program. There is no repository to wait for.
 	</Quiet>
 
-	<Quiet id="ab" title="Change the server while it runs" link={{ label: "How A/B roots work", href: "/docs/atomic-updates/" }}>
+	<Quiet id="ab" title="Change the server while it runs" link={{ label: "How A/B roots work", href: "/recab/" }}>
 		Your services stay on a locked system. Changes go into a second one, and if that doesn't start, the server returns to the one that worked.
 		<Screenshot slot="picture" id="console-roots" distro={distro} bare />
 	</Quiet>
@@ -33,4 +31,6 @@ const { hero } = variantOf(distro)
 		Services, logs, disks, network and both systems in one place. The console starts when you open it and stops when you leave. SSH works too.
 		<Screenshot slot="picture" id="console-overview" distro={distro} bare sample />
 	</Quiet>
+
+	<Download distro={distro} />
 </HomeLayout>

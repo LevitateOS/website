@@ -1,7 +1,7 @@
 // The systems' own tools: the list on the docs page "The tools" and in llms.txt, and the words of the docs
 // sections about them. What a section says comes from the tool's source (tools/<name>).
 import { andList, FLAVORS, type SystemId } from "./flavor"
-import { movedDoc } from "./moved"
+import { movedDoc, TOOL_PAGE } from "./moved"
 
 export interface Tool {
 	id: string
@@ -174,7 +174,7 @@ export const toolOf = (id: string): Tool => {
 export const toolName = (tool: Tool): string => (tool.id === "recipe" ? "Recipe" : tool.id)
 
 /** Where the site explains the tool. */
-export const toolHref = (tool: Tool): string => movedDoc(tool.id) ?? "/recipe/"
+export const toolHref = (tool: Tool): string => (TOOL_PAGE.test(tool.id) ? `/${tool.id}/` : movedDoc(tool.id)!)
 
 export const toolSource = (tool: Tool): string => `https://github.com/LevitateOS/${tool.repo}`
 

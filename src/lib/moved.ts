@@ -22,6 +22,9 @@ const TOOLS: Record<string, string> = {
 	recchroot: "/docs/install-tools/#recchroot",
 }
 
+/** The tools with a page of their own now. */
+export const TOOL_PAGE = /^(recipe|recab|recmcp|recagent)$/
+
 /** Docs pages that became part of another page, by slug. */
 const DOCS: Record<string, string> = {
 	...TOOLS,
@@ -66,6 +69,7 @@ function movedPage(path: string): string | undefined {
 	if (prefix === "/acorn" && rest === "/container") return "/acornoci/"
 	if (rest === "/tools") return "/docs/tools/"
 	const tool = rest.match(/^\/tools\/([^/]+)$/)?.[1]
+	if (tool && TOOL_PAGE.test(tool)) return `/${tool}/`
 	if (tool) return TOOLS[tool] ?? "/docs/tools/"
 	if (rest === "/docs") return prefix === "/acornoci" ? "/docs/acornoci/" : "/docs/installation/"
 	// Even older: /docs/acorn/installation.

@@ -54,8 +54,8 @@ const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStrin
 interface Card {
 	file: string
 	system: SystemId
-	/** The mark at the top: the system's lockup, or the Recipe mark with its name. */
-	brand: "distro" | "recipe"
+	/** The mark at the top: the system's lockup, the Recipe mark with its name, or the name of another tool. */
+	brand: "distro" | "recipe" | "recab" | "recmcp" | "recagent"
 	photo: string
 	/** The two headline lines: the second is in the accent colour. */
 	headline: [string, string]
@@ -104,6 +104,11 @@ cards.push({
 	line: "Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it.",
 	url: "levitateos.org/recipe",
 })
+const tool = (name: "recab" | "recmcp" | "recagent", photo: string, headline: [string, string], line: string) =>
+	cards.push({ file: `${name}.png`, system: DEFAULT_DISTRO, brand: name, photo: `photos/levitate/${photo}.webp`, headline, size: 54, line, url: `levitateos.org/${name}` })
+tool("recab", "wallpaper", ["Your agent will make a mistake.", "You can undo it."], "Two copies of your system. One is locked, your agent changes the other.")
+tool("recmcp", "quiet", ["Your agent knows your computer.", "You decide what it changes."], "It connects the AI you already use to your system.")
+tool("recagent", "download-hero", ["Give your agent root.", "Stop it with one command."], "See which agents run, and end them at any moment.")
 cards.push({
 	file: "docs.png",
 	system: DEFAULT_DISTRO,
@@ -120,6 +125,8 @@ function render(card: Card): string {
 	const brand =
 		card.brand === "recipe"
 			? `<div class="brand recipe"><img src="${pub("brand/recipe-paper.svg")}" alt=""><b>Recipe</b></div>`
+			: card.brand !== "distro"
+			? `<div class="brand recipe"><b>${card.brand}</b></div>`
 			: `<div class="brand"><img src="${pub(`brand/${card.system}-lockup-paper.svg`)}" alt=""></div>`
 	return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:"Bricolage Grotesque";src:url("${pub("fonts/bricolage-grotesque.woff2")}") format("woff2");font-weight:200 800}

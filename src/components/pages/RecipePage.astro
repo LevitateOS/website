@@ -1,16 +1,10 @@
 ---
-// The Recipe page, one for all systems. The wall's details
-// (modes, grants, limits) are in the docs; the page links to them.
-import BaseLayout from "../../layouts/BaseLayout.astro"
-import Header from "../layout/Header.astro"
-import Footer from "../layout/Footer.astro"
+// The page of Recipe, in the shape of the other tools' pages. How to get it on another Linux comes last.
+import ToolLayout from "../ToolLayout.astro"
+import Quiet from "../Quiet.astro"
+import Screenshot from "../Screenshot.astro"
 import CodeBlock from "../CodeBlock.astro"
-import PageHero from "../PageHero.astro"
-import Section from "../Section.astro"
-import Steps from "../Steps.astro"
 import Fold from "../Fold.astro"
-import SystemLines from "../SystemLines.astro"
-import { inline } from "../../lib/releases"
 
 // The recipe-pm version that is published on https://github.com/LevitateOS/recipe/releases.
 // null hides the install section and the links to it. The published release is 0.2.0 (2026-11-17);
@@ -59,27 +53,6 @@ const recipeNotes = [
 	{ line: 22, text: "What you get. Every file it installs, and where it goes." },
 ]
 
-const steps = [
-	{ lead: "Your AI writes or updates the recipe.", text: "A recipe is a short Rhai file listing where the program comes from, what it installs, and what the build is allowed to use." },
-	{ lead: "You read it first.", text: "Most recipes fit on a screen or two, with explicit download URLs and SHA-256 checksums." },
-	{ lead: "Recipe builds and installs it.", text: "It verifies the download, runs the build in isolation, and puts each file in place." },
-]
-
-const wallSteps = [
-	{ lead: "Builds stay away from your files.", text: "They run inside an isolated Ginux domain with only the files, network ports, memory and time the recipe declares." },
-	{ lead: "A swapped download is refused.", text: "Every download is checked against its SHA-256 checksum." },
-	{ lead: "Removing means gone.", text: "When a program is removed, its installed files go too." },
-	{ lead: "The booted root isn't touched.", text: "On LevitateOS, EmberOS and AcornOS, system-wide installs go into the unlocked A/B root." },
-]
-
-const goodToKnow = [
-	"There's no AI inside Recipe. You bring your own, or use Recipe yourself.",
-	"Some recipes install software that isn't open source. The Recipe app tells you before you install it.",
-	"A recipe says which systems it works on, and Recipe checks that before it downloads anything.",
-	"Building a program needs an account that can use `sudo`. Most ready-made programs install from any account.",
-	"In AcornOCI, Recipe installs ready-made programs.",
-]
-
 const release = STANDALONE_RELEASE as string | null
 const v = release ?? ""
 
@@ -96,112 +69,87 @@ const installFormats = [
 ]
 ---
 
-<BaseLayout
+<ToolLayout
+	name="Recipe"
+	path="/recipe/"
 	title="Recipe: the package manager where your AI is the maintainer"
 	description="A package manager whose recipes your coding agent can write and update. Read the recipe, build it isolated in Ginux, and install it cleanly."
-	ogImage="recipe"
-	softwareApp={{ name: "Recipe", applicationCategory: "DeveloperApplication", url: "/recipe/" }}
+	card="recipe"
+	photo={{ src: "/photos/levitate/recipe-hero.webp", shift: 12 }}
+	headline={["The package manager where", "your AI is the maintainer."]}
+	lead="A new version comes out, and you want it today. Your agent writes a short recipe, you read it, and Recipe builds and installs the program."
+	button={release ? { label: "Get Recipe for your Linux", href: "#get" } : undefined}
+	docs={{ label: "Read the docs", href: "/docs/recipe-format/" }}
+	note="It's already in all our systems."
+	badge="recipe"
 >
-	<Header />
-	<main id="main" class="recipe">
-		<PageHero src="/photos/levitate/recipe-hero.webp" position="0%" shift={12} title={["The package manager where", "your AI is the maintainer."]} lead="Waiting on a distro maintainer for a new release or a missing tool shouldn't be the bottleneck. With Recipe, your coding agent writes or updates a short recipe, you read it, and Recipe builds and installs the program.">
-			<div class="actions">
-				{release && <a class="button button--large" href="#get">Get Recipe for your Linux</a>}
-				<a class="text-action text-action--large" href="/docs/recipe-format/">Read the docs</a>
-			</div>
-			<p class="hero-note">It's already in all our systems.</p>
-		</PageHero>
+	<Quiet id="app" title="All your software in one place" link={{ label: "Every command", href: "/docs/cli-reference/" }}>
+		See what a program may use before you install it, and which ones have an update. When you remove one, its files go too.
+		<Screenshot slot="picture" id="recipe-detail" distro="levitate" bare sample />
+	</Quiet>
 
-		<div class="wrap recipe__sections">
-			<Section id="why" title="Why we" accent="made it">
-				<p>A new version came out, and we had to wait until a maintainer packaged it. We wanted it the same day. A coding agent can write and update package recipes, so we built Recipe for that—and then built operating systems with A/B roots around it.</p>
-			</Section>
+	<Quiet id="recipe" title="A recipe you can read" link={{ label: "The recipe format", href: "/docs/recipe-format/" }} wide>
+		It says where the program comes from, what it may use and what it installs. Most fit on a screen or two.
+		<CodeBlock slot="picture" code={recipeCode} language="rhai" label="ripgrep.rhai" notes={recipeNotes} />
+	</Quiet>
 
-			<Section id="steps" title="How it" accent="works" layout="wide">
-				<Steps slot="wide" steps={steps} />
-			</Section>
+	<Quiet id="wall" title="Builds stay away from your files" link={{ label: "What the isolation does and doesn't do", href: wallDocs }}>
+		Each build runs apart from your computer, inside <a href="https://github.com/gmkurtzer/ginux">Ginux</a>, a project led by Greg Kurtzer. It gets only what the recipe asks for. Once installed, a program runs with your rights, so install what you trust.
+	</Quiet>
 
-			<Section id="recipe" title="Here's what a" accent="recipe looks like" layout="wide">
-				<CodeBlock slot="wide" code={recipeCode} language="rhai" label="ripgrep.rhai" notes={recipeNotes} />
-			</Section>
-
-			<Section id="wall" title="Isolated builds" accent="with Ginux" layout="wide">
-				<p>Building software means running upstream scripts. Recipe runs them inside an isolated <a href="https://github.com/gmkurtzer/ginux">Ginux</a> domain, created and led by Greg Kurtzer. It's a young project, and it isn't a virtual machine.</p>
-				<p>The domain protects your host during the build. Once installed, a program runs with your rights like any other binary, so only install what you trust.</p>
-				<a class="text-action" href={wallDocs}>What Ginux isolation does and doesn't do</a>
-				<Steps slot="wide" steps={wallSteps} />
-			</Section>
-
-			{release && (
-				<Section id="get" title="Try it on" accent="the Linux you have" layout="wide">
-					<p>There are packages for Fedora, Debian, Ubuntu and Alpine, and an archive for Arch and other 64-bit Intel or AMD systems. You need Linux 6.10 or newer. The first program you build from source also downloads a 330 MB set of compilers, once.</p>
-					<div slot="wide" class="install">
-						<CodeBlock code={installOneLiner} language="bash" />
-						<div class="folds">
-							<Fold title="Want to see the script before you run it? Here's how.">
-								<CodeBlock code={installReadCode} language="bash" />
-							</Fold>
-							<Fold title="Manual packages" id="packages">
-								<dl class="commands">
-									{installFormats.map((item) => (
-										<div>
-											<dt>{item.family}</dt>
-											<dd><code>{item.command}</code></dd>
-										</div>
-									))}
-									<div>
-										<dt>Void</dt>
-										<dd>Build with <code class="inline-code">xbps-src</code> from the <code class="inline-code">recipe-pm</code> template (proposed to <code class="inline-code">void-packages</code>).</dd>
-									</div>
-									<div>
-										<dt>Arch and other 64-bit Linux</dt>
-										<dd>Extract <code class="inline-code">{`recipe-pm-${v}-x86_64.tar.zst`}</code> and run <code class="inline-code">sudo sh install.sh</code> to install into <code class="inline-code">/usr/local</code>. <code class="inline-code">uninstall.sh</code> removes it cleanly.</dd>
-									</div>
-								</dl>
-								<p><a class="text-action" href="https://github.com/LevitateOS/recipe/releases">GitHub release page</a></p>
-							</Fold>
-						</div>
-					</div>
-				</Section>
-			)}
-
-			<Section id="know" title="Good to know">
-				<ul class="know">
-					{goodToKnow.map((item) => <li>{inline(item).map((piece) => (piece.code ? <code class="inline-code">{piece.text}</code> : piece.text))}</li>)}
-				</ul>
-			</Section>
-
-			<div class="systems">
-				<SystemLines headingId="systems-title" />
-			</div>
-		</div>
-	</main>
-	<Footer badge="recipe" />
-</BaseLayout>
+	{release && (
+		<section class="get" id="get" aria-labelledby="get-title">
+			<h2 id="get-title">Get Recipe</h2>
+			<p>For Fedora, Debian, Ubuntu, Alpine, Arch and other 64-bit Intel or AMD systems with Linux 6.10 or newer. The first program you build from source also downloads a 330 MB set of compilers, once.</p>
+			<CodeBlock code={installOneLiner} language="bash" />
+			<div class="folds">
+					<Fold title="Want to see the script before you run it? Here's how.">
+						<CodeBlock code={installReadCode} language="bash" />
+					</Fold>
+					<Fold title="Manual packages" id="packages">
+						<dl class="commands">
+							{installFormats.map((item) => (
+								<div>
+									<dt>{item.family}</dt>
+									<dd><code>{item.command}</code></dd>
+								</div>
+							))}
+							<div>
+								<dt>Void</dt>
+								<dd>Build with <code class="inline-code">xbps-src</code> from the <code class="inline-code">recipe-pm</code> template (proposed to <code class="inline-code">void-packages</code>).</dd>
+							</div>
+							<div>
+								<dt>Arch and other 64-bit Linux</dt>
+								<dd>Extract <code class="inline-code">{`recipe-pm-${v}-x86_64.tar.zst`}</code> and run <code class="inline-code">sudo sh install.sh</code> to install into <code class="inline-code">/usr/local</code>. <code class="inline-code">uninstall.sh</code> removes it cleanly.</dd>
+							</div>
+						</dl>
+						<p><a class="text-action" href="https://github.com/LevitateOS/recipe/releases">GitHub release page</a></p>
+					</Fold>
+				</div>
+		</section>
+	)}
+</ToolLayout>
 
 <style>
-	.recipe__sections {
-		padding-top: 96px;
-		padding-bottom: 96px;
-	}
-	.systems {
-		padding-top: 24px;
-	}
-	.install {
+	.get {
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
-		max-width: 960px;
+		margin-bottom: 136px;
+		padding: clamp(32px, 5.4vw, 72px) clamp(24px, 5vw, 64px);
+		border-radius: var(--fn-radius-panel);
+		background: var(--fn-surface-raised);
+		scroll-margin-top: 24px;
 	}
-	.know {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		width: 100%;
-		display: grid;
-		gap: 12px;
+	.get h2 {
+		font-size: var(--fn-text-display);
+		font-weight: 500;
+		line-height: 1.02;
+		letter-spacing: -0.035em;
 	}
-	.know li {
+	.get > p {
+		max-width: 38em;
+		color: var(--fn-text-secondary);
 		text-wrap: pretty;
 	}
 	.commands {
@@ -234,10 +182,9 @@ const installFormats = [
 		font-family: var(--fn-font-code);
 		overflow-wrap: anywhere;
 	}
-	@media (max-width: 560px) {
-		.recipe__sections {
-			padding-top: 72px;
-			padding-bottom: 72px;
+	@media (max-width: 959px) {
+		.get {
+			margin-bottom: 88px;
 		}
 	}
 </style>

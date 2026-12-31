@@ -64,7 +64,7 @@ the rules for new work.
 - Every surface sets its own foreground. Light lettering appears only on the red
   action and the ending band and footer, which keep the flavour's band colour in
   both appearances.
-- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; each card is a full-bleed photo from `public/photos/<system>/`, a left-to-right scrim, the system's lockup, a Bricolage headline and the URL; one card per system for its home page and its newest release, one for Recipe and one for the docs, chosen by `ogImage` in `BaseLayout.astro`).
+- Link previews: `public/og/*.png`, drawn by `bun run og` (`scripts/og-images.ts`; each card is a full-bleed photo from `public/photos/<system>/`, a left-to-right scrim, the system's lockup, a Bricolage headline and the URL; one card per system for its home page and its newest release, one for each of our four tools and one for the docs, chosen by `ogImage` in `BaseLayout.astro`).
   `BaseLayout.astro` also picks the
   favicons (`favicon-acorn.svg/.ico`, `favicon-acorn-<n>x<n>.png`, `apple-touch-icon-acorn.png`,
   made from `brand/acorn-micro-ink.svg`) per flavour; AcornOCI has its own (`favicon-acornoci*`, `apple-touch-icon-acornoci.png`, made from
@@ -99,23 +99,26 @@ within minutes, without a deploy. `astro dev` runs no functions: see them with `
 `bunx wrangler pages dev dist`.
 
 The bar at the top of every page has two rows: a tab per system, which always opens its home page, with a
-quiet drop at the end that leads to BLOODLOSS; and under it the shared pages, the same links everywhere.
+quiet drop at the end that leads to BLOODLOSS; and under it our four tools on the left and the other shared
+pages on the right, the same links everywhere.
 
 | Page | Address |
 |------|---------|
 | A system, with its download (`#download`) and how to check it (`#verify`) | `/`, `/ember/`, `/acornoci/`, `/acorn/` |
-| Recipe | `/recipe/` |
+| Our tools | `/recipe/`, `/recab/`, `/recmcp/`, `/recagent/` |
 | Comparison | `/systems/` |
 | Docs | `/docs/<slug>/` |
 | Releases and their notes | `/releases/`, `/releases/<os>/<version>/` |
 | Legal | `/privacy/`, `/licenses/`, `/security/channel/` |
 
-Each system has its own home page body (`LevitateHomePage.astro` and so on). LevitateOS, EmberOS and AcornOS
-have the same calm order: the hero, the download (`Download.astro`: one panel with the only button below the
-hero), three quiet ideas (`Quiet.astro`: a heading, a sentence or two and one link, with a lot of room), and a
-photograph that leads to the comparison. Keep it that way: a new thing to say belongs in the docs, or takes
-the place of an idea. AcornOCI's page is put together from `Section`, `AcornociDownload`, `Verify`, `Fit` and
-`SystemLines`.
+Each system has its own home page body (`LevitateHomePage.astro` and so on), all in the same calm order: the
+hero, three quiet ideas (`Quiet.astro`: a heading, a sentence or two and one link, with a lot of room), and the
+download last (`Download.astro`: one panel with the only button below the hero, which the hero's button jumps to).
+Keep it that way: a new thing to say belongs in the docs, or takes the place of an idea.
+
+Recipe, recab, recmcp and recagent have a page each (`RecipePage.astro` and so on) in `ToolLayout.astro`, made of
+the same quiet ideas. They say what the tool is for; its commands and details are in the docs. The Recipe page
+ends with how to get it on another Linux (`#get`), which is left out while `STANDALONE_RELEASE` is null.
 
 The docs are one set for all systems and name a system only where they differ. `src/docs/pages.ts` lists the
 pages and takes their sections from `@levitate/docs-content` (whose own pages, one set per system, are the
@@ -155,25 +158,19 @@ choose." always stands; a limit with `extends: "erases"` adds its sentence to th
 what to write when other limits are listed too, `link` names a phrase that links to the limit in the
 release notes (each limit there has the id `limit-<id>`), and `{version}` is the release's version.
 
-The Recipe page (`RecipePage.astro`) runs in this order: hero, the three steps, the ripgrep example with
-three margin notes, the wall (linking to "What the wall does and doesn't do" in the docs page
-`how-recipe-keeps-a-build-contained`), four short ideas in two columns (disk, updates, scopes, sources), the
-install section (`#get`, with the script-reading steps and the manual packages as fold-outs; it is left out
-while `STANDALONE_RELEASE` is null) and "Good to know" over a photograph.
-
 ## Structure
 
 ```
 src/
 ├── pages/
-│   ├── index.astro, systems.astro, recipe.astro, privacy.astro, docs/[slug].astro, releases/
+│   ├── index.astro, systems.astro, recipe.astro, recab.astro, recmcp.astro, recagent.astro, privacy.astro, docs/[slug].astro, releases/
 │   ├── llms.txt.ts, llms-full.txt.ts   # the site as plain text for language models
 │   ├── acornoci/        # AcornOCI's home page and 404
 │   └── acorn/           # the same for AcornOS
 ├── ember/               # the same for EmberOS, injected unless PUBLIC_FEATURE_EMBER=false
 ├── components/
 │   ├── pages/           # page bodies
-│   ├── Section, Steps, Fit, SystemLines, Fold, PageHero, HeroActions, Download, Quiet, Verify, HomeLayout   # the pieces the pages are made of
+│   ├── HomeLayout, ToolLayout, PageHero, HeroActions, Quiet, Download, Section, Fold   # the pieces the pages are made of
 │   ├── layout/          # Header (the systems and the shared pages), Footer, Sidebar
 │   └── docs/            # Content block renderers
 ├── docs/                # the docs pages: which there are and what they are made from

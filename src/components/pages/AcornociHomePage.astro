@@ -1,12 +1,12 @@
 ---
-// AcornOCI's home page: a system in a container for a coding agent. The facts and commands are in
-// src/lib/container.ts; how to build and load the image is in the docs.
+// AcornOCI's home page: a system in a container for a coding agent.
+// Three quiet ideas, and then the download, last and the only loud thing below the hero. The facts and
+// commands are in src/lib/container.ts.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
-import Section from "../Section.astro"
-import Fit from "../Fit.astro"
-import AcornociDownload from "../AcornociDownload.astro"
+import Download from "../Download.astro"
+import Quiet from "../Quiet.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { CONTAINER_COMMANDS } from "../../lib/container"
 import { variantOf } from "../../lib/variants"
@@ -17,51 +17,22 @@ const { hero } = variantOf(distro)
 
 <HomeLayout distro={distro}>
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={22} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} other={{ label: "Read the docs", href: "/docs/acornoci/" }} />
+		<HeroActions distro={distro} other={{ label: "Read the docs", href: "/docs/acornoci/" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
 	</PageHero>
 
-	<Section id="agent" title="Recipe inside, ready" accent="in two commands" layout="beside">
-		<p>Claude Code, Codex and OpenCode are in the Recipe catalogue. Start the container, install the agent you use, and run it without administrator rights on your host.</p>
-		<p>Its home folder lives in a volume, so your agent and its settings persist across containers.</p>
-		<CodeBlock slot="media" code={CONTAINER_COMMANDS.agent} language="bash" label="Start, install, run" />
-	</Section>
+	<Quiet id="agent" title="A computer for your agent" link={{ label: "Set it up", href: "/docs/acornoci/" }}>
+		Start the container, install the agent you use, and let it work. Its home folder is kept, so it remembers its settings the next time.
+		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.agent} language="bash" label="Start, install, run" />
+	</Quiet>
 
-	<div class="pair">
-		<Section id="throwaway" title="Disposable instead" accent="of A/B roots" layout="stack" small>
-			<p>AcornOCI has one root and no <code class="inline-code">recab</code>. When your agent breaks the container, delete it and start a fresh one in seconds. Apart from the folders you mounted, your host is untouched.</p>
-		</Section>
-		<Section id="tools" title="Packages" accent="through Recipe" layout="stack" small>
-			<p>Need <code class="inline-code">jq</code>, <code class="inline-code">ripgrep</code> or <code class="inline-code">bat</code>? Your agent installs or removes tools with <code class="inline-code">recipe</code>. The catalogue is already in the image.</p>
-			<a class="text-action" href="/recipe/">How Recipe works</a>
-		</Section>
-	</div>
+	<Quiet id="throwaway" title="When something breaks, throw it away" link={{ label: "How the container works", href: "/docs/acornoci/" }}>
+		Delete the container and start a fresh one in seconds. Apart from the folders you share with it, your own computer is never touched.
+	</Quiet>
 
-	<Section id="team" title="Layer your" accent="own image" layout="beside" flip>
-		<p>Add your team's tools and scripts on top, tag the image, and start every agent from the same base.</p>
-		<CodeBlock slot="media" code={CONTAINER_COMMANDS.team} language="docker" label="Containerfile" />
-	</Section>
+	<Quiet id="team" title="The same start for everyone" link={{ label: "Build your own image", href: "/docs/acornoci/" }}>
+		Put your team's tools on top, give the image a name, and every agent begins from the same place.
+		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.team} language="docker" label="Containerfile" />
+	</Quiet>
 
-	<AcornociDownload />
-
-	<Fit
-		title="Is it"
-		accent="for you?"
-		yes={{ lead: "Yes, if", text: "you use Podman and want a disposable Linux container with Recipe inside, for a coding agent or an experiment." }}
-		no={{ lead: "Look at another one if", text: "you want your agent to run a whole computer. LevitateOS and AcornOS are desktops, and EmberOS is a server." }}
-	>
-		<a class="text-action" href="/systems/">Compare our four systems</a>
-	</Fit>
+	<Download distro={distro} />
 </HomeLayout>
-
-<style>
-	.pair {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0 64px;
-	}
-	@media (min-width: 960px) {
-		.pair {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-</style>

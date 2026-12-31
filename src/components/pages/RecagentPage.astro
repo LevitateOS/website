@@ -1,0 +1,46 @@
+---
+// The page of recagent: an agent with root, that you can see and stop.
+import ToolLayout from "../ToolLayout.astro"
+import Quiet from "../Quiet.astro"
+import CodeBlock from "../CodeBlock.astro"
+
+const docs = "/docs/agent/#recagent"
+const stop = `recagent list            # which agents run now
+recagent stop            # end them all
+sudo recagent resume     # allow them again`
+const rule = `sudo recagent rules add web \\
+    --event service_failed --service nginx --agent claude \\
+    --instructions "Find out why nginx failed. Say what to do."`
+---
+
+<ToolLayout
+	name="recagent"
+	path="/recagent/"
+	title="recagent: run your AI agent as root, and stop it"
+	description="recagent starts Claude Code, Codex, OpenCode or any agent with root on your Linux system, records it, and stops it with one command."
+	card="recagent"
+	photo={{ src: "/photos/levitate/download-hero.webp", shift: 14 }}
+	headline={["Give your agent root.", "Stop it with one command."]}
+	lead="recagent starts the agent you choose with the rights to look after your whole computer. You see what runs, and you can end it at any moment."
+	docs={{ label: "Read the docs", href: docs }}
+	note="It's in LevitateOS, EmberOS and AcornOS."
+>
+	<Quiet id="start" title="One password, at the start" link={{ label: "Start your agent", href: "/docs/agent/" }}>
+		Your agent runs as you, and after that one password it can get on with the work. Your own terminals keep asking.
+		<CodeBlock slot="picture" code="recagent run claude" language="bash" />
+	</Quiet>
+
+	<Quiet id="stop" title="See it, and stop it" link={{ label: "All commands", href: docs }}>
+		Every start is recorded. One command ends all your agents, with the services they started.
+		<CodeBlock slot="picture" code={stop} language="bash" />
+	</Quiet>
+
+	<Quiet id="rules" title="It's there when you're not" link={{ label: "Set a rule", href: docs }}>
+		Your agent can start by itself when a service fails, a disk is nearly full or a new release is out. You write what it should do.
+		<CodeBlock slot="picture" code={rule} language="bash" />
+	</Quiet>
+
+	<Quiet id="undo" title="And when it gets something wrong" link={{ label: "How recab works", href: "/recab/" }}>
+		An agent with root can do all that you can, so start one you trust. When it breaks the system, recab takes you back.
+	</Quiet>
+</ToolLayout>

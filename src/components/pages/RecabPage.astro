@@ -1,0 +1,44 @@
+---
+// The page of recab: what the two roots are for. The details and every command are in the docs.
+import ToolLayout from "../ToolLayout.astro"
+import Quiet from "../Quiet.astro"
+import Screenshot from "../Screenshot.astro"
+import CodeBlock from "../CodeBlock.astro"
+
+const docs = "/docs/atomic-updates/"
+const commands = `recab status       # which one runs, and what starts next
+recab changes      # what is different between them
+recab boot-other   # start the other one at the next restart
+recab copy         # make the other one the same as this one`
+---
+
+<ToolLayout
+	name="recab"
+	path="/recab/"
+	title="recab: undo what your AI agent breaks"
+	description="recab keeps your Linux system twice, as A and B. The one you use is locked, your agent changes the other, and if something breaks you go back."
+	card="recab"
+	photo={{ src: "/photos/levitate/wallpaper.webp", shift: 34, position: "46%" }}
+	headline={["Your agent will make a mistake.", "You can undo it."]}
+	lead="recab keeps your system twice, as A and B. The one you use is locked. Your agent changes the other one, and if something breaks, you go back."
+	docs={{ label: "Read the docs", href: docs }}
+	note="It's in LevitateOS, EmberOS and AcornOS."
+>
+	<Quiet id="other" title="Changes go into the other one" link={{ label: "Changing the system", href: `${docs}#changing-the-system` }}>
+		Your agent works in the system you're not using. Nothing changes for you until you restart into it.
+		<Screenshot slot="picture" id="recab-ready" distro="levitate" bare sample />
+	</Quiet>
+
+	<Quiet id="back" title="It goes back by itself" link={{ label: "What starts next", href: `${docs}#the-boot-default` }}>
+		If the changed system doesn't start, your computer returns to the one that worked. That one stays as it was until you copy over it.
+	</Quiet>
+
+	<Quiet id="files" title="Your files stay with you" link={{ label: "How settings are kept", href: `${docs}#settings` }}>
+		Only the system exists twice. Your documents and settings are shared by both, and going back leaves them as they are.
+	</Quiet>
+
+	<Quiet id="commands" title="Four commands to know" link={{ label: "All commands", href: `${docs}#commands` }}>
+		You and your agent use the same ones. On a desktop, the Recab app does it with a click.
+		<CodeBlock slot="picture" code={commands} language="bash" />
+	</Quiet>
+</ToolLayout>

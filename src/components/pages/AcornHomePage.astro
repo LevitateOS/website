@@ -1,6 +1,6 @@
 ---
 // AcornOS's home page.
-// The download comes first and is the only loud thing below the hero; then three quiet ideas.
+// Three quiet ideas, and then the download, last and the only loud thing below the hero.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
@@ -13,18 +13,16 @@ const distro = "acorn"
 const { hero } = variantOf(distro)
 ---
 
-<HomeLayout distro={distro} which="LevitateOS runs the most Linux programs, Steam among them. EmberOS is for servers, and AcornOCI is a container for your agent.">
+<HomeLayout distro={distro}>
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={30} title={hero.title} lead={hero.lead}>
 		<HeroActions distro={distro} other={{ label: "How A/B roots work", href: "#ab" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
 	</PageHero>
-
-	<Download distro={distro} />
 
 	<Quiet id="recipe" title="New software, the day it comes out" link={{ label: "How Recipe works", href: "/recipe/" }}>
 		Your AI writes a short recipe, you read it, and Recipe installs the program. There is no packager to wait for.
 	</Quiet>
 
-	<Quiet id="ab" title="When something breaks, go back" link={{ label: "How A/B roots work", href: "/docs/atomic-updates/" }}>
+	<Quiet id="ab" title="When something breaks, go back" link={{ label: "How A/B roots work", href: "/recab/" }}>
 		The system you are using is locked. Changes go into a second one, and if that doesn't start, your computer returns to the one that worked.
 		<Screenshot slot="picture" id="recab-ready" distro={distro} bare />
 	</Quiet>
@@ -33,4 +31,6 @@ const { hero } = variantOf(distro)
 		A light LXQt desktop, few moving parts, and startup scripts that you and your AI can read from top to bottom.
 		<Screenshot slot="picture" id="desktop" distro={distro} bare sample />
 	</Quiet>
+
+	<Download distro={distro} />
 </HomeLayout>

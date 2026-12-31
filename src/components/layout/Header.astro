@@ -1,7 +1,7 @@
 ---
 // The navigation of every page, in two rows. First a tab for each system, in that system's own accent, and a
-// quiet drop that leads to BLOODLOSS; a tab always opens the home page of its system. Under it the pages that
-// all systems share: the same links, in the same place, on every page.
+// quiet drop that leads to BLOODLOSS; a tab always opens the home page of its system. Under it what all systems
+// share: our four tools on the left and the other pages on the right, the same on every page.
 import SystemMark from "../SystemMark.astro"
 import { DOCS_START } from "../../lib/docs"
 import { EDITIONS } from "../../lib/editions"
@@ -13,8 +13,13 @@ interface Props {
 }
 
 const { distro } = Astro.props
-const pages = [
+const tools = [
 	{ href: "/recipe/", label: "Recipe", section: "/recipe" },
+	{ href: "/recab/", label: "recab", section: "/recab" },
+	{ href: "/recmcp/", label: "recmcp", section: "/recmcp" },
+	{ href: "/recagent/", label: "recagent", section: "/recagent" },
+]
+const pages = [
 	{ href: DOCS_START, label: "Docs", section: "/docs" },
 	{ href: "/systems/", label: "Compare", section: "/systems" },
 	{ href: "/releases/", label: "Releases", section: "/releases" },
@@ -45,11 +50,15 @@ const isOpen = (section: string) => `${Astro.url.pathname}/`.startsWith(`${secti
 		</ul>
 	</nav>
 	<nav class="pages" aria-label="Pages">
-		<ul class="row">
-			{pages.map(({ href, label, section }) => (
-				<li><a href={href} aria-current={href === Astro.url.pathname ? "page" : isOpen(section) ? "true" : undefined}>{label}</a></li>
+		<div class="row">
+			{[tools, pages].map((group) => (
+				<ul>
+					{group.map(({ href, label, section }) => (
+						<li><a href={href} aria-current={href === Astro.url.pathname ? "page" : isOpen(section) ? "true" : undefined}>{label}</a></li>
+					))}
+				</ul>
 			))}
-		</ul>
+		</div>
 	</nav>
 </header>
 
@@ -152,6 +161,13 @@ const isOpen = (section: string) => `${Astro.url.pathname}/`.startsWith(`${secti
 	}
 	.pages .row {
 		display: flex;
+		justify-content: space-between;
+	}
+	.pages ul {
+		display: flex;
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 	.pages a {
 		height: 48px;
@@ -176,8 +192,14 @@ const isOpen = (section: string) => `${Astro.url.pathname}/`.startsWith(`${secti
 		.system__name {
 			font-size: 18px;
 		}
+		.pages {
+			padding: 0 calc(var(--fn-page-padding) - 12px);
+		}
+		.pages .row {
+			--pad: 12px;
+		}
 	}
-	/* Phones: the mark stands above the name, and the pages share the width. */
+	/* Phones: the mark stands above the name, and the tools and the pages have a line each, in four columns. */
 	@media (max-width: 767px) {
 		.systems {
 			padding: 0 4px;
@@ -207,9 +229,15 @@ const isOpen = (section: string) => `${Astro.url.pathname}/`.startsWith(`${secti
 		}
 		.pages .row {
 			--pad: 8px;
-			justify-content: space-between;
+			display: block;
+			padding-block: 4px;
+		}
+		.pages ul {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 		.pages a {
+			height: 44px;
 			font-size: clamp(14px, 4vw, 16px);
 		}
 	}

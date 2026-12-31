@@ -1,25 +1,56 @@
 ---
-// The download on a system's home page, right under the hero: one panel with one large button, over the
+// The download on a system's home page, the last thing on it: one panel with one large button, beside the
 // photograph made for it. It is the only button below the hero, so nothing else on the page may look like it.
-// AcornOCI, which has no ISO, has AcornociDownload.astro.
+// AcornOCI is an image and not an ISO: its button downloads the archive, and a fold has the registry.
+import CodeBlock from "./CodeBlock.astro"
 import Fold from "./Fold.astro"
 import VerifyCheck from "./VerifyCheck.astro"
-import { distroName, type DistroId } from "../lib/flavor"
+import { CONTAINER_COMMANDS } from "../lib/container"
+import { distroName, type SystemId } from "../lib/flavor"
 import { DISK, memoryOf } from "../lib/hardware"
-import { formatSize, isoFileName, isoReleaseOf, notesPath, osKey, signatureCommand, verifyCommand } from "../lib/releases"
+import { containerReleaseOf, fileNameOf, formatSize, isoFileName, isoReleaseOf, notesPath, osKey, signatureCommand, verifyCommand } from "../lib/releases"
 import { photoSrcset } from "../lib/pictures"
 
 interface Props {
-	distro: DistroId
+	distro: SystemId
 	/** The part of the photograph to keep in view. */
 	position?: string
 }
 
 const { distro, position = "70% 50%" } = Astro.props
 const osName = distroName(distro)
-const release = isoReleaseOf(distro)
 /** A number stays on one line with its unit. */
 const joined = (size: string) => size.replaceAll(" ", "\u00a0")
+
+function downloadOf(id: SystemId) {
+	if (id === "acornoci") {
+		const release = containerReleaseOf()
+		const { url, size, sha256, digest } = release.container
+		const file = fileNameOf(url)
+		return {
+			version: release.version, url, size, file, digest,
+			event: "download_image_click",
+			notes: notesPath(id, release.version),
+			needs: "For Podman on a 64-bit Intel or AMD computer.",
+			guide: { label: "How to start it", href: "/docs/acornoci/" },
+			label: "Verify SHA-256",
+			check: `echo "${sha256}  ${file}" | sha256sum -c -`,
+			signature: signatureCommand(url, "container"),
+		}
+	}
+	const release = isoReleaseOf(id)
+	return {
+		version: release.version, url: release.iso.url, size: release.iso.size, file: isoFileName(release), digest: undefined,
+		event: "download_iso_click",
+		notes: notesPath(osKey(id), release.version),
+		needs: `For a 64-bit Intel or AMD computer with ${joined(memoryOf(id))} of memory, ${joined(DISK)} of disk, and UEFI with Secure Boot turned off.`,
+		guide: { label: "How to install it", href: "/docs/installation/" },
+		label: "Verify SHA-512",
+		check: verifyCommand(release),
+		signature: signatureCommand(release.iso.url, "iso"),
+	}
+}
+const get = downloadOf(distro)
 const photo = `/photos/${distro}/download-hero.webp`
 ---
 
@@ -27,18 +58,24 @@ const photo = `/photos/${distro}/download-hero.webp`
 	<div class="download__panel">
 		<div class="download__words">
 			<h2 id="download-title">Download {osName}</h2>
-			<a class="button download__button" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download {release.version}<span class="button__size">{formatSize(release.iso.size)}</span></a>
-			<p>For a 64-bit Intel or AMD computer with {joined(memoryOf(distro))} of memory, {joined(DISK)} of disk, and UEFI with Secure Boot turned off.</p>
+			<a class="button download__button" href={get.url} data-event={get.event} data-event-group={distro}>Download {get.version}<span class="button__size">{formatSize(get.size)}</span></a>
+			<p>{get.needs}</p>
 			<div class="download__links">
-				<a class="text-action" href="/docs/installation/">How to install it</a>
-				<a class="text-action" href={notesPath(osKey(distro), release.version)} data-event="release_notes_click" data-event-group={distro}>What's new</a>
+				<a class="text-action" href={get.guide.href}>{get.guide.label}</a>
+				<a class="text-action" href={get.notes} data-event="release_notes_click" data-event-group={distro}>What's new</a>
 			</div>
 		</div>
 		<img src={photo} srcset={photoSrcset(photo)} sizes="(max-width: 959px) 100vw, 620px" width="1920" height="1088" alt="" fetchpriority="low" decoding="async" style={`object-position: ${position}`} />
 	</div>
+	{get.digest && (
+		<Fold title="Pull it with Podman instead">
+			<p>It is the same image, with the digest <code class="inline-code inline-code--long">{get.digest}</code>.</p>
+			<CodeBlock code={CONTAINER_COMMANDS.pull} language="bash" label="Pull and start" />
+		</Fold>
+	)}
 	<Fold id="verify" title="Check your download">
 		<p>Run this in your downloads folder. It should answer <code class="inline-code">OK</code>: then the download is complete and unchanged.</p>
-		<VerifyCheck distro={distro} label="Verify SHA-512" check={verifyCommand(release)} file={isoFileName(release)} signature={signatureCommand(release.iso.url, "iso")} />
+		<VerifyCheck distro={distro} label={get.label} check={get.check} file={get.file} signature={get.signature} />
 	</Fold>
 </section>
 
@@ -57,7 +94,7 @@ const photo = `/photos/${distro}/download-hero.webp`
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 12px;
-		padding-bottom: 176px;
+		padding-bottom: 136px;
 		scroll-margin-top: 24px;
 	}
 	.download__panel {
@@ -125,7 +162,7 @@ const photo = `/photos/${distro}/download-hero.webp`
 	}
 	@media (max-width: 959px) {
 		.download {
-			padding-bottom: 104px;
+			padding-bottom: 88px;
 		}
 	}
 	@media (max-width: 480px) {
