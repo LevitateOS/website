@@ -41,7 +41,7 @@ export interface ReleaseNotes {
 	install: string[]
 	/** Steps and cautions for people updating from the previous release. Optional. */
 	updating?: string[]
-	/** The ids of what this release lacks, keys of limits.json. Shown here and on the download page. */
+	/** The ids of what this release lacks, keys of limits.json. Shown in the notes. */
 	limits: string[]
 	/** Limits found after the release was published, by the date they were added. Their ids are also in `limits`. */
 	added_after_release?: Record<string, string[]>
@@ -56,7 +56,7 @@ export interface ReleaseNotes {
 }
 
 /**
- * How a limit reads in the short list "Before you install" on the download page: a bold lead and the
+ * How a limit reads in the short list "Before you install" on the page of a BLOODLOSS release: a bold lead and the
  * rest. `{version}` is the release's version. A limit without one has no line there; it is only in the notes.
  */
 export interface Before {

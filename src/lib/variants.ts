@@ -1,11 +1,10 @@
-// One description of each variant, used by the homepage entries and the downloads page.
-// Keep status honest: a variant is released only when src/data/releases.json has its entry.
+// One description of each system, used by its home page and the comparison.
 // The init, privilege tool, desktop and kernel come from the generated DISTROS
-// (`cargo xtask gen`); the base release is typed here until the generator emits it.
+// (`cargo xtask gen`), the base and the kernel from what the published release shipped.
 import { CONTAINER } from "./container"
 import { desktopOn, INIT_NAME, KERNEL_LINE_NAME } from "@levitate/docs-content/pages"
 import { FLAVORS, sourceOf, systemOf, type DistroId, type SystemId } from "./flavor"
-import { notesFor, osKey, releaseInfoOf, releaseLabelOf } from "./releases"
+import { notesFor, osKey, releaseOf } from "./releases"
 
 export interface Supplier {
 	name: string
@@ -30,39 +29,29 @@ export interface Variant {
 	admin: string
 	desktop: string
 	kernel: string
-	/** "1.0 preview", "Coming soon". */
-	release: string
 }
 
-// The package base of each distro in the current source, with how its packages are described.
-// Typed here until the generator emits it.
-const SOURCE_BASE: Record<DistroId, { name: string; packages: string }> = {
-	levitate: { name: "Fedora 45", packages: "RPM packages, signed and locked" },
-	acorn: { name: "Alpine Linux 3.25", packages: "APK packages" },
-	ember: { name: "Rocky Linux 10", packages: "RPM packages, signed and locked" },
+/** How the packages of a system's base are described. */
+const PACKAGES: Record<DistroId, string> = {
+	levitate: "RPM packages, signed and locked",
+	acorn: "APK packages",
+	ember: "RPM packages, signed and locked",
 }
 
-/**
- * The base and the kernel a system is shown with. The one place that chooses: when the system has a
- * published release, what that release shipped (from its notes); otherwise what the current source has.
- * The kernel keeps its line name in brackets.
- */
+/** The base and the kernel a system is shown with: what its published release shipped. The kernel keeps its line name in brackets. */
 function shownFacts(id: SystemId): { base: string; kernel: string } {
 	const d = sourceOf(id)
-	const release = releaseInfoOf(id)
-	const shipped = release ? notesFor(osKey(d.id), release.version)?.shipped : undefined
-	if (release && !shipped) throw new Error(`the release ${release.version} of ${id} has no notes with "shipped"; add them to src/releases`)
-	const base = shipped?.base ?? SOURCE_BASE[d.id].name
-	const kernel = shipped?.kernel ?? d.kernel.version
+	const { version } = releaseOf(id)
+	const shipped = notesFor(osKey(d.id), version)?.shipped
+	if (!shipped) throw new Error(`the release ${version} of ${id} has no notes with "shipped"; add them to src/releases`)
 	return {
-		base: `${base} ${SOURCE_BASE[d.id].packages}`,
-		kernel: `${kernel} (${KERNEL_LINE_NAME[d.profile.kernel_line]})`,
+		base: `${shipped.base} ${PACKAGES[d.id]}`,
+		kernel: `${shipped.kernel} (${KERNEL_LINE_NAME[d.profile.kernel_line]})`,
 	}
 }
 
 const derived = (id: SystemId) => {
 	const d = sourceOf(id)
-	const release = releaseInfoOf(id)
 	return {
 		name: systemOf(id).name,
 		libc: d.profile.libc,
@@ -70,7 +59,6 @@ const derived = (id: SystemId) => {
 		admin: d.profile.privilege,
 		desktop: desktopOn(d.profile.desktop),
 		...shownFacts(id),
-		release: release ? `${release.version} ${releaseLabelOf(notesFor(osKey(d.id), release.version))}` : "Coming soon",
 	}
 }
 

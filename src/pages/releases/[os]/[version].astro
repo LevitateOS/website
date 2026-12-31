@@ -1,18 +1,17 @@
 ---
 import ReleaseNotesPage from "../../../components/pages/ReleaseNotesPage.astro"
-import { distroOfOs } from "../../../lib/flavor"
-import { allNotes } from "../../../lib/releases"
-import type { ReleaseNotes } from "../../../releases/types"
+import { FLAVORS, type SystemId } from "../../../lib/flavor"
+import { notesOf } from "../../../lib/releases"
+import type { ContainerNotes, ReleaseNotes } from "../../../releases/types"
 
 export function getStaticPaths() {
-	return allNotes.map((notes) => ({ params: { os: notes.os, version: notes.version }, props: { notes } }))
+	return FLAVORS.flatMap(({ id }) => notesOf(id).map((notes) => ({ params: { os: notes.os, version: notes.version }, props: { notes, distro: id } })))
 }
 
 interface Props {
-	notes: ReleaseNotes
+	notes: ReleaseNotes | ContainerNotes
+	distro: SystemId
 }
-
-const { notes } = Astro.props
 ---
 
-<ReleaseNotesPage notes={notes} distro={distroOfOs(notes.os)!} />
+<ReleaseNotesPage {...Astro.props} />

@@ -1,5 +1,5 @@
 ---
-// The Recipe page, the same text on every system apart from its links and photographs. The wall's details
+// The Recipe page, one for all systems. The wall's details
 // (modes, grants, limits) are in the docs; the page links to them.
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
@@ -10,10 +10,7 @@ import Section from "../Section.astro"
 import Steps from "../Steps.astro"
 import Fold from "../Fold.astro"
 import SystemLines from "../SystemLines.astro"
-import { docLink } from "../../lib/docs"
-import { ogCardOf } from "../../lib/og"
 import { inline } from "../../lib/releases"
-import { DEFAULT_DISTRO, type SystemId } from "../../lib/flavor"
 
 // The recipe-pm version that is published on https://github.com/LevitateOS/recipe/releases.
 // null hides the install section and the links to it. The published release is 0.2.0 (2026-11-17);
@@ -21,16 +18,7 @@ import { DEFAULT_DISTRO, type SystemId } from "../../lib/flavor"
 // At release time: set the version here (for example "0.2.0"), then deploy the site.
 const STANDALONE_RELEASE: string | null = "0.2.0"
 
-interface Props {
-	distro?: SystemId
-	badge?: boolean
-}
-
-const { distro = DEFAULT_DISTRO, badge = false } = Astro.props
-const photo = (name: string) => `/photos/${distro}/${name}.webp`
-// Where each system's photograph sits, so its subject is right of the headline: [shift, position].
-const heroFit: Record<SystemId, [number, string]> = { levitate: [12, "0%"], ember: [22, "0%"], acornoci: [26, "0%"], acorn: [24, "0%"] }
-const wallDocs = `${docLink("how-recipe-keeps-a-build-contained", distro)}#what-the-wall-does-and-doesnt-do`
+const wallDocs = "/docs/how-recipe-keeps-a-build-contained/#what-the-wall-does-and-doesnt-do"
 
 // ripgrep as the specification shows it (tools/recipe/docs/recipe-format.md, 9.1), without ABOUT,
 // the text a front end shows. The notes point at NEEDS (line 2), SOURCES (line 15) and FILES (line 22).
@@ -89,7 +77,7 @@ const goodToKnow = [
 	"Some recipes install software that isn't open source. The Recipe app tells you before you install it.",
 	"A recipe says which systems it works on, and Recipe checks that before it downloads anything.",
 	"Building a program needs an account that can use `sudo`. Most ready-made programs install from any account.",
-	"In AcornOCI, Recipe installs ready-made programs. Recipes that build from source don't work there yet.",
+	"In AcornOCI, Recipe installs ready-made programs.",
 ]
 
 const release = STANDALONE_RELEASE as string | null
@@ -111,17 +99,15 @@ const installFormats = [
 <BaseLayout
 	title="Recipe: the package manager where your AI is the maintainer"
 	description="A package manager whose recipes your coding agent can write and update. Read the recipe, build it isolated in Ginux, and install it cleanly."
-	distro={distro}
-	canonicalPath="/recipe/"
-	ogImage={ogCardOf("recipe", distro)}
+	ogImage="recipe"
 	softwareApp={{ name: "Recipe", applicationCategory: "DeveloperApplication", url: "/recipe/" }}
 >
-	<Header distro={distro} />
+	<Header />
 	<main id="main" class="recipe">
-		<PageHero src={photo("recipe-hero")} position={heroFit[distro][1]} shift={heroFit[distro][0]} title={["The package manager where", "your AI is the maintainer."]} lead="Waiting on a distro maintainer for a new release or a missing tool shouldn't be the bottleneck. With Recipe, your coding agent writes or updates a short recipe, you read it, and Recipe builds and installs the program.">
+		<PageHero src="/photos/levitate/recipe-hero.webp" position="0%" shift={12} title={["The package manager where", "your AI is the maintainer."]} lead="Waiting on a distro maintainer for a new release or a missing tool shouldn't be the bottleneck. With Recipe, your coding agent writes or updates a short recipe, you read it, and Recipe builds and installs the program.">
 			<div class="actions">
 				{release && <a class="button button--large" href="#get">Get Recipe for your Linux</a>}
-				<a class="text-action text-action--large" href={docLink("recipe-format", distro)}>Read the docs</a>
+				<a class="text-action text-action--large" href="/docs/recipe-format/">Read the docs</a>
 			</div>
 			<p class="hero-note">It's already in all our systems.</p>
 		</PageHero>
@@ -165,7 +151,7 @@ const installFormats = [
 									))}
 									<div>
 										<dt>Void</dt>
-										<dd>Build with <code class="inline-code">xbps-src</code> from the <code class="inline-code">recipe-pm</code> template (proposed to <code class="inline-code">void-packages</code>, not yet in the official repository).</dd>
+										<dd>Build with <code class="inline-code">xbps-src</code> from the <code class="inline-code">recipe-pm</code> template (proposed to <code class="inline-code">void-packages</code>).</dd>
 									</div>
 									<div>
 										<dt>Arch and other 64-bit Linux</dt>
@@ -186,11 +172,11 @@ const installFormats = [
 			</Section>
 
 			<div class="systems">
-				<SystemLines distro={distro} headingId="systems-title" />
+				<SystemLines headingId="systems-title" />
 			</div>
 		</div>
 	</main>
-	<Footer distro={distro} badge={badge ? "recipe" : undefined} />
+	<Footer badge="recipe" />
 </BaseLayout>
 
 <style>

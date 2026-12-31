@@ -1,8 +1,8 @@
 // The site's flavours, one per operating system: LevitateOS, EmberOS, AcornOCI and AcornOS. A page's
 // flavour is fixed by its URL: LevitateOS pages live at the root, the others under their own prefix.
+// Only the home page and the 404 page exist once for each system; every other page is shared.
 // This file is the one place that knows the systems, their order, their names and their prefixes.
-// What each is and how a person gets it is src/lib/editions.ts; which pages a system lacks is
-// src/lib/twin.ts.
+// What each is and how a person gets it is src/lib/editions.ts.
 import { DISTROS, type Distro as AnyDistro } from "@levitate/docs-content/distros"
 import { FEATURES } from "./features"
 
@@ -78,11 +78,4 @@ export const capital = (word: string): string => word.charAt(0).toUpperCase() + 
 /** An internal site path (`/docs/x/#a`) in a system's flavour. */
 export function href(path: string, id: SystemId): string {
 	return `${systemOf(id).prefix}${path}`
-}
-
-/** The path of the current page without its flavour prefix. */
-export function unprefixed(pathname: string, id: SystemId): string {
-	const { prefix } = systemOf(id)
-	if (!prefix) return pathname
-	return pathname === prefix ? "/" : pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname
 }

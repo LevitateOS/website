@@ -1,0 +1,78 @@
+---
+// Every release of every system, newest first, each a link to its notes.
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import Header from "../layout/Header.astro"
+import Footer from "../layout/Footer.astro"
+import PageHero from "../PageHero.astro"
+import Section from "../Section.astro"
+import { FLAVORS, SYSTEM_NAMES } from "../../lib/flavor"
+import { longDate, notesOf, notesPath, osOf, releaseOf } from "../../lib/releases"
+
+const systems = FLAVORS.map(({ id, name }) => {
+	const newest = releaseOf(id)
+	return {
+		os: osOf(id),
+		name,
+		versions: notesOf(id)
+			.map(({ version }) => ({ version, date: version === newest.version ? newest.date : undefined }))
+			.sort((a, b) => b.version.localeCompare(a.version, "en", { numeric: true })),
+	}
+})
+---
+
+<BaseLayout title="Releases · LevitateOS" description={`Every release of ${SYSTEM_NAMES}, with what is new, how to update, what was tested and the known limits.`}>
+	<Header />
+	<main id="main" class="releases">
+		<PageHero src="/photos/levitate/quiet.webp" position="60% 50%" title={["Every", "release."]} lead="What is new, how to update, what was tested and the known limits." />
+		<div class="wrap releases__sections">
+			{systems.map(({ os, name, versions }) => (
+				<Section id={os} title={name} small>
+					<ul>
+						{versions.map(({ version, date }) => (
+							<li>
+								<a href={notesPath(os, version)}>{name} {version}</a>
+								{date && <span>Newest, released on <time datetime={date}>{longDate(date)}</time></span>}
+							</li>
+						))}
+					</ul>
+				</Section>
+			))}
+		</div>
+	</main>
+	<Footer />
+</BaseLayout>
+
+<style>
+	.releases :global(.photo-hero) {
+		min-height: 491px;
+	}
+	.releases__sections {
+		padding-top: 80px;
+	}
+	ul {
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 20px;
+	}
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--fn-control-min);
+		font-size: var(--fn-text-lead);
+		color: var(--fn-text);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 5px;
+	}
+	@media (max-width: 560px) {
+		.releases__sections {
+			padding-top: 56px;
+		}
+	}
+</style>

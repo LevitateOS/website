@@ -1,23 +1,21 @@
 ---
-import { plainText, type DocsContent, type Section, type ContentBlock } from "@levitate/docs-content"
+import { plainText, type Section, type ContentBlock } from "@levitate/docs-content"
+import type { Page } from "../../docs/pages"
 import DocsLayout from "../layout/DocsLayout.astro"
 import InlineContent from "./InlineContent.astro"
 import RenderBlock from "./RenderBlock.astro"
 import Screenshot from "../Screenshot.astro"
 import { docsScreenshots, type ScreenshotId } from "../../lib/screenshots"
 import { toAnchor } from "../../lib/anchor"
-import { docsHref, docsNavOf, plainBlockText } from "../../lib/docs"
-import { DEFAULT_DISTRO, type SystemId } from "../../lib/flavor"
-import { editionOf } from "../../lib/editions"
+import { docsHref, docsNav, plainBlockText } from "../../lib/docs"
+import { DEFAULT_DISTRO } from "../../lib/flavor"
 
 interface Props {
-	content: DocsContent
-	slug: string
-	/** The flavour this version of the page is for. */
-	distro?: SystemId
+	page: Page
 }
 
-const { content, slug, distro = DEFAULT_DISTRO } = Astro.props
+const { page: content } = Astro.props
+const { slug } = content
 
 /** The text cut at the last word boundary within `max` characters (including the ellipsis when cut). */
 function excerpt(text: string, max: number): string {
@@ -31,8 +29,8 @@ function excerpt(text: string, max: number): string {
 }
 
 /** Builds a 110-155 character meta description from the intro, extending with the first body block when short. */
-function buildDescription(doc: DocsContent): string | undefined {
-	let raw = doc.intro ? plainText(doc.intro).trim() : ""
+function buildDescription(doc: Page): string | undefined {
+	let raw = plainText(doc.intro).trim()
 	if (raw.length < 110) {
 		for (const section of doc.sections) {
 			for (const block of section.content) {
@@ -57,7 +55,7 @@ function buildDescription(doc: DocsContent): string | undefined {
 
 const description = buildDescription(content)
 
-// Emit FAQPage structured data whenever the page carries Q&A blocks (e.g. /docs/faq/ and /docs/troubleshooting/).
+// Emit FAQPage structured data whenever the page carries Q&A blocks .
 const qaEntries = content.sections.flatMap((section) =>
 	section.content.flatMap((block) =>
 		block.type === "qa"
@@ -75,19 +73,16 @@ const qaEntries = content.sections.flatMap((section) =>
 const faqSchema: Record<string, unknown>[] =
 	qaEntries.length > 0 ? [{ "@type": "FAQPage", mainEntity: qaEntries }] : []
 
-const pages = docsNavOf(distro).flatMap((section) => section.items)
+const pages = docsNav.flatMap((group) => group.pages)
 const at = pages.findIndex((page) => page.slug === slug)
 const previous = at > 0 ? pages[at - 1] : undefined
 const next = at >= 0 ? pages[at + 1] : undefined
-/** The server and the container have no desktop, so their pages carry no screenshots. */
-const hasDesktop = editionOf(distro).form === "desktop"
-const illustrations: Record<string, readonly ScreenshotId[]> = hasDesktop ? (docsScreenshots[slug as keyof typeof docsScreenshots] ?? {}) : {}
+const illustrations: Record<string, readonly ScreenshotId[]> = docsScreenshots[slug as keyof typeof docsScreenshots] ?? {}
 ---
 
-<DocsLayout title={content.title} currentSlug={slug} distro={distro} description={description} schema={faqSchema}>
+<DocsLayout page={content} description={description} schema={faqSchema}>
 	<h1>{content.title}</h1>
-	{content.intro && <p class="docs-intro"><InlineContent content={content.intro} /></p>}
-	{slug === "getting-started" && hasDesktop && <Screenshot id="desktop-recipe" distro={distro} />}
+	<p class="docs-intro"><InlineContent content={content.intro} /></p>
 	{content.sections.map((section: Section) => {
 		const level = section.level ?? 2
 		const anchor = toAnchor(section.title)
@@ -99,20 +94,20 @@ const illustrations: Record<string, readonly ScreenshotId[]> = hasDesktop ? (doc
 					<h3><a class="docs-heading-anchor" href={`#${anchor}`}>{section.title}</a></h3>
 				)}
 				{section.content.map((block: ContentBlock) => <RenderBlock block={block} />)}
-				{illustrations[anchor]?.map((id) => <Screenshot id={id} distro={distro} />)}
+				{illustrations[anchor]?.map((id) => <Screenshot id={id} distro={slug === "emberos" ? "ember" : DEFAULT_DISTRO} />)}
 			</section>
 		)
 	})}
 	{(previous || next) && (
 		<nav class="docs-pager" aria-label="Previous and next page">
 			{previous && (
-				<a class="docs-pager__prev" rel="prev" href={docsHref(previous.slug, distro)}>
+				<a class="docs-pager__prev" rel="prev" href={docsHref(previous.slug)}>
 					<span class="docs-pager__label">Previous</span>
 					<span class="docs-pager__title">{previous.title}</span>
 				</a>
 			)}
 			{next && (
-				<a class="docs-pager__next" rel="next" href={docsHref(next.slug, distro)}>
+				<a class="docs-pager__next" rel="next" href={docsHref(next.slug)}>
 					<span class="docs-pager__label">Next</span>
 					<span class="docs-pager__title">{next.title}</span>
 				</a>

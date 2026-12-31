@@ -5,32 +5,28 @@ import { photoSrcset } from "../../lib/pictures"
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
-import { href, type SystemId } from "../../lib/flavor"
 
 interface Props {
-	distro: SystemId
 	current: "licences" | "privacy" | "channel"
-	canonicalPath: string
 	title: string
 	description: string
 	datePublished?: string
 	dateModified?: string
 }
 
-const { distro, current, canonicalPath, title, description, datePublished, dateModified } = Astro.props
+const { current, title, description, datePublished, dateModified } = Astro.props
 const pages = [
-	{ id: "licences", label: "Licenses", href: href("/licenses/", distro) },
-	{ id: "privacy", label: "Privacy", href: href("/privacy/", distro) },
-	// AcornOCI follows no update channel.
-	...(distro === "acornoci" ? [] : [{ id: "channel", label: "Update channel", href: href("/security/channel/", distro) }]),
+	{ id: "licences", label: "Licenses", href: "/licenses/" },
+	{ id: "privacy", label: "Privacy", href: "/privacy/" },
+	{ id: "channel", label: "Update channel", href: "/security/channel/" },
 ]
 const article = datePublished && dateModified ? { headline: title, datePublished, dateModified } : undefined
 ---
 
-<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} article={article}>
-	<Header distro={distro} />
+<BaseLayout title={title} description={description} preloadDisplay={false} article={article}>
+	<Header />
 	<div class="strip" aria-hidden="true">
-		<img src={`/photos/${distro}/quiet.webp`} srcset={photoSrcset(`/photos/${distro}/quiet.webp`)} sizes="100vw" width="1920" height="1088" alt="" loading="eager" decoding="async" />
+		<img src="/photos/levitate/quiet.webp" srcset={photoSrcset("/photos/levitate/quiet.webp")} sizes="100vw" width="1920" height="1088" alt="" loading="eager" decoding="async" />
 		<div class="strip__fade"></div>
 	</div>
 	<div class="legal">
@@ -43,7 +39,7 @@ const article = datePublished && dateModified ? { headline: title, datePublished
 			<slot />
 		</main>
 	</div>
-	<Footer distro={distro} />
+	<Footer />
 </BaseLayout>
 
 <style>

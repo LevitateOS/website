@@ -4,7 +4,7 @@
 import { CONTAINER } from "./container"
 import { FLAVORS, href, type SystemId } from "./flavor"
 import { memoryOf } from "./hardware"
-import { formatSize, releaseInfoOf } from "./releases"
+import { formatSize, releaseOf } from "./releases"
 import { variantOf } from "./variants"
 
 export type Form = "desktop" | "container" | "server"
@@ -31,7 +31,7 @@ export const COMPARE_LABELS = {
 	twoCopies: "A/B roots",
 	memory: "Memory",
 	size: "Download size",
-	status: "Status",
+	status: "Newest release",
 } as const
 
 export type FactId = keyof typeof FACT_LABELS
@@ -51,10 +51,8 @@ export interface Edition {
 	/** Its page. */
 	path: string
 	format: string
-	/** "1.0 preview", "Coming soon". */
-	status: string
-	/** The published download, when there is one. */
-	download?: { url: string; version: string; size: number }
+	/** The published download. */
+	download: { url: string; version: string; size: number }
 	/** The rows of the technical details. */
 	facts: Record<FactId, string>
 	/** The rows of the comparison table. */
@@ -129,14 +127,9 @@ const OWN: Record<SystemId, Own> = {
 function edition(id: SystemId): Edition {
 	const { form, runsOn, summary, line, format, goodFor, sees, ...own } = OWN[id]
 	const variant = variantOf(id)
-	const release = releaseInfoOf(id)
-	const status = variant.release
+	const release = releaseOf(id)
 	const container = form === "container"
-	const download = container && release?.container
-		? { url: release.container.url, version: release.version, size: release.container.size }
-		: release?.iso
-			? { url: release.iso.url, version: release.version, size: release.iso.size }
-			: undefined
+	const { url, size } = release.container && container ? release.container : release.iso
 	return {
 		id,
 		form,
@@ -147,8 +140,7 @@ function edition(id: SystemId): Edition {
 		formLabel: FORM_LABEL[form],
 		path: href("/", id),
 		format,
-		status,
-		download,
+		download: { url, version: release.version, size },
 		facts: {
 			runsOn: runsOn.replace(/^an? /, "").replace(/^./, (c) => c.toUpperCase()),
 			base: variant.base,
@@ -167,14 +159,8 @@ function edition(id: SystemId): Edition {
 			glibc: variant.libc === "glibc" ? "Yes" : "No",
 			twoCopies: container ? "No" : "Yes",
 			memory: container ? "Shared with your computer" : memoryOf(id),
-			size: container && release?.container
-				? formatSize(release.container.size)
-				: release?.iso
-					? formatSize(release.iso.size)
-					: container
-						? `${CONTAINER.size} image, not released yet`
-						: "Not released yet",
-			status,
+			size: formatSize(size),
+			status: release.version,
 		},
 	}
 }

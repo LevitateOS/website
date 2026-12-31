@@ -1,25 +1,18 @@
 ---
 // LevitateOS's home page: Recipe (AI as package maintainer), A/B roots (booted locked, other unlocked),
-// bring your own agent, the workstation itself, limits, and who it is for.
+// bring your own agent, the workstation itself, the download, and who it is for.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
 import Section from "../Section.astro"
 import Steps from "../Steps.astro"
 import Fit from "../Fit.astro"
+import Download from "../Download.astro"
 import Screenshot from "../Screenshot.astro"
-import { docLink } from "../../lib/docs"
-import { DISK, memoryOf } from "../../lib/hardware"
-import { hasLimit, notesFor, osKey, previewOf, downloadLabelOf, releaseOf } from "../../lib/releases"
-import { href, sourceOf } from "../../lib/flavor"
 import { variantOf } from "../../lib/variants"
 
 const distro = "levitate"
-const { hero, supplier } = variantOf(distro)
-const release = releaseOf(distro)
-const notes = release ? notesFor(osKey(distro), release.version) : undefined
-const preview = release ? `${release.version} is our ${previewOf(release, notes)}${hasLimit(notes, "vm-only") ? ", and we haven't tested it on real hardware" : ""}.` : ""
-const packages = `${sourceOf(distro).profile.packages === "rpm" ? "signed " : ""}${supplier.name} packages`
+const { hero } = variantOf(distro)
 
 const recipeSteps = [
 	{ lead: "Your AI writes or updates the recipe.", text: "When a program isn't packaged or a new release drops today, point your agent at a recipe folder instead of waiting on a distro maintainer." },
@@ -30,16 +23,6 @@ const abSteps = [
 	{ lead: "The booted root is locked.", text: "The system you're using right now is mounted read-only. Nothing your AI runs can modify it." },
 	{ lead: "The other root is unlocked.", text: "System installs, updates and root changes go there. Compare the two roots in recab before you restart." },
 	{ lead: "If it breaks, you go back.", text: "If the changed root fails to start, the machine boots the last working root. The previous system stays in the other root until the new one is copied over it." },
-]
-const setup = [
-	{ lead: "Install LevitateOS.", text: "The installation guide sits beside a terminal on the live screen." },
-	{ lead: "Install your agent.", text: "`recipe install claude-code`. There are recipes for Codex, OpenCode and Antigravity too." },
-	{ lead: "Or do it yourself.", text: "Nothing requires an AI. You can write recipes and run `recab` by hand." },
-]
-const good = [
-	`It needs a 64-bit Intel or AMD computer with ${memoryOf(distro)} of memory and ${DISK} of disk.`,
-	`It's an independent system, built from ${packages} with its own kernel, installer and package manager.`,
-	"It sends us no usage data.",
 ]
 const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/", Astro.site || "https://levitateos.org").href, publisher: { "@id": new URL("/#organization", Astro.site || "https://levitateos.org").href } }]
 ---
@@ -52,7 +35,7 @@ const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/
 	<Section id="recipe" title="Recipe: your AI is" accent="the package maintainer" layout="wide">
 		<p>On most Linux distributions, a new release arrives when a human maintainer packages it. On LevitateOS, software comes through Recipe, so your own coding agent can package or update it today.</p>
 		<Steps slot="wide" steps={recipeSteps} />
-		<a class="text-action" href={href("/recipe/", distro)}>How Recipe works</a>
+		<a class="text-action" href="/recipe/">How Recipe works</a>
 	</Section>
 
 	<Section id="ab" title="A/B roots: break things" accent="without losing your system" layout="wide">
@@ -60,7 +43,7 @@ const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/
 		<Steps slot="wide" steps={abSteps} />
 		<div slot="media" class="beside">
 			<div class="beside__text">
-				<a class="text-action" href={docLink("atomic-updates", distro)}>How A/B roots work</a>
+				<a class="text-action" href="/docs/atomic-updates/">How A/B roots work</a>
 			</div>
 			<div class="beside__media">
 				<Screenshot id="recab-ready" distro={distro} bare sample />
@@ -68,9 +51,9 @@ const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/
 		</div>
 	</Section>
 
-	<Section id="agent" title="Bring" accent="your own agent" layout="wide">
-		<p>There is no AI built into LevitateOS or Recipe, and nothing phones a model on its own. Pick the agent you want, switch any time, or run without one.</p>
-		<Steps slot="wide" steps={setup} />
+	<Section id="agent" title="Bring" accent="your own agent">
+		<p>There is no AI built into LevitateOS or Recipe, and nothing phones a model on its own. Install the agent you want with <code class="inline-code">recipe install claude-code</code>, switch any time, or write recipes and run <code class="inline-code">recab</code> by hand.</p>
+		<a class="text-action" href="/docs/agent/">What your agent can do</a>
 	</Section>
 
 	<Section id="desktop" title="A normal" accent="Linux workstation" layout="wide">
@@ -78,13 +61,15 @@ const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/
 		<Screenshot slot="media" id="desktop" distro={distro} bare />
 	</Section>
 
-	<Section id="owner" title="What A/B roots" accent="don't cover">
-		<p>Both roots share your home folders and settings in <code class="inline-code">/etc</code>. Booting back into the previous root recovers the OS, not a deleted file or a bad setting. Keep backups.</p>
-	</Section>
+	<Download distro={distro} agents="Codex, OpenCode and Antigravity" />
 
-	<Fit title="Is it" accent="for you?" yes={{ lead: "Yes, if", text: "you want Recipe's AI-maintained packaging and an A/B safety net on a daily Linux workstation, and have a spare machine or VM to try it on." }} no={{ lead: "Not yet, if", text: `it would be your only computer. ${preview}` }} good={good}>
-		{release && <a class="button" href={href("/download/", distro)} data-event="download_cta_click" data-event-group={distro}>{downloadLabelOf(release.version, notes)}</a>}
-		<a class="text-action" href={href("/systems/", distro)}>Compare our four systems</a>
+	<Fit
+		title="Is it"
+		accent="for you?"
+		yes={{ lead: "Yes, if", text: "you want a desktop for every day that your AI can look after, with the widest choice of Linux programs." }}
+		no={{ lead: "Look at another one if", text: "you want a server (EmberOS), a smaller desktop (AcornOS) or a container for your agent (AcornOCI)." }}
+	>
+		<a class="text-action" href="/systems/">Compare our four systems</a>
 	</Fit>
 </HomeLayout>
 

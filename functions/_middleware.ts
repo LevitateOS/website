@@ -1,6 +1,7 @@
-// Content negotiation: `Accept: text/markdown` gets the page's generated `index.md`. The home pages get their
-// sponsors (src/lib/sponsors.ts); everything else is untouched.
+// The addresses of the old site lead to their new place (src/lib/moved.ts). Content negotiation: `Accept: text/markdown`
+// gets the page's generated Markdown. The home pages get their sponsors (src/lib/sponsors.ts); everything else is untouched.
 // Pages Functions run before static assets are served; `public/_routes.json` keeps asset paths out of it.
+import { movedTo } from "../src/lib/moved"
 import { sponsorItems, sponsorsNow } from "../src/lib/sponsors"
 
 interface Context {
@@ -86,6 +87,12 @@ export async function onRequest(context: Context): Promise<Response> {
 		}
 	}
 	if (request.method !== "GET" && request.method !== "HEAD") return context.next()
+	const moved = movedTo(url.pathname)
+	if (moved) {
+		const target = new URL(moved, url)
+		if (!target.search && target.origin === url.origin) target.search = url.search
+		return Response.redirect(target.toString(), 301)
+	}
 	// The old form of a Markdown URL, `/x/index.md`, is served from `/x.md`; other `.md` files are plain static files.
 	const old = url.pathname.endsWith("/index.md") && url.pathname !== "/index.md"
 	const path = old ? `${url.pathname.slice(0, -"/index.md".length)}.md` : markdownPath(url.pathname)

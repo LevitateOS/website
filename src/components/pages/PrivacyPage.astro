@@ -1,17 +1,8 @@
 ---
 import LegalLayout from "./LegalLayout.astro"
 import { datesForFile, monthYear } from "../../lib/dates"
-import { CONTAINER } from "../../lib/container"
-import { andList, DEFAULT_DISTRO, distroName, flavorEnabled, INSTALLED, SYSTEM_NAMES, type DistroId, type SystemId } from "../../lib/flavor"
+import { andList, flavorEnabled, INSTALLED, SYSTEM_NAMES, type DistroId } from "../../lib/flavor"
 
-interface Props {
-	distro?: SystemId
-}
-
-const { distro = DEFAULT_DISTRO } = Astro.props
-const osName = distroName(distro)
-/** AcornOCI starts nothing but a shell, so the connections of an installed system do not apply to it. */
-const container = distro === "acornoci"
 /** The time servers each installed system's chrony.conf names: the package's own file, unchanged in 1.0. */
 const TIME_SERVERS: Record<DistroId, string> = { levitate: "2.fedora.pool.ntp.org", ember: "2.rocky.pool.ntp.org", acorn: "pool.ntp.org" }
 const desktops = andList(INSTALLED.filter((d) => d.source.profile.desktop !== "none").map((d) => d.name), "or")
@@ -19,7 +10,7 @@ const ember = flavorEnabled("ember")
 const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 ---
 
-<LegalLayout distro={distro} canonicalPath="/privacy/" title={`Privacy · ${osName}`} description={`Privacy policy of ${SYSTEM_NAMES}: no cookies, no operating system telemetry, and cookieless visit counting on this website.`} current="privacy" datePublished={dates.datePublished} dateModified={dates.dateModified}>
+<LegalLayout title="Privacy · LevitateOS" description={`Privacy policy of ${SYSTEM_NAMES}: no cookies, no operating system telemetry, and cookieless visit counting on this website.`} current="privacy" datePublished={dates.datePublished} dateModified={dates.dateModified}>
 	<header class="page-head">
 		<p class="updated">Last updated <time datetime={dates.dateModified.slice(0, 10)}>{monthYear(dates.dateModified)}</time></p>
 		<h1>Privacy</h1>
@@ -45,14 +36,6 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 			<h2>The operating systems</h2>
 			<p>{SYSTEM_NAMES} contain zero telemetry. <code class="inline-code">recipe</code> and the system tools run locally, and no usage data is sent to our servers because we do not run telemetry servers.</p>
 	</section>
-	{container ? (
-		<section id="connections">
-			<h2>Connections the system makes by itself</h2>
-			<p>{osName} makes none. A container starts only <code>{CONTAINER.command}</code>, with no init system and no services, so nothing in it looks for a new release, sets a clock or announces the computer. The clock is the host's. Your container engine and the system it runs on have connections of their own.</p>
-			<p>Nothing goes online until you act. Recipe fetches its catalog and a program's sources only when you ask. They reach GitHub and the addresses a recipe names.</p>
-		</section>
-	) : (
-	<>
 	<section id="connections">
 			<h2>Connections the system makes by itself</h2>
 			<p>A few parts of the system use the network without you asking. None of them sends usage data, an account, a machine id or anything you made: each one fetches something public, or announces the computer on your local network. They are not telemetry, but every server they reach sees your IP address and the time, and the services below are run by others. This is the full list for the systems that install on a computer. AcornOCI starts only a shell, so none of it applies there.</p>
@@ -105,8 +88,6 @@ const dates = datesForFile("src/components/pages/PrivacyPage.astro")
 				<li><strong>AcornOS 1.0, A/B install:</strong> run <code>recab copy</code>, then <code>chmod -x /run/recab/other/etc/periodic/daily/recupdate-notice</code>, then <code>recab boot-other</code>, and restart.</li>
 			</ul>
 	</section>
-	</>
-	)}
 	<section>
 			<h2>Third-party hosting</h2>
 			<p>This website is hosted on Cloudflare Pages. Cloudflare may keep standard server logs (IP addresses, request timestamps) as part of its infrastructure. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a> for details.</p>

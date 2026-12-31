@@ -67,9 +67,13 @@ export function datesForFile(relativePath: string): PageDates {
 	return getWebsiteDates().get(relativePath) ?? FALLBACK
 }
 
-/** ISO 8601 published and modified dates for a docs page slug. */
-export function datesForDoc(slug: string): PageDates {
-	return getDocDates().get(slug) ?? FALLBACK
+/** The dates of a docs page: the oldest and the newest of the pages of @levitate/docs-content it is made from. */
+export function datesForDocs(slugs: readonly string[]): PageDates {
+	const all = slugs.map((slug) => getDocDates().get(slug) ?? FALLBACK)
+	return {
+		datePublished: all.map((dates) => dates.datePublished).sort()[0]!,
+		dateModified: all.map((dates) => dates.dateModified).sort().at(-1)!,
+	}
 }
 
 /** Formats an ISO 8601 date string as "Month YYYY" (e.g. "December 2026") for visible page headers. */

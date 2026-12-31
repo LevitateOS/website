@@ -4,43 +4,33 @@ import Header from "./Header.astro"
 import Footer from "./Footer.astro"
 import DocsSidebar from "./DocsSidebar.astro"
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import { DEFAULT_DISTRO, distroName, href, type SystemId } from "../../lib/flavor"
-import { datesForDoc } from "../../lib/dates"
-import { isDistroPage } from "../../lib/docs"
-import { ogCardOf } from "../../lib/og"
+import { datesForDocs } from "../../lib/dates"
+import type { Page } from "../../docs/pages"
 
 interface Props {
-	title: string
-	currentSlug: string
-	/** The flavour of the page. */
-	distro?: SystemId
+	page: Page
 	description?: string
 	/** Additional JSON-LD nodes (e.g. FAQPage on pages with Q&A blocks). */
 	schema?: Record<string, unknown>[]
 }
 
-const { title, currentSlug, distro = DEFAULT_DISTRO, description, schema = [] } = Astro.props
-const osName = distroName(distro)
-const pageDescription = description || `${title}: ${osName} documentation.`
-// A shared page reads the same in every flavour, so the copies point at the LevitateOS one.
-const canonicalPath = isDistroPage(currentSlug) ? undefined : href(`/docs/${currentSlug}/`, "levitate")
-const dates = datesForDoc(currentSlug)
-const pageTitle = `${title} · ${osName} docs`
+const { page, description = `${page.title}: the docs of LevitateOS, EmberOS, AcornOCI and AcornOS.`, schema = [] } = Astro.props
+const dates = datesForDocs(page.from)
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} distro={distro} canonicalPath={canonicalPath} ogImage={ogCardOf("docs", distro)} article={{ headline: title, datePublished: dates.datePublished, dateModified: dates.dateModified }} schema={schema}>
-	<Header distro={distro} />
+<BaseLayout title={`${page.title} · LevitateOS docs`} description={description} ogImage="docs" article={{ headline: page.title, ...dates }} schema={schema}>
+	<Header />
 	<div class="docs-strip" aria-hidden="true">
-		<img src={`/photos/${distro}/quiet.webp`} srcset={photoSrcset(`/photos/${distro}/quiet.webp`)} sizes="100vw" width="1920" height="1088" alt="" loading="eager" decoding="async" />
+		<img src="/photos/levitate/quiet.webp" srcset={photoSrcset("/photos/levitate/quiet.webp")} sizes="100vw" width="1920" height="1088" alt="" loading="eager" decoding="async" />
 		<div class="docs-strip__fade"></div>
 	</div>
 	<div class="wrap docs-layout">
-		<DocsSidebar currentSlug={currentSlug} distro={distro} />
+		<DocsSidebar currentSlug={page.slug} />
 		<main id="main" class="docs-article">
 			<slot />
 		</main>
 	</div>
-	<Footer distro={distro} />
+	<Footer />
 </BaseLayout>
 
 <style>

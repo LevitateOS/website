@@ -284,6 +284,12 @@
 		transition: opacity var(--fn-duration-control) var(--fn-ease);
 	}
 
+	/* The size of a file, on the button that downloads it. */
+	.button__size {
+		margin-left: 8px;
+		font-variant-numeric: tabular-nums;
+		opacity: 0.75;
+	}
 	.button--large {
 		min-height: 52px;
 		padding: 0 26px;

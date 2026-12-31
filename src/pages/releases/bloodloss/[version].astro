@@ -5,7 +5,7 @@
 import Code from "../../../components/blood/Code.astro"
 import Lab from "../../../components/blood/Lab.astro"
 import Title from "../../../components/blood/Title.astro"
-import { docLink } from "../../../lib/docs"
+import { docsHref } from "../../../lib/docs"
 import { DISK, memoryOf } from "../../../lib/hardware"
 import { trace, type Beat } from "../../../lib/pulse"
 import { beforeLines, bloodNotes, bloodRelease, formatSize, inline, limitAnchor, limitText, longDate, RELEASE_KEYS_TREE, signatureCommand, testedSentence, verifyCommand } from "../../../lib/releases"
@@ -45,7 +45,7 @@ const downloads = release ? [{ name: "the ISO: it starts your computer and guide
 const CELL = 260
 const beats: Beat[][] = [[], [[130, 0.14]], [[130, 0.34]], [[74, 0.6], [186, 0.6]], [[60, 1], [146, 1], [232, 1]].map(([x, h]) => [x - 8, h] as const)]
 const steps = [
-	{ title: "Put it on a USB drive", text: "This erases the drive.", link: { href: `${docLink("getting-started", "levitate")}#creating-bootable-media`, label: "how to do it" } },
+	{ title: "Put it on a USB drive", text: "This erases the drive.", link: { href: `${docsHref("installation")}#creating-bootable-media`, label: "how to do it" } },
 	{ title: "Start from the drive", text: "Turn Secure Boot off in the firmware settings first, and start in UEFI mode." },
 	{ title: "Get online", text: "Or download the parts ahead of time and pass their folder with `--parts-from DIR`." },
 	{ title: "Follow the guide", text: "It sits beside a terminal: your disk, the two roots, encryption and your account." },
@@ -172,8 +172,8 @@ const before = beforeLines(notes)
 					<summary>check our signature too</summary>
 					<p class="say say--small">This shows that the file came from us. It uses our <a href={RELEASE_KEYS_TREE}>public release key</a>, and needs curl and OpenSSL 3.</p>
 					<div class="check__script">
-						<pre tabindex="0" aria-label="Commands to check our signature"><code>{signatureCommand(release)}</code></pre>
-						<button class="copy-button" type="button" data-code={signatureCommand(release)} aria-label="Copy the commands to check our signature">Copy</button>
+						<pre tabindex="0" aria-label="Commands to check our signature"><code>{signatureCommand(release.iso.url, "iso")}</code></pre>
+						<button class="copy-button" type="button" data-code={signatureCommand(release.iso.url, "iso")} aria-label="Copy the commands to check our signature">Copy</button>
 					</div>
 				</details>
 				<details>

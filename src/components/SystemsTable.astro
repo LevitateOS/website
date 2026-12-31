@@ -2,11 +2,8 @@
 // Every system side by side. Wide: one table. Narrow: one ruled block per system, so nothing scrolls
 // sideways. The Markdown copy of a page (scripts/markdown-integration.ts) keeps the blocks.
 import { EDITIONS, type Edition } from "../lib/editions"
-import type { SystemId } from "../lib/flavor"
 
 interface Props {
-	/** The flavour of the page it is on. */
-	distro: SystemId
 	/** The rows, as the label of each and the field of an edition it comes from. */
 	labels: Record<string, string>
 	rows: "facts" | "compare"
@@ -16,7 +13,7 @@ interface Props {
 	caption: string
 }
 
-const { distro, labels, rows: source, id: tableId, caption } = Astro.props
+const { labels, rows: source, id: tableId, caption } = Astro.props
 const rows = Object.entries(labels)
 const cell = (edition: Edition, id: string): string => (edition[source] as Record<string, string>)[id]!
 const idOf = (id: string) => `${tableId}-${id}`
@@ -29,7 +26,7 @@ const idOf = (id: string) => `${tableId}-${id}`
 		<tr>
 			<td></td>
 			{EDITIONS.map((edition) => (
-				<th scope="col" data-system={edition.id} aria-current={edition.id === distro ? "true" : undefined}>
+				<th scope="col" data-system={edition.id}>
 					<a href={edition.path}>{edition.name}</a>
 					<span>{edition.formLabel}</span>
 				</th>

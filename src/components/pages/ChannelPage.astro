@@ -5,22 +5,11 @@
 import LegalLayout from "./LegalLayout.astro"
 import CodeBlock from "../CodeBlock.astro"
 import { datesForFile, monthYear } from "../../lib/dates"
-import { DEFAULT_DISTRO, distroName, href, sourceOf, type DistroId } from "../../lib/flavor"
-import { osKey } from "../../lib/releases"
 
-interface Props {
-	distro?: DistroId
-}
-
-const { distro = DEFAULT_DISTRO } = Astro.props
-const osName = distroName(distro)
-const osId = osKey(distro)
-// The system's own administrator tool: `sudo` or `doas`, both run `<tool> env VAR=1 command`.
-const privilege = sourceOf(distro).profile.privilege
 const repo = "https://github.com/LevitateOS/LevitateOS"
 const keysFolder = `${repo}/tree/master/distro/keys/release`
 const rawKeys = "https://raw.githubusercontent.com/LevitateOS/LevitateOS/master/distro/keys/release"
-const channel = `https://raw.githubusercontent.com/LevitateOS/releases/main/channels/${osId}/stable.json`
+const channel = `https://raw.githubusercontent.com/LevitateOS/releases/main/channels/$OS/stable.json`
 
 const systemCommand = [
 	"# What this computer accepted: version, serial, the channel's dates and the key that signed it",
@@ -33,6 +22,7 @@ const systemCommand = [
 
 const handCommand = [
 	"# The channel as GitHub serves it now",
+	"OS=levitateos  # or emberos, acornos: the ID in /etc/os-release",
 	`curl -LO ${channel} -LO ${channel}.sig`,
 	"",
 	"# A published key, from the source repository (repeat with each .pub in the folder)",
@@ -50,7 +40,7 @@ const handCommand = [
 const dates = datesForFile("src/components/pages/ChannelPage.astro")
 ---
 
-<LegalLayout distro={distro} canonicalPath="/security/channel/" title={`Update channel · ${osName}`} description="What a stale or untrusted update channel message means, how to verify the signed channel against published keys by hand, and when to wait or report." current="channel" datePublished={dates.datePublished} dateModified={dates.dateModified}>
+<LegalLayout title="Update channel · LevitateOS" description="What a stale or untrusted update channel message means, how to verify the signed channel against published keys by hand, and when to wait or report." current="channel" datePublished={dates.datePublished} dateModified={dates.dateModified}>
 	<header class="page-head">
 		<p class="updated">Last updated <time datetime={dates.dateModified.slice(0, 10)}>{monthYear(dates.dateModified)}</time></p>
 		<h1>Update channel</h1>
@@ -58,7 +48,7 @@ const dates = datesForFile("src/components/pages/ChannelPage.astro")
 	<p class="summary">Your computer checks every release it is offered against signing keys it carries. When something looks wrong it tells you instead of staying quiet.</p>
 	<section id="what">
 		<h2>What the messages mean</h2>
-		<p>Once a day the system downloads the update channel: a small signed file on GitHub that names the newest release of {osName}. It checks the signature with the keys in <code>/usr/share/levitate/release-keys/</code>, and from the 1.1 channel on it also checks the channel's dates. The channel then carries the date it was signed (<code>issued</code>) and a date it runs out (<code>expires</code>, 45 days later), and we sign it again about once a month. The 1.0 channel file carries neither date, and 1.0 systems check only the signature and the serial.</p>
+		<p>Once a day the system downloads the update channel: a small signed file on GitHub that names the newest release of your system. It checks the signature with the keys in <code>/usr/share/levitate/release-keys/</code>, and from the 1.1 channel on it also checks the channel's dates. The channel then carries the date it was signed (<code>issued</code>) and a date it runs out (<code>expires</code>, 45 days later), and we sign it again about once a month. The 1.0 channel file carries neither date, and 1.0 systems check only the signature and the serial.</p>
 		<dl class="messages">
 			<div>
 				<dt>"The update channel is out of date" or "may be out of date"</dt>
@@ -81,7 +71,7 @@ const dates = datesForFile("src/components/pages/ChannelPage.astro")
 			<li><strong>See what the system says.</strong> Run the first commands below on the computer that showed the message. Note the serial, version, <code>issued</code>, <code>expires</code> and the signer.</li>
 			<li><strong>Get the channel and the keys.</strong> The published keys are the <code>.pub</code> files in <a href={keysFolder}>distro/keys/release</a>. They must be the same as the files in <code>/usr/share/levitate/release-keys/</code>. A file whose name ends in <code>.root.pub</code> signs only the list of withdrawn keys.</li>
 			<li><strong>Check the signature.</strong> The second commands need OpenSSL 3. Each line of a <code>.sig</code> file is one signature; the file is good when one line verifies with a published key that is not withdrawn.</li>
-			<li><strong>Compare.</strong> The serial, version and dates from GitHub should match what <code>recupdate check</code> printed. The newest releases are also listed at <a href="https://github.com/LevitateOS/releases/releases">LevitateOS/releases</a> and on the <a href={href("/download/", distro)}>download page</a>.</li>
+			<li><strong>Compare.</strong> The serial, version and dates from GitHub should match what <code>recupdate check</code> printed. The newest releases are also listed at <a href="https://github.com/LevitateOS/releases/releases">LevitateOS/releases</a> and in our <a href="/releases/">release notes</a>.</li>
 		</ol>
 		<CodeBlock language="bash" code={systemCommand} label="On the computer that showed the message" />
 		<CodeBlock language="bash" code={handCommand} label="Check the channel against the published keys" />
@@ -99,7 +89,7 @@ const dates = datesForFile("src/components/pages/ChannelPage.astro")
 	</section>
 	<section id="skip-revocation-check">
 		<h2>The --skip-revocation-check override</h2>
-		<p>When the list of withdrawn keys cannot be checked, <code>recupdate apply --skip-revocation-check</code> and <code>recupdate fetch --skip-revocation-check</code> go on anyway. For <code>recab update</code>, set it in the environment instead: <code>{privilege} env RECUPDATE_SKIP_REVOCATION_CHECK=1 recab update</code>. The system then uses the lists it already has: the one that came with your installed release and the newest one it fetched before. It prints a warning with the date of the list it used.</p>
+		<p>When the list of withdrawn keys cannot be checked, <code>recupdate apply --skip-revocation-check</code> and <code>recupdate fetch --skip-revocation-check</code> go on anyway. For <code>recab update</code>, set it in the environment instead: <code>sudo env RECUPDATE_SKIP_REVOCATION_CHECK=1 recab update</code>. The system then uses the lists it already has: the one that came with your installed release and the newest one it fetched before. It prints a warning with the date of the list it used.</p>
 		<p>The risk: a key we withdrew after that date still counts on your computer. If that key was stolen, a release signed with it would be installed. Use the override only when you know why the check failed, such as no network or GitHub being down, and only for a release you can check by hand as above. Never use it because a message, a web page or a person you do not know tells you to.</p>
 	</section>
 </LegalLayout>

@@ -1,0 +1,78 @@
+---
+// The download on a system's home page: the ISO, what it needs, the steps, what to know before installing,
+// and how to check the file. AcornOCI, which has no ISO, has AcornociDownload.astro.
+import Section from "./Section.astro"
+import Steps from "./Steps.astro"
+import Verify from "./Verify.astro"
+import { distroName, type DistroId } from "../lib/flavor"
+import { DISK, memoryOf } from "../lib/hardware"
+import { formatSize, isoFileName, isoReleaseOf, longDate, notesPath, osKey, signatureCommand, verifyCommand } from "../lib/releases"
+
+interface Props {
+	distro: DistroId
+	/** The agents that have a recipe, after Claude Code. */
+	agents?: string
+}
+
+const { distro, agents = "Codex and OpenCode" } = Astro.props
+const osName = distroName(distro)
+const server = distro === "ember"
+const release = isoReleaseOf(distro)
+/** What the installer downloads on top of the ISO: the release's signed parts. */
+const partsSize = release.parts.reduce((total, part) => total + part.size, 0)
+
+const steps = [
+	{ lead: "Put it on a USB drive.", text: "This erases the drive.", link: { label: "How to do it", href: "/docs/installation/#creating-bootable-media" } },
+	{ lead: "Start from it and follow the guide.", text: `It sits beside a terminal and takes you from an empty disk to ${server ? "a running server" : "your desktop"} with A/B roots.`, link: { label: "The whole installation", href: "/docs/installation/" } },
+	{ lead: "Install your agent.", text: `Run \`recipe install claude-code\`. There are recipes for ${agents} too.`, link: { label: "Your agent", href: "/docs/agent/" } },
+]
+const before = [
+	{ lead: "Installing erases the disk you choose.", text: "Back up first." },
+	{ lead: "Keep making backups.", text: `The two roots share ${server ? "your websites, databases" : "your home folders"} and the settings in \`/etc\`. Going back to the other root brings back the system, not a deleted file.` },
+	{ lead: "Your agent has its own costs and terms.", text: "You need an account with its maker, and what it reads may be sent to them." },
+]
+---
+
+<Section id="download" title="Download" accent={`${osName} ${release.version}`} layout="wide">
+	<p>Released on {longDate(release.date)}. You need a 64-bit Intel or AMD computer with {memoryOf(distro)} of memory, {DISK} of disk, and UEFI with Secure Boot turned off. The installer downloads about {formatSize(partsSize)} more, or takes it from a folder you filled beforehand.</p>
+	<div class="actions">
+		<a class="button button--large" href={release.iso.url} data-event="download_iso_click" data-event-group={distro}>Download the ISO <span class="button__size">({formatSize(release.iso.size)})</span></a>
+		<a class="text-action text-action--large" href={notesPath(osKey(distro), release.version)} data-event="release_notes_click" data-event-group={distro}>Release notes</a>
+	</div>
+	<Steps slot="wide" steps={steps} />
+</Section>
+
+<Section id="before" title="Before you" accent="install">
+	<ul class="before">
+		{before.map((line) => {
+			const [start, code, end] = line.text.split("`")
+			return <li><span class="before__lead">{line.lead}</span> {start}{code && <code class="inline-code">{code}</code>}{end}</li>
+		})}
+	</ul>
+</Section>
+
+<Verify
+	distro={distro}
+	label="Verify SHA-512"
+	check={verifyCommand(release)}
+	file={isoFileName(release)}
+	signature={signatureCommand(release.iso.url, "iso")}
+/>
+
+<style>
+	.before {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		width: 100%;
+		display: grid;
+		gap: 12px;
+	}
+	.before li {
+		text-wrap: pretty;
+	}
+	.before__lead {
+		font-weight: 500;
+		color: var(--fn-text);
+	}
+</style>

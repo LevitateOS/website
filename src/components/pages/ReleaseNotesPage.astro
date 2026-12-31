@@ -5,29 +5,28 @@ import Footer from "../layout/Footer.astro"
 import CodeBlock from "../CodeBlock.astro"
 import PhotoHero from "../PhotoHero.astro"
 import { href, distroName, type SystemId } from "../../lib/flavor"
-import { addedAfterRelease, formatSize, inline, isoFileName, limitAnchor, limitText, longDate, notesPath, originalLimits, releaseInfoOf, releaseLabelOf, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
-import { ogCardOf } from "../../lib/og"
+import { addedAfterRelease, formatSize, inline, isoFileName, limitAnchor, limitText, longDate, notesFor, originalLimits, releaseLabelOf, releaseOf, testedSentence, verifyCommand } from "../../lib/releases"
+import { downloadCardOf } from "../../lib/og"
 import type { ContainerNotes, ReleaseNotes } from "../../releases/types"
 
 interface Props {
 	notes: ReleaseNotes | ContainerNotes
 	/** The flavour of the release's own OS. */
 	distro: SystemId
-	/** The same page under the AcornOS prefix points at the root one. */
-	canonicalPath?: string
 }
 
-const { notes, distro, canonicalPath = href(notesPath(notes.os, notes.version), notes.os === "acornoci" ? "acornoci" : "levitate") } = Astro.props
+const { notes, distro } = Astro.props
+const home = href("/", distro)
 const osName = distroName(distro)
 /** AcornOCI's notes are of a container image; the others are of an ISO. */
 const image = notes.os === "acornoci" ? notes : null
 const iso = notes.os === "acornoci" ? null : notes
-const release = iso ? releaseOf(distro) : null
-const published = release?.version === notes.version ? release : null
-const info = releaseInfoOf(distro)
-const container = image && info?.version === notes.version ? info.container : undefined
-const datePublished = iso ? published?.date : info?.date
-const label = iso ? releaseLabelOf(iso) : "preview"
+const release = releaseOf(distro)
+const current = release.version === notes.version
+const published = iso && current ? release : null
+const container = image && current ? release.container : undefined
+const datePublished = current ? release.date : undefined
+const label = releaseLabelOf(iso ?? notesFor("acornos", notes.version))
 const title = `${osName} ${notes.version} (${label}) release notes`
 const issues = "https://github.com/LevitateOS/LevitateOS/issues"
 
@@ -68,19 +67,19 @@ const description = image
 	: `Release notes for ${osName} ${notes.version} (${label}): what the ISO includes, how it was tested, security fixes, SHA-512 verification, and current limits.`
 ---
 
-<BaseLayout distro={distro} canonicalPath={canonicalPath} title={title} description={description} preloadDisplay={false} ogImage={ogCardOf("download", distro)} article={datePublished ? { headline: title, datePublished, dateModified: dateModified ?? datePublished } : undefined}>
+<BaseLayout distro={distro} title={title} description={description} preloadDisplay={false} ogImage={downloadCardOf(distro)} article={datePublished ? { headline: title, datePublished, dateModified: dateModified ?? datePublished } : undefined}>
 	<Header distro={distro} />
 	<main id="main">
 		<div class="notes-hero">
 			<PhotoHero src={`/photos/${distro}/quiet.webp`} position="60% 50%" labelledby="notes-title">
 				<div class="hero-copy">
 					<h1 id="notes-title">{osName} {notes.version} <span class="accent">{label}</span></h1>
-					{image && container ? (
-						<p class="hero-lead">Release notes, published <time datetime={datePublished}>{longDate(datePublished!)}</time>. <a href={href("/download/", distro) + "#" + distro}>Get the image</a>.</p>
+					{container ? (
+						<p class="hero-lead">Release notes, published <time datetime={datePublished}>{longDate(datePublished!)}</time>. <a href={`${home}#download`}>Get the image</a>.</p>
 					) : published ? (
-						<p class="hero-lead">Release notes, published <time datetime={published.date}>{longDate(published.date)}</time>. <a href={href("/download/", distro) + "#" + distro}>Download the ISO</a>.</p>
+						<p class="hero-lead">Release notes, published <time datetime={published.date}>{longDate(published.date)}</time>. <a href={`${home}#download`}>Download the ISO</a>.</p>
 					) : (
-						<p class="hero-lead hero-lead--flag"><strong>Not published yet.</strong> These notes cover an unreleased build. Check the <a href={href("/download/", distro)}>download page</a> for available releases.</p>
+						<p class="hero-lead hero-lead--flag"><strong>Not published yet.</strong> These notes cover an unreleased build. Check the <a href={`${home}#download`}>download section</a> for available releases.</p>
 					)}
 				</div>
 			</PhotoHero>
@@ -116,10 +115,10 @@ const description = image
 								<p class="hash"><code>{container.digest}</code></p>
 								<p>The image archive has this SHA-256:</p>
 								<p class="hash"><code>{container.sha256}</code></p>
-								<p>The signed release manifest of AcornOS {notes.version} lists both. The <a href={href("/download/", distro) + "#verify"}>download page</a> shows how to check the archive and its signature.</p>
+								<p>The signed release manifest of AcornOS {notes.version} lists both. The <a href={`${home}#verify`}>download section</a> shows how to check the archive and its signature.</p>
 							</>
 						) : (
-							<p>The <a href={href("/download/", distro)}>download page</a> shows the image that is available now.</p>
+							<p>The <a href={`${home}#download`}>download section</a> shows the image that is available now.</p>
 						)}
 					</section>
 				) : (
@@ -131,10 +130,10 @@ const description = image
 							<p class="hash"><code>{published.iso.sha512}</code></p>
 							<p>Verify the file in your downloads folder:</p>
 							<CodeBlock language="bash" code={verifyCommand(published)} label="Verify SHA-512" />
-							<p>The command prints <code class="inline-code">{isoFileName(published)}: OK</code> when the download matches. A matching checksum shows the download is complete and unchanged from the file listed here, not who made it: for that, check the signature as the download page shows.</p>
+							<p>The command prints <code class="inline-code">{isoFileName(published)}: OK</code> when the download matches. A matching checksum shows the download is complete and unchanged from the file listed here, not who made it: for that, check the signature as the <a href={`${home}#verify`}>download section</a> shows.</p>
 						</>
 					) : (
-						<p>Each release publishes a SHA-512 checksum on the download page. Verify the download with <code class="inline-code">sha512sum -c</code> before writing it to a USB drive.</p>
+						<p>Each release publishes a SHA-512 checksum with its download. Verify the download with <code class="inline-code">sha512sum -c</code> before writing it to a USB drive.</p>
 					)}
 					<p>The release manifest, <code class="inline-code">release.json</code>, is signed, and it lists the SHA-256 of the ISO and of the files the installer downloads. The installer verifies <code class="inline-code">release.json</code> against its bundled public key (<code class="inline-code">distro/keys/release/2026-11.pub</code> in the <a href="https://github.com/LevitateOS/LevitateOS/tree/master/distro/keys/release">source repository</a>) and checks each part's hash before installing.</p>
 				</section>
@@ -147,7 +146,7 @@ const description = image
 
 				<section class="part">
 					<h2 id="licenses">Licenses and source</h2>
-					<p>Our own code is dual-licensed MIT or Apache-2.0. The {image ? "image" : "ISO"} also ships third-party software under its own licenses, with full source available for GPL and LGPL components. See the <a href={href("/licenses/", distro)}>licenses page</a> for details and our source code offer.</p>
+					<p>Our own code is dual-licensed MIT or Apache-2.0. The {image ? "image" : "ISO"} also ships third-party software under its own licenses, with full source available for GPL and LGPL components. See the <a href="/licenses/">licenses page</a> for details and our source code offer.</p>
 				</section>
 			</article>
 		</div>

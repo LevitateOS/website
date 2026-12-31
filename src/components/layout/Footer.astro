@@ -1,8 +1,7 @@
 ---
-import { docLink, docsStart } from "../../lib/docs"
-import { latestNotesPath } from "../../lib/releases"
+import { DOCS_START, docsHref } from "../../lib/docs"
 import { EDITIONS } from "../../lib/editions"
-import { DEFAULT_DISTRO, distroName, href, type SystemId } from "../../lib/flavor"
+import { DEFAULT_DISTRO, distroName, type SystemId } from "../../lib/flavor"
 import { variantOf } from "../../lib/variants"
 
 interface Props {
@@ -14,7 +13,6 @@ interface Props {
 
 const { distro = DEFAULT_DISTRO, badge, sponsors = false } = Astro.props
 const osName = distroName(distro)
-const notesHref = latestNotesPath(distro)
 // shippibility directory badges; shown on the four overview (home) pages and /recipe/.
 // The image is a copy served from this site, so a visitor's browser makes no request to shippibility.com;
 // only the link goes there. The badges share one image.
@@ -53,33 +51,34 @@ const columns = [
 		title: "Systems",
 		links: [
 			...EDITIONS.map((edition) => ({ href: edition.path, label: edition.name })),
-			{ href: href("/systems/", distro), label: "Compare them" },
+			{ href: "/systems/", label: "Compare them" },
 		],
 	},
 	{
-		title: osName,
+		title: "Docs",
 		links: [
-			{ href: href("/download/", distro), label: "Download" },
-			...(notesHref ? [{ href: notesHref, label: "Release notes" }] : []),
-			{ href: docsStart(distro), label: "Docs" },
-			{ href: "/blog", label: "Blog" },
+			{ href: DOCS_START, label: "Install" },
+			{ href: docsHref("agent"), label: "Your agent" },
+			{ href: docsHref("updating"), label: "Updating" },
+			{ href: docsHref("troubleshooting"), label: "Troubleshooting" },
 		],
 	},
 	{
 		title: "Recipe",
 		links: [
-			{ href: href("/recipe/", distro), label: "About Recipe" },
-			{ href: docLink("recipe-format", distro), label: "Recipe format" },
-			{ href: `${href("/recipe/", distro)}#get`, label: "Get Recipe on another Linux" },
+			{ href: "/recipe/", label: "About Recipe" },
+			{ href: docsHref("recipe-format"), label: "Recipe format" },
+			{ href: "/recipe/#get", label: "Get Recipe on another Linux" },
 		],
 	},
 	{
 		title: "Project",
 		links: [
+			{ href: "/releases/", label: "Releases" },
+			{ href: "/blog", label: "Blog" },
 			{ href: "https://github.com/LevitateOS/LevitateOS", label: "Source on GitHub" },
-			{ href: "/bloodloss/", label: "BLOODLOSS" },
-			{ href: href("/licenses/", distro), label: "Licenses" },
-			{ href: href("/privacy/", distro), label: "Privacy" },
+			{ href: "/licenses/", label: "Licenses" },
+			{ href: "/privacy/", label: "Privacy" },
 		],
 	},
 ]

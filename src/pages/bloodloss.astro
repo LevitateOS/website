@@ -8,8 +8,7 @@ import Title from "../components/blood/Title.astro"
 import BloodLayout from "../layouts/BloodLayout.astro"
 import { RELEASE, TEASER } from "../data/blood"
 import { toolUrl } from "../data/blood-tools"
-import { docLink } from "../lib/docs"
-import { href } from "../lib/flavor"
+import { docsHref } from "../lib/docs"
 import { OG_ALT } from "../lib/og"
 import { photoSrcset } from "../lib/pictures"
 import { ticks, trace, type Beat } from "../lib/pulse"
@@ -173,7 +172,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 					<p>Let your agent work on the whole system. The root is there twice, as A and B: your agent changes one while you use the other, and you restart into it. When it gets something wrong one day, you return to the one that worked.</p>
 					<p>If it doesn't start, the computer goes back to the one that did.</p>
 					<p>Only the root is there twice. Your files and settings are shared by both, so they come with you.</p>
-					<p><a href={docLink("atomic-updates", "levitate")}>how A and B work</a></p>
+					<p><a href={docsHref("atomic-updates")}>how A and B work</a></p>
 				</div>
 			</div>
 			<ol class="four story">
@@ -286,7 +285,7 @@ const oneBeat = trace(CELL, 42, [[60, 1]])
 					<p>Download BLOODLOSS and install it on your computer. It is based on LevitateOS, where your AI is the package maintainer too.</p>
 					<p class="actions">
 						{bloodRelease && <a class="button button--red" href={RELEASE}>get BLOODLOSS {bloodRelease.version}</a>}
-						<a class="button button--bone" href={href("/download/", "levitate")}>try LevitateOS</a>
+						<a class="button button--bone" href="/#download">try LevitateOS</a>
 						<a class="button" href="https://github.com/LevitateOS">follow on GitHub</a>
 					</p>
 				</div>

@@ -1,20 +1,13 @@
 ---
 import { toAnchor } from "../../lib/anchor"
-import { docsHref, docsNavOf, pagesOf } from "../../lib/docs"
-import { DEFAULT_DISTRO, FLAVORS, type SystemId } from "../../lib/flavor"
-import { pageIn } from "../../lib/twin"
+import { docsHref, docsNav } from "../../lib/docs"
 
 interface Props {
 	currentSlug: string
-	/** The flavour the reader is in. */
-	distro?: SystemId
 }
 
-const { currentSlug, distro = DEFAULT_DISTRO } = Astro.props
-const pages = pagesOf(distro)
-const nav = docsNavOf(distro)
-const currentTitle =
-	nav.flatMap((section) => section.items).find((item) => item.slug === currentSlug)?.title || "Documentation"
+const { currentSlug } = Astro.props
+const currentTitle = docsNav.flatMap((group) => group.pages).find((page) => page.slug === currentSlug)?.title ?? "Docs"
 
 // Only long pages get an in-page contents list under their nav entry.
 const MIN_SECTIONS_FOR_CONTENTS = 4
@@ -24,28 +17,19 @@ const MIN_SECTIONS_FOR_CONTENTS = 4
 {[false, true].map((compact) => {
 	const list = (
 		<nav class="docs-nav" aria-label={compact ? "Documentation (compact)" : "Documentation"}>
-			<section class="docs-nav__systems">
-				<h2>Docs for</h2>
-				<ul>
-					{FLAVORS.map(({ id, name }) => (
-						<li><a href={pageIn(Astro.url.pathname, distro, id)} aria-current={id === distro ? "true" : undefined}>{name}</a></li>
-					))}
-				</ul>
-			</section>
-			{nav.map((section) => (
+			{docsNav.map((group) => (
 				<section>
-					<h2>{section.title}</h2>
+					<h2>{group.title}</h2>
 					<ul>
-						{section.items.map((item) => {
-							const isActive = currentSlug === item.slug
-							const sections = pages[item.slug]?.sections ?? []
-							const showContents = !compact && isActive && sections.length >= MIN_SECTIONS_FOR_CONTENTS
+						{group.pages.map((page) => {
+							const isActive = currentSlug === page.slug
+							const sections = page.sections.filter((s) => (s.level ?? 2) === 2)
 							return (
 								<li>
-									<a href={docsHref(item.slug, distro)} aria-current={isActive ? "page" : undefined}>{item.title}</a>
-									{showContents && (
+									<a href={docsHref(page.slug)} aria-current={isActive ? "page" : undefined}>{page.title}</a>
+									{!compact && isActive && sections.length >= MIN_SECTIONS_FOR_CONTENTS && (
 										<ul class="docs-nav__sub" aria-label="On this page">
-											{sections.filter((s) => (s.level ?? 2) === 2).map((s) => (
+											{sections.map((s) => (
 												<li><a href={`#${toAnchor(s.title)}`}>{s.title}</a></li>
 											))}
 										</ul>

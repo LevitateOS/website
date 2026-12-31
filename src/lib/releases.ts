@@ -4,7 +4,7 @@
 // src/releases/limits.json.
 import data from "../data/releases.json"
 import limitsData from "../releases/limits.json"
-import { distroOfOs, flavorEnabled, href, sourceOf, type DistroId, type SystemId } from "./flavor"
+import { distroOfOs, flavorEnabled, sourceOf, type DistroId, type SystemId } from "./flavor"
 import type { Before, ContainerNotes, Limit, OsKey, ReleaseNotes, TestedRun } from "../releases/types"
 
 /** The AcornOCI OCI archive published inside an AcornOS release manifest. */
@@ -26,56 +26,33 @@ export interface Release {
 	container?: Container
 }
 
-/** The fields every system's release has, whether it installs from an ISO or is a container image. */
-export interface ReleaseInfo {
-	version: string
-	serial: number
-	date: string
-	notes?: string
-	iso?: Release["iso"]
-	container?: Container
-}
-
 /** The key of a flavour in releases.json and in the notes URLs: the os-release ID. */
 export const osKey = (distro: DistroId): OsKey => sourceOf(distro).osId
-
-/** The label of a preview release; production releases say so instead. */
-export const RELEASE_LABEL = "preview"
 
 /** Whether a release's notes still call it a preview. */
 export const isPreview = (notes: ReleaseNotes | undefined): boolean => notes?.limits.includes("preview") ?? true
 
-/**
- * The label of a release: "preview" while its notes list the preview limit, else "production release",
- * which says so when it was tested in virtual machines only.
- */
-export const releaseLabelOf = (notes: ReleaseNotes | undefined): string =>
-	isPreview(notes) ? RELEASE_LABEL : `production release${hasLimit(notes, "vm-only") ? ", tested in virtual machines only" : ""}`
+/** The label of a release: "preview" while its notes list the preview limit, else "production release". */
+export const releaseLabelOf = (notes: ReleaseNotes | undefined): string => (isPreview(notes) ? "preview" : "production release")
 
 const releases = data as Record<OsKey, Release | null>
 
-/** The system's ISO release, or null when it has none yet. */
-export const releaseOf = (system: SystemId): Release | null => (system === "acornoci" ? null : releases[osKey(system)])
+/** The published release of a system that installs from an ISO. */
+export function isoReleaseOf(distro: DistroId): Release {
+	const release = releases[osKey(distro)]
+	if (!release) throw new Error(`src/data/releases.json has no release of ${osKey(distro)}`)
+	return release
+}
 
 /** AcornOCI's image is published as the `container` entry of the AcornOS release folder. */
-export function containerReleaseOf(): ReleaseInfo | null {
-	const base = releases["acornos"]
-	if (!base?.container) return null
-	return { version: base.version, serial: base.serial, date: base.date, notes: base.notes, container: base.container }
+export function containerReleaseOf(): Release & { container: Container } {
+	const release = isoReleaseOf("acorn")
+	if (!release.container) throw new Error("the AcornOS release in src/data/releases.json has no container")
+	return { ...release, container: release.container }
 }
 
-/** The release of any system, ISO or container. */
-export const releaseInfoOf = (system: SystemId): ReleaseInfo | null => (system === "acornoci" ? containerReleaseOf() : releaseOf(system))
-
-/** The words on a download button: "Download the 1.1 preview", or "Download 1.4" for a production release. */
-export const downloadLabelOf = (version: string, notes: ReleaseNotes | undefined): string =>
-	isPreview(notes) ? `Download the ${version} ${RELEASE_LABEL}` : `Download ${version}`
-
-/** What a release is called in a sentence: the first preview is "first preview", a production release "production release". */
-export const previewOf = (release: Pick<Release, "serial">, notes?: ReleaseNotes): string => {
-	if (notes && !isPreview(notes)) return release.serial === 1 ? "first production release" : "production release"
-	return release.serial === 1 ? `first ${RELEASE_LABEL}` : RELEASE_LABEL
-}
+/** The published release of any system, ISO or container. */
+export const releaseOf = (system: SystemId): Release => (system === "acornoci" ? containerReleaseOf() : isoReleaseOf(system))
 
 /** A byte count for people: 1.1 GiB, 640 MiB. */
 export function formatSize(bytes: number): string {
@@ -84,8 +61,10 @@ export function formatSize(bytes: number): string {
 	return `${Math.max(1, Math.round(bytes / 2 ** 20))} MiB`
 }
 
-/** The ISO's file name, from its URL. */
-export const isoFileName = (release: Release): string => decodeURIComponent(new URL(release.iso.url).pathname.split("/").pop() ?? "")
+/** The name of the file a URL downloads. */
+export const fileNameOf = (url: string): string => decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "")
+
+export const isoFileName = (release: Release): string => fileNameOf(release.iso.url)
 
 /** The command that checks a downloaded ISO against the published SHA-512. */
 export const verifyCommand = (release: Release): string => `echo "${release.iso.sha512}  ${isoFileName(release)}" | sha512sum -c -`
@@ -96,10 +75,10 @@ export const RELEASE_KEYS_TREE = "https://github.com/LevitateOS/LevitateOS/tree/
 // The key itself, the line in distro/keys/release/2026-11.pub.
 export const RELEASE_KEY_VALUE = "9G114LTUFWh3s/hKJGfg2HPtkQcemxX+baWHA/C0ScE="
 
-/** The commands that check the release's signed manifest, and the ISO against the SHA-256 it lists. */
-export function signatureCommand(r: Release): string {
-	const assets = new URL(".", r.iso.url).href
-	const iso = isoFileName(r)
+/** The commands that check a release's signed manifest, and one of its files against the SHA-256 it lists. */
+export function signatureCommand(url: string, entry: "iso" | "container"): string {
+	const assets = new URL(".", url).href
+	const file = fileNameOf(url)
 	return [
 		"# This release's signed manifest, and the release key from the source repository",
 		`curl -LO ${assets}release.json -LO ${assets}release.json.sig`,
@@ -109,8 +88,8 @@ export function signatureCommand(r: Release): string {
 		"base64 -d release.json.sig > release.json.sig.bin",
 		"openssl pkeyutl -verify -pubin -inkey release-key.pem -rawin -in release.json -sigfile release.json.sig.bin",
 		"",
-		`# Check the ISO against the SHA-256 the manifest lists: prints ${iso}: OK`,
-		`sed -n '/"iso"/,/}/s/.*"sha256": "\\([0-9a-f]*\\)".*/\\1  ${iso}/p' release.json | sha256sum -c -`,
+		`# Check the file against the SHA-256 the manifest lists: prints ${file}: OK`,
+		`sed -n '/"${entry}"/,/}/s/.*"sha256": "\\([0-9a-f]*\\)".*/\\1  ${file}/p' release.json | sha256sum -c -`,
 	].join("\n")
 }
 
@@ -234,7 +213,7 @@ export function testedSentence(notes: ReleaseNotes): string | null {
 /** The notes of one release, when they are written. */
 export const notesFor = (os: string, version: string): ReleaseNotes | undefined => allNotes.find((n) => n.os === os && n.version === version)
 
-/** The route of one release's notes, in a flavour. */
+/** The route of one release's notes. */
 export const notesPath = (os: string, version: string) => `/releases/${os}/${version}/`
 
 const containerModules = import.meta.glob<{ default: ContainerNotes }>("../releases/acornoci/*.json", { eager: true })
@@ -242,16 +221,12 @@ const containerModules = import.meta.glob<{ default: ContainerNotes }>("../relea
 /** AcornOCI's release notes. */
 export const containerNotes: ContainerNotes[] = Object.values(containerModules).map((mod) => mod.default)
 
-/** The page with the notes of a system's newest published release, when there is one. */
-export function latestNotesPath(system: SystemId): string | undefined {
-	const release = releaseInfoOf(system)
-	if (!release) return undefined
-	if (system !== "acornoci") return notesPath(sourceOf(system).osId, release.version)
-	return containerNotes.some((notes) => notes.version === release.version) ? href(notesPath(system, release.version), system) : undefined
-}
+/** The key of a system in the addresses of its release notes. */
+export const osOf = (system: SystemId): string => (system === "acornoci" ? system : osKey(system))
 
-/** Whether a release's notes list a limit. */
-export const hasLimit = (notes: ReleaseNotes | undefined, id: string): boolean => notes?.limits.includes(id) ?? false
+/** The notes of every release of a system. */
+export const notesOf = (system: SystemId): (ReleaseNotes | ContainerNotes)[] =>
+	system === "acornoci" ? containerNotes : allNotes.filter((notes) => notes.os === osKey(system))
 
 /** A text with `code` between backticks, split into plain and code pieces. */
 export function inline(text: string): { code: boolean; text: string }[] {

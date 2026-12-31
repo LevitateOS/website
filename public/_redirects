@@ -1,25 +1,5 @@
 /sitemap.xml /sitemap-0.xml 200
 /recipe/install.sh https://raw.githubusercontent.com/LevitateOS/recipe/master/scripts/web-install.sh 302
-/docs /docs/getting-started/ 301
-/docs/ /docs/getting-started/ 301
-/acorn/docs /acorn/docs/getting-started/ 301
-/acorn/docs/ /acorn/docs/getting-started/ 301
-/acornoci/docs /acornoci/docs/acornoci/ 301
-/acornoci/docs/ /acornoci/docs/acornoci/ 301
-/acorn/container /acornoci/ 301
-/acorn/container/ /acornoci/ 301
-/acorn/container.md /acornoci.md 301
-/acorn/container.txt /acornoci.txt 301
-/docs/acornos-container /docs/acornoci/ 301
-/docs/acornos-container/ /docs/acornoci/ 301
-/docs/acornos-container.md /docs/acornoci.md 301
-/docs/acornos-container.txt /docs/acornoci.txt 301
-/acorn/docs/acornos-container /acorn/docs/acornoci/ 301
-/acorn/docs/acornos-container/ /acorn/docs/acornoci/ 301
-/acorn/docs/acornos-container.md /acorn/docs/acornoci.md 301
-/acorn/docs/acornos-container.txt /acorn/docs/acornoci.txt 301
-/docs/levitate/* /docs/:splat 301
-/docs/acorn/* /acorn/docs/:splat 301
 # Pages that BLOODLOSS no longer needs, and its releases without a version
 /bloodloss/try-it /releases/bloodloss/1.4/ 301
 /bloodloss/try-it/ /releases/bloodloss/1.4/ 301

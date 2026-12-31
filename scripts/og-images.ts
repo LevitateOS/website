@@ -25,22 +25,10 @@ const outDir = join(root, "public", "og")
 // ---------- real content ----------
 
 // src/lib/releases.ts needs Vite (import.meta.glob), so its inputs are read directly.
-type CardRelease = { version: string; date: string; serial: number; container?: unknown }
+type CardRelease = { version: string; date: string }
 const releaseData = JSON.parse(readFileSync(join(root, "src/data/releases.json"), "utf8")) as Record<string, CardRelease | null>
-/** What a release is called: a preview while its notes list that limit, else a production release (src/lib/releases.ts). */
-const labelOf = (system: SystemId, version: string): string => {
-	const os = sourceOf(system === "acornoci" ? "acorn" : system).osId
-	const notes = JSON.parse(readFileSync(join(root, `src/releases/${os}-${version}.json`), "utf8")) as { limits: string[] }
-	return notes.limits.includes("preview") ? "preview" : "production release"
-}
-/** AcornOCI's image is published in the AcornOS release entry's `container` field. */
-const releaseOf = (system: SystemId) =>
-	system === "acornoci"
-		? (() => {
-				const base = releaseData[sourceOf("acorn").osId]
-				return base?.container ? base : null
-			})()
-		: releaseData[sourceOf(system).osId]
+/** AcornOCI's image is published with the AcornOS release. */
+const releaseOf = (system: SystemId) => releaseData[sourceOf(system).osId]!
 
 /** The hero titles of src/lib/variants.ts, by system: [first line, second line]. */
 const heroTitles = new Map(
@@ -49,14 +37,12 @@ const heroTitles = new Map(
 	),
 )
 
-/** What each system's own cards say: how large the home headline can be, and the supporting lines. */
-const AB_DOCS = "Install the system, manage packages with Recipe, and work across A/B roots."
-const NO_RELEASE = "There's no release to download yet."
-const texts: Record<SystemId, { size: number; home: string; unreleased: string; docs: string }> = {
-	levitate: { size: 48, home: "Daily Linux workstation. Booted root locked, other root unlocked.", unreleased: NO_RELEASE, docs: AB_DOCS },
-	ember: { size: 52, home: "Headless Linux server. Recipe packages, locked booted root, unlocked other root.", unreleased: NO_RELEASE, docs: AB_DOCS },
-	acornoci: { size: 54, home: "Small Podman container. Throw it away when your agent breaks it.", unreleased: "There's no ready-made image yet.", docs: "Pull the image or build it, run it in Podman, and manage packages with Recipe." },
-	acorn: { size: 54, home: "OpenRC, BusyBox, musl and LXQt. Recipe packages and A/B roots.", unreleased: NO_RELEASE, docs: AB_DOCS },
+/** What each system's own cards say: how large the home headline can be, and the line under it. */
+const texts: Record<SystemId, { size: number; home: string }> = {
+	levitate: { size: 48, home: "Daily Linux workstation. Booted root locked, other root unlocked." },
+	ember: { size: 52, home: "Headless Linux server. Recipe packages, locked booted root, unlocked other root." },
+	acornoci: { size: 54, home: "Small Podman container. Throw it away when your agent breaks it." },
+	acorn: { size: 54, home: "OpenRC, BusyBox, musl and LXQt. Recipe packages and A/B roots." },
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -98,46 +84,36 @@ for (const { id: system } of FLAVORS) {
 		url: domain,
 	})
 	cards.push({
-		file: `recipe${suffix}.png`,
-		system,
-		brand: "recipe",
-		photo: photo("recipe-hero"),
-		headline: ["The package manager where", "your AI is the maintainer."],
-		size: 52,
-		line: "Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it.",
-		url: `${domain}/recipe`,
-	})
-	cards.push({
 		file: `download${suffix}.png`,
 		system,
 		brand: "distro",
 		photo: photo("download-hero"),
-		headline: release ? [`Download ${name}`, release.version] : [name, "is coming soon."],
+		headline: [`Download ${name}`, release.version],
 		size: 80,
-		line: release ? `A ${release.serial === 1 ? "first " : ""}${labelOf(system, release.version)}, released on ${longDate(release.date)}.` : text.unreleased,
-		url: `${domain}/download`,
-	})
-	cards.push({
-		file: `docs${suffix}.png`,
-		system,
-		brand: "distro",
-		photo: photo("quiet"),
-		headline: ["The", "docs."],
-		size: 112,
-		line: text.docs,
-		url: `${domain}/docs`,
-	})
-	cards.push({
-		file: `tools${suffix}.png`,
-		system,
-		brand: "distro",
-		photo: photo("quiet"),
-		headline: system === "acornoci" ? ["The two tools", `inside ${name}.`] : ["The tools that", `run ${name}.`],
-		size: 68,
-		line: "Your agent uses them to look after the system. You can read how each one works.",
-		url: `${domain}/tools`,
+		line: `Released on ${longDate(release.date)}.`,
+		url: domain,
 	})
 }
+cards.push({
+	file: "recipe.png",
+	system: DEFAULT_DISTRO,
+	brand: "recipe",
+	photo: "photos/levitate/recipe-hero.webp",
+	headline: ["The package manager where", "your AI is the maintainer."],
+	size: 52,
+	line: "Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it.",
+	url: "levitateos.org/recipe",
+})
+cards.push({
+	file: "docs.png",
+	system: DEFAULT_DISTRO,
+	brand: "distro",
+	photo: "photos/levitate/quiet.webp",
+	headline: ["The", "docs."],
+	size: 112,
+	line: "Install the system, manage packages with Recipe, and work across A/B roots.",
+	url: "levitateos.org/docs",
+})
 
 function render(card: Card): string {
 	const look = sourceOf(card.system).look.dark

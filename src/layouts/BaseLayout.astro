@@ -4,7 +4,7 @@ import { DEFAULT_DISTRO, distroName, type SystemId } from "../lib/flavor"
 import { defaultAppearance, lookCss, surfaceOf } from "../lib/look"
 import type { Edition } from "../lib/editions"
 import { variantOf } from "../lib/variants"
-import { OG_ALT, ogCardOf, type OgCard } from "../lib/og"
+import { OG_ALT, type OgCard } from "../lib/og"
 
 interface ArticleMeta {
 	headline: string
@@ -23,8 +23,6 @@ interface Props {
 	description?: string
 	/** The flavour of the page: which system it is about. */
 	distro?: SystemId
-	/** The canonical URL's path when it is not this page's own, e.g. the LevitateOS twin of a shared page. */
-	canonicalPath?: string
 	/** Preload the display face when the page opens with a large heading (all but the text pages). */
 	preloadDisplay?: boolean
 	/** Keep the page out of search indexes (the 404 pages). */
@@ -43,12 +41,11 @@ interface Props {
 
 const {
 	distro = DEFAULT_DISTRO,
-	canonicalPath,
 	title = variantOf(distro).meta.title,
 	description = "An independent x86_64 Linux system built around Recipe, where your AI is the package maintainer, and locked/unlocked A/B roots.",
 	preloadDisplay = true,
 	noindex = false,
-	ogImage = ogCardOf("home", distro),
+	ogImage = distro,
 	ogImageAlt = OG_ALT[ogImage],
 	softwareApp = [],
 	article,
@@ -56,7 +53,7 @@ const {
 } = Astro.props
 
 const siteBase = Astro.site || new URL("https://levitateos.org")
-const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, siteBase)
+const canonicalURL = new URL(Astro.url.pathname, siteBase)
 const osName = distroName(distro)
 const appearance = defaultAppearance(distro)
 const surfaces = { light: surfaceOf(distro, "light"), dark: surfaceOf(distro, "dark") }
@@ -106,7 +103,8 @@ if (!noindex) {
 				applicationSubCategory: edition.formLabel,
 				description: edition.summary,
 				url: new URL(edition.path, siteBase).href,
-				...(edition.download && { softwareVersion: edition.download.version, downloadUrl: edition.download.url }),
+				softwareVersion: edition.download.version,
+				downloadUrl: edition.download.url,
 				...free,
 			})
 		}

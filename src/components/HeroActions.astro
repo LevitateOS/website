@@ -1,41 +1,20 @@
 ---
-// The actions under a home page's headline. A system with a release: the download button, the page's other
-// action and the preview line. One without: the docs, "Build it yourself" and a line saying it is coming soon.
-import { docsStart } from "../lib/docs"
-import { hasLimit, notesFor, osKey, downloadLabelOf, releaseInfoOf, previewOf } from "../lib/releases"
-import { href, type SystemId } from "../lib/flavor"
+// The actions under a home page's headline: to the download further down the page, and the page's other action.
+import type { SystemId } from "../lib/flavor"
+import { releaseOf } from "../lib/releases"
 
 interface Props {
 	distro: SystemId
-	/** The action beside the download button, or beside "Coming soon": the docs by default. */
-	other?: { label: string; href: string }
-	/** A line about the agents that can run the system, shown before the release note. */
+	other: { label: string; href: string }
+	/** A line about the agents that can run the system. */
 	agents?: string
 }
 
 const { distro, other, agents } = Astro.props
-const release = releaseInfoOf(distro)
-const notes = release && distro !== "acornoci" ? notesFor(osKey(distro), release.version) : undefined
-const second = other ?? { label: "Read the docs", href: docsStart(distro) }
-const downloads = href("/download/", distro)
 ---
 
 <div class="actions">
-	{release ? (
-		<>
-			<a class="button button--large" href={downloads} data-event="download_cta_click" data-event-group={distro}>{downloadLabelOf(release.version, notes)}</a>
-			<a class="text-action text-action--large" href={second.href}>{second.label}</a>
-		</>
-	) : (
-		<>
-			<a class="button button--large" href={docsStart(distro)}>Read the docs</a>
-			<a class="text-action text-action--large" href={downloads}>Build it yourself</a>
-		</>
-	)}
+	<a class="button button--large" href="#download" data-event="download_cta_click" data-event-group={distro}>Download {releaseOf(distro).version}</a>
+	<a class="text-action text-action--large" href={other.href}>{other.label}</a>
 </div>
 {agents && <p class="hero-note">{agents}</p>}
-{release ? (
-	<p class="hero-note">{release.version} is our {previewOf(release, notes)}{hasLimit(notes, "vm-only") ? ", tested in virtual machines so far" : ""}.</p>
-) : (
-	<p class="hero-note">Coming soon. There's no release to download yet.</p>
-)}

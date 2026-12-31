@@ -1,15 +1,9 @@
 ---
 import LegalLayout from "./LegalLayout.astro"
 import { datesForFile, monthYear } from "../../lib/dates"
-import { andList, DEFAULT_DISTRO, distroName, FLAVORS, href, SYSTEM_NAMES, type SystemId } from "../../lib/flavor"
+import { andList, FLAVORS, SYSTEM_NAMES } from "../../lib/flavor"
 import { SUPPLIERS, variantOf } from "../../lib/variants"
 
-interface Props {
-	distro?: SystemId
-}
-
-const { distro = DEFAULT_DISTRO } = Astro.props
-const osName = distroName(distro)
 /** "LevitateOS from signed Fedora 45 RPM packages, AcornOCI and AcornOS from ..." */
 const userlands = andList(SUPPLIERS.map(({ supplier, systems }) => `${andList(systems)} from ${supplier.packages}`))
 // RPM packages carry their own licence files; Alpine's do not, so the systems built from them collect them from the sources.
@@ -18,7 +12,7 @@ const repo = "https://github.com/LevitateOS/LevitateOS"
 const dates = datesForFile("src/components/pages/LicensesPage.astro")
 ---
 
-<LegalLayout distro={distro} canonicalPath="/licenses/" title={`Licenses · ${osName}`} description={`Licenses for ${SYSTEM_NAMES}: our own code, third-party software in the ISOs and images, and our GPL/LGPL source code offer.`} current="licences" datePublished={dates.datePublished} dateModified={dates.dateModified}>
+<LegalLayout title="Licenses · LevitateOS" description={`Licenses for ${SYSTEM_NAMES}: our own code, third-party software in the ISOs and images, and our GPL/LGPL source code offer.`} current="licences" datePublished={dates.datePublished} dateModified={dates.dateModified}>
 	<header class="page-head">
 		<p class="updated">Last updated <time datetime={dates.dateModified.slice(0, 10)}>{monthYear(dates.dateModified)}</time></p>
 		<h1>Licenses</h1>
@@ -46,7 +40,7 @@ const dates = datesForFile("src/components/pages/LicensesPage.astro")
 	</section>
 	<section>
 			<h2>Privacy and security</h2>
-			<p>See the <a href={href("/privacy/", distro)}>privacy page</a> for how this site handles your data. To report a security issue, follow <a href={`${repo}/blob/master/SECURITY.md`}>SECURITY.md</a>.</p>
+			<p>See the <a href="/privacy/">privacy page</a> for how this site handles your data. To report a security issue, follow <a href={`${repo}/blob/master/SECURITY.md`}>SECURITY.md</a>.</p>
 	</section>
 </LegalLayout>
 

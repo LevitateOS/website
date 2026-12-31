@@ -1,4 +1,3 @@
-import type { DocsSlug } from "@levitate/docs-content";
 import type { DistroId } from "./flavor";
 import { srcset } from "./pictures";
 
@@ -131,22 +130,18 @@ export function screenshot(id: ScreenshotId, distro: DistroId) {
 	};
 }
 
-// Website illustrations stay with the website; terminal docs keep their text-only model.
+// The pictures in the docs, by page and section.
 export const docsScreenshots = {
 	"post-installation": {
 		desktop: ["desktop-apps"],
 		"software-with-recipe": ["recipe-browse", "recipe-before-install"],
-		"the-two-roots": ["recab-ready"],
 		"disk-usage": ["disk-browse", "disk-compare"],
 	},
 	"cli-reference": { "user-package-lifecycle": ["recipe-installed", "recipe-updates"] },
 	"recipe-format": { "two-uses-one-format": ["recipe-detail"] },
 	"atomic-updates": {
 		"two-roots": ["recab-overview"],
-		"how-a-change-lands": ["recab-ready"],
+		"changing-the-system": ["recab-ready"],
 	},
-	recab: {
-		"the-two-roots": ["recab-overview"],
-		"using-it": ["recab-ready"],
-	},
-} as const satisfies Partial<Record<DocsSlug, Record<string, readonly ScreenshotId[]>>>;
+	emberos: { "remote-administration": ["console-overview"] },
+} as const satisfies Record<string, Record<string, readonly ScreenshotId[]>>;

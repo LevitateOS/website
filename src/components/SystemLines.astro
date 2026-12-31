@@ -1,12 +1,12 @@
 ---
-// The four systems in one line each under their heading, at the bottom of the home, download and Recipe pages. The page's own system is
+// The four systems in one line each under their heading, at the bottom of the home pages and the Recipe page. The page's own system is
 // not a link. The colours follow where it sits: on the page, or on a photograph.
 import { EDITIONS } from "../lib/editions"
 import type { SystemId } from "../lib/flavor"
 
 interface Props {
-	/** The system of the page it is on. */
-	distro: SystemId
+	/** The system of the page it is on, when it is about one. */
+	distro?: SystemId
 	/** The id of the heading that screen readers read out. */
 	headingId?: string
 }

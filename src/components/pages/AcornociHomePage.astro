@@ -1,35 +1,23 @@
 ---
 // AcornOCI's home page: a system in a container for a coding agent. The facts and commands are in
-// src/lib/container.ts; how to build and load the image is on its download page.
+// src/lib/container.ts; how to build and load the image is in the docs.
 import HomeLayout from "../HomeLayout.astro"
 import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
 import Section from "../Section.astro"
 import Fit from "../Fit.astro"
+import AcornociDownload from "../AcornociDownload.astro"
 import CodeBlock from "../CodeBlock.astro"
-import { CONTAINER, CONTAINER_COMMANDS } from "../../lib/container"
-import { href } from "../../lib/flavor"
-import { formatSize, previewOf, releaseInfoOf } from "../../lib/releases"
+import { CONTAINER_COMMANDS } from "../../lib/container"
 import { variantOf } from "../../lib/variants"
 
 const distro = "acornoci"
-const { hero, supplier } = variantOf(distro)
-const release = releaseInfoOf(distro)
-const imageSize = release?.container ? formatSize(release.container.size) : CONTAINER.size
-const good = [
-	`The image is ${imageSize}.`,
-	...(release
-		? [`${release.version} is our ${previewOf(release)}. Pull it with Podman as ${CONTAINER.tag}, or download the image archive.`]
-		: ["There's no release to download yet. You can build it from the source."]),
-	"It runs in Podman. We haven't tried Docker yet.",
-	"Programs that need glibc won't run, because the system is built on musl.",
-	`It's an independent system, built from ${supplier.name} packages.`,
-]
+const { hero } = variantOf(distro)
 ---
 
 <HomeLayout distro={distro}>
 	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={22} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} />
+		<HeroActions distro={distro} other={{ label: "Read the docs", href: "/docs/acornoci/" }} />
 	</PageHero>
 
 	<Section id="agent" title="Recipe inside, ready" accent="in two commands" layout="beside">
@@ -44,7 +32,7 @@ const good = [
 		</Section>
 		<Section id="tools" title="Packages" accent="through Recipe" layout="stack" small>
 			<p>Need <code class="inline-code">jq</code>, <code class="inline-code">ripgrep</code> or <code class="inline-code">bat</code>? Your agent installs or removes tools with <code class="inline-code">recipe</code>. The catalogue is already in the image.</p>
-			<a class="text-action" href={href("/recipe/", distro)}>How Recipe works</a>
+			<a class="text-action" href="/recipe/">How Recipe works</a>
 		</Section>
 	</div>
 
@@ -53,13 +41,16 @@ const good = [
 		<CodeBlock slot="media" code={CONTAINER_COMMANDS.team} language="docker" label="Containerfile" />
 	</Section>
 
+	<AcornociDownload />
+
 	<Fit
 		title="Is it"
 		accent="for you?"
-		yes={{ lead: "Yes, if", text: "you use Podman and want a disposable Linux container with Recipe inside for a coding agent or an experiment." }}
-		no={{ lead: "Not yet, if", text: "your agent needs to compile programs from source through Recipe. Source-building recipes don't work in the container yet." }}
-		good={good}
-	/>
+		yes={{ lead: "Yes, if", text: "you use Podman and want a disposable Linux container with Recipe inside, for a coding agent or an experiment." }}
+		no={{ lead: "Look at another one if", text: "you want your agent to run a whole computer. LevitateOS and AcornOS are desktops, and EmberOS is a server." }}
+	>
+		<a class="text-action" href="/systems/">Compare our four systems</a>
+	</Fit>
 </HomeLayout>
 
 <style>

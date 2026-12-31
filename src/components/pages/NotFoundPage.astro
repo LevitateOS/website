@@ -3,7 +3,7 @@ import { photoSrcset } from "../../lib/pictures"
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import Header from "../layout/Header.astro"
 import Footer from "../layout/Footer.astro"
-import { docsStart } from "../../lib/docs"
+import { DOCS_START } from "../../lib/docs"
 import { DEFAULT_DISTRO, distroName, href, type SystemId } from "../../lib/flavor"
 
 interface Props {
@@ -26,7 +26,7 @@ const osName = distroName(distro)
 				<p class="line">This page isn't here. It may have moved, or there's a typo in the link.</p>
 				<div class="actions">
 					<a class="button button--large" href={href("/", distro)}>Back to {osName}</a>
-					<a class="text-action text-action--large" href={docsStart(distro)}>Read the docs</a>
+					<a class="text-action text-action--large" href={DOCS_START}>Read the docs</a>
 				</div>
 			</div>
 		</main>
