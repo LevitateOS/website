@@ -98,8 +98,8 @@ The footer of the four home pages names the sponsors, from the list at cmsfor.ap
 within minutes, without a deploy. `astro dev` runs no functions: see them with `bun run build` and
 `bunx wrangler pages dev dist`.
 
-The bar at the top of every page is one row: a tab per system, which always opens its home page, and
-the drop that leads to BLOODLOSS. The footer lists the shared pages.
+The bar at the top of every page has two rows: a tab per system, which always opens its home page, with a
+quiet drop at the end that leads to BLOODLOSS; and under it the shared pages, the same links everywhere.
 
 | Page | Address |
 |------|---------|
@@ -171,7 +171,7 @@ src/
 ├── components/
 │   ├── pages/           # page bodies
 │   ├── Section, Steps, Fit, SystemLines, Fold, PageHero, HeroActions, Download, Verify, HomeLayout   # the pieces the pages are made of
-│   ├── layout/          # Header (the row of systems), Footer, Sidebar
+│   ├── layout/          # Header (the systems and the shared pages), Footer, Sidebar
 │   └── docs/            # Content block renderers
 ├── docs/                # the docs pages: which there are and what they are made from
 ├── layouts/
@@ -221,7 +221,7 @@ The site follows **mobile-first design principles**:
 
 - Base styles target mobile devices
 - Progressive enhancement via `sm:`, `md:`, `lg:` breakpoints
-- On a phone the header is the same row, with each mark above its name
+- On a phone the header has the same two rows, with each mark above its name
 - Dropdown navigation for docs pages on mobile
 - Horizontally scrollable code blocks
 - The comparison table becomes one definition list per system under 760px

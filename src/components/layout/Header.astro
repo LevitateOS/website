@@ -1,8 +1,9 @@
 ---
-// The navigation of every page: one row with a tab for each system, in that system's own accent, and the
-// drop that leads to BLOODLOSS. A tab always opens the home page of its system. The pages all systems share
-// have no open tab; the footer lists them.
+// The navigation of every page, in two rows. First a tab for each system, in that system's own accent, and a
+// quiet drop that leads to BLOODLOSS; a tab always opens the home page of its system. Under it the pages that
+// all systems share: the same links, in the same place, on every page.
 import SystemMark from "../SystemMark.astro"
+import { DOCS_START } from "../../lib/docs"
 import { EDITIONS } from "../../lib/editions"
 import type { SystemId } from "../../lib/flavor"
 
@@ -12,11 +13,19 @@ interface Props {
 }
 
 const { distro } = Astro.props
+const pages = [
+	{ href: "/recipe/", label: "Recipe", section: "/recipe" },
+	{ href: DOCS_START, label: "Docs", section: "/docs" },
+	{ href: "/systems/", label: "Compare", section: "/systems" },
+	{ href: "/releases/", label: "Releases", section: "/releases" },
+	{ href: "/blog", label: "Blog", section: "/blog" },
+]
+const isOpen = (section: string) => `${Astro.url.pathname}/`.startsWith(`${section}/`)
 ---
 
 <header class="site-head">
-	<nav class="row" aria-label="Systems">
-		<ul style={`--systems: ${EDITIONS.length}`}>
+	<nav class="systems" aria-label="Systems">
+		<ul class="row" style={`--systems: ${EDITIONS.length}`}>
 			{EDITIONS.map(({ id, name, formLabel, path }) => (
 				<li class:list={["system", { "system--current": id === distro }]} data-system={id}>
 					<a href={path} aria-current={path === Astro.url.pathname ? "page" : id === distro ? "true" : undefined}>
@@ -30,9 +39,16 @@ const { distro } = Astro.props
 			))}
 			<li class="drop">
 				<a href="/bloodloss/" aria-label="BLOODLOSS">
-					<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12 1.5 4.8 10.3 4.8 15.2a7.2 7.2 0 0 0 14.4 0C19.2 10.3 12 1.5 12 1.5z" fill="currentColor" /></svg>
+					<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12 1.5 4.8 10.3 4.8 15.2a7.2 7.2 0 0 0 14.4 0C19.2 10.3 12 1.5 12 1.5z" fill="currentColor" /></svg>
 				</a>
 			</li>
+		</ul>
+	</nav>
+	<nav class="pages" aria-label="Pages">
+		<ul class="row">
+			{pages.map(({ href, label, section }) => (
+				<li><a href={href} aria-current={href === Astro.url.pathname ? "page" : isOpen(section) ? "true" : undefined}>{label}</a></li>
+			))}
 		</ul>
 	</nav>
 </header>
@@ -41,37 +57,43 @@ const { distro } = Astro.props
 	.site-head {
 		position: relative;
 		z-index: 20;
-		background: var(--fn-surface-sunken);
+		background: var(--fn-surface);
 		color: var(--fn-text);
 		/* The rings are drawn inside the tabs, which touch the top of the window. */
 		--c-accent: var(--fn-brand);
 	}
+	/* Each row hangs outside the page padding, so its first text lines up with the page's left edge. */
 	.row {
-		max-width: var(--fn-page-max);
+		--pad: 20px;
+		max-width: calc(var(--fn-page-max) - 2 * var(--fn-page-padding) + 2 * var(--pad));
 		margin: 0 auto;
-		padding: 0 var(--fn-page-padding);
-		box-sizing: border-box;
-	}
-	/* The grid hangs outside the page padding, so the first tab's text lines up with the page's left edge. */
-	ul {
-		display: grid;
-		grid-template-columns: repeat(var(--systems), minmax(0, 1fr)) auto;
-		margin: 0 -20px;
 		padding: 0;
 		list-style: none;
 	}
 	a {
 		display: flex;
 		align-items: center;
-		gap: 12px;
 		box-sizing: border-box;
-		height: 76px;
-		padding: 0 20px;
+		padding: 0 var(--pad);
 		color: inherit;
 		text-decoration: none;
 	}
 	a:focus-visible {
 		outline-offset: -3px;
+	}
+
+	/* ---------- Row 1: the systems ---------- */
+	.systems {
+		padding: 0 calc(var(--fn-page-padding) - 20px);
+		background: var(--fn-surface-sunken);
+	}
+	.systems .row {
+		display: grid;
+		grid-template-columns: repeat(var(--systems), minmax(0, 1fr)) auto;
+	}
+	.systems a {
+		gap: 12px;
+		height: 76px;
 	}
 	.system {
 		position: relative;
@@ -111,44 +133,63 @@ const { distro } = Astro.props
 	.system--current .system__form {
 		color: var(--fn-system);
 	}
-	.drop {
-		color: var(--fn-blood);
+	.drop a {
+		justify-content: center;
+		color: var(--fn-text-secondary);
 	}
 	.drop svg {
-		transition: transform var(--fn-duration-control) var(--fn-ease);
+		opacity: 0.6;
+		transition: opacity var(--fn-duration-control) var(--fn-ease);
 	}
-	.drop a:hover svg {
-		transform: translateY(3px);
+	.drop a:hover svg,
+	.drop a:focus-visible svg {
+		opacity: 1;
+	}
+
+	/* ---------- Row 2: the pages all systems share ---------- */
+	.pages {
+		padding: 0 calc(var(--fn-page-padding) - 20px);
+	}
+	.pages .row {
+		display: flex;
+	}
+	.pages a {
+		height: 48px;
+		color: var(--fn-text-secondary);
+		font-size: var(--fn-text-support);
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.pages a:hover,
+	.pages a[aria-current] {
+		color: var(--fn-text);
+		text-decoration: underline;
+		text-decoration-color: var(--fn-brand);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 7px;
 	}
 
 	@media (max-width: 960px) {
-		ul {
-			margin-inline: -14px;
-		}
-		a {
+		.systems a {
 			gap: 10px;
-			padding: 0 14px;
 		}
 		.system__name {
 			font-size: 18px;
 		}
 	}
-	/* Phones: the same row, with the mark above the name. */
+	/* Phones: the mark stands above the name, and the pages share the width. */
 	@media (max-width: 767px) {
-		.row {
+		.systems {
 			padding: 0 4px;
 		}
-		ul {
-			margin: 0;
-		}
-		a {
+		.systems a {
 			flex-direction: column;
 			justify-content: center;
 			gap: 5px;
 			height: 72px;
 			padding: 0 2px;
 		}
-		a :global(svg) {
+		.system a :global(svg) {
 			width: 26px;
 			height: 26px;
 		}
@@ -158,8 +199,18 @@ const { distro } = Astro.props
 		.system__form {
 			display: none;
 		}
-		.drop a {
-			width: 52px;
+		.systems .drop a {
+			width: 44px;
+		}
+		.pages {
+			padding: 0 calc(var(--fn-page-padding) - 8px);
+		}
+		.pages .row {
+			--pad: 8px;
+			justify-content: space-between;
+		}
+		.pages a {
+			font-size: clamp(14px, 4vw, 16px);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
