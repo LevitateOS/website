@@ -1,20 +1,20 @@
 ---
-// The actions under a home page's headline: to the download further down the page, and the page's other action.
+// The actions under a home page's headline: to the download further down the page, and the system's film.
+import FilmPlay from "./FilmPlay.astro"
 import type { SystemId } from "../lib/flavor"
 import { releaseOf } from "../lib/releases"
 
 interface Props {
 	distro: SystemId
-	other: { label: string; href: string }
 	/** A line about the agents that can run the system. */
 	agents?: string
 }
 
-const { distro, other, agents } = Astro.props
+const { distro, agents } = Astro.props
 ---
 
 <div class="actions">
 	<a class="button button--large" href="#download" data-event="download_cta_click" data-event-group={distro}>Download {releaseOf(distro).version}</a>
-	<a class="text-action text-action--large" href={other.href}>{other.label}</a>
+	<FilmPlay film={distro} />
 </div>
 {agents && <p class="hero-note">{agents}</p>}

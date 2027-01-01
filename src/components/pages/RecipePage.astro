@@ -2,6 +2,7 @@
 // The page of Recipe, in the shape of the other tools' pages. How to get it on another Linux comes last.
 import ToolLayout from "../ToolLayout.astro"
 import Quiet from "../Quiet.astro"
+import FilmMoment from "../FilmMoment.astro"
 import Screenshot from "../Screenshot.astro"
 import CodeBlock from "../CodeBlock.astro"
 import Fold from "../Fold.astro"
@@ -75,17 +76,17 @@ const installFormats = [
 	title="Recipe: the package manager where your AI is the maintainer"
 	description="A package manager whose recipes your coding agent can write and update. Read the recipe, build it isolated in Ginux, and install it cleanly."
 	card="recipe"
-	photo={{ src: "/photos/levitate/recipe-hero.webp", shift: 12 }}
-	headline={["The package manager where", "your AI is the maintainer."]}
-	lead="A new version comes out, and you want it today. Your agent writes a short recipe, you read it, and Recipe builds and installs the program."
+	film="recipe"
+	headline={["Stop waiting", "for somebody else."]}
+	lead="Recipe is the package manager where your own AI is the maintainer. A new version comes out, your agent writes a short recipe, you read it, and Recipe installs the program."
 	button={release ? { label: "Get Recipe for your Linux", href: "#get" } : undefined}
 	docs={{ label: "Read the docs", href: "/docs/recipe-format/" }}
 	note="It's already in all our systems."
 	badge="recipe"
 >
-	<Quiet id="app" title="All your software in one place" link={{ label: "Every command", href: "/docs/cli-reference/" }}>
-		See what a program may use before you install it, and which ones have an update. When you remove one, its files go too.
-		<Screenshot slot="picture" id="recipe-detail" distro="levitate" bare sample />
+	<Quiet id="maintainer" title="Your own AI is the maintainer" link={{ label: "How a recipe is made", href: "/docs/recipe-format/" }}>
+		With most package managers you get a new version when somebody finds the time to package it. Here your agent does that, the day it comes out.
+		<FilmMoment slot="picture" film="recipe" moment="maintainer" from={9} alt="A scene from the film: from the makers, through your own AI, to you." />
 	</Quiet>
 
 	<Quiet id="recipe" title="A recipe you can read" link={{ label: "The recipe format", href: "/docs/recipe-format/" }} wide>
@@ -93,8 +94,19 @@ const installFormats = [
 		<CodeBlock slot="picture" code={recipeCode} language="rhai" label="ripgrep.rhai" notes={recipeNotes} />
 	</Quiet>
 
-	<Quiet id="wall" title="Builds stay away from your files" link={{ label: "What the isolation does and doesn't do", href: wallDocs }}>
-		Each build runs apart from your computer, inside <a href="https://github.com/gmkurtzer/ginux">Ginux</a>, a project led by Greg Kurtzer. It gets only what the recipe asks for. Once installed, a program runs with your rights, so install what you trust.
+	<Quiet id="wall" title="Then Recipe does the cooking" link={{ label: "What the isolation does and doesn't do", href: wallDocs }}>
+		It checks the download and builds apart from your files, inside <a href="https://github.com/gmkurtzer/ginux">Ginux</a>, a project led by Greg Kurtzer. Each build gets only what the recipe asks for. Once installed, a program runs with your rights, so install what you trust.
+		<FilmMoment slot="picture" film="recipe" moment="cooking" from={37} alt="A scene from the film: Recipe checks the download, builds in a closed-off space and puts everything in its place." />
+	</Quiet>
+
+	<Quiet id="own" title="Made for you, gone when you like" link={{ label: "Every command", href: "/docs/cli-reference/" }}>
+		Ask your AI for a small program that does one job. Use it for an afternoon, and remove it with all its files.
+		<FilmMoment slot="picture" film="recipe" moment="remove" from={46} alt="A scene from the film: recipe remove holiday-photos. Removed, with all its files." />
+	</Quiet>
+
+	<Quiet id="app" title="All your software in one place" link={{ label: "Every command", href: "/docs/cli-reference/" }}>
+		See what a program may use before you install it, and which ones have an update. When you remove one, its files go too.
+		<Screenshot slot="picture" id="recipe-detail" distro="levitate" bare sample />
 	</Quiet>
 
 	{release && (

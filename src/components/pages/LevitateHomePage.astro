@@ -1,38 +1,37 @@
 ---
 // LevitateOS's home page.
-// Three quiet ideas, and then the download, last and the only loud thing below the hero.
+// It opens on its film (src/data/films.ts). Three quiet ideas, with moments of that film, and then the download, last and the only loud thing below the hero.
 import HomeLayout from "../HomeLayout.astro"
-import PageHero from "../PageHero.astro"
+import FilmHero from "../FilmHero.astro"
+import FilmMoment from "../FilmMoment.astro"
 import HeroActions from "../HeroActions.astro"
 import Download from "../Download.astro"
 import Quiet from "../Quiet.astro"
-import Screenshot from "../Screenshot.astro"
-import { photoSrcset } from "../../lib/pictures"
 import { variantOf } from "../../lib/variants"
 
 const distro = "levitate"
 const { hero } = variantOf(distro)
-const wallpaper = "/photos/levitate/wallpaper.webp"
 const websiteSchema = [{ "@type": "WebSite", name: "LevitateOS", url: new URL("/", Astro.site || "https://levitateos.org").href, publisher: { "@id": new URL("/#organization", Astro.site || "https://levitateos.org").href } }]
 ---
 
 <HomeLayout distro={distro} schema={websiteSchema}>
-	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={24} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} other={{ label: "How A/B roots work", href: "#ab" }} agents="Bring your own agent: Claude Code, Codex, OpenCode, Antigravity or none." />
-	</PageHero>
+	<FilmHero slot="hero" film={distro} title={hero.title} lead={hero.lead}>
+		<HeroActions distro={distro} agents="Works with Claude Code, Codex, OpenCode and Antigravity." />
+	</FilmHero>
 
 	<Quiet id="recipe" title="New software, the day it comes out" link={{ label: "How Recipe works", href: "/recipe/" }}>
 		Your AI writes a short recipe, you read it, and Recipe installs the program. There is no packager to wait for.
+		<FilmMoment slot="picture" film="levitate" moment="today" from={30} alt="A scene from the film: the recipe of Claude Code beside the tree house, with where it comes from, what it may use and what you get. Yours today." />
 	</Quiet>
 
 	<Quiet id="ab" title="When something breaks, go back" link={{ label: "How A/B roots work", href: "/recab/" }}>
 		The system you are using is locked. Changes go into a second one, and if that doesn't start, your computer returns to the one that worked.
-		<Screenshot slot="picture" id="recab-ready" distro={distro} bare />
+		<FilmMoment slot="picture" film="levitate" moment="roots" from={42} alt="A scene from the film: two copies of the system. A is locked and you are using it. B is open and your AI works there." />
 	</Quiet>
 
 	<Quiet id="desktop" title="A desktop for every day" link={{ label: "After installing", href: "/docs/post-installation/" }} wide>
 		KDE Plasma, Firefox, sound, Wi-Fi and printing are ready when you start. Linux programs run as you know them.
-		<img slot="picture" src={wallpaper} srcset={photoSrcset(wallpaper)} sizes="(max-width: 1240px) 92vw, 1144px" width="1920" height="1080" alt="The LevitateOS wallpaper: a small wooden house under a tree at dusk, its windows lit, with quiet fields around it." loading="lazy" decoding="async" />
+		<FilmMoment slot="picture" film="levitate" moment="desktop" from={52} alt="A scene from the film: the LevitateOS desktop at night, with the Recipe app open." />
 	</Quiet>
 
 	<Download distro={distro} />

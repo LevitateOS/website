@@ -2,6 +2,7 @@
 // The page of recab: what the two roots are for. The details and every command are in the docs.
 import ToolLayout from "../ToolLayout.astro"
 import Quiet from "../Quiet.astro"
+import FilmMoment from "../FilmMoment.astro"
 import Screenshot from "../Screenshot.astro"
 import CodeBlock from "../CodeBlock.astro"
 
@@ -18,19 +19,30 @@ recab copy         # make the other one the same as this one`
 	title="recab: undo what your AI agent breaks"
 	description="recab keeps your Linux system twice, as A and B. The one you use is locked, your agent changes the other, and if something breaks you go back."
 	card="recab"
-	photo={{ src: "/photos/levitate/recab-hero.webp", shift: 14 }}
-	headline={["Your agent will make a mistake.", "You can undo it."]}
+	film="recab"
+	headline={["Let your AI try it.", "You can always go back."]}
 	lead="recab keeps your system twice, as A and B. The one you use is locked. Your agent changes the other one, and if something breaks, you go back."
 	docs={{ label: "Read the docs", href: docs }}
 	note="It's in LevitateOS, EmberOS and AcornOS."
 >
-	<Quiet id="other" title="Changes go into the other one" link={{ label: "Changing the system", href: `${docs}#changing-the-system` }}>
-		Your agent works in the system you're not using. Nothing changes for you until you restart into it.
+	<Quiet id="other" title="Your agent gets the other one" link={{ label: "Changing the system", href: `${docs}#changing-the-system` }}>
+		Your agent works in the system you're not using, and you just keep working. Nothing changes for you until you restart into it.
+		<FilmMoment slot="picture" film="recab" moment="other" from={18} alt="A scene from the film: two tree houses. A is locked and you are using it. B is open, for your AI." />
+	</Quiet>
+
+	<Quiet id="changes" title="See what's different, then restart" link={{ label: "Every command", href: `${docs}#commands` }}>
+		Recab shows each change your agent made. Restart into it when it suits you.
 		<Screenshot slot="picture" id="recab-ready" distro="levitate" bare sample />
 	</Quiet>
 
 	<Quiet id="back" title="It goes back by itself" link={{ label: "What starts next", href: `${docs}#the-boot-default` }}>
-		If the changed system doesn't start, your computer returns to the one that worked. That one stays as it was until you copy over it.
+		If the changed system doesn't start, your computer returns to the one that worked. No rescue stick, no long night.
+		<FilmMoment slot="picture" film="recab" moment="back" from={37} alt="A scene from the film: B did not start, and the light is on in A again, the one that worked." />
+	</Quiet>
+
+	<Quiet id="backup" title="A backup that has already worked" link={{ label: "Copying one to the other", href: `${docs}#commands` }}>
+		The system you came from stays as it was until you copy over it. It's complete, and you know that it starts.
+		<FilmMoment slot="picture" film="recab" moment="backup" from={44} alt="A scene from the film: a backup file, which you hope works, beside a complete system, which already worked." />
 	</Quiet>
 
 	<Quiet id="files" title="Your files stay with you" link={{ label: "How settings are kept", href: `${docs}#settings` }}>

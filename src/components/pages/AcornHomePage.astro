@@ -1,8 +1,9 @@
 ---
 // AcornOS's home page.
-// Three quiet ideas, and then the download, last and the only loud thing below the hero.
+// It opens on its film (src/data/films.ts). Four quiet ideas, with moments of that film, and then the download, last and the only loud thing below the hero.
 import HomeLayout from "../HomeLayout.astro"
-import PageHero from "../PageHero.astro"
+import FilmHero from "../FilmHero.astro"
+import FilmMoment from "../FilmMoment.astro"
 import HeroActions from "../HeroActions.astro"
 import Download from "../Download.astro"
 import Quiet from "../Quiet.astro"
@@ -14,12 +15,13 @@ const { hero } = variantOf(distro)
 ---
 
 <HomeLayout distro={distro}>
-	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={30} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} other={{ label: "How A/B roots work", href: "#ab" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
-	</PageHero>
+	<FilmHero slot="hero" film={distro} title={hero.title} lead={hero.lead}>
+		<HeroActions distro={distro} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
+	</FilmHero>
 
 	<Quiet id="recipe" title="New software, the day it comes out" link={{ label: "How Recipe works", href: "/recipe/" }}>
 		Your AI writes a short recipe, you read it, and Recipe installs the program. There is no packager to wait for.
+		<FilmMoment slot="picture" film="acorn" moment="today" from={15} alt="A scene from the film: a recipe that says where a program comes from and what you get, beside the two copies of the system, A locked and B open." />
 	</Quiet>
 
 	<Quiet id="ab" title="When something breaks, go back" link={{ label: "How A/B roots work", href: "/recab/" }}>
@@ -27,8 +29,13 @@ const { hero } = variantOf(distro)
 		<Screenshot slot="picture" id="recab-ready" distro={distro} bare />
 	</Quiet>
 
-	<Quiet id="small" title="Small enough to understand" link={{ label: "What it is made of", href: "/systems/" }} wide>
-		A light LXQt desktop, few moving parts, and startup scripts that you and your AI can read from top to bottom.
+	<Quiet id="small" title="Less going on" link={{ label: "What it is made of", href: "/systems/" }}>
+		Few moving parts, and startup scripts that you and your AI can read from top to bottom. When something goes wrong, there are only a few places to look.
+		<FilmMoment slot="picture" film="acorn" moment="less" from={36} alt="A scene from the film: the whole startup script of the firewall, ten lines long. You can read it, and your AI can read it." />
+	</Quiet>
+
+	<Quiet id="desktop" title="A light desktop" link={{ label: "After installing", href: "/docs/post-installation/" }} wide>
+		Firefox, sound and Wi-Fi are ready when you start, and your programs get the memory.
 		<Screenshot slot="picture" id="desktop" distro={distro} bare sample />
 	</Quiet>
 

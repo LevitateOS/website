@@ -77,8 +77,8 @@ const allVariants: Variant[] = [
 			description: "A daily Linux workstation with Recipe, where your AI is the package maintainer, and A/B roots so system changes never touch the root you're booted into.",
 		},
 		hero: {
-			title: ["Your AI is the package maintainer.", "A/B roots are the safety net."],
-			lead: "LevitateOS is a daily Linux workstation built around two tools: Recipe, a package manager whose packages your AI can write and update, and A/B roots, so it can change the system without touching the root you're booted into.",
+			title: ["New software today,", "and always a way back."],
+			lead: "LevitateOS is a Linux desktop your AI can look after. You get a program the day it comes out, and when something breaks, you go back to the system that worked.",
 		},
 		supplier: { name: "Fedora", href: "https://fedoraproject.org", packages: "signed Fedora 45 RPM packages" },
 		...derived("levitate"),
@@ -91,8 +91,8 @@ const allVariants: Variant[] = [
 			description: "A headless Linux server with Recipe, where your AI maintains the packages, and A/B roots so changes happen off the running root.",
 		},
 		hero: {
-			title: ["Let your AI maintain the server.", "A/B roots keep it running."],
-			lead: "EmberOS is a headless Linux server built around Recipe and A/B roots. Your AI installs and updates software in the unlocked root while your services keep running on the locked one.",
+			title: ["Your server's", "being looked after."],
+			lead: "EmberOS is a Linux server your AI can look after. It updates a second copy of the system while your services keep running, and if that copy doesn't start, the server goes back by itself.",
 		},
 		supplier: { name: "Rocky Linux", href: "https://rockylinux.org", packages: "signed Rocky Linux 10 RPM packages" },
 		...derived("ember"),
@@ -105,8 +105,8 @@ const allVariants: Variant[] = [
 			description: "A small Linux container with Recipe built in. Put your coding agent inside, let it install tools and break things there, and throw the container away.",
 		},
 		hero: {
-			title: ["A disposable Linux container.", "Recipe inside, nothing at risk."],
-			lead: "AcornOCI is a small Linux system in a container, with Recipe built in. Put your coding agent inside, let it install what it needs and break things there, and throw the container away when you're done.",
+			title: ["Give your agent", "a computer of its own."],
+			lead: "AcornOCI is a small Linux system in a container. Put your coding agent inside and let it install what it needs. When it has made a mess, throw the container away and open a new one.",
 		},
 		supplier: ALPINE,
 		...derived("acornoci"),
@@ -123,8 +123,8 @@ const allVariants: Variant[] = [
 			description: "A minimal Linux desktop made of few, readable parts, with Recipe for AI-maintained packages and A/B roots so mistakes never touch the booted system.",
 		},
 		hero: {
-			title: ["A minimal desktop for your AI.", "A/B roots for when it breaks."],
-			lead: "AcornOS is a minimal Linux desktop made of few, readable parts. Your AI maintains packages with Recipe and writes system changes to the unlocked A/B root, leaving the booted root alone.",
+			title: ["Small enough", "to understand."],
+			lead: "AcornOS is a light Linux desktop made of few parts, which you and your AI can read. You get new software the day it comes out, and there is always a way back.",
 		},
 		supplier: ALPINE,
 		...derived("acorn"),

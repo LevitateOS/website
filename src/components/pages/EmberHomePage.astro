@@ -1,8 +1,9 @@
 ---
 // EmberOS's home page.
-// Three quiet ideas, and then the download, last and the only loud thing below the hero.
+// It opens on its film (src/data/films.ts). Three quiet ideas, with moments of that film, and then the download, last and the only loud thing below the hero.
 import HomeLayout from "../HomeLayout.astro"
-import PageHero from "../PageHero.astro"
+import FilmHero from "../FilmHero.astro"
+import FilmMoment from "../FilmMoment.astro"
 import HeroActions from "../HeroActions.astro"
 import Download from "../Download.astro"
 import Quiet from "../Quiet.astro"
@@ -14,17 +15,18 @@ const { hero } = variantOf(distro)
 ---
 
 <HomeLayout distro={distro}>
-	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={16} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} other={{ label: "How A/B roots work", href: "#ab" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
-	</PageHero>
+	<FilmHero slot="hero" film={distro} title={hero.title} lead={hero.lead}>
+		<HeroActions distro={distro} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
+	</FilmHero>
 
-	<Quiet id="recipe" title="The tools your server needs, today" link={{ label: "How Recipe works", href: "/recipe/" }}>
-		Your AI writes a short recipe, you read it, and Recipe installs the program. There is no repository to wait for.
+	<Quiet id="recipe" title="A fix in the morning, on your server today" link={{ label: "How Recipe works", href: "/recipe/" }}>
+		A security fix comes out. Your agent writes a short recipe for it, you read it, and Recipe installs it. There's no repository to wait for.
+		<FilmMoment slot="picture" film="ember" moment="fix" from={33} alt="A scene from the film: the fix comes out this morning, your agent packages it a little later, and it is ready on your server today." />
 	</Quiet>
 
 	<Quiet id="ab" title="Change the server while it runs" link={{ label: "How A/B roots work", href: "/recab/" }}>
 		Your services stay on a locked system. Changes go into a second one, and if that doesn't start, the server returns to the one that worked.
-		<Screenshot slot="picture" id="console-roots" distro={distro} bare />
+		<FilmMoment slot="picture" film="ember" moment="roots" from={12} alt="A scene from the film: two stoves. A is locked and burns: your services run here. B is open: your AI works here." />
 	</Quiet>
 
 	<Quiet id="console" title="Look after it from your browser" link={{ label: "The web console", href: "/docs/emberos/" }}>

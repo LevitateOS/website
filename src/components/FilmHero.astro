@@ -1,0 +1,222 @@
+---
+// The opening of a page that has a film: the film's own scene fills the window under the header, the headline stands
+// in the empty part of the picture, and the film plays in the same place. In a narrow window the picture comes first, whole,
+// and the words below it.
+import { FILMS, filmFile, filmPicture, type FilmId } from "../data/films"
+
+interface Props {
+	film: FilmId
+	title: readonly [string, string]
+	lead: string
+}
+
+const { film, title, lead } = Astro.props
+const { name, side, ink, accent, onAccent, wall } = FILMS[film]
+const narrow = "narrow" in FILMS[film]
+---
+
+<section class:list={["film", `film--${side}`, `film--${ink}`, { "film--narrow": narrow }]} style={`--film-accent:${accent};--film-on-accent:${onAccent};--film-wall:${wall}`} aria-labelledby="hero-title" data-film-box>
+	<div class="film__picture">
+		<img src={filmPicture(film)} width="1920" height="1080" alt="" fetchpriority="high" decoding="async" />
+		<a class="film__tap" href={filmFile(film)} data-film={`The ${name} film`} data-event="film_play" data-event-group={film} aria-label="Play the film">
+			<svg width="22" height="24" viewBox="0 0 18 20" aria-hidden="true"><path d="M1 1l16 9-16 9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+		</a>
+		<div data-film-screen></div>
+		<button class="film__close" type="button" data-film-close>Close the film</button>
+	</div>
+	<div class="film__inner">
+		<div class="film__copy">
+			<h1 id="hero-title"><span>{title[0]}</span><span class="accent">{title[1]}</span></h1>
+			<p class="film__lead">{lead}</p>
+			<slot />
+		</div>
+	</div>
+</section>
+
+<script>
+	import "../scripts/film"
+</script>
+
+<style>
+	.film {
+		position: relative;
+		background: var(--film-wall);
+	}
+	.film__picture {
+		position: relative;
+		aspect-ratio: 16 / 9;
+	}
+	.film__picture > img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.film__inner {
+		padding: 36px var(--fn-page-padding) 8px;
+		background: var(--fn-surface);
+	}
+	.film__copy {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		max-width: 620px;
+		color: var(--c-text);
+	}
+	h1 {
+		font-size: clamp(36px, 10vw, 56px);
+		font-weight: var(--fn-weight-hero);
+		line-height: 1;
+		letter-spacing: var(--fn-tracking-hero);
+	}
+	h1 span {
+		display: block;
+	}
+	.accent {
+		color: var(--c-accent);
+	}
+	.film__lead {
+		color: var(--c-text2);
+		font-size: var(--fn-text-lead);
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+	.film__copy :global(.actions) {
+		gap: 20px 32px;
+		margin-top: 8px;
+	}
+	.film__copy :global(.hero-note) {
+		color: var(--c-muted);
+		font-size: var(--fn-text-support);
+	}
+	.film__tap {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		display: grid;
+		place-items: center;
+		width: 72px;
+		height: 72px;
+		margin: -36px;
+		padding-left: 6px;
+		border-radius: 50%;
+		background: #14241a;
+		color: #fff;
+	}
+	.film--on .film__tap {
+		display: none;
+	}
+
+	/* ---------- While it plays ---------- */
+	.film__picture :global(video) {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		width: 100%;
+		height: 100%;
+		background: #0c1410;
+	}
+	.film__close {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+		z-index: 3;
+		display: none;
+		min-height: var(--fn-control-min);
+		padding: 0 16px;
+		border: 0;
+		border-radius: var(--fn-radius-control);
+		background: rgb(12 20 16 / 0.82);
+		color: #fff;
+		font-size: var(--fn-text-support);
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	@media (min-width: 1120px) {
+		.film {
+			/* The window less the two rows of the header, so that the whole scene is in view at once. */
+			height: clamp(600px, min(56.25vw, 100svh - 124px), 1120px);
+		}
+		.film__picture {
+			position: absolute;
+			inset: 0;
+			aspect-ratio: auto;
+		}
+		.film__picture > img {
+			object-position: 50% 62%;
+		}
+		.film__tap {
+			display: none;
+		}
+		.film--on .film__close {
+			display: block;
+		}
+		.film__inner {
+			position: relative;
+			width: 100%;
+			max-width: var(--fn-page-max);
+			height: 100%;
+			margin: 0 auto;
+			padding-block: clamp(36px, 7.5svh, 84px) 0;
+			background: none;
+			pointer-events: none;
+		}
+		.film__copy {
+			gap: clamp(18px, 2.8svh, 28px);
+			max-width: min(37vw, 540px);
+			pointer-events: auto;
+		}
+		/* On the right the words start where the tree ends, and may go on to the edge of the window. */
+		.film--right .film__inner {
+			max-width: none;
+			padding-left: 61%;
+		}
+		.film--right .film__copy {
+			max-width: 620px;
+		}
+		/* Like the play button, a link stands on a piece of the wall where the landscape runs behind it. */
+		.film__copy :global(.text-action) {
+			padding: 0 22px;
+			border-radius: 26px;
+			background: var(--film-wall);
+		}
+		.film__copy :global(.actions) {
+			column-gap: 20px;
+		}
+		.film--narrow .film__lead {
+			max-width: 29vw;
+		}
+		.film--on .film__inner {
+			visibility: hidden;
+		}
+		h1 {
+			font-size: clamp(36px, min(4.2vw, 7.6svh), 72px);
+		}
+		.film--right h1 {
+			font-size: clamp(32px, min(3.5vw, 7.2svh), 64px);
+		}
+		.film--dark {
+			--c-text: #14241a;
+			--c-text2: #2c3d32;
+			--c-muted: #34463a;
+			--c-accent: var(--film-accent);
+			--c-on-accent: var(--film-on-accent);
+		}
+		.film--light {
+			--c-text: #fbf3e6;
+			--c-text2: #f0e3d4;
+			--c-muted: #e6d6c6;
+			--c-accent: var(--film-accent);
+			--c-on-accent: var(--film-on-accent);
+		}
+	}
+	/* Wider than the page: the words keep to the empty part of the picture. */
+	@media (min-width: 1500px) {
+		.film__inner {
+			max-width: min(1640px, 86vw);
+		}
+		.film__copy {
+			max-width: min(36vw, 640px);
+		}
+	}
+</style>

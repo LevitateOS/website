@@ -1,0 +1,88 @@
+---
+// A moment of the page's film beside the words it belongs to: a still that plays in place, from that moment on.
+import { clock, FILMS, filmFile, filmPicture, type FilmId } from "../data/films"
+
+interface Props {
+	film: FilmId
+	/** The still: public/photos/films/<film>-<moment>.webp. */
+	moment: string
+	/** The second the film starts at. */
+	from: number
+	alt: string
+}
+
+const { film, moment, from, alt } = Astro.props
+---
+
+<div class:list={["moment", `moment--${FILMS[film].side}`]} data-film-box>
+	<a class="moment__link" href={`${filmFile(film)}#t=${from}`} data-film={`The ${FILMS[film].name} film, from ${clock(from)}`} data-from={from} data-event="film_moment" data-event-group={`${film}-${moment}`}>
+		<img src={filmPicture(film, moment)} width="1440" height="810" alt={alt} loading="lazy" decoding="async" />
+		<span class="moment__play">
+			<svg width="12" height="14" viewBox="0 0 18 20" aria-hidden="true"><path d="M1 1l16 9-16 9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+			<span class="sr-only">Play the film from</span> {clock(from)}
+		</span>
+	</a>
+	<div data-film-screen></div>
+</div>
+
+<style>
+	.moment {
+		position: relative;
+		overflow: hidden;
+		border-radius: var(--fn-radius-panel);
+	}
+	.moment__link {
+		display: block;
+	}
+	img {
+		width: 100%;
+		height: auto;
+	}
+	.moment__play {
+		position: absolute;
+		right: 14px;
+		top: 14px;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 40px;
+		padding: 0 16px;
+		border-radius: 20px;
+		background: #14241a;
+		color: #fff;
+		font-size: var(--fn-text-support);
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
+	/* Where the words of the film stand on the right, the button goes below them. */
+	.moment--right .moment__play {
+		top: auto;
+		bottom: 14px;
+	}
+	@media (max-width: 860px) {
+		.moment__play {
+			right: 8px;
+			top: 8px;
+			gap: 7px;
+			min-height: 30px;
+			padding: 0 11px;
+			font-size: 13px;
+		}
+		.moment--right .moment__play {
+			bottom: 8px;
+		}
+	}
+	.moment__link:hover .moment__play {
+		background: #24402f;
+	}
+	.moment__link:focus-visible {
+		outline-offset: -3px;
+	}
+	.moment :global(video) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		background: #0c1410;
+	}
+</style>

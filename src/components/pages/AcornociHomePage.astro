@@ -1,9 +1,10 @@
 ---
 // AcornOCI's home page: a system in a container for a coding agent.
-// Three quiet ideas, and then the download, last and the only loud thing below the hero. The facts and
+// It opens on its film (src/data/films.ts). Three quiet ideas, with moments of that film, and then the download, last and the only loud thing below the hero. The facts and
 // commands are in src/lib/container.ts.
 import HomeLayout from "../HomeLayout.astro"
-import PageHero from "../PageHero.astro"
+import FilmHero from "../FilmHero.astro"
+import FilmMoment from "../FilmMoment.astro"
 import HeroActions from "../HeroActions.astro"
 import Download from "../Download.astro"
 import Quiet from "../Quiet.astro"
@@ -16,9 +17,9 @@ const { hero } = variantOf(distro)
 ---
 
 <HomeLayout distro={distro}>
-	<PageHero slot="hero" src={`/photos/${distro}/home-hero.webp`} position="0%" shift={22} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} other={{ label: "Read the docs", href: "/docs/acornoci/" }} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
-	</PageHero>
+	<FilmHero slot="hero" film={distro} title={hero.title} lead={hero.lead}>
+		<HeroActions distro={distro} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
+	</FilmHero>
 
 	<Quiet id="agent" title="A computer for your agent" link={{ label: "Set it up", href: "/docs/acornoci/" }}>
 		Start the container, install the agent you use, and let it work. Its home folder is kept, so it remembers its settings the next time.
@@ -27,11 +28,12 @@ const { hero } = variantOf(distro)
 
 	<Quiet id="throwaway" title="When something breaks, throw it away" link={{ label: "How the container works", href: "/docs/acornoci/" }}>
 		Delete the container and start a fresh one in seconds. Apart from the folders you share with it, your own computer is never touched.
+		<FilmMoment slot="picture" film="acornoci" moment="new" from={35} alt="A scene from the film: a new crate with a fresh AcornOCI in it. Your own computer stays as it was, apart from the folders you share." />
 	</Quiet>
 
 	<Quiet id="team" title="The same start for everyone" link={{ label: "Build your own image", href: "/docs/acornoci/" }}>
 		Put your team's tools on top, give the image a name, and every agent begins from the same place.
-		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.team} language="docker" label="Containerfile" />
+		<FilmMoment slot="picture" film="acornoci" moment="team" from={43} alt="A scene from the film: one image with your tools on top, and four agents that each start from it." />
 	</Quiet>
 
 	<Download distro={distro} />

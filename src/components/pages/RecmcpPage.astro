@@ -2,14 +2,10 @@
 // The page of recmcp: how an agent gets to know the system, and what the person decides.
 import ToolLayout from "../ToolLayout.astro"
 import Quiet from "../Quiet.astro"
+import FilmMoment from "../FilmMoment.astro"
 import CodeBlock from "../CodeBlock.astro"
 
 const docs = "/docs/agent/#recmcp"
-const install = `recipe install claude-code
-claude`
-const levels = `sudo recmcp allow prepare   # change the other root
-sudo recmcp allow change    # change the running system
-sudo recmcp allow none      # take it back`
 const remote = "claude mcp add --scope user ember -- ssh -T you@your-server recmcp"
 ---
 
@@ -19,24 +15,30 @@ const remote = "claude mcp add --scope user ember -- ssh -T you@your-server recm
 	title="recmcp: connect your AI agent to your Linux system"
 	description="recmcp is the MCP server of our systems. Your agent finds and installs software, sees how the computer is doing, and you decide what it may change."
 	card="recmcp"
-	photo={{ src: "/photos/levitate/recmcp-hero.webp", shift: 14 }}
-	headline={["Your agent knows your computer.", "You decide what it changes."]}
-	lead="recmcp connects the AI you already use to your system. It finds and installs software and sees how the computer is doing, and you say how far it may go."
+	film="recmcp"
+	headline={["One door to your whole computer.", "And you have the key."]}
+	lead="recmcp connects the AI you already use to your system. Your agent does the work, and you say how far it may go."
 	docs={{ label: "Read the docs", href: docs }}
 	note="It's in all our systems."
 >
+	<Quiet id="ask-away" title="You just ask" link={{ label: "What your agent can do", href: docs }}>
+		Install a program, find out why a service stopped, open a port for a game. You say it in your own words, and your agent does the work.
+		<FilmMoment slot="picture" film="recmcp" moment="ask" from={21} alt="A scene from the film: you ask for OnlyOffice, why a service stopped and a port for a game, and each one gets done." />
+	</Quiet>
+
 	<Quiet id="connected" title="Connected by itself" link={{ label: "Your agent", href: "/docs/agent/" }}>
 		Install Claude Code, Codex or OpenCode and start it. It finds recmcp without any setup.
-		<CodeBlock slot="picture" code={install} language="bash" />
+		<FilmMoment slot="picture" film="recmcp" moment="connected" from={13} alt="A scene from the film: Claude Code, Codex and OpenCode, each with a line to the door in the tree." />
 	</Quiet>
 
-	<Quiet id="ask" title="It asks you first" link={{ label: "What you're asked", href: docs }}>
-		Before your agent installs, updates or removes software, you see what it is and where it comes from. Only your yes counts, and it counts once.
+	<Quiet id="ask" title="It always knocks first" link={{ label: "What you're asked", href: docs }}>
+		Before your agent changes anything, you see what it wants to do. Only your yes counts, and it counts once.
+		<FilmMoment slot="picture" film="recmcp" moment="knocks" from={37} alt="A scene from the film: your agent wants to open port 25565. No or yes. Only a yes is a yes." />
 	</Quiet>
 
-	<Quiet id="allow" title="Trust it for a day's work" link={{ label: "What each level allows", href: docs }}>
-		Let your agent change the system without asking each time. The permission ends by itself after 8 hours.
-		<CodeBlock slot="picture" code={levels} language="bash" />
+	<Quiet id="allow" title="Open for a day's work" link={{ label: "What each level allows", href: docs }}>
+		For a bigger job, let your agent work without asking each time. After eight hours the door closes by itself.
+		<FilmMoment slot="picture" film="recmcp" moment="hours" from={46} alt="A scene from the film: sudo recmcp allow change, open for eight hours, with three hours left." />
 	</Quiet>
 
 	<Quiet id="server" title="Your server, from your own computer" link={{ label: "Source on GitHub", href: "https://github.com/LevitateOS/recmcp" }}>
