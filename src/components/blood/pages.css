@@ -132,6 +132,20 @@
 
 /* ---------- Eighteen tools ---------- */
 
+.tools-film {
+	padding-top: calc(44 * var(--t));
+}
+.tools-film video {
+	width: min(100%, (100svh - calc(120 * var(--t))) * 16 / 9);
+	height: auto;
+	aspect-ratio: 16 / 9;
+	border: 1px solid var(--rule);
+	background: var(--ground);
+}
+.tools-film .say {
+	margin-top: calc(16 * var(--t));
+}
+
 .groups {
 	display: flex;
 	flex-direction: column;

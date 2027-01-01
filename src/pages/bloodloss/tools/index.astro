@@ -1,6 +1,7 @@
 ---
 import Lab from "../../../components/blood/Lab.astro"
 import PageTop from "../../../components/blood/PageTop.astro"
+import { TOOLS_FILM } from "../../../data/blood"
 import { GROUPS, TOOLS, toolUrl } from "../../../data/blood-tools"
 ---
 
@@ -8,6 +9,12 @@ import { GROUPS, TOOLS, toolUrl } from "../../../data/blood-tools"
 	<PageTop lines={["Eighteen tools", "in Blood"]} em={7.58} cap={190}>
 		Eighteen tools that let your agent look after your computer, written in Blood. You can use every one of them yourself.
 	</PageTop>
+	<section class="lab tools-film" aria-label="The film about the tools">
+		<video controls playsinline preload="none" width="1920" height="1080" poster={TOOLS_FILM.poster} aria-label="The BLOODLOSS tools, one by one: four and a half minutes, with sound">
+			<source src={TOOLS_FILM.file} type="video/mp4" />
+		</video>
+		<p class="say say--small">See what they do, one by one. Four and a half minutes, with sound.</p>
+	</section>
 	<div class="lab groups">
 		{GROUPS.map((group) => (
 			<section class="group">

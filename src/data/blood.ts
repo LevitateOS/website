@@ -14,7 +14,10 @@ export const NAV = [
 export type Section = (typeof NAV)[number]["id"]
 
 /** The teaser film and its stills: swap a new cut in here. */
-const CUT = 16
+const CUT = 17
 export const TEASER = { version: CUT, file: `/photos/blood/teaser-v${CUT}.mp4`, poster: "/photos/blood/eye-closed.webp", posterOpen: "/photos/blood/eye-open.webp" }
+
+/** The film about the tools, on the tools page. A new cut gets a new file name: browsers keep the old file for hours. */
+export const TOOLS_FILM = { file: "/photos/blood/tools-v1.mp4", poster: "/photos/blood/tools-film.webp" }
 
 export const SOURCE = "https://github.com/LevitateOS/bloodloss"
