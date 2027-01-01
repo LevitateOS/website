@@ -2,37 +2,27 @@
 // from it further down (FilmMoment).
 
 /** The cut: raise it with a new file, because browsers keep the old one for hours. */
-const CUT = 1
+const CUT = 2
 
 interface Film {
 	/** What it is called on the play button. */
 	name: string
 	seconds: number
-	/** The side of the picture that is empty, where the headline stands. */
-	side: "left" | "right"
-	/** The picture starts early: the words keep to a narrower column. */
-	narrow?: boolean
-	/** The letters on the picture: dark on a day scene, light on a night scene. */
-	ink: "dark" | "light"
-	/** The second line of the headline and the button, and the letters on that button. */
+	/** The second line of the film's headline, and the button. */
 	accent: string
-	onAccent: string
-	/** The colour of the wall behind the letters. */
+	/** The dark wall on the left of the scene, where the words stand. */
 	wall: string
 }
 
-const GREEN = { ink: "dark", accent: "#1b5834", onAccent: "#ffffff" } as const
-const AUTUMN = { ink: "dark", accent: "#8a3d12", onAccent: "#ffffff" } as const
-
 export const FILMS = {
-	levitate: { name: "LevitateOS", seconds: 75, side: "right", wall: "#b4d6ad", ...GREEN },
-	ember: { name: "EmberOS", seconds: 73, side: "left", ink: "light", accent: "#f7c6a3", onAccent: "#35090c", wall: "#7d1518" },
-	acornoci: { name: "AcornOCI", seconds: 77, side: "left", wall: "#f8ead0", ...AUTUMN },
-	acorn: { name: "AcornOS", seconds: 73, side: "left", wall: "#f6e3bd", ...AUTUMN },
-	recipe: { name: "Recipe", seconds: 69, side: "left", wall: "#f5ebd0", ...GREEN },
-	recab: { name: "recab", seconds: 67, side: "left", narrow: true, wall: "#f5ebd0", ...GREEN },
-	recmcp: { name: "recmcp", seconds: 72, side: "left", wall: "#f3dfb8", ...GREEN },
-	recagent: { name: "recagent", seconds: 70, side: "left", ink: "light", accent: "#b7e0a5", onAccent: "#0b2a20", wall: "#0d5f68" },
+	levitate: { name: "LevitateOS", seconds: 75, accent: "#c5d7ba", wall: "#15251d" },
+	ember: { name: "EmberOS", seconds: 75, accent: "#efb798", wall: "#1c0506" },
+	acornoci: { name: "AcornOCI", seconds: 72, accent: "#eac28e", wall: "#1a0e06" },
+	acorn: { name: "AcornOS", seconds: 76, accent: "#e9c18b", wall: "#1a0e06" },
+	recipe: { name: "Recipe", seconds: 70, accent: "#c7d7ba", wall: "#0d1a12" },
+	recab: { name: "recab", seconds: 69, accent: "#ebc38a", wall: "#0a212e" },
+	recmcp: { name: "recmcp", seconds: 74, accent: "#e8c38c", wall: "#0e1910" },
+	recagent: { name: "recagent", seconds: 78, accent: "#edc28a", wall: "#06222d" },
 } as const satisfies Record<string, Film>
 
 export type FilmId = keyof typeof FILMS

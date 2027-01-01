@@ -14,7 +14,7 @@ interface Props {
 const { film, moment, from, alt } = Astro.props
 ---
 
-<div class:list={["moment", `moment--${FILMS[film].side}`]} data-film-box>
+<div class="moment" data-film-box>
 	<a class="moment__link" href={`${filmFile(film)}#t=${from}`} data-film={`The ${FILMS[film].name} film, from ${clock(from)}`} data-from={from} data-event="film_moment" data-event-group={`${film}-${moment}`}>
 		<img src={filmPicture(film, moment)} width="1440" height="810" alt={alt} loading="lazy" decoding="async" />
 		<span class="moment__play">
@@ -48,16 +48,11 @@ const { film, moment, from, alt } = Astro.props
 		min-height: 40px;
 		padding: 0 16px;
 		border-radius: 20px;
-		background: #14241a;
-		color: #fff;
+		background: #fbf7ee;
+		color: #14241a;
 		font-size: var(--fn-text-support);
 		font-weight: 500;
 		font-variant-numeric: tabular-nums;
-	}
-	/* Where the words of the film stand on the right, the button goes below them. */
-	.moment--right .moment__play {
-		top: auto;
-		bottom: 14px;
 	}
 	@media (max-width: 860px) {
 		.moment__play {
@@ -68,12 +63,9 @@ const { film, moment, from, alt } = Astro.props
 			padding: 0 11px;
 			font-size: 13px;
 		}
-		.moment--right .moment__play {
-			bottom: 8px;
-		}
 	}
 	.moment__link:hover .moment__play {
-		background: #24402f;
+		background: #fff;
 	}
 	.moment__link:focus-visible {
 		outline-offset: -3px;

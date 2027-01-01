@@ -1,6 +1,6 @@
 ---
 // The opening of a page that has a film: the film's own scene fills the window under the header, the headline stands
-// in the empty part of the picture, and the film plays in the same place. In a narrow window the picture comes first, whole,
+// on the dark wall beside it, and the film plays in the same place. In a narrow window the picture comes first, whole,
 // and the words below it.
 import { FILMS, filmFile, filmPicture, type FilmId } from "../data/films"
 
@@ -11,11 +11,10 @@ interface Props {
 }
 
 const { film, title, lead } = Astro.props
-const { name, side, ink, accent, onAccent, wall } = FILMS[film]
-const narrow = "narrow" in FILMS[film]
+const { name, accent, wall } = FILMS[film]
 ---
 
-<section class:list={["film", `film--${side}`, `film--${ink}`, { "film--narrow": narrow }]} style={`--film-accent:${accent};--film-on-accent:${onAccent};--film-wall:${wall}`} aria-labelledby="hero-title" data-film-box>
+<section class="film" style={`--film-accent:${accent};--film-wall:${wall}`} aria-labelledby="hero-title" data-film-box>
 	<div class="film__picture">
 		<img src={filmPicture(film)} width="1920" height="1080" alt="" fetchpriority="high" decoding="async" />
 		<a class="film__tap" href={filmFile(film)} data-film={`The ${name} film`} data-event="film_play" data-event-group={film} aria-label="Play the film">
@@ -99,8 +98,8 @@ const narrow = "narrow" in FILMS[film]
 		margin: -36px;
 		padding-left: 6px;
 		border-radius: 50%;
-		background: #14241a;
-		color: #fff;
+		background: #fbf7ee;
+		color: #14241a;
 	}
 	.film--on .film__tap {
 		display: none;
@@ -156,25 +155,24 @@ const narrow = "narrow" in FILMS[film]
 			width: 100%;
 			max-width: var(--fn-page-max);
 			height: 100%;
+			display: flex;
+			align-items: center;
 			margin: 0 auto;
-			padding-block: clamp(36px, 7.5svh, 84px) 0;
+			padding-block: 24px;
 			background: none;
 			pointer-events: none;
 		}
 		.film__copy {
+			--c-text: #fbf7ee;
+			--c-text2: #e6e4da;
+			--c-muted: #cfcec4;
+			--c-accent: var(--film-accent);
+			--c-on-accent: var(--film-wall);
 			gap: clamp(18px, 2.8svh, 28px);
 			max-width: min(37vw, 540px);
 			pointer-events: auto;
 		}
-		/* On the right the words start where the tree ends, and may go on to the edge of the window. */
-		.film--right .film__inner {
-			max-width: none;
-			padding-left: 61%;
-		}
-		.film--right .film__copy {
-			max-width: 620px;
-		}
-		/* Like the play button, a link stands on a piece of the wall where the landscape runs behind it. */
+		/* Like the play button, a link stands on a piece of the wall where the scene runs behind it. */
 		.film__copy :global(.text-action) {
 			padding: 0 22px;
 			border-radius: 26px;
@@ -183,34 +181,14 @@ const narrow = "narrow" in FILMS[film]
 		.film__copy :global(.actions) {
 			column-gap: 20px;
 		}
-		.film--narrow .film__lead {
-			max-width: 29vw;
-		}
 		.film--on .film__inner {
 			visibility: hidden;
 		}
 		h1 {
 			font-size: clamp(36px, min(4.2vw, 7.6svh), 72px);
 		}
-		.film--right h1 {
-			font-size: clamp(32px, min(3.5vw, 7.2svh), 64px);
-		}
-		.film--dark {
-			--c-text: #14241a;
-			--c-text2: #2c3d32;
-			--c-muted: #34463a;
-			--c-accent: var(--film-accent);
-			--c-on-accent: var(--film-on-accent);
-		}
-		.film--light {
-			--c-text: #fbf3e6;
-			--c-text2: #f0e3d4;
-			--c-muted: #e6d6c6;
-			--c-accent: var(--film-accent);
-			--c-on-accent: var(--film-on-accent);
-		}
 	}
-	/* Wider than the page: the words keep to the empty part of the picture. */
+	/* Wider than the page: the words keep to the wall. */
 	@media (min-width: 1500px) {
 		.film__inner {
 			max-width: min(1640px, 86vw);
