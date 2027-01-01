@@ -1,7 +1,7 @@
 ---
 // The opening of a page that has a film: the film's own scene fills the window under the header, the headline stands
 // on the dark wall beside it, and the film plays in the same place. In a narrow window the picture comes first, whole,
-// and the words below it.
+// and the words below it. The button stands in the same place on every page, however long the words above it are.
 import { FILMS, filmFile, filmPicture, type FilmId } from "../data/films"
 
 interface Props {
@@ -25,8 +25,10 @@ const { name, accent, wall } = FILMS[film]
 	</div>
 	<div class="film__inner">
 		<div class="film__copy">
-			<h1 id="hero-title"><span>{title[0]}</span><span class="accent">{title[1]}</span></h1>
-			<p class="film__lead">{lead}</p>
+			<div class="film__words">
+				<h1 id="hero-title"><span>{title[0]}</span><span class="accent">{title[1]}</span></h1>
+				<p class="film__lead">{lead}</p>
+			</div>
 			<slot />
 		</div>
 	</div>
@@ -54,10 +56,13 @@ const { name, accent, wall } = FILMS[film]
 		padding: 36px var(--fn-page-padding) 8px;
 		background: var(--fn-surface);
 	}
-	.film__copy {
+	.film__copy,
+	.film__words {
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
+	}
+	.film__copy {
 		max-width: 620px;
 		color: var(--c-text);
 	}
@@ -82,6 +87,10 @@ const { name, accent, wall } = FILMS[film]
 	.film__copy :global(.actions) {
 		gap: 20px 32px;
 		margin-top: 8px;
+	}
+	/* One size for every label, so that the play button beside it doesn't move either. */
+	.film__copy :global(.actions .button) {
+		min-width: 168px;
 	}
 	.film__copy :global(.hero-note) {
 		color: var(--c-muted);
@@ -131,6 +140,23 @@ const { name, accent, wall } = FILMS[film]
 		cursor: pointer;
 	}
 
+	/* The words come before the button here: the room of the longest ones (recagent) on every page. */
+	@media (max-width: 1119px) {
+		.film__words {
+			min-height: 272px;
+		}
+	}
+	@media (max-width: 679px) {
+		.film__words {
+			min-height: 314px;
+		}
+	}
+	@media (max-width: 349px) {
+		.film__words {
+			min-height: 354px;
+		}
+	}
+
 	@media (min-width: 1120px) {
 		.film {
 			/* The window less the two rows of the header, so that the whole scene is in view at once. */
@@ -155,10 +181,8 @@ const { name, accent, wall } = FILMS[film]
 			width: 100%;
 			max-width: var(--fn-page-max);
 			height: 100%;
-			display: flex;
-			align-items: center;
 			margin: 0 auto;
-			padding-block: 24px;
+			padding-block: 0;
 			background: none;
 			pointer-events: none;
 		}
@@ -168,18 +192,27 @@ const { name, accent, wall } = FILMS[film]
 			--c-muted: #cfcec4;
 			--c-accent: var(--film-accent);
 			--c-on-accent: var(--film-wall);
-			gap: clamp(18px, 2.8svh, 28px);
+			--film-foot: clamp(88px, 15svh, 180px);
+			position: relative;
+			justify-content: flex-end;
+			height: 100%;
+			padding-bottom: var(--film-foot);
 			max-width: min(37vw, 540px);
 			pointer-events: auto;
 		}
-		/* Like the play button, a link stands on a piece of the wall where the scene runs behind it. */
-		.film__copy :global(.text-action) {
-			padding: 0 22px;
-			border-radius: 26px;
-			background: var(--film-wall);
+		.film__copy,
+		.film__words {
+			gap: clamp(18px, 2.8svh, 28px);
+		}
+		/* Below the buttons, outside the column that ends with them. */
+		.film__copy :global(.hero-note) {
+			position: absolute;
+			top: calc(100% - var(--film-foot) + 18px);
 		}
 		.film__copy :global(.actions) {
+			flex-wrap: nowrap;
 			column-gap: 20px;
+			width: max-content;
 		}
 		.film--on .film__inner {
 			visibility: hidden;

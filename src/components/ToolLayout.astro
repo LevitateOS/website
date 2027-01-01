@@ -20,7 +20,7 @@ interface Props {
 	/** The two lines of the headline, and the first paragraph. */
 	headline: readonly [string, string]
 	lead: string
-	/** The page's own button beside the film's, if it has one. */
+	/** The page's own button beside the film's. Without one, the button goes to the docs. */
 	button?: { label: string; href: string }
 	docs: { label: string; href: string }
 	/** Which systems have it: the last sentence of the first paragraph. */
@@ -36,9 +36,8 @@ const { name, path, title, description, card, film, headline, lead, button, docs
 	<main id="main">
 		<FilmHero film={film} title={headline} lead={`${lead} ${note}`}>
 			<div class="actions">
+				<a class="button button--large" href={(button ?? docs).href}>{(button ?? docs).label}</a>
 				<FilmPlay film={film} />
-				{button && <a class="button button--large" href={button.href}>{button.label}</a>}
-				{!button && <a class="text-action text-action--large" href={docs.href}>{docs.label}</a>}
 			</div>
 		</FilmHero>
 		<div class="wrap tool__sections">
