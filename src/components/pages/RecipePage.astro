@@ -94,6 +94,10 @@ const installFormats = [
 		<CodeBlock slot="picture" code={recipeCode} language="rhai" label="ripgrep.rhai" notes={recipeNotes} />
 	</Quiet>
 
+	<Quiet id="own-recipe" title="No recipe yet? Your agent writes one" link={{ label: "How a recipe is written", href: "/docs/recipe-format/" }}>
+		The shipped recipes are a starting set. If your program has none, your agent writes a short .rhai file in a folder of its own, you read it, and Recipe reads it after <code class="inline-code">recipe source add --path FOLDER</code> — then it installs like any other.
+	</Quiet>
+
 	<Quiet id="wall" title="Then Recipe does the cooking" link={{ label: "What the isolation does and doesn't do", href: wallDocs }}>
 		It checks the download and builds apart from your files, inside <a href="https://github.com/gmkurtzer/ginux">Ginux</a>, a project led by Greg Kurtzer. Each build gets only what the recipe asks for. Once installed, a program runs with your rights, so install what you trust.
 		<FilmMoment slot="picture" film="recipe" moment="cooking" from={34} alt="A scene from the film: a pan under a glass dome. Recipe checks the download, builds in a closed-off space and puts everything in its place." />

@@ -28,7 +28,7 @@ const images = {
 		width: 1100,
 		height: 700,
 		title: "Browse software in Recipe.",
-		caption: "Search the catalog, filter by category, and open any entry to inspect its recipe.",
+		caption: "Search the recipes in your sources, filter by category, and open any entry to inspect its recipe; write or add a recipe for anything not there.",
 	},
 	"recipe-detail": {
 		width: 1100,
@@ -96,7 +96,7 @@ const images = {
 		width: 1440,
 		height: 900,
 		title: "Recipe in the web console.",
-		caption: "The same catalog as the recipe command: search it, read a recipe, and install it for yourself or for everyone.",
+		caption: "The same recipes as the recipe command, shipped and your own sources: search, read a recipe, and install it for yourself or for everyone.",
 	},
 	"console-roots": {
 		width: 1440,

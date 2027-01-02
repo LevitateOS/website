@@ -7,7 +7,7 @@
 	],
 	"contents": [
 		"A small Linux userland: a shell, BusyBox and musl, with Rust core utilities and the CA certificate bundle. There is no kernel, bootloader, init system or desktop.",
-		"Recipe and its catalog of recipes.",
+		"Recipe, with the recipes shipped in the image as a starting source.",
 		"`recmcp`, the MCP server your agent uses to find and install software and to run commands, asking you before it changes something.",
 		"An ordinary account, `acorn`, with its home in `/var/home/acorn`, and a working folder at `/work`."
 	],

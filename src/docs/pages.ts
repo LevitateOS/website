@@ -166,7 +166,7 @@ const agent: Page = {
 			title: "Install one",
 			content: [
 				bash("recipe install claude-code"),
-				text(rich`There are recipes for ${code("codex")}, ${code("opencode")} and others too. Start the agent, and it finds the MCP server of this computer by itself.`),
+				text(rich`The shipped recipes include ${code("codex")}, ${code("opencode")} and others too; for any other agent, your agent writes the recipe. Start the agent, and it finds the MCP server of this computer by itself.`),
 				text(rich`When it changes the system, the change goes into the other root. ${link("A/B roots", "/docs/atomic-updates")} says how you look at it, start it and go back.`),
 				text("You need an account with the maker of the agent. It has its own costs and terms, and what it reads may be sent to them."),
 			],
@@ -222,7 +222,7 @@ const backup: Page = {
 	from: ["backup"],
 	sections: [
 		take("backup", "What Is Saved"),
-		take("backup", "Install the Backup Program", { swaps: [[" This works on 1.0 too: the recipe comes from the catalog, with no release update.", ""]] }),
+		take("backup", "Install the Backup Program"),
 		take("backup", "Back Up to a USB Disk"),
 		{
 			title: "On a server",
@@ -440,7 +440,7 @@ const container: Page = {
 			content: [
 				list(
 					rich`A shell, BusyBox and musl, with HTTPS and the CA certificates, from Alpine Linux packages`,
-					rich`Recipe and its catalog, ${code("recmcp")} and ${code("recagent")}`,
+					rich`Recipe, the recipes shipped in the image, ${code("recmcp")} and ${code("recagent")}`,
 					rich`${code("bash")} and ${code("sudo")}, which agents work with`,
 					rich`An ordinary account, ${code("acorn")}, which recmcp works as`,
 				),

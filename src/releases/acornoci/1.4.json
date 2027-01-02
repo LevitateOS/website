@@ -3,11 +3,11 @@
 	"version": "1.4",
 	"what": [
 		"AcornOCI is an independent operating system packed as a container image. Its userland is built from Alpine Linux 3.25 APK packages, and Recipe and recmcp are our own.",
-		"1.4 is a production release, alongside AcornOS 1.4: the newest Alpine packages, the newest Recipe and catalog, and recmcp with everything the current MCP standard offers."
+		"1.4 is a production release, alongside AcornOS 1.4: the newest Alpine packages, the newest Recipe and shipped recipes, and recmcp with everything the current MCP standard offers."
 	],
 	"contents": [
 		"A small Linux userland: a shell, BusyBox and musl, with Rust core utilities and the CA certificate bundle. There is no kernel, bootloader, init system or desktop.",
-		"Recipe and its catalog of recipes.",
+		"Recipe, with the recipes shipped in the image as a starting source.",
 		"`recmcp`, the MCP server your agent uses to find and install software and to run commands, asking you before it changes something.",
 		"An ordinary account, `acorn`, with its home in `/var/home/acorn`, and a working folder at `/work`."
 	],

@@ -15,7 +15,7 @@ const { hero } = variantOf(distro)
 
 <HomeLayout distro={distro}>
 	<FilmHero slot="hero" film={distro} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
+		<HeroActions distro={distro} agents="Bring your own agent: Claude Code, Codex, OpenCode, another agent or none." />
 	</FilmHero>
 
 	<Quiet id="recipe" title="New software, the day it comes out" link={{ label: "How Recipe works", href: "/recipe/" }}>
