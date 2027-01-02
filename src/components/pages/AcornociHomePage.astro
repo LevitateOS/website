@@ -1,10 +1,8 @@
 ---
-// AcornOCI's home page: a system in a container for a coding agent.
-// It opens on its film (src/data/films.ts). Three quiet ideas, with moments of that film, and then the download, last and the only loud thing below the hero. The facts and
-// commands are in src/lib/container.ts.
+// AcornOCI's home page: a small base image for containers that repairs itself. Four quiet ideas, and then the download, last and the only loud thing below the hero.
+// The facts and commands are in src/lib/container.ts.
 import HomeLayout from "../HomeLayout.astro"
-import FilmHero from "../FilmHero.astro"
-import FilmMoment from "../FilmMoment.astro"
+import PageHero from "../PageHero.astro"
 import HeroActions from "../HeroActions.astro"
 import Download from "../Download.astro"
 import Quiet from "../Quiet.astro"
@@ -17,23 +15,28 @@ const { hero } = variantOf(distro)
 ---
 
 <HomeLayout distro={distro}>
-	<FilmHero slot="hero" film={distro} title={hero.title} lead={hero.lead}>
-		<HeroActions distro={distro} agents="Bring your own agent: Claude Code, Codex, OpenCode or none." />
-	</FilmHero>
+	<PageHero slot="hero" src="/photos/acornoci/quiet.webp" position="60% 50%" title={hero.title} lead={hero.lead}>
+		<HeroActions distro={distro} />
+	</PageHero>
 
-	<Quiet id="agent" title="A computer for your agent" link={{ label: "Set it up", href: "/docs/acornoci/" }}>
-		Start the container, install the agent you use, and let it work. Its home folder is kept, so it remembers its settings the next time.
-		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.agent} language="bash" label="Start, install, run" />
+	<Quiet id="repairs" title="The disk fills up. It gets repaired." link={{ label: "How it works", href: "/docs/acornoci/#it-repairs-itself" }}>
+		A log that never stops growing takes a container down at night. Here your AI agent starts by itself at 90%, finds what fills the disk, makes room and repairs the cause. Nobody is woken, and the log says what was done.
+		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.log} language="text" label="podman logs shop" />
 	</Quiet>
 
-	<Quiet id="throwaway" title="When something breaks, throw it away" link={{ label: "How the container works", href: "/docs/acornoci/" }}>
-		Delete the container and start a fresh one in seconds. Apart from the folders you share with it, your own computer is never touched.
-		<FilmMoment slot="picture" film="acornoci" moment="new" from={37} alt="A scene from the film: a new crate with a little house in it. Your own computer stays as it was, apart from the folders you share." />
+	<Quiet id="from" title="Start from AcornOCI" link={{ label: "Use it in a Containerfile", href: "/docs/acornoci/" }}>
+		One FROM line in place of Alpine's. Add your program and the agent you use: Claude Code, Codex or OpenCode. Your program runs as it does on any base image.
+		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.image} language="text" label="Containerfile" />
 	</Quiet>
 
-	<Quiet id="team" title="The same start for everyone" link={{ label: "Build your own image", href: "/docs/acornoci/" }}>
-		Put your team's tools on top, give the image a name, and every agent begins from the same place.
-		<FilmMoment slot="picture" film="acornoci" moment="team" from={46} alt="A scene from the film: a row of crates with the same little house in each. Put your own tools in once, and every agent starts from the same box." />
+	<Quiet id="newest" title="The version its makers released" link={{ label: "How Recipe works", href: "/recipe/" }}>
+		Recipe takes a program from the people who make it, so you don't wait for a distribution to package it. Each recipe is a short file you can read, with the checksum of what it downloads.
+		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.install} language="bash" label="Install a program" />
+	</Quiet>
+
+	<Quiet id="small" title="Few parts, all of them known" link={{ label: "What is in it", href: "/docs/acornoci/" }}>
+		musl, BusyBox, the certificates, and our own Recipe, recmcp and recagent. There is less to download, less to update and less to check when your scanner runs.
+		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.pull} language="bash" label="Look around" />
 	</Quiet>
 
 	<Download distro={distro} />

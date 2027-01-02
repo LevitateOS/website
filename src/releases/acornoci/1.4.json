@@ -2,7 +2,7 @@
 	"os": "acornoci",
 	"version": "1.4",
 	"what": [
-		"AcornOCI is an independent operating system packed as a container image: a computer of its own for your coding agent, inside the one you already have. Its userland is built from Alpine Linux 3.25 APK packages, and Recipe and recmcp are our own.",
+		"AcornOCI is an independent operating system packed as a container image. Its userland is built from Alpine Linux 3.25 APK packages, and Recipe and recmcp are our own.",
 		"1.4 is a production release, alongside AcornOS 1.4: the newest Alpine packages, the newest Recipe and catalog, and recmcp with everything the current MCP standard offers."
 	],
 	"contents": [

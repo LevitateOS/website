@@ -22,7 +22,7 @@ export const OG_ALT: Record<OgCard, string> = {
 	levitate:
 		"LevitateOS over a full-width dark green photograph: Your AI is the package maintainer. A/B roots are the safety net. Daily Linux workstation. Booted root locked, other root unlocked.",
 	acornoci:
-		"AcornOCI over a full-width dark brown photograph: A disposable Linux container. Recipe inside, nothing at risk. Small Podman container. Throw it away when your agent breaks it.",
+		"AcornOCI over a full-width dark brown photograph: The base image that repairs itself. Your agent fixes what goes wrong.",
 	acorn:
 		"AcornOS over a full-width dark brown photograph: A minimal desktop for your AI. A/B roots for when it breaks. OpenRC, BusyBox, musl and LXQt. Recipe packages and A/B roots.",
 	ember:

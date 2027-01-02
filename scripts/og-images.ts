@@ -41,7 +41,7 @@ const heroTitles = new Map(
 const texts: Record<SystemId, { size: number; home: string }> = {
 	levitate: { size: 48, home: "Daily Linux workstation. Booted root locked, other root unlocked." },
 	ember: { size: 52, home: "Headless Linux server. Recipe packages, locked booted root, unlocked other root." },
-	acornoci: { size: 54, home: "Small Podman container. Throw it away when your agent breaks it." },
+	acornoci: { size: 54, home: "Your agent fixes what goes wrong." },
 	acorn: { size: 54, home: "OpenRC, BusyBox, musl and LXQt. Recipe packages and A/B roots." },
 }
 
@@ -77,7 +77,7 @@ for (const { id: system } of FLAVORS) {
 		file: `${system}.png`,
 		system,
 		brand: "distro",
-		photo: photo("home-hero"),
+		photo: photo(system === "acornoci" ? "quiet" : "home-hero"),
 		headline: heroTitles.get(system)!,
 		size: text.size,
 		line: text.home,

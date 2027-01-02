@@ -12,16 +12,22 @@ const TAG = `ghcr.io/levitateos/acornoci:${VERSION}`
 
 export const CONTAINER = {
 	archive: ARCHIVE,
-	home: "/var/home/acorn",
 	command: "/bin/sh",
 	tag: TAG,
 } as const
 
-/** The commands the pages show: the agent started in a container, the image pulled and started, a team's own image, and the image built from source. */
+/** The commands the pages show: the image pulled and started, a program installed, an image of your own, the log of a repair, and the image built from source. */
 export const CONTAINER_COMMANDS = {
-	agent: ["podman run -it -u acorn \\", `    -v acorn-home:${CONTAINER.home} ${TAG} sh -l`, "recipe install codex", "codex"].join("\n"),
-	pull: ["podman pull ghcr.io/levitateos/acornoci:" + VERSION, `podman run -it -u acorn -v acorn-home:${CONTAINER.home} ${TAG} sh -l`].join("\n"),
-	team: [`FROM ${TAG}`, "COPY report.sh /usr/local/bin/report.sh"].join("\n"),
+	pull: [`podman pull ${TAG}`, `podman run --rm -it ${TAG}`].join("\n"),
+	install: "recipe --system install jq",
+	image: [`FROM ${TAG}`, "RUN recipe --system install claude-code", "COPY shop /usr/local/bin/shop", 'CMD ["shop"]'].join("\n"),
+	run: "podman run -d --name shop -e ANTHROPIC_API_KEY my-shop",
+	log: [
+		"recagent: the disk at / is 90% full. claude is started to repair it.",
+		"claude: /var/log/shop.log had grown to 14 GB. I emptied it and",
+		"claude: set the log to start over at 50 MB.",
+		"recagent: claude is done. The disk at / is 31% full now.",
+	].join("\n"),
 	build: [
 		"cargo xtask build container acorn",
 		`cd ${FOLDER}`,

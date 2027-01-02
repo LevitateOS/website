@@ -173,10 +173,6 @@ const agent: Page = {
 		},
 		toolSection("recmcp"),
 		toolSection("recagent"),
-		{
-			title: "In a container instead",
-			content: [text(rich`${link("AcornOCI", "/docs/acornoci")} gives an agent a computer of its own, inside the one you have.`)],
-		},
 	],
 }
 
@@ -382,58 +378,73 @@ const server: Page = {
 
 const container: Page = {
 	slug: "acornoci",
-	title: "AcornOCI, the container",
-	intro: "AcornOCI gives your agent a computer of its own, in a container on the one you already have.",
+	title: "AcornOCI, the base image",
+	intro: "AcornOCI is a small base image for any container. When something fills its disk, your agent starts by itself and repairs it.",
 	from: ["acornoci"],
 	sections: [
 		{
 			title: "Start it",
 			content: [
 				bash(CONTAINER_COMMANDS.pull),
-				text(rich`The tags ${code("stable")} and ${code("latest")} name the newest image. The home folder is in a volume, so what you install for the account ${code("acorn")} is there in the next container too.`),
+				text(rich`You get a shell as root, in ${code("/")}. The tags ${code("stable")} and ${code("latest")} name the newest image. Name a version in your own images, so that they stay the same until you change it.`),
 				text(rich`To load the downloaded archive instead, run ${code(`podman pull oci-archive:${CONTAINER.archive}`)} and give the image it prints a tag with ${code("podman tag")}.`),
 			],
 		},
 		{
-			title: "Connect your agent",
+			title: "Build your image on it",
 			content: [
-				text("Your agent stays on your computer and works in the container through recmcp, the MCP server in the image. It finds, installs and removes software and runs commands there, and you're asked before something changes."),
-				command("Start a container that keeps running", `podman run -d --init --name acornoci -v acornoci-home:${CONTAINER.home} ${CONTAINER.tag} sleep infinity`),
-				command("Connect Claude Code, or Codex", "claude mcp add acornoci -- podman exec -i acornoci recmcp", "codex mcp add acornoci -- podman exec -i acornoci recmcp"),
-				text(rich`If your chat program can't show the question, add ${code("--host-asks")} after ${code("recmcp")} and keep the program's own approval on. Mount only what the job needs: a command you allow can reach it.`),
+				{ type: "code", language: "text", content: CONTAINER_COMMANDS.image, filename: "Containerfile" },
+				text("Your program starts as it does on any base image, as process 1 and as root."),
 			],
 		},
 		{
-			title: "Run the agent inside",
+			title: "It repairs itself",
 			content: [
-				text("Claude Code, Codex and OpenCode run in the container as an ordinary account, without administrator rights on your computer."),
-				bash(CONTAINER_COMMANDS.agent),
-				text(rich`The recipes are ${code("claude-code")}, ${code("codex")} and ${code("opencode")}.`),
+				text("At 90% full, the agent in the container starts as root. It finds what fills the disk, makes room and repairs the cause. Your program keeps running and nobody is asked. What the agent did is in the log."),
+				command("Give the agent its key, and read what it did", CONTAINER_COMMANDS.run, "podman logs shop"),
+				list(
+					rich`The agents are ${code("claude-code")}, ${code("codex")} and ${code("opencode")}. Without one the container is an ordinary one.`,
+					"It starts at most three times a day and works for twenty minutes at most. When something outside the container fills the disk, it does not start.",
+					rich`${code("podman exec shop recagent stop")} turns it off, and ${code("recagent resume")} on again.`,
+					rich`An image with an ENTRYPOINT of its own begins it with ${code("/usr/bin/recagent serve --")}. With USER set to another account than root, only your program runs.`,
+				),
+			],
+		},
+		{
+			title: "Look after it from outside",
+			content: [
+				text("recmcp, the MCP server in the image, lets the agent on your computer look into a running container, install software and run commands there. You're asked before something changes."),
+				command("Connect Claude Code, or Codex", "claude mcp add shop -- podman exec -i shop recmcp", "codex mcp add shop -- podman exec -i shop recmcp"),
 			],
 		},
 		{
 			title: "Install a program",
 			content: [
-				command("Install, run and remove one", "podman exec -u acorn acornoci recipe install bat", "podman exec -u acorn acornoci bat --version", "podman exec -u acorn acornoci recipe remove bat"),
-				text("Recipe installs ready-made programs here. The image is built on musl, so it takes programs made for musl or linked statically."),
+				command("For everyone in the container", CONTAINER_COMMANDS.install),
+				command("For one account", "adduser -D app", "su - app -c 'recipe install jq'"),
+				text("The image is built on musl, so it takes programs made for musl or linked statically."),
+			],
+		},
+		{
+			title: "Coming from Alpine",
+			content: [
+				list(
+					rich`The same C library and the same BusyBox commands: a static or musl program runs unchanged`,
+					rich`${code("apk add")} becomes ${code("recipe --system install")}, and a program comes from its makers instead of a package repository`,
+					rich`The list of packages in ${code("/lib/apk/db/installed")} is there, for vulnerability scanners`,
+				),
 			],
 		},
 		{
 			title: "What is in it",
 			content: [
 				list(
-					rich`A shell, BusyBox and musl, with Rust core utilities and the CA certificates, from Alpine Linux packages`,
-					rich`Recipe and its catalog, and ${code("recmcp")}`,
-					rich`An ordinary account, ${code("acorn")}, with its home in ${code(CONTAINER.home)}, and a working folder at ${code("/work")}`,
+					rich`A shell, BusyBox and musl, with HTTPS and the CA certificates, from Alpine Linux packages`,
+					rich`Recipe and its catalog, ${code("recmcp")} and ${code("recagent")}`,
+					rich`${code("bash")} and ${code("sudo")}, which agents work with`,
+					rich`An ordinary account, ${code("acorn")}, which recmcp works as`,
 				),
-				text("It has no kernel, no init system and no desktop. There is one root: when it breaks, delete the container and start a new one."),
-			],
-		},
-		{
-			title: "Make it yours",
-			content: [
-				text("What you change in a running container goes away with it. For a lasting change, put an image of your own on top."),
-				{ type: "code", language: "text", content: CONTAINER_COMMANDS.team, filename: "Containerfile" },
+				text("It has no kernel, no init system and no desktop."),
 			],
 		},
 		{

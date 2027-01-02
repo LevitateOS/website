@@ -1,6 +1,7 @@
 ---
-// The actions under a home page's headline: to the download further down the page, and the system's film.
+// The actions under a home page's headline: to the download further down the page, and the system's film, where it has one.
 import FilmPlay from "./FilmPlay.astro"
+import { FILMS, type FilmId } from "../data/films"
 import type { SystemId } from "../lib/flavor"
 import { releaseOf } from "../lib/releases"
 
@@ -11,10 +12,12 @@ interface Props {
 }
 
 const { distro, agents } = Astro.props
+/** AcornOCI has no film. */
+const film = distro in FILMS ? (distro as FilmId) : undefined
 ---
 
 <div class="actions">
 	<a class="button button--large" href="#download" data-event="download_cta_click" data-event-group={distro}>Download {releaseOf(distro).version}</a>
-	<FilmPlay film={distro} />
+	{film && <FilmPlay film={film} />}
 </div>
 {agents && <p class="hero-note">{agents}</p>}

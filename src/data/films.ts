@@ -1,4 +1,4 @@
-// The films: one for each system and each tool. A page opens on its film's own scene (FilmHero) and shows moments
+// The films: one for each tool and each system that installs on a computer. A page opens on its film's own scene (FilmHero) and shows moments
 // from it further down (FilmMoment).
 
 /** The cut: raise it with a new file, because browsers keep the old one for hours. */
@@ -17,7 +17,6 @@ interface Film {
 export const FILMS = {
 	levitate: { name: "LevitateOS", seconds: 75, accent: "#c5d7ba", wall: "#15251d" },
 	ember: { name: "EmberOS", seconds: 75, accent: "#efb798", wall: "#1c0506" },
-	acornoci: { name: "AcornOCI", seconds: 72, accent: "#eac28e", wall: "#1a0e06" },
 	acorn: { name: "AcornOS", seconds: 76, accent: "#e9c18b", wall: "#1a0e06" },
 	recipe: { name: "Recipe", seconds: 70, accent: "#c7d7ba", wall: "#0d1a12" },
 	recab: { name: "recab", seconds: 69, accent: "#ebc38a", wall: "#0a212e" },

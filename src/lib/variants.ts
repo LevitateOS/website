@@ -99,14 +99,14 @@ const allVariants: Variant[] = [
 	},
 	{
 		id: "acornoci",
-		tagline: "A disposable Linux container. Recipe inside, nothing at risk.",
+		tagline: "A small base image for containers that repairs itself.",
 		meta: {
-			title: "AcornOCI: a disposable Linux container with Recipe inside",
-			description: "A small Linux container with Recipe built in. Put your coding agent inside, let it install tools and break things there, and throw the container away.",
+			title: "AcornOCI: the base image that repairs itself",
+			description: "A small musl and BusyBox base image for any container. When the disk fills up, your AI agent starts by itself and fixes it. For Podman and Docker.",
 		},
 		hero: {
-			title: ["Give your agent", "a computer of its own."],
-			lead: "AcornOCI is a small Linux system in a container. Put your coding agent inside and let it install what it needs. When it has made a mess, throw the container away and open a new one.",
+			title: ["The base image", "that repairs itself."],
+			lead: "AcornOCI goes under your program, where Alpine does now. When the container's disk fills up, your AI agent starts by itself, finds the cause and fixes it. You don't have to do anything.",
 		},
 		supplier: ALPINE,
 		...derived("acornoci"),

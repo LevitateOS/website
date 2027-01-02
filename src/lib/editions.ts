@@ -102,14 +102,14 @@ const OWN: Record<SystemId, Own> = {
 	acornoci: {
 		form: "container",
 		runsOn: "a container engine",
-		summary: "A small, disposable Linux container with Recipe built in. Let your agent install tools and break things there, away from your host.",
-		line: "a disposable container with Recipe inside.",
-		goodFor: "Running a coding agent in a disposable container with Recipe",
+		summary: "A small base image for containers that repairs itself: musl, BusyBox, certificates, Recipe, and your agent when something goes wrong.",
+		line: "a base image that repairs itself.",
+		goodFor: "The base of your own container images",
 		sees: "A shell in a container",
 		userland: "busybox",
 		interface: CONTAINER.command,
 		format: "OCI image archive (tar)",
-		changes: "One root; throw the container away and start a new one",
+		changes: "One root; a change is a new image",
 	},
 	acorn: {
 		...INSTALLS,
