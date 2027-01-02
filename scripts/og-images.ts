@@ -16,10 +16,11 @@ import { homedir, tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { filmPicture } from "../src/data/films"
 import { DEFAULT_DISTRO, distroName, FLAVORS, href, sourceOf, type SystemId } from "../src/lib/flavor"
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..")
-const pub = (path: string) => pathToFileURL(join(root, "public", path)).href
+const pub = (path: string) => pathToFileURL(join(root, "public", path.replace(/^\//, ""))).href
 const outDir = join(root, "public", "og")
 
 // ---------- real content ----------
@@ -77,7 +78,7 @@ for (const { id: system } of FLAVORS) {
 		file: `${system}.png`,
 		system,
 		brand: "distro",
-		photo: photo(system === "acornoci" ? "quiet" : "home-hero"),
+		photo: filmPicture(system),
 		headline: heroTitles.get(system)!,
 		size: text.size,
 		line: text.home,
@@ -98,17 +99,17 @@ cards.push({
 	file: "recipe.png",
 	system: DEFAULT_DISTRO,
 	brand: "recipe",
-	photo: "photos/levitate/recipe-hero.webp",
+	photo: filmPicture("recipe"),
 	headline: ["The package manager where", "your AI is the maintainer."],
 	size: 52,
 	line: "Your coding agent writes or updates the recipe. You read it. Recipe builds and installs it.",
 	url: "levitateos.org/recipe",
 })
-const tool = (name: "recab" | "recmcp" | "recagent", photo: string, headline: [string, string], line: string) =>
-	cards.push({ file: `${name}.png`, system: DEFAULT_DISTRO, brand: name, photo: `photos/levitate/${photo}.webp`, headline, size: 54, line, url: `levitateos.org/${name}` })
-tool("recab", "recab-hero", ["Your agent will make a mistake.", "You can undo it."], "Two copies of your system. One is locked, your agent changes the other.")
-tool("recmcp", "recmcp-hero", ["Your agent knows your computer.", "You decide what it changes."], "It connects the AI you already use to your system.")
-tool("recagent", "recagent-hero", ["Give your agent root.", "Stop it with one command."], "See which agents run, and end them at any moment.")
+const tool = (name: "recab" | "recmcp" | "recagent", headline: [string, string], line: string) =>
+	cards.push({ file: `${name}.png`, system: DEFAULT_DISTRO, brand: name, photo: filmPicture(name), headline, size: 54, line, url: `levitateos.org/${name}` })
+tool("recab", ["Your agent will make a mistake.", "You can undo it."], "Two copies of your system. One is locked, your agent changes the other.")
+tool("recmcp", ["Your agent knows your computer.", "You decide what it changes."], "It connects the AI you already use to your system.")
+tool("recagent", ["Give your agent root.", "Stop it with one command."], "See which agents run, and end them at any moment.")
 cards.push({
 	file: "docs.png",
 	system: DEFAULT_DISTRO,
@@ -134,7 +135,7 @@ function render(card: Card): string {
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1200px;height:630px;overflow:hidden;background:${look.surfaceSunken}}
 .card{position:absolute;inset:0;background:${look.surfaceSunken} url("${pub(card.photo)}") center/cover no-repeat;color:${look.text};font-family:"Inter",sans-serif}
-.scrim{position:absolute;inset:0;background:linear-gradient(90deg,${look.surfaceSunken}F2 0%,${look.surfaceSunken}EB 40%,${look.surfaceSunken}8C 62%,transparent 88%)}
+.scrim{position:absolute;inset:0;background:linear-gradient(90deg,${look.surfaceSunken}F2 0%,${look.surfaceSunken}EB 40%,${look.surfaceSunken}8C 54%,transparent 72%)}
 .copy{position:absolute;inset:0;padding:52px 64px 48px;display:flex;flex-direction:column}
 .brand{height:44px;display:flex;align-items:center}
 .brand img{height:44px;width:auto;display:block}

@@ -17,10 +17,6 @@ A plain dark laptop on an old oak desk beside a window with a garden outside, a 
 
 A closed plain dark laptop on an old oak desk beside a garden window, a small plain black USB stick lying on its lid, large and clear in the picture, a green enamel mug and a potted fern next to it. Seen from slightly above, close, ready for an evening project.
 
-## recipe-hero
-
-A plain dark laptop on a weathered wooden garden table under a covered veranda, green garden softly out of focus behind it, a bowl of green apples and a folded dark green wool blanket beside it. A generic unbranded wide-screen 16:10 laptop with a dark lid frame. The camera is close: the laptop is large, its lid about 46 percent of the frame wide, its display the biggest and clearest thing in the picture. The laptop is open and its display faces the camera almost straight on, all four corners of the display visible and nothing in front of it. The display is switched on and shows only one flat, even, plain light grey from edge to edge, with nothing on it and no reflections.
-
 ## quiet
 
 A deep wooden window sill with three green house plants in stoneware pots, two cloth-bound green books and a pair of reading glasses, close, calm, the garden out of focus behind the glass.

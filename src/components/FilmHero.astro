@@ -1,8 +1,9 @@
 ---
-// The opening of a page that has a film: the film's own scene fills the window under the header, the headline stands
+// The opening of a page that has a film: the film's own scene fills the window under the header and moves a little where there is room for it (src/scripts/opening.ts), the headline stands
 // on the dark wall beside it, and the film plays in the same place. In a narrow window the picture comes first, whole,
 // and the words below it. The button stands in the same place on every page, however long the words above it are.
-import { FILMS, filmFile, filmPicture, type FilmId } from "../data/films"
+import { FILMS, filmFile, filmOpening, filmPicture, type FilmId } from "../data/films"
+import OpeningPause from "./OpeningPause.astro"
 
 interface Props {
 	film: FilmId
@@ -16,7 +17,8 @@ const { name, accent, wall } = FILMS[film]
 
 <section class="film" style={`--film-accent:${accent};--film-wall:${wall}`} aria-labelledby="hero-title" data-film-box>
 	<div class="film__picture">
-		<img src={filmPicture(film)} width="1920" height="1080" alt="" fetchpriority="high" decoding="async" />
+		<img src={filmPicture(film)} width="1920" height="1080" alt="" fetchpriority="high" decoding="async" data-opening={filmOpening(film)} />
+		<OpeningPause />
 		<a class="film__tap" href={filmFile(film)} data-film={`The ${name} film`} data-event="film_play" data-event-group={film} aria-label="Play the film">
 			<svg width="22" height="24" viewBox="0 0 18 20" aria-hidden="true"><path d="M1 1l16 9-16 9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
 		</a>
@@ -99,7 +101,8 @@ const { name, accent, wall } = FILMS[film]
 	.film__tap {
 		position: absolute;
 		top: 50%;
-		left: 50%;
+		/* On the empty side of the picture, so that what the picture is about stays in view. */
+		left: 24%;
 		display: grid;
 		place-items: center;
 		width: 72px;
@@ -115,7 +118,7 @@ const { name, accent, wall } = FILMS[film]
 	}
 
 	/* ---------- While it plays ---------- */
-	.film__picture :global(video) {
+	.film__picture :global([data-film-screen] video) {
 		position: absolute;
 		inset: 0;
 		z-index: 2;
@@ -125,7 +128,7 @@ const { name, accent, wall } = FILMS[film]
 		opacity: 0;
 		transition: opacity 0.25s;
 	}
-	.film--on :global(video) {
+	.film--on :global([data-film-screen] video) {
 		opacity: 1;
 	}
 	.film--loading .film__tap,
@@ -183,6 +186,14 @@ const { name, accent, wall } = FILMS[film]
 		}
 		.film__picture > img {
 			object-position: 50% 62%;
+		}
+		/* The wall behind the words, over the still and the moving picture. */
+		.film__picture::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(90deg, color-mix(in srgb, var(--film-wall) 78%, transparent) 0%, color-mix(in srgb, var(--film-wall) 62%, transparent) 30%, transparent 56%);
+			pointer-events: none;
 		}
 		.film__tap {
 			display: none;

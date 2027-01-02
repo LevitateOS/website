@@ -16,18 +16,12 @@ export const CONTAINER = {
 	tag: TAG,
 } as const
 
-/** The commands the pages show: the image pulled and started, a program installed, an image of your own, the log of a repair, and the image built from source. */
+/** The commands the pages show: the image pulled and started, a program installed, an image of your own, and the image built from source. */
 export const CONTAINER_COMMANDS = {
 	pull: [`podman pull ${TAG}`, `podman run --rm -it ${TAG}`].join("\n"),
 	install: "recipe --system install jq",
 	image: [`FROM ${TAG}`, "RUN recipe --system install claude-code", "COPY shop /usr/local/bin/shop", 'CMD ["shop"]'].join("\n"),
 	run: "podman run -d --name shop -e ANTHROPIC_API_KEY my-shop",
-	log: [
-		"recagent: the disk at / is 90% full. claude is started to repair it.",
-		"claude: /var/log/shop.log had grown to 14 GB. I emptied it and",
-		"claude: set the log to start over at 50 MB.",
-		"recagent: claude is done. The disk at / is 31% full now.",
-	].join("\n"),
 	build: [
 		"cargo xtask build container acorn",
 		`cd ${FOLDER}`,

@@ -17,10 +17,6 @@ A slim plain laptop on a tidy kitchen table, with a lunch box with its lid close
 
 A closed slim plain laptop on a kitchen table with a sand coloured lunch box standing on top of it, a canvas backpack and a small bunch of keys next to it, packed and ready to leave the house, close.
 
-## recipe-hero
-
-A slim plain laptop on a wooden breakfast bar in a warm kitchen, a bowl of walnuts and a stoneware cup beside it, plain sand coloured tiles softly out of focus behind it. A generic unbranded wide-screen 16:10 laptop with a dark lid frame. The camera is close: the laptop is large, its lid about 46 percent of the frame wide, its display the biggest and clearest thing in the picture. The laptop is open and its display faces the camera almost straight on, all four corners of the display visible and nothing in front of it. The display is switched on and shows only one flat, even, plain light grey from edge to edge, with nothing on it and no reflections.
-
 ## quiet
 
 An open kitchen shelf of warm brown wood with three stacked lunch boxes in sand, cream and brown, a few stoneware bowls and a folded linen towel, close and calm, in late afternoon light.

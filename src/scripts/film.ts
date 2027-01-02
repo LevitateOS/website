@@ -2,8 +2,9 @@
 // The picture stays in view until the film shows its first frame: an empty video is a grey box.
 // [data-film-box] holds the picture and the links ([data-film]); data-from is the second the film starts at.
 const takeAway = (box: Element) => {
-	box.querySelector("video")?.remove()
+	box.querySelector("[data-film-screen] video")?.remove()
 	box.classList.remove("film--on", "film--loading")
+	box.dispatchEvent(new Event("film-away"))
 }
 
 document.addEventListener("click", (event) => {

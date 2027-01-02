@@ -1,8 +1,9 @@
 ---
-// AcornOCI's home page: a small base image for containers that repairs itself. Four quiet ideas, and then the download, last and the only loud thing below the hero.
+// AcornOCI's home page: a small base image for containers that repairs itself. It opens on its film (src/data/films.ts). Four quiet ideas, and then the download, last and the only loud thing below the hero.
 // The facts and commands are in src/lib/container.ts.
 import HomeLayout from "../HomeLayout.astro"
-import PageHero from "../PageHero.astro"
+import FilmHero from "../FilmHero.astro"
+import FilmMoment from "../FilmMoment.astro"
 import HeroActions from "../HeroActions.astro"
 import Download from "../Download.astro"
 import Quiet from "../Quiet.astro"
@@ -15,13 +16,13 @@ const { hero } = variantOf(distro)
 ---
 
 <HomeLayout distro={distro}>
-	<PageHero slot="hero" src="/photos/acornoci/quiet.webp" position="60% 50%" title={hero.title} lead={hero.lead}>
+	<FilmHero slot="hero" film={distro} title={hero.title} lead={hero.lead}>
 		<HeroActions distro={distro} />
-	</PageHero>
+	</FilmHero>
 
 	<Quiet id="repairs" title="The disk fills up. It gets repaired." link={{ label: "How it works", href: "/docs/acornoci/#it-repairs-itself" }}>
 		A log that never stops growing takes a container down at night. Here your AI agent starts by itself at 90%, finds what fills the disk, makes room and repairs the cause. Nobody is woken, and the log says what was done.
-		<CodeBlock slot="picture" code={CONTAINER_COMMANDS.log} language="text" label="podman logs shop" />
+		<FilmMoment slot="picture" film="acornoci" moment="repairs" from={13} alt="A scene from the film: a lantern beside a jar with one acorn left in it. Your AI agent starts by itself, finds what fills the disk, makes room and repairs the cause. The disk is 31% full." />
 	</Quiet>
 
 	<Quiet id="from" title="Start from AcornOCI" link={{ label: "Use it in a Containerfile", href: "/docs/acornoci/" }}>

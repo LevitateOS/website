@@ -1,0 +1,62 @@
+---
+// Holds the moving opening of a page still, or lets it move again. It is there only while the opening can move.
+---
+
+<button class="opening-pause" type="button" aria-label="Hold the picture still" data-opening-pause hidden>
+	<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+		<path class="opening-pause__bars" d="M3 2h3v10H3zM8 2h3v10H8z" />
+		<path class="opening-pause__play" d="M3.5 1.5l8 5.5-8 5.5z" />
+	</svg>
+</button>
+
+<script>
+	import "../scripts/opening"
+</script>
+
+<style is:global>
+	.opening {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0;
+		transition: opacity 0.28s;
+		pointer-events: none;
+	}
+	.opening--on {
+		opacity: 1;
+	}
+	.opening-pause {
+		position: absolute;
+		right: 12px;
+		bottom: 12px;
+		z-index: 2;
+		display: grid;
+		place-items: center;
+		width: var(--fn-control-min);
+		height: var(--fn-control-min);
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		color: var(--fn-photo-text);
+		opacity: 0.6;
+		cursor: pointer;
+	}
+	.opening-pause[hidden],
+	.film--on .opening-pause {
+		display: none;
+	}
+	.opening-pause:hover,
+	.opening-pause:focus-visible {
+		opacity: 1;
+	}
+	.opening-pause__play,
+	.opening-pause--held .opening-pause__bars {
+		display: none;
+	}
+	.opening-pause--held .opening-pause__play {
+		display: inline;
+	}
+</style>
